@@ -7,7 +7,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "test:e2e": "playwright test",
-    "test:reader": "playwright test --config playwright.reader.config.ts"
+    "test:reader": "playwright test --config playwright.reader.config.ts",
+    "test:atlas": "playwright test --config playwright.atlas.config.ts",
+    "test:ui-v5": "playwright test --config playwright.ui-v5.config.ts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

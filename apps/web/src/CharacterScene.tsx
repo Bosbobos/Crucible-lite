@@ -1,11 +1,15 @@
 import {useEffect,useRef,useState} from 'react';
 import {Emblem} from './Emblem';
 type Obj=Record<string,any>;
-export const slotLabels:Record<string,string>={chest:'Нагрудник',shoulders:'Наплечники',bracers:'Наручи',legs:'Нижняя экипировка',sword:'Меч',shield:'Щит',cloak:'Мантия',back_ornament:'Задний орнамент',insignia:'Инсигния'};
+export const slotLabels:Record<string,string>={chest:'Нагрудник',shoulders:'Наплечники',bracers:'Наручи',legs:'Нижняя броня',sword:'Меч',shield:'Щит',cloak:'Мантия',back_ornament:'Орнамент',insignia:'Инсигния'};
+const images=new Map<string,Promise<HTMLImageElement>>();
+let manifest:Promise<Obj>|undefined;
+export function characterManifest(){return manifest??=fetch('/character/manifest.json').then(r=>{if(!r.ok)throw new Error();return r.json();}).catch(e=>{manifest=undefined;throw e;});}
 
 export async function decoded(path:string):Promise<HTMLImageElement>{
  if(!path.startsWith('/character/')||path.includes('..'))throw new Error('Недоверенный asset path');
- const img=new Image();img.src=path;await img.decode();return img;
+ if(!images.has(path))images.set(path,(async()=>{const img=new Image();img.src=path;await img.decode();return img;})().catch(e=>{images.delete(path);throw e;}));
+ return images.get(path)!;
 }
 
 export async function composeCharacter(canvas:HTMLCanvasElement,manifest:Obj,slots:Obj,items:Obj[],current:()=>boolean){
@@ -59,13 +63,14 @@ export async function composeCharacter(canvas:HTMLCanvasElement,manifest:Obj,slo
  return {rendered:ready.map(p=>p.id),missing:candidates.filter(p=>p?.missing).map(p=>p!.id)};
 }
 
-export function CharacterScene({slots,items,compact=false,preview=false,manifestOverride}:{slots:Obj;items:Obj[];compact?:boolean;preview?:boolean;manifestOverride?:Obj}){
+export function CharacterScene({slots,items,compact=false,preview=false,manifestOverride,onMissing}:{slots:Obj;items:Obj[];compact?:boolean;preview?:boolean;manifestOverride?:Obj;onMissing?:(ids:string[])=>void}){
  const canvas=useRef<HTMLCanvasElement>(null),generation=useRef(0);
+ const missingCallback=useRef(onMissing);missingCallback.current=onMissing;
  const [state,setState]=useState<Obj>({loading:true});
  const key=JSON.stringify(slots);
  useEffect(()=>{const token=++generation.current;let cancelled=false;setState(previous=>({...previous,loading:true}));
-  (manifestOverride?Promise.resolve(manifestOverride):fetch('/character/manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error();return r.json();})).then(m=>composeCharacter(canvas.current!,m,slots,items,()=>!cancelled&&token===generation.current))
-   .then(result=>{if(result&&!cancelled)setState({...result,loading:false});}).catch(()=>{if(!cancelled)setState({unavailable:true,loading:false});});
+  (manifestOverride?Promise.resolve(manifestOverride):characterManifest()).then(m=>composeCharacter(canvas.current!,m,slots,items,()=>!cancelled&&token===generation.current))
+   .then(result=>{if(result&&!cancelled){setState({...result,loading:false});missingCallback.current?.(result.missing);}}).catch(()=>{if(!cancelled)setState({unavailable:true,loading:false});});
   return()=>{cancelled=true;};
  },[key,items,manifestOverride]);
  const description=Object.entries(slots).filter(([,id])=>id).map(([slot,id])=>slotLabels[slot]+': '+(items.find(i=>i.id===id)?.name||id)).join('. ');
@@ -74,6 +79,7 @@ export function CharacterScene({slots,items,compact=false,preview=false,manifest
    {state.unavailable&&<div className="scene-placeholder"><Emblem name="character"/><p>Образ готовится</p></div>}
    {preview&&<span className="preview-tag">Примерка · без сохранения</span>}
   </div>
-  <figcaption>{state.loading?(state.rendered?'Обновляем · показан предыдущий образ':'Подготавливаем образ…'):state.unavailable?'Изображение временно недоступно':state.missing?.length?'Выбор сохранён; часть изображений готовится':'Подтверждённый образ'}{!compact&&<span className="sr-only">{description}</span>}</figcaption>
+  <figcaption aria-live="polite">{state.loading&&!state.rendered?'Подготавливаем образ…':state.unavailable?'Изображение временно недоступно':state.missing?.length?'Часть изображений недоступна':''}</figcaption>
+  <ul className="sr-only" aria-label="Текущая экипировка">{Object.entries(slotLabels).map(([slot,label])=><li key={slot}>{label}: {items.find(i=>i.id===slots[slot])?.name||'пусто'}</li>)}</ul>
  </figure>;
 }

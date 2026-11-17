@@ -218,3 +218,5 @@ var
 | распределение суммы кажется ужасным | не искать его — среднее и дисперсия считаются без него |
 
 ✦ Ядро темы для подготовки. Глубже: J. Blitzstein, J. Hwang, Introduction to Probability — 4.2 (линейность), 4.4 (индикаторы и «фундаментальный мост»), 4.6 (дисперсия), 7.3 (ковариация, дисперсия суммы).
+
+Full theory: [Expectation, variance, and covariance](study-material:bh-expectation).

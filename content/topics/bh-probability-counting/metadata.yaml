@@ -1,0 +1,47 @@
+id: bh-probability-counting
+title: Probability and counting
+widget: null
+skill_ids:
+- PR-10
+- v2.PR.01
+prerequisites: []
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  adaptation: Abridged in the original language and textbook style; original notation and item numbers
+    retained; selected prose and proofs shortened; no newly invented exercises or examples.
+  sections:
+  - anchor: 1-2-sample-spaces-and-pebble-world
+    title: 1.2 Sample spaces and Pebble World
+    reference: §1.2, pp. 3–6; PDF pp. 21–24. Definition 1.2.1 and the events–sets dictionary.
+  - anchor: 1-3-naive-definition-of-probability
+    title: 1.3 Naive definition of probability
+    reference: §1.3, p. 6; Example 1.4.10, p. 13; PDF pp. 24, 31.
+  - anchor: 1-4-multiplication-rule-and-sampling
+    title: 1.4 Multiplication rule and sampling
+    reference: §1.4, pp. 8, 10–11; PDF pp. 26, 28–29.
+  - anchor: 1-4-birthday-problem
+    title: 1.4 Birthday problem
+    reference: Example 1.4.8, pp. 11–12; PDF pp. 29–30.
+  - anchor: 1-4-adjusting-for-overcounting
+    title: 1.4 Adjusting for overcounting
+    reference: §1.4.2, pp. 13–14; PDF pp. 31–32.
+  - anchor: 1-6-non-naive-definition-of-probability
+    title: 1.6 Non-naive definition of probability
+    reference: §1.6, pp. 20–22; PDF pp. 38–40.
+  - anchor: 1-6-inclusion-exclusion
+    title: 1.6 Inclusion-exclusion
+    reference: §1.6, p. 23; PDF p. 41. Blitzstein–Hwang, Introduction to Probability, 1st edition (2015).
+  review:
+    status: source_aligned
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-16'
+    method: Selected textbook passages read from the page cache; equations compared with selected PDF
+      page renders; notation, conditions, source item numbers and numeric examples checked separately.

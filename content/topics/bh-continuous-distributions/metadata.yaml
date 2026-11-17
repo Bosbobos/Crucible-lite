@@ -1,0 +1,52 @@
+id: bh-continuous-distributions
+title: Continuous random variables
+widget: null
+skill_ids:
+- PR-08
+- PR-04
+- v2.PR.05
+- v2.PR.09
+prerequisites:
+- bh-random-variables
+- bh-expectation
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  adaptation: Abridged in the original language and textbook style; original notation and item numbers
+    retained; selected prose and proofs shortened; no newly invented exercises or examples.
+  sections:
+  - anchor: 5-1-probability-density-functions
+    title: 5.1 Probability density functions
+    reference: §5.1, pp. 195–197; PDF pp. 213–215.
+  - anchor: 5-1-expectation-and-lotus
+    title: 5.1 Expectation and LOTUS
+    reference: §5.1, p. 200; PDF p. 218.
+  - anchor: 5-2-uniform
+    title: 5.2 Uniform
+    reference: §5.2, pp. 201–202; PDF pp. 219–220.
+  - anchor: 5-4-standard-normal
+    title: 5.4 Standard Normal
+    reference: §5.4, pp. 211–214; PDF pp. 229–232.
+  - anchor: 5-4-location-scale-and-standardization
+    title: 5.4 Location, scale, and standardization
+    reference: §5.4, pp. 215–217; PDF pp. 233–235.
+  - anchor: 6-4-and-6-6-sums-of-independent-normals
+    title: 6.4 and 6.6 Sums of independent Normals
+    reference: Definition 6.4.1 and Example 6.6.3, pp. 255, 262; PDF pp. 273, 280.
+  - anchor: 5-5-exponential-and-the-memoryless-property
+    title: 5.5 Exponential and the memoryless property
+    reference: §5.5, pp. 217–219; PDF pp. 235–237. Blitzstein–Hwang, Introduction to Probability, 1st
+      edition (2015).
+  review:
+    status: source_aligned
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-16'
+    method: Selected textbook passages read from the page cache; equations compared with selected PDF
+      page renders; notation, conditions, source item numbers and numeric examples checked separately.

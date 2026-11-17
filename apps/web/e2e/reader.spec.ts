@@ -57,7 +57,8 @@ test.beforeEach(async ({page}) => {
     await route.fulfill({json: data});
   });
   await page.goto('/');
-  await page.getByRole('button', {name: 'Материалы', exact: true}).click();
+  await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
+  await page.locator('.atlas-catalog > summary').click();
   await expect(page.locator('.topic-grid .card')).toHaveCount(3);
   await page.locator('.topic-grid .card').first().getByRole('button').click();
   await expect(page.getByRole('heading', {name: 'Введение', exact: true})).toBeVisible();
@@ -324,11 +325,12 @@ test('прямые ссылки на раздел и лабораторию от
 
 test('список материалов, поиск и экран вопросов сохраняются после обновления', async ({page}) => {
   await page.getByRole('button', {name: 'К материалам', exact: false}).first().click();
+  await page.locator('.atlas-catalog > summary').click();
   await page.getByLabel('Поиск по задачам').fill('fixed points');
   await page.reload();
-  await expect(page.getByRole('heading', {name: 'Материалы', exact: true})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
   await expect(page.getByLabel('Поиск по задачам')).toHaveValue('fixed points');
-  await page.getByRole('button', {name: 'Вопросы и разбор', exact: true}).click();
+  await page.getByRole('button', {name: 'Вопросы', exact: true}).click();
   await expect(page).toHaveURL(/\/questions$/);
   await page.reload();
   await expect(page.getByRole('heading', {name: 'Вопросы и разбор', exact: true})).toBeVisible();
@@ -339,10 +341,10 @@ test('экраны персонажа сохраняются после обно
     const navigation = page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('button', {name: label, exact: true});
     await navigation.click();
     await expect(page).toHaveURL(new RegExp('/' + path + '$'));
-    await expect(page.getByRole('heading', {name: label, exact: true})).toBeVisible();
+    await expect(label==='Персонаж'?page.locator('#character-title'):page.getByRole('heading', {name: label, exact: true})).toBeVisible();
     await page.reload();
     await expect(navigation).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('heading', {name: label, exact: true})).toBeVisible();
+    await expect(label==='Персонаж'?page.locator('#character-title'):page.getByRole('heading', {name: label, exact: true})).toBeVisible();
   }
   await page.goBack();
   await expect(page.getByRole('heading', {name: 'Путь', exact: true})).toBeVisible();

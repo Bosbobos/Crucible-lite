@@ -66,7 +66,7 @@ export function useChapterNavigation(options: Options) {
       const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
       if (!direction) return;
       const target = event.target;
-      if (!(target instanceof Element) || target.closest(controls) || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if (!(target instanceof Element) || target.closest(controls+', [data-hero-panel]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
       if (target !== document.body && !root!.contains(target)) return;
       if (root!.contains(target) && (hasOwnScroll(target, root!, 'x') || hasOwnScroll(target, root!, 'y'))) return;
       const next = index + direction;
@@ -79,7 +79,7 @@ export function useChapterNavigation(options: Options) {
     function wheel(event: WheelEvent) {
       const {enabled, index, count, paper, visit} = latest.current;
       if (!enabled || count < 2 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (!(event.target instanceof Element) || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if (!(event.target instanceof Element) || event.target.closest('[data-hero-panel]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
       const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight : 1;
       const dx = event.deltaX * unit, dy = event.deltaY * unit;
       const nativeMomentum = (event as WheelEvent & {momentum?: boolean}).momentum;

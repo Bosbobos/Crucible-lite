@@ -103,3 +103,5 @@
 | несколько независимых наблюдений | PR-02 | шансы × отношение правдоподобия для каждого |
 
 ✦ Ядро темы для подготовки. Подробнее: J. Blitzstein, J. Hwang, Introduction to Probability, гл. 2 (условная вероятность, Байес, полная вероятность).
+
+Full theory: [Conditional probability](study-material:bh-conditional-probability).

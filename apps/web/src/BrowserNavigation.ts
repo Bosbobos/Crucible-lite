@@ -12,6 +12,9 @@ export type Route = {
   laboratory?: boolean;
   query?: string;
   section?: string;
+  atlasDiscipline?: string;
+  atlasTopic?: string;
+  atlasReturn?: boolean;
 };
 
 export function readRoute(): Route {
@@ -29,6 +32,8 @@ export function readRoute(): Route {
     anchor: params.get('anchor') || undefined,
     chapter: Number.isSafeInteger(chapter) && chapter > 0 ? chapter - 1 : undefined,
     laboratory: params.get('view') === 'lab',
+    atlasReturn: params.get('return') === 'atlas',
+    ...(['library','practice'].includes(page) ? {atlasDiscipline: params.get('discipline') || undefined, atlasTopic: params.get('node') || undefined} : {}),
   };
 }
 
@@ -38,7 +43,12 @@ export function routeHref(route: Route) {
     : route.page === 'questions' ? '/questions'
     : route.page === 'character' ? '/character' : route.page === 'path' ? '/path' : route.page === 'collection' ? '/collection' : '/';
   const params = new URLSearchParams();
+  if (['library','practice'].includes(route.page)) {
+    if (route.atlasDiscipline) params.set('discipline', route.atlasDiscipline);
+    if (route.atlasTopic) params.set('node', route.atlasTopic);
+  }
   if (route.material) {
+    if (route.atlasReturn) params.set('return','atlas');
     params.set(route.page === 'library' ? 'part' : 'material', route.material);
     if (route.page === 'practice' && route.topicId) params.set('topic', route.topicId);
     if (route.releaseId) params.set('release', route.releaseId);

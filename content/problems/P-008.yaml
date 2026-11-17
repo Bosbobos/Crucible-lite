@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: null
+topic_id: bh-random-variables
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -43,4 +43,6 @@ hints:
 - Geometric series / first-step analysis — Blitzstein–Hwang, 2.7.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- bh-random-variables/theory#4-3-geometric-and-first-success
+- bh-conditional-expectation/theory#9-1-first-step-analysis-for-waiting-times

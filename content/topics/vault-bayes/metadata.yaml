@@ -10,3 +10,7 @@ provenance:
   source_file: Ядро темы/Условная вероятность и формула Байеса.md
   source_sha256: 8a29c48bfb358e7ac35a73a133f9852c40ba9f564fa2ba2d1466e4ba7fac88ad
   adaptation: Formatting and data-only widget conversion; no new educational prose
+  navigation_addition:
+    date: '2026-11-16'
+    topic_id: bh-conditional-probability
+    change: Full theory link appended; imported educational prose unchanged.

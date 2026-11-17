@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: null
+topic_id: bh-conditional-expectation
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -41,4 +41,6 @@ hints:
 - Conditional expectation — Blitzstein–Hwang, 9.1–9.3.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- bh-conditional-expectation/theory#9-2-conditional-expectation-given-a-random-variable
+- bh-conditional-expectation/theory#9-5-conditional-variance-and-eve-s-law

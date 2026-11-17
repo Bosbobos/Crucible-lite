@@ -5,7 +5,7 @@ let sessionCookies: any[] | undefined;
 async function login(page: any) {
   if (sessionCookies) await page.context().addCookies(sessionCookies);
   await page.goto('/');
-  if (!sessionCookies) {
+  if (!sessionCookies && await page.getByLabel('Пароль владельца').count()) {
     await page.getByLabel('Пароль владельца').fill(readFileSync((process.env.CRUCIBLE_TEST_SECRETS||'../../.secrets')+'/owner-password', 'utf8'));
     const [response] = await Promise.all([
       page.waitForResponse((response: any) => response.url().endsWith('/api/v1/practice/auth/login')),
@@ -20,6 +20,7 @@ async function login(page: any) {
   }
   await expect(page.getByRole('heading', {name: 'Сегодня', exact: true})).toBeVisible();
   await expect(page.locator('.task-list article')).not.toHaveCount(0);
+  expect((await(await page.request.get('/api/v1/practice/auth/session')).json()).demo_profile).toBe(true);
   // Tests own synthetic attempts; leave the profile ready even after a previous failed run.
   const current = (await (await page.request.get('/api/v1/practice/current')).json()).attempt;
   if (current && ['running', 'paused'].includes(current.state)) {
@@ -35,7 +36,8 @@ async function login(page: any) {
   await expect(page.locator('.sync-state')).toContainText(/Учтены факты до|Повторения пересчитываются/);
 }
 async function start(page: any, id: string) {
-  await page.getByRole('button', {name: 'Материалы', exact: true}).click();
+  await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
+  await page.locator('.atlas-catalog > summary').click();
   await page.locator('article').filter({hasText: id}).getByRole('button').click();
   await expect(page.getByRole('textbox', {name: 'Черновик решения'})).toBeVisible();
 }
@@ -73,13 +75,13 @@ test('saved workspace, readable theory, side-by-side editing, lab and completion
   await page.getByRole('textbox', {name: 'Черновик решения'}).press(process.platform === 'darwin' ? 'Meta+s' : 'Control+s');
   await savedDraft(page, draft);
   await expect(page.getByText('Ответ на предыдущую команду не получен.', {exact:false})).not.toBeVisible();
-  await page.getByRole('tab', {name: 'Предпросмотр', exact: true}).click();
+  await page.getByRole('tab', {name: 'Просмотр', exact: true}).click();
   await expect(page.locator('.draft-preview .katex')).not.toHaveCount(0);
-  await page.getByRole('tab', {name: 'Редактор', exact: true}).click();
+  await page.getByRole('tab', {name: 'Пишу', exact: true}).click();
   await page.screenshot({path: '../../.private/evidence/screenshots/workspace.png', fullPage: true});
   await noOverflow(page);
 
-  await page.locator('.resource-links').getByRole('button', {name: 'Конспект темы', exact: false}).click();
+  await page.locator('.resource-links').getByRole('button', {name: 'Теория по теме', exact: false}).click();
   await expect(page.getByRole('heading', {name: 'Матожидание, дисперсия и индикаторы'})).toBeVisible();
   await expect(page.getByRole('textbox', {name: 'Черновик решения'})).not.toBeVisible();
   expect(await page.locator('.reading-paper').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(650);
@@ -100,7 +102,7 @@ test('saved workspace, readable theory, side-by-side editing, lab and completion
   await expect(page.locator('#theory-приём-4-дисперсия-суммы-диагональ-пары')).toBeInViewport();
   await page.getByRole('button', {name: 'Черновик рядом', exact: true}).click();
   await expect.poll(()=>editorText(page)).toBe(draft);
-  expect(await page.locator('.reading-paper').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(850);
+  expect(await page.locator('.reading-paper').evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(580);expect(await page.locator('.theory-text').evaluate(element => element.getBoundingClientRect().width)).toBeLessThanOrEqual(720);
   await expect(page.getByRole('button', {name: 'Содержание', exact: true})).toHaveAttribute('aria-expanded', 'false');
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:'../../.private/evidence/screenshots/theory-with-draft.png',fullPage:false});
@@ -127,19 +129,19 @@ test('saved workspace, readable theory, side-by-side editing, lab and completion
   const interrupted = revised + '\nPending network save.';
   await page.getByRole('textbox', {name: 'Черновик решения'}).fill(interrupted);
   await expect(page.getByRole('button', {name: 'Проверить повтором прежней команды', exact:true})).toBeVisible();
-  await expect(page.locator('.save-state')).toContainText('Сохранение не подтверждено');
+  await expect(page.locator('.save-state')).toContainText('Не удалось сохранить');
   await page.unroute('**/api/v1/practice/attempts/*');
   await page.getByRole('button', {name: 'Проверить повтором прежней команды', exact:true}).click();
   await savedDraft(page, interrupted);
-  await expect(page.locator('.save-state')).toContainText('Сохранено сервером');
+  await expect(page.locator('.save-state')).toContainText('Сохранено');
 
   await page.getByRole('textbox', {name: 'Черновик решения'}).fill(revised + '<img src=x onerror="window.xss=1">');
   await savedDraft(page, revised + '<img src=x onerror="window.xss=1">');
-  await page.getByRole('tab', {name: 'Предпросмотр', exact: true}).click();
+  await page.getByRole('tab', {name: 'Просмотр', exact: true}).click();
   await expect(page.locator('.draft img')).toHaveCount(0);
-  await page.getByRole('tab', {name: 'Редактор', exact: true}).click();
+  await page.getByRole('tab', {name: 'Пишу', exact: true}).click();
   await page.getByRole('textbox', {name: 'Черновик решения'}).fill(revised);
-  await page.getByRole('button', {name: 'К результату', exact: false}).click();
+  await page.getByRole('button', {name: 'Завершить попытку', exact: false}).click();
   await assisted(page,2);
   await page.getByRole('button', {name: 'Завершить попытку', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'Попытка сохранена', exact: true})).toBeVisible();
@@ -151,7 +153,8 @@ test('saved workspace, readable theory, side-by-side editing, lab and completion
 
 test('chapter reading, preserved answers and responsive layout', async ({page}) => {
   await login(page);
-  await page.getByRole('button',{name:'Материалы',exact:true}).click();
+  await page.getByRole('button',{name:'Библиотека',exact:true}).click();
+  await page.locator('.atlas-catalog > summary').click();
   await page.locator('.topic-grid .card').filter({hasText:'Матожидание, дисперсия и индикаторы'}).getByRole('button').click();
   await expect(page.getByRole('heading',{name:'Введение',exact:true})).toBeVisible();
   await page.getByRole('navigation',{name:'Переходы по конспекту'}).getByRole('button',{name:/Далее/}).click();
@@ -170,8 +173,8 @@ test('chapter reading, preserved answers and responsive layout', async ({page}) 
     await noOverflow(page);
     await expect(page.locator('select')).toHaveCount(0);
     measurements.push({viewport:width,sheet:await page.locator('.reading-paper').evaluate(el=>el.getBoundingClientRect().width),prose:await prose.evaluate(el=>el.getBoundingClientRect().width)});
-    if(width>=1280)expect(await prose.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(740);
-    if(width<=1100){await chapter(page,'Задача-мотиватор');await expect(page.getByRole('button',{name:'Содержание',exact:true})).toHaveAttribute('aria-expanded','false');await chapter(page,'Нужно уметь');}
+    expect(await prose.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(720);if(width>=1280)expect(await prose.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(580);
+    if(width<=1100){await expect(page.getByRole('button',{name:'Содержание',exact:true})).toBeVisible();await chapter(page,'Задача-мотиватор');await expect(page.getByRole('button',{name:'Содержание',exact:true})).toHaveAttribute('aria-expanded','false');await chapter(page,'Нужно уметь');}
   }
   writeFileSync('../../.private/evidence/reading-chapters-width.json',JSON.stringify(measurements,null,2));
   await page.setViewportSize({width:1440,height:1000});
@@ -197,7 +200,7 @@ test('mobile workspace and reading, two-part assisted outcome and safe solution 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(page.locator('.help-badge')).not.toBeVisible();
-  await page.locator('.resource-links').getByRole('button', {name: 'Конспект темы', exact: false}).click();
+  await page.locator('.resource-links').getByRole('button', {name: 'Теория по теме', exact: false}).click();
   await expect(page.getByRole('region', {name: 'Чтение материала'})).toBeVisible();
   await noOverflow(page);
   await page.screenshot({path: '../../.private/evidence/screenshots/mobile-theory.png', fullPage: false});
@@ -207,7 +210,7 @@ test('mobile workspace and reading, two-part assisted outcome and safe solution 
   await expect(page.getByRole('img', {name: /Число наблюдений/})).toBeVisible();
   await page.getByRole('button', {name: 'Вернуться к задаче', exact: false}).first().click();
   await expect.poll(()=>editorText(page)).toBe(draft);
-  await page.getByRole('button', {name: 'К результату', exact: false}).click();
+  await page.getByRole('button', {name: 'Завершить попытку', exact: false}).click();
   await assisted(page,2);
   await page.getByRole('button', {name: 'Завершить попытку', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'Попытка сохранена', exact: true})).toBeVisible();
@@ -216,15 +219,16 @@ test('mobile workspace and reading, two-part assisted outcome and safe solution 
 
 test('complete vault catalog, missing theory, source hints and preserved Obsidian callouts', async ({page}) => {
   await login(page);
-  await page.getByRole('button',{name:'Материалы',exact:true}).click();
+  await page.getByRole('button',{name:'Библиотека',exact:true}).click();
+  await page.locator('.atlas-catalog > summary').click();
   await expect(page.locator('.task-list article')).toHaveCount(57);
   await expect(page.locator('.topic-grid .card')).toHaveCount(4);
   await page.screenshot({path:'../../.private/evidence/screenshots/materials.png',fullPage:false});
   await page.getByLabel('Поиск по задачам').fill('P-022');
   await expect(page.locator('.task-list article')).toHaveCount(1);
   await page.locator('.task-list article').getByRole('button').click();
-  await expect(page.getByText('Для этого типа в исходном vault нет конспекта.',{exact:false})).toBeVisible();
-  await expect(page.locator('.resource-links').getByRole('button',{name:'Конспект темы',exact:false})).toHaveCount(0);
+  await expect(page.getByText('Материал по этой теме пока не добавлен.',{exact:false})).toBeVisible();
+  await expect(page.locator('.resource-links').getByRole('button',{name:'Теория по теме',exact:false})).toHaveCount(0);
   const response=await page.request.get('/api/v1/practice/current');
   const attempt=(await response.json()).attempt;
   expect(attempt.problem.provenance.kind).toBe('obsidian_vault');
@@ -232,25 +236,26 @@ test('complete vault catalog, missing theory, source hints and preserved Obsidia
   expect(attempt.problem.materials.core).toBe(false);
   expect(attempt.problem).not.toHaveProperty('hints');
   await page.locator('.hint-buttons button').nth(2).click();
-  await expect(page.locator('.reading-paper')).toContainText('Axler');
-  await page.getByRole('button',{name:'Вернуться к задаче',exact:false}).first().click();
-  await page.getByRole('button',{name:'К результату',exact:false}).click();
+  await expect(page.locator('.inline-hint')).toContainText('Axler');
+  await page.getByRole('button',{name:'Закрыть подсказку',exact:true}).click();
+  await page.getByRole('button',{name:'Завершить попытку',exact:false}).click();
   await assisted(page,3);
   await page.getByRole('button',{name:'Завершить попытку',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Попытка сохранена',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Материалы',exact:true}).click();
+  await page.getByRole('button',{name:'Библиотека',exact:true}).click();
+  await page.locator('.atlas-catalog > summary').click();
   await page.locator('.topic-grid .card').filter({hasText:'Уравнения первого порядка'}).getByRole('button').click();
   await expect(page.getByRole('heading',{name:'Уравнения первого порядка',exact:true})).toBeVisible();
   await chapter(page,'Как узнать тип');
   await expect(page.locator('.source-flow')).toBeVisible();
   await chapter(page,'Самопроверка');
-  await page.locator('.source-callout.quiz > summary').click();
-  await expect(page.locator('.source-callout.quiz')).toHaveAttribute('open','');
+  await expect(page.locator('.source-callout.quiz')).toBeVisible();
+  await expect(page.locator('.source-callout.quiz > ol > li').first()).toBeVisible();
   await expect(page.locator('.source-callout.success')).not.toHaveAttribute('open','');
   await page.locator('.source-callout.success > summary').click();
   await expect(page.locator('.source-callout.success')).toHaveAttribute('open','');
   await page.waitForTimeout(1200); // The app's one-second clock must not close nested source callouts.
-  await expect(page.locator('.source-callout.quiz')).toHaveAttribute('open','');
+  await expect(page.locator('.source-callout.quiz > ol > li').first()).toBeVisible();
   await expect(page.locator('.source-callout.success')).toHaveAttribute('open','');
   await expect(page.locator('body')).not.toContainText('await dv.view');
   await page.evaluate(()=>window.scrollTo(0,0));
@@ -295,7 +300,8 @@ test('live equation preview, paired symbols, undo and source tables',async({page
   await editor.fill('xyz');await editor.press(process.platform==='darwin'?'Meta+a':'Control+a');await editor.press('$');
   await expect.poll(()=>editorText(page)).toBe('$xyz$');
   await savedDraft(page,'$xyz$');
-  await page.getByRole('button',{name:'Материалы',exact:true}).click();
+  await page.getByRole('button',{name:'Библиотека',exact:true}).click();
+  await page.locator('.atlas-catalog > summary').click();
   const section=page.locator('.section-choices').getByRole('radio',{name:'Все разделы',exact:true});
   await section.focus();await section.press('ArrowRight');
   await expect(section).toHaveAttribute('aria-checked','false');

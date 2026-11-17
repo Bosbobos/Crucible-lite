@@ -31,7 +31,8 @@ async function openTopic(page: Page, topic: typeof topics[number]) {
     await route.fulfill({json: data});
   });
   await page.goto('/');
-  await page.getByRole('button', {name: 'Материалы', exact: true}).click();
+  await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
+  await page.locator('.atlas-catalog > summary').click();
   await page.locator('.topic-grid .card').getByRole('button').click();
   await expect(page.locator('.chapter-reader')).toBeVisible();
   const contents = page.getByRole('button', {name: /^Содержание/});

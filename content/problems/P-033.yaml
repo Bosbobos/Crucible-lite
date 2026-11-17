@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: null
+topic_id: bh-transformations
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -50,4 +50,6 @@ hints:
 - Order statistics — Blitzstein–Hwang, 8.6.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- bh-transformations/theory#8-1-change-of-variables-in-several-dimensions
+- bh-transformations/theory#8-6-order-statistics

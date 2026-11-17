@@ -1,0 +1,82 @@
+/* Перенесены только функциональные quiz/lab/editor layouts. Внешний вид — в crucible-ui-v4.css. */
+/* Study surfaces: keep the task, writing and reading distinct. */
+.source-callout{padding:16px 18px;margin:22px 0}
+.source-callout>strong{display:block;margin-bottom:10px}
+.source-callout[open]>summary{margin-bottom:15px}
+.source-callout p{margin:.5em 0}
+.vault-exercise{padding:22px;margin:25px 0;overflow:hidden}
+.vault-exercise input{max-width:320px}
+.vault-exercise>small{display:block;margin-top:12px}
+.exercise-choices{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+.exercise-choices button{padding:9px 15px}
+.exercise-actions{display:flex;gap:12px;margin:16px 0}
+.exercise-answer{padding-top:15px}
+.move-question{margin-bottom:20px;padding-bottom:15px}
+.source-flow{display:grid;gap:12px;margin:25px 0}
+.source-flow section{padding:15px;white-space:pre-line}
+.source-flow ul{padding-left:20px;margin:10px 0 0}
+.source-flow li{margin:5px 0}
+.source-flow li b{margin-right:7px}
+.lab-results{width:100%;margin:18px 0}
+.lab-results th,.lab-results td{padding:10px 5px;text-align:right}
+.lab-results th:first-child,.lab-results td:first-child{text-align:left}
+.library-filters{display:flex;gap:20px;align-items:end;margin:25px 0}
+.library-filters label{flex:1;margin:0}
+.library-filters label:last-child{max-width:280px}
+@media(max-width:520px){.vault-exercise{padding:17px}.library-filters{display:block}.library-filters label{margin:15px 0}.library-filters label:last-child{max-width:none}.exercise-choices{flex-direction:column}}
+[hidden]{display:none!important}
+.formula-button{padding:6px 8px}
+.completion{margin:18px 0}
+.completion .section-heading{margin:0 0 17px}
+.completion .primary{margin-top:10px}
+.abandon{margin:18px 0}
+.abandon p{margin:12px 0}
+.discussion{margin-top:34px;padding-top:22px}
+.discussion>summary{display:flex;align-items:center;gap:15px;list-style:none;padding:5px 0}
+.discussion>summary:before{content:'+'}
+.discussion[open]>summary:before{content:'−'}
+.discussion>summary small{margin-left:auto}
+.discussion-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;padding:24px 0 0}
+/* Prose has a line measure; equations, examples and exercises use the wider sheet. */
+.lab{margin:0;padding:0}
+.lab svg{max-height:330px;margin:24px 0}
+.lab label{margin:20px 0}
+@media(max-width:760px){.discussion-body{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){.discussion>summary{gap:9px;flex-wrap:wrap}.completion .section-heading{align-items:start;flex-direction:column;gap:10px}.lab-controls{gap:8px}
+}
+
+/* While reading, the application navigation yields space to the document. */
+
+/* Shared choices stay in the page, with keyboard navigation and explicit selection. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.choice-buttons{padding:0;margin:18px 0;min-width:0}
+.choice-buttons legend{padding:0;margin-bottom:9px}
+.choice-buttons>[role=radiogroup]{display:flex;flex-wrap:wrap;gap:7px}
+.choice-buttons [role=radio]{padding:10px 12px;text-align:left;flex:1 1 130px}
+.scenario-choices [role=radio]{min-height:63px;flex-basis:190px;padding:14px}
+.library-filters{flex-wrap:wrap}.library-filters>label{flex:1 1 230px;max-width:340px!important}.library-filters>.section-choices{flex:2 1 480px;margin:0}.section-choices [role=radio]{flex:0 1 auto;white-space:nowrap}.move-choices [role=radio]{flex:1 1 200px}
+.vault-exercise{overflow:visible}
+
+/* Tables retain their rows and math, with horizontal scrolling contained inside the sheet. */
+.table-scroll{width:100%;max-width:none!important;overflow:auto;margin:24px 0;scrollbar-width:thin}
+.markdown .table-scroll table{display:table;width:100%;min-width:520px;max-width:none;overflow:visible}
+.markdown .table-scroll th,.markdown .table-scroll td{padding:15px 18px;vertical-align:top;text-align:left}
+.markdown .table-scroll td:first-child{width:35%}
+.markdown .table-scroll td:last-child a{white-space:nowrap}
+
+/* The editor keeps the current equation visible without leaving the writing surface. */
+.cm-host{min-width:0}
+.math-editor .cm-editor{height:clamp(290px,42vh,520px)}
+.math-editor .cm-scroller{overflow:auto}
+.math-editor .cm-content{padding:20px 22px;min-height:100%}
+.math-editor .cm-line{padding:0}
+.formula-peek{min-height:95px;padding:13px 20px;overflow:hidden}
+.formula-peek-label{display:block;margin-bottom:9px}
+.formula-peek p{margin:0}
+.formula-render{overflow:auto;max-height:180px;padding:4px 0 8px}
+.formula-render .katex-display{margin:0;text-align:left}
+
+/* Chapter reading: one part at a time, a stable outline and a clear next step. */
+@media(max-width:760px){.library-filters>.section-choices{margin-top:18px}}
+@media(max-width:520px){.math-editor .cm-content{padding:18px 16px}.math-editor .cm-editor{height:310px}.formula-peek{padding:12px 16px}.scenario-choices [role=radio]{flex-basis:100%;min-height:48px}.markdown .table-scroll table{min-width:500px}.markdown .table-scroll td,.markdown .table-scroll th{padding:12px 14px}}

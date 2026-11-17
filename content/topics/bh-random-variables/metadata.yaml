@@ -1,0 +1,58 @@
+id: bh-random-variables
+title: Random variables and their distributions
+widget: null
+skill_ids:
+- PR-04
+- v2.PR.03
+- v2.PR.04
+- v2.PR.05
+- v2.PR.09
+prerequisites:
+- bh-conditional-probability
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  adaptation: Abridged in the original language and textbook style; original notation and item numbers
+    retained; selected prose and proofs shortened; no newly invented exercises or examples.
+  sections:
+  - anchor: 3-1-random-variables
+    title: 3.1 Random variables
+    reference: §§3.1–3.2, pp. 92, 94–95; PDF pp. 110, 112–113.
+  - anchor: 3-2-sum-of-die-rolls
+    title: 3.2 Sum of die rolls
+    reference: Example 3.2.5, p. 97; PDF p. 115.
+  - anchor: 3-3-bernoulli-and-binomial
+    title: 3.3 Bernoulli and Binomial
+    reference: §3.3, pp. 100–101; PDF pp. 118–119.
+  - anchor: 3-4-hypergeometric
+    title: 3.4 Hypergeometric
+    reference: §3.4, pp. 103–104; PDF pp. 121–122.
+  - anchor: 3-6-cumulative-distribution-functions
+    title: 3.6 Cumulative distribution functions
+    reference: §3.6, pp. 108–109; PDF pp. 126–127.
+  - anchor: 3-8-independence-of-random-variables
+    title: 3.8 Independence of random variables
+    reference: §3.8, p. 117; PDF p. 135.
+  - anchor: 4-3-geometric-and-first-success
+    title: 4.3 Geometric and First Success
+    reference: §4.3, pp. 145–146; PDF pp. 163–164.
+  - anchor: 4-3-negative-binomial
+    title: 4.3 Negative Binomial
+    reference: §4.3, p. 147; PDF p. 165.
+  - anchor: 4-7-poisson
+    title: 4.7 Poisson
+    reference: §4.7, pp. 161–162; PDF pp. 179–180. Blitzstein–Hwang, Introduction to Probability, 1st
+      edition (2015).
+  review:
+    status: source_aligned
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-16'
+    method: Selected textbook passages read from the page cache; equations compared with selected PDF
+      page renders; notation, conditions, source item numbers and numeric examples checked separately.

@@ -1,0 +1,47 @@
+id: bh-conditional-probability
+title: Conditional probability
+widget: null
+skill_ids:
+- PR-01
+- PR-02
+- PR-05
+- v2.PR.02
+- v2.PR.03
+- v2.PR.12
+prerequisites:
+- bh-probability-counting
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  adaptation: Abridged in the original language and textbook style; original notation and item numbers
+    retained; selected prose and proofs shortened; no newly invented exercises or examples.
+  sections:
+  - anchor: 2-2-definition-and-intuition
+    title: 2.2 Definition and intuition
+    reference: §2.2, pp. 42–43; PDF pp. 60–61.
+  - anchor: 2-3-bayes-rule-and-the-law-of-total-probability
+    title: 2.3 Bayes’ rule and the law of total probability
+    reference: §2.3, pp. 48–50; PDF pp. 66–68.
+  - anchor: 2-3-odds-and-updating
+    title: 2.3 Odds and updating
+    reference: §2.3, pp. 49–51; PDF pp. 67–69.
+  - anchor: 2-5-independence-of-events
+    title: 2.5 Independence of events
+    reference: §2.5, pp. 56–57; PDF pp. 74–75.
+  - anchor: 2-7-strategy-condition-on-the-first-step
+    title: '2.7 Strategy: condition on the first step'
+    reference: §2.7.2, Examples 2.7.2–2.7.3, pp. 63–65; PDF pp. 81–83. Blitzstein–Hwang, Introduction
+      to Probability, 1st edition (2015).
+  review:
+    status: source_aligned
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-16'
+    method: Selected textbook passages read from the page cache; equations compared with selected PDF
+      page renders; notation, conditions, source item numbers and numeric examples checked separately.

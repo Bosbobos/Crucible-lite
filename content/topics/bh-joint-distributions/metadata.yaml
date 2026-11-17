@@ -1,0 +1,51 @@
+id: bh-joint-distributions
+title: Joint distributions
+widget: null
+skill_ids:
+- PR-06
+- PR-07
+- PR-08
+- v2.PR.03
+- v2.PR.06
+- v2.PR.10
+prerequisites:
+- bh-continuous-distributions
+- bh-expectation
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  adaptation: Abridged in the original language and textbook style; original notation and item numbers
+    retained; selected prose and proofs shortened; no newly invented exercises or examples.
+  sections:
+  - anchor: 7-1-joint-marginal-and-conditional
+    title: 7.1 Joint, marginal, and conditional
+    reference: §7.1.1, pp. 278–281; PDF pp. 296–299.
+  - anchor: 7-1-joint-and-marginal-pdfs
+    title: 7.1 Joint and marginal PDFs
+    reference: §7.1.2, pp. 286–287; PDF pp. 304–305.
+  - anchor: 7-1-conditional-pdfs-and-bayes-rule
+    title: 7.1 Conditional PDFs and Bayes’ rule
+    reference: §7.1.2, pp. 287–289; PDF pp. 305–307.
+  - anchor: 7-1-independence-and-the-support
+    title: 7.1 Independence and the support
+    reference: §7.1.2, pp. 290–293; PDF pp. 308–311.
+  - anchor: 7-2-two-dimensional-lotus
+    title: 7.2 Two-dimensional LOTUS
+    reference: §7.2, p. 298; PDF p. 316.
+  - anchor: 7-5-multivariate-normal
+    title: 7.5 Multivariate Normal
+    reference: §7.5, pp. 309–310, 313–314; PDF pp. 327–328, 331–332. Blitzstein–Hwang, Introduction to
+      Probability, 1st edition (2015).
+  review:
+    status: source_aligned
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-16'
+    method: Selected textbook passages read from the page cache; equations compared with selected PDF
+      page renders; notation, conditions, source item numbers and numeric examples checked separately.

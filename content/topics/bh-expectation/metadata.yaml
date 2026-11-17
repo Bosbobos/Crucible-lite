@@ -1,0 +1,55 @@
+id: bh-expectation
+title: Expectation, variance, and covariance
+widget: null
+skill_ids:
+- PR-03
+- PR-10
+- v2.PR.07
+- v2.PR.08
+prerequisites:
+- bh-random-variables
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  adaptation: Abridged in the original language and textbook style; original notation and item numbers
+    retained; selected prose and proofs shortened; no newly invented exercises or examples.
+  sections:
+  - anchor: 4-1-definition-of-expectation
+    title: 4.1 Definition of expectation
+    reference: §4.1, pp. 137–140; PDF pp. 155–158.
+  - anchor: 4-2-linearity-of-expectation
+    title: 4.2 Linearity of expectation
+    reference: §4.2, pp. 140–141; PDF pp. 158–159.
+  - anchor: 4-4-indicator-random-variables-and-the-fundamental-bridge
+    title: 4.4 Indicator random variables and the fundamental bridge
+    reference: §4.4, pp. 151–153; PDF pp. 169–171.
+  - anchor: 4-5-law-of-the-unconscious-statistician
+    title: 4.5 Law of the unconscious statistician
+    reference: §4.5, pp. 156–157; PDF pp. 174–175.
+  - anchor: 4-6-variance
+    title: 4.6 Variance
+    reference: §4.6, pp. 158–159; PDF pp. 176–177.
+  - anchor: 7-3-covariance-and-correlation
+    title: 7.3 Covariance and correlation
+    reference: §7.3, pp. 300–301, 303; PDF pp. 318–319, 321. Blitzstein–Hwang, Introduction to Probability,
+      1st edition (2015).
+  review:
+    status: source_aligned
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-16'
+    method: Selected textbook passages read from the page cache; equations compared with selected PDF
+      page renders; notation, conditions, source item numbers and numeric examples checked separately.
+  source_corrections:
+  - item: Definition 7.3.4
+    printed_page: 303
+    pdf_page: 321
+    original: Corr(j,Y)
+    prepared: Corr(X,Y)
+    reason: Printed first-argument typo; the source defines correlation of X and Y.

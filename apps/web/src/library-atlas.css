@@ -1,0 +1,55 @@
+/* Атлас v5: композиция, структурные фрагменты, локальный non-modal лист. */
+.atlas-v5{max-width:1360px;margin:auto;container-type:inline-size;min-width:0}
+.atlas-v5-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 18px}
+.atlas-v5-heading h1{font:600 38px/42px var(--atlas-display);margin:0;overflow-wrap:anywhere}
+.atlas-v5-heading p{font-size:14px;line-height:21px;margin:5px 0 0;color:var(--atlas-muted)}
+.atlas-heading-actions{display:flex;gap:12px;flex-wrap:wrap}.atlas-heading-actions button,.atlas-v5-heading>button{background:transparent;font-size:14px}
+.atlas-about{max-width:64ch;font-size:14px;line-height:24px;margin:12px 0}
+.atlas-overview{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 32px;padding:10px 24px 30px}
+.atlas-discipline{flex:0 1 calc((100% - 64px)/3);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:232px;border:0;background:transparent;padding:8px 0 16px;text-align:center}
+.atlas-discipline:hover{background:transparent}.atlas-discipline strong{font:500 22px/27px var(--atlas-ui);max-width:100%;overflow-wrap:anywhere}
+.atlas-discipline small{font-size:14px;line-height:21px;margin-top:6px;color:var(--atlas-muted)}
+.atlas-discipline .atlas-construction{height:166px;width:100%;max-width:330px}
+.atlas-construction{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 9px #27343c14)}
+.atlas-construction path{vector-effect:non-scaling-stroke}.construction-support{fill:none;stroke:var(--atlas-gold);stroke-width:1;opacity:.75;pointer-events:none}
+.construction-underedge{fill:#e8e3d8;stroke:#c9c4b8;stroke-width:1;pointer-events:none}
+.construction-face{fill:var(--atlas-paper);stroke:var(--construction-color);stroke-width:1.5;pointer-events:none}
+.construction-wash{fill:var(--construction-color);opacity:.07;pointer-events:none;transition:opacity 120ms}
+.construction-inlay{fill:none;stroke:var(--atlas-gold);stroke-width:1;stroke-dasharray:3 31;pointer-events:none}
+.construction-region:is(.hovered,.selected) .construction-wash{opacity:.14}.construction-region:is(.hovered,.selected) .construction-face{stroke-width:2}
+.construction-region.selected .construction-inlay{stroke-width:2.5;stroke-dasharray:12 88}
+.construction-hit{fill:transparent;stroke:transparent;stroke-width:14;cursor:pointer;pointer-events:all}
+.atlas-back{border:0;background:transparent;padding:0;font-size:14px;color:var(--atlas-gold-ink);margin-bottom:6px}
+.atlas-discipline-rail{display:flex;gap:20px;overflow-x:auto;padding:0 0 4px;border-bottom:1px solid var(--atlas-line);scrollbar-width:thin}
+.atlas-discipline-rail button{flex-shrink:0;white-space:nowrap;padding:6px 2px;border:0;border-bottom:2px solid transparent;background:transparent;border-radius:0;font-size:14px}
+.atlas-discipline-rail [aria-current=page]{border-bottom-color:var(--construction-color);color:var(--construction-color)}
+.atlas-scene{position:relative;min-width:0;min-height:560px;height:clamp(560px,46cqw,680px);margin-top:18px}
+.atlas-whole-construction{position:absolute;inset:0;pointer-events:none}.atlas-whole-construction .construction-hit{pointer-events:all}
+.atlas-topics{list-style:none;margin:0;padding:0}.atlas-topics>li{scroll-margin-block:80px;position:absolute;left:calc(var(--label-x) - 108px);top:calc(var(--label-y) - 32px);width:216px;z-index:2}
+.atlas-topic-trigger{position:relative;display:block;width:100%;min-height:64px;padding:8px 10px;border:0;border-left:2px solid transparent;border-radius:2px;background:#fffefaef;text-align:left;font-size:16px;line-height:23px;box-shadow:0 0 14px 5px #f4f2ec66}
+.atlas-topic-trigger:hover{background:var(--atlas-paper)}.atlas-topic-trigger strong{font-weight:600;overflow-wrap:anywhere}.atlas-topic-number{display:block;font-size:12px;line-height:20px;color:var(--construction-color);font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.atlas-topic-trigger.is-selected{border-left-color:var(--atlas-gold-ink)}.atlas-topic-trigger.is-selected:after{content:'';position:absolute;right:0;top:0;width:9px;height:9px;border-top:1px solid var(--atlas-gold-ink);border-right:1px solid var(--atlas-gold-ink)}
+.atlas-seal,.atlas-reading{margin-left:8px;color:var(--atlas-gold-ink);font-size:14px}.atlas-fragment{display:none}
+.atlas-topic-sheet{position:fixed;z-index:30;width:328px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 96px);overflow:auto;padding:18px;border:1px solid #cfc7b7;border-radius:8px;background:var(--atlas-paper);box-shadow:0 12px 32px #27343c24;color:var(--atlas-ink);font:16px/24px var(--atlas-ui);overflow-wrap:anywhere}
+.atlas-topic-sheet>small{display:block;padding-right:28px;font-size:12px;line-height:20px;color:var(--atlas-muted)}
+.atlas-topic-sheet h2{font:600 20px/25px var(--atlas-ui);margin:10px 20px 18px 0}.atlas-topic-sheet h2:focus{outline:0}
+.atlas-sheet-close{position:absolute;right:3px;top:3px;width:44px;height:44px;padding:0;border:0;background:transparent;font-size:24px}
+.atlas-local-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.atlas-local-actions>div{min-width:0}
+.atlas-local-actions button{display:flex;gap:6px;align-items:center;justify-content:center;width:100%;min-height:48px;height:auto;padding:9px 6px;background:white;border:1px solid var(--atlas-control-line);font-size:14px;line-height:21px}
+.atlas-local-actions button:disabled{color:var(--atlas-muted);opacity:1;border-style:dashed}.atlas-local-actions small{display:block;font-size:12px;line-height:19px;color:var(--atlas-muted);margin-top:8px}
+.atlas-sheet-mark{font-size:12px;line-height:20px;margin:12px 0 0;color:var(--atlas-gold-ink)}
+.atlas-local-list{margin-top:18px;border-top:1px solid var(--atlas-line)}.atlas-local-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--atlas-line);font-size:14px;line-height:22px}
+.atlas-local-list>div>span{min-width:0}.atlas-local-list small{display:block;font-size:12px;color:var(--atlas-muted)}.atlas-local-list button{font-size:13px;padding:6px 8px;flex-shrink:0}.atlas-local-list>div>div{display:flex;flex-direction:column}.atlas-current-note{font-size:12px;line-height:20px;margin:12px 0}
+.atlas-topic-sheet.is-inline{position:relative;width:100%;max-width:none;max-height:none;box-shadow:none;margin-top:12px}
+.atlas-scene[data-presentation=inline]{height:auto;min-height:0;margin-top:24px}.atlas-scene[data-presentation=inline] .atlas-whole-construction{display:none}
+.atlas-scene[data-presentation=inline] .atlas-topics{position:relative;display:grid;gap:24px}
+.atlas-scene[data-presentation=inline] .atlas-topics:before{content:'';position:absolute;left:80px;top:40px;bottom:40px;width:1px;background:var(--construction-color);opacity:.4;pointer-events:none}
+.atlas-scene[data-presentation=inline] .atlas-topics>li{position:relative;left:auto;top:auto;width:100%;display:grid;grid-template-columns:160px minmax(0,1fr);align-items:center;gap:0 20px;min-height:132px}
+.atlas-scene[data-presentation=inline] .atlas-fragment{display:block;height:120px;padding:8px 0;pointer-events:none}
+.atlas-scene[data-presentation=inline] .atlas-inline-slot{grid-column:2;min-width:0}
+.atlas-scene[data-presentation=inline] .atlas-topic-trigger{box-shadow:none}.atlas-catalog{border-top:1px solid var(--atlas-line);margin-top:24px;padding-top:16px}.atlas-catalog>summary{font-size:14px;min-height:44px;color:var(--atlas-gold-ink)}
+@container (max-width:1119px){.atlas-discipline{flex-basis:calc((100% - 32px)/2)}}
+@container (max-width:759px){.atlas-overview{padding:0;gap:24px}.atlas-discipline{flex-basis:100%;min-height:196px}.atlas-discipline .atlas-construction{max-width:250px;height:145px}.atlas-discipline strong{font-size:18px;line-height:24px}.atlas-v5-heading h1{font-size:30px;line-height:34px}.atlas-v5-heading{align-items:start;gap:12px}.atlas-heading-actions{gap:4px;flex-direction:column}.atlas-scene[data-presentation=inline] .atlas-topics>li{grid-template-columns:120px minmax(0,1fr);gap:0 8px}.atlas-scene[data-presentation=inline] .atlas-topics:before{left:60px}.atlas-scene[data-presentation=inline] .atlas-fragment{height:108px}.atlas-scene[data-presentation=inline] .atlas-inline-slot{grid-column:1/-1}.atlas-topic-trigger{font-size:16px;line-height:23px;padding-inline:8px}.atlas-topic-sheet.is-inline{margin-bottom:8px}.atlas-discipline-rail{gap:16px}}
+@media(prefers-reduced-motion:reduce){.construction-wash{transition:none}}
+
+.body:has(.atlas-v5):before,.body:has(.trial-desk-v5):before{display:none}

@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: null
+topic_id: bh-joint-distributions
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -41,4 +41,5 @@ hints:
 - Geometric probability — Blitzstein–Hwang, 7.1.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- bh-joint-distributions/theory#7-1-independence-and-the-support

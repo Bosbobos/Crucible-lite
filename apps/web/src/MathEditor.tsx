@@ -52,6 +52,7 @@ export const MathEditor=forwardRef<MathEditorHandle,{value:string;onChange:(text
     const editor=new EditorView({parent:host.current,state:EditorState.create({doc:value,extensions:[
       editable.current.of([EditorState.readOnly.of(readOnly),EditorView.editable.of(!readOnly)]),
       EditorState.languageData.of(()=>[{closeBrackets:{brackets:['(','[','{','"',"'"],before:')]}:;>$*_`'}}]),
+      EditorView.scrollMargins.of(()=>({top:80,bottom:96})),
       history(),markdown(),syntaxHighlighting(defaultHighlightStyle),EditorView.lineWrapping,highlightActiveLine(),freshPair,pairedMarks,closeBrackets(),
       keymap.of([{key:'Backspace',run:editor=>{
         const {from,to,empty}=editor.state.selection.main;if(!empty||editor.state.readOnly)return false;
@@ -60,7 +61,7 @@ export const MathEditor=forwardRef<MathEditorHandle,{value:string;onChange:(text
           if(count){editor.dispatch({changes:{from:from-count,to:to+count,insert:''},selection:{anchor:from-count},annotations:isolateHistory.of('full'),userEvent:'delete.backward'});return true;}}
         return false;
       }},{key:'Tab',run:editor=>{const pos=editor.state.selection.main.head,next=editor.state.doc.sliceString(pos,pos+1);if(!editor.state.selection.main.empty||!next||!')]}$*_`'.includes(next))return false;editor.dispatch({selection:{anchor:pos+1}});return true;}},...closeBracketsKeymap,...defaultKeymap,...historyKeymap]),
-      placeholder('Запишите идею, промежуточные вычисления или решение…'),
+      placeholder('Начните с идеи или первого преобразования…'),
       EditorView.contentAttributes.of({'aria-label':'Черновик решения','aria-multiline':'true','spellcheck':'false'}),
       EditorView.updateListener.of(update=>{
         if(update.docChanged)callback.current(update.state.doc.toString());
@@ -73,5 +74,5 @@ export const MathEditor=forwardRef<MathEditorHandle,{value:string;onChange:(text
   useEffect(()=>{view.current?.dispatch({effects:editable.current.reconfigure([EditorState.readOnly.of(readOnly),EditorView.editable.of(!readOnly)])});},[readOnly]);
   useImperativeHandle(ref,()=>({formula(){const editor=view.current;if(!editor||editor.state.readOnly)return;const {from,to}=editor.state.selection.main;const selected=editor.state.sliceDoc(from,to);editor.dispatch({changes:{from,to,insert:'$'+selected+'$'},selection:EditorSelection.range(from+1,to+1),userEvent:'input.type'});editor.focus();}}),[]);
   const rendered=useMemo(()=>{if(!formula?.source.trim())return null;try{return katex.renderToString(formula.source,{displayMode:formula.display,throwOnError:true,trust:false,strict:'ignore'});}catch{return null;}},[formula?.source,formula?.display]);
-  return <div className="math-editor"><div ref={host} className="cm-host"/><div className={'formula-peek'+(formula?' formula-active':'')} role="region" aria-label="Предпросмотр формулы"><span className="formula-peek-label">{formula?'Формула под курсором':'Формулы во время ввода'}</span>{rendered?<div className="formula-render" dangerouslySetInnerHTML={{__html:rendered}}/>:<p>{formula?.source.trim()?'Допишите выражение — предпросмотр обновится.':'Начните формулу с $. Парные символы добавляются автоматически.'}</p>}</div></div>;
+  return <div className="math-editor"><div ref={host} className="cm-host"/><div hidden={!formula} className={'formula-peek'+(formula?' formula-active':'')} role="region" aria-label="Предпросмотр формулы"><span className="formula-peek-label">{formula?'Формула под курсором':'Формулы во время ввода'}</span>{rendered?<div className="formula-render" dangerouslySetInnerHTML={{__html:rendered}}/>:<p>{formula?.source.trim()?'Допишите выражение — предпросмотр обновится.':'Начните формулу с $. Парные символы добавляются автоматически.'}</p>}</div></div>;
 });

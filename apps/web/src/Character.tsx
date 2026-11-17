@@ -1,35 +1,44 @@
-import {useEffect,useRef,useState} from 'react';
-import {CharacterScene,slotLabels} from './CharacterScene';
+import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {CharacterScene} from './CharacterScene';
 import {Emblem} from './Emblem';
-import {ChoiceButtons} from './Choice';
+import {LoadoutController} from './LoadoutController';
+import {CharacterWorkbench,LevelProgress} from './CharacterWorkbench';
 type Obj=Record<string,any>;
 type API=(path:string,method?:string,body?:Obj)=>Promise<any>;
 const prefix='/api/character/v1/';
-const artLabels:Record<string,string>={runtime_ready:'Изображение готово',missing:'Изображение готовится',reference_available:'Есть образец · слой готовится',processing:'Обработка изображения',qa_failed:'Изображение на доработке'};
 
 export function useCharacter(logged:boolean,api:API){
  const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const writer=useRef<LoadoutController|null>(null);if(!writer.current)writer.current=new LoadoutController(api,localStorage);
+ const [slot,setSlot]=useState('chest');
+ const controller=writer.current;useSyncExternalStore(controller.subscribe,controller.snapshot);
  const generation=useRef(0),notified=useRef(new Set<string>());
+ async function inventory(){
+  let offset=0,items:Obj[]=[];let total=0;
+  do{const page=await api(prefix+'me/inventory?offset='+offset+'&limit=60');items.push(...page.items);total=page.total??items.length;offset=items.length;if(!page.items.length)break;}while(offset<total);
+  return {items,total};
+ }
  async function refresh(full=false){
   const token=++generation.current;
-  const paths=['me/summary','catalog','me/loadout','me/preferences',...(full?['me/inventory','me/path','me/collection','me/journal']:[])];
-  const keys=['summary','catalog','loadout','preferences',...(full?['inventory','path','collection','journal']:[])];
-  const results=await Promise.allSettled(paths.map(p=>api(prefix+p)));
+  const keys=['summary','catalog','preferences','inventory',...(full?['path','collection','journal']:[])];
+  const results=await Promise.allSettled(keys.map(k=>k==='inventory'?inventory():api(prefix+(k==='catalog'?k:'me/'+k))));
   if(token!==generation.current)return;
   setData(previous=>({...previous,...Object.fromEntries(results.flatMap((r,i)=>r.status==='fulfilled'?[[keys[i],r.value]]:[]))}));
-  setStatus(results[0].status==='fulfilled'?'current':'stale');
+  setStatus(results.some(r=>r.status==='rejected')?'stale':'current');
  }
- useEffect(()=>{if(logged)refresh();else{generation.current++;setData({});setStatus('loading');}return()=>{generation.current++;};},[logged]);
+ useEffect(()=>{if(logged){void controller.initialize();void refresh();}else{generation.current++;controller.reset();setData({});setStatus('loading');}return()=>{generation.current++;controller.reset();};},[logged]);
  async function mutate(path:string,method:string,body:Obj){
-  // Separate receipt/retry channel: unavailable RPG must never block draft saving.
-  if(localStorage.getItem('crucible-character-command'))throw new Error('Повторите неподтверждённую команду образа.');
+  if(localStorage.getItem('crucible-character-command'))throw new Error('Проверьте неподтверждённую команду образа.');
   const request={path:prefix+path,method,body:{command_id:crypto.randomUUID(),...body}};
   localStorage.setItem('crucible-character-command',JSON.stringify(request));
   try{const result=await api(request.path,method,request.body);localStorage.removeItem('crucible-character-command');return result;}
   catch(e){const status=(e as any).status;if(status>=400&&status<500)localStorage.removeItem('crucible-character-command');throw e;}
  }
  async function run(work:()=>Promise<void>){setBusy(true);setError('');try{await work();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
- async function retry(){await run(async()=>{const saved=localStorage.getItem('crucible-character-command');if(!saved)return;const request=JSON.parse(saved);try{await api(request.path,request.method,request.body);localStorage.removeItem('crucible-character-command');await refresh(true);}catch(e){if((e as any).status>=400&&(e as any).status<500)localStorage.removeItem('crucible-character-command');throw e;}});}
+ async function retry(){
+  if(controller.inFlight){await controller.retry();return;}
+  await run(async()=>{const saved=localStorage.getItem('crucible-character-command');if(!saved)return;const request=JSON.parse(saved);try{await api(request.path,request.method,request.body);localStorage.removeItem('crucible-character-command');await refresh(true);}catch(e){if((e as any).status>=400&&(e as any).status<500)localStorage.removeItem('crucible-character-command');throw e;}});
+ }
  async function wait(correlation:string){
   if(!correlation||notified.current.has(correlation))return;
   setMessage('Попытка сохранена. Обновляем путь персонажа…');
@@ -41,47 +50,40 @@ export function useCharacter(logged:boolean,api:API){
   }
   setMessage('Попытка сохранена. Путь обновится после восстановления связи.');
  }
- return {data,status,message,error,busy,refresh,mutate,run,retry,wait,api};
+ return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
 }
 export type CharacterState=ReturnType<typeof useCharacter>;
 
+function rewardCriteria(reward:Obj,summary:Obj){
+ const labels:Record<string,string>={'level':'Уровень','seals.V':'Печати трактатов','seals.E':'Печати испытаний','seals.R':'Печати закалки','seals.K':'Печати дисциплин','seals.M':'Печати пробников'};
+ const conditions=reward?.unlock?.all;if(!conditions?.length)return reward?.requirement_text;
+ return conditions.map((c:Obj)=>{const name=labels[c.metric];if(!name||c.discipline_id)return reward.requirement_text;const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];return name+': '+(typeof value==='number'?Math.min(value,c.gte)+' из '+c.gte:'нужно '+c.gte);}).join(' · ');
+}
 export function CharacterDashboard({character,onOpen}:{character:CharacterState;onOpen:()=>void}){
  const {data,status}=character,s=data.summary;
  if(data.preferences?.preferences?.rpg_visible===false||data.preferences?.preferences?.focus_mode)return null;
- return <section className="card character-dashboard" aria-label="Путь персонажа"><div className="section-heading"><span className="eyebrow">Белый Атлас</span><button className="text-button" onClick={onOpen}>Персонаж ↗</button></div>
-  {s?<><h2>{s.rank.name}</h2><div className="xp-label"><strong>Уровень {s.level}</strong><span>{s.xp.toLocaleString('ru-RU')} XP</span></div><progress className="xp-bar" value={s.xp} max={s.next_level?.total_xp||s.xp||1} aria-label="Опыт до следующего уровня"/>
-   {data.loadout&&data.catalog&&<CharacterScene compact slots={data.loadout.slots} items={data.catalog.items}/>}
-   {s.level===60&&<p className="rhythm">Хроники · {s.chronicles}</p>}<p className="rhythm">Ритм · {s.rhythm.days_per_7} из 7 учебных дней</p><div className="next-reward"><Emblem/><div><small>Следующий рубеж</small><strong>{s.next_reward?.name||'Хроники Белого Атласа'}</strong><p>{s.next_reward?.requirement_text}</p></div></div>
-   {status==='stale'&&<p className="pending-text">Показано последнее подтверждённое состояние</p>}</>:<p className="muted">{status==='loading'?'Загружаем путь…':'Путь временно недоступен'}</p>}
+ const reward=data.catalog?.items.find((i:Obj)=>i.id===s?.next_reward?.id);
+ return <section className="card character-dashboard" aria-label="Путь персонажа"><div className="section-heading"><span className="eyebrow">Белый Атлас</span><button className="text-button" onClick={onOpen}>Экипировка ↗</button></div>
+  {s?<><h2>{s.rank.name}</h2><LevelProgress summary={s}/>
+   {data.loadout&&data.catalog&&<button className="hero-portrait-button" aria-label="Открыть экипировку" onClick={onOpen}><CharacterScene compact slots={data.loadout.slots} items={data.catalog.items}/></button>}
+   {s.level===60&&<p className="rhythm">Хроники · {s.chronicles}</p>}<div className="next-reward">{reward?.icon_path?<img src={reward.icon_path} alt=""/>:<Emblem/>}<div><small>Следующий рубеж</small><strong>{s.next_reward?.name||'Хроники Белого Атласа'}</strong><p>{rewardCriteria(s.next_reward,s)}</p></div></div>
+   {status==='stale'&&<p className="pending-text">Связь с путём временно недоступна</p>}</>:<p className="muted">{status==='loading'?'Загружаем путь…':'Путь временно недоступен'}</p>}
  </section>;
 }
 
 export function CharacterScreen({character,page}:{character:CharacterState;page:string}){
  const {data,status,error,busy,run,refresh,mutate}=character;
- const [slot,setSlot]=useState('chest'),[filter,setFilter]=useState('all'),[selected,setSelected]=useState<Obj|null>(null),[preview,setPreview]=useState<Obj|null>(null),[position,setPosition]=useState(0);
+ const [position,setPosition]=useState(0);
  useEffect(()=>{refresh(true);},[page]);
  const items:Obj[]=data.inventory?.items||data.catalog?.items||[];
- const slots=data.loadout?.slots||{};
- const pending=!!localStorage.getItem('crucible-character-command');
- async function equip(item:Obj|null){await run(async()=>{await mutate('me/loadout','PUT',{expected_revision:data.loadout.revision,slots:{...slots,[slot]:item?.id||null}});setPreview(null);await refresh(true);});}
+  const pending=!!localStorage.getItem('crucible-character-command')&&!character.controller.inFlight;
  if(!data.summary&&!data.catalog)return <section className="card empty"><h1>Путь персонажа</h1><p>{status==='loading'?'Загрузка…':'Путь временно недоступен. Учебные материалы и попытки доступны.'}</p><button onClick={()=>refresh(true)}>Обновить</button></section>;
  return <>
-  <div className="page-heading"><div><span className="eyebrow">Белый Атлас · {data.summary?.rank.name}</span><h1>{page==='path'?'Путь':page==='collection'?'Коллекция':'Персонаж'}</h1><p>{page==='character'?'Ваш облик и история освоения.':page==='path'?'Пять залов, двадцать пять томов.':'Девять мест для свидетельств пути.'}</p></div><button className="quiet" onClick={()=>refresh(true)}>Обновить состояние</button></div>
+  {page!=='character'&&<div className="page-heading"><h1>{page==='path'?'Путь':'Коллекция'}</h1></div>}
   {error&&<div className="alert" role="alert">{error}{error.includes('вкладке')||error.includes('409')?<button onClick={()=>refresh(true)}>Загрузить актуальный образ</button>:null}</div>}
   {pending&&<div className="alert">Надевание не подтверждено.<button disabled={busy} onClick={character.retry}>Повторить прежнюю команду образа</button></div>}
   {status==='stale'&&<p className="pending-text">Связь с путём временно недоступна. Сохранено последнее подтверждённое состояние.</p>}
-  {page==='character'&&<>
-   <div className="character-layout"><section className="card character-portrait"><span className="eyebrow">{preview?'Примерка':'Сохранённый образ'}</span><CharacterScene slots={preview||slots} items={items} preview={!!preview}/>{preview&&<button onClick={()=>setPreview(null)}>Завершить примерку</button>}<p className="muted">Уровень {data.summary?.level} · {data.summary?.xp.toLocaleString('ru-RU')} XP</p></section>
-    <section className="wardrobe"><ChoiceButtons label="Слот экипировки" value={slot} onChange={v=>{setSlot(v);setSelected(null);}} options={Object.entries(slotLabels).map(([value,label])=>({value,label}))}/>
-     <div className="slot-current"><span>{slotLabels[slot]}: <strong>{items.find(i=>i.id===slots[slot])?.name||'Без предмета'}</strong></span><button disabled={busy||!slots[slot]} onClick={()=>equip(null)}>Снять</button></div>
-     <ChoiceButtons label="Показывать" value={filter} onChange={setFilter} options={[{value:'all',label:'Все'},{value:'owned',label:'Получено'},{value:'locked',label:'Пока закрыто'}]}/>
-     <div className="item-grid">{items.filter(i=>i.slot===slot&&(filter==='all'||(filter==='owned'?i.owned:!i.owned))).sort((a,b)=>Number(b.equipped)-Number(a.equipped)||Number(b.owned)-Number(a.owned)||(a.tier||0)-(b.tier||0)).map(i=><button className={'item-card'+(selected?.id===i.id?' item-selected':'')} key={i.id} onClick={()=>setSelected(i)} aria-label={i.name}>
-      <span className="item-art"><Emblem name={slot==='sword'?'practice':slot==='back_ornament'?'star':'character'}/>{i.icon_path&&<img loading="lazy" src={i.icon_path} alt=""/>}</span><strong>{i.name}</strong><span className="item-status">{i.equipped?'Надето':i.owned?'Получено':'Пока закрыто'}</span><small>{i.requirement_text}</small><small>{artLabels[i.art_status]||'Изображение готовится'}</small></button>)}</div>
-     {selected&&<section className="card item-detail" aria-label="Описание предмета"><span className="eyebrow">{slotLabels[slot]}</span><h2>{selected.name}</h2><p>{selected.requirement_text}</p><p>{selected.evidence_recheck?'Предмет остаётся у вас; основание требует перепроверки.':selected.owned?'Получено по подтверждённым условиям.':'Условия ещё не подтверждены.'}</p><p>{artLabels[selected.art_status]}</p><div className="button-row"><button onClick={()=>setPreview({...slots,[slot]:selected.id})}>Примерить</button><button className="primary" disabled={busy||!selected.owned} onClick={()=>equip(selected)}>Надеть</button><button disabled={busy||selected.owned} onClick={()=>run(async()=>{await mutate('me/preferences','PATCH',{expected_revision:data.preferences.revision,...data.preferences.preferences,pinned_reward:selected.id});await refresh(true);})}>Следующая награда</button></div></section>}
-    </section></div>
-   <section className="card rpg-preferences"><h2>Показ пути</h2><p>Режим учёбы скрывает декоративные блоки.</p><div className="button-row">{[['rpg_visible','Показывать персонажа'],['focus_mode','Режим учёбы']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!data.preferences?.preferences[key]} disabled={busy} onChange={e=>run(async()=>{await mutate('me/preferences','PATCH',{expected_revision:data.preferences.revision,...data.preferences.preferences,[key]:e.target.checked});await refresh(true);})}/>{label}</label>)}</div></section>
-   <details className="card set-gallery"><summary>Образы комплектов · полные исходные иллюстрации</summary><p>Эта галерея показывает художественные образцы. Выбор частей сохраняется в экипировке выше.</p><div>{data.catalog?.sets.filter((s:Obj)=>s.tier<5).map((s:Obj)=><figure key={s.id}><img loading="lazy" src={'/character/gallery/'+s.id+'.webp'} alt={s.name}/><figcaption>{s.name} · образец</figcaption></figure>)}</div></details>
-  </>}
+  {page==='character'&&<CharacterWorkbench character={character}/>}
   {page==='path'&&data.path&&<>
    <div className="rank-track">{data.path.ranks.map((r:Obj)=><section className="card" key={r.id}><Emblem name="path"/><h2>{r.name}</h2><p>{r.requirement_text}</p><strong>{data.summary?.rank.id===r.id?'Текущий ранг':''}</strong></section>)}</div>
    <div className="hall-list">{data.path.disciplines.map((d:Obj)=><section className="card" key={d.id} style={{borderTopColor:d.color}}><span className="eyebrow">{d.hall}</span><h2>{d.name}</h2>{data.path.volumes.filter((v:Obj)=>v.discipline_id===d.id).map((v:Obj)=><article className="volume-row" key={v.id}><strong>{v.name}</strong><div>{[['V','Трактат'],['E','Испытание'],['R','Закалка']].map(([kind,label])=>{const seal=data.path.seals[kind+'-'+v.id];return <span className={seal?.current_qualified?'qualified':'unbound'} key={kind} title={seal?.status==='BLOCKED_CONTENT'?'Нет подготовленного испытания':seal?.current_qualified?'Подтверждено':'Условия ещё не выполнены'}>{label} · {seal?.current_qualified?'✓':seal?.status==='BLOCKED_CONTENT'?'нет испытания':'ожидает'}</span>;})}</div></article>)}</section>)}</div>

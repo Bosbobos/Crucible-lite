@@ -1,0 +1,51 @@
+id: bh-conditional-expectation
+title: Conditional expectation
+widget: null
+skill_ids:
+- PR-04
+- PR-05
+- PR-09
+- v2.PR.09
+- v2.PR.10
+- v2.PR.12
+prerequisites:
+- bh-joint-distributions
+- bh-expectation
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  adaptation: Abridged in the original language and textbook style; original notation and item numbers
+    retained; selected prose and proofs shortened; no newly invented exercises or examples.
+  sections:
+  - anchor: 9-1-conditional-expectation-given-an-event
+    title: 9.1 Conditional expectation given an event
+    reference: §9.1, pp. 383–385; PDF pp. 401–403.
+  - anchor: 9-1-first-step-analysis-for-waiting-times
+    title: 9.1 First-step analysis for waiting times
+    reference: Examples 9.1.8–9.1.9, pp. 389–390; PDF pp. 407–408.
+  - anchor: 9-2-conditional-expectation-given-a-random-variable
+    title: 9.2 Conditional expectation given a random variable
+    reference: §9.2, pp. 392–393; PDF pp. 410–411.
+  - anchor: 9-3-properties-of-conditional-expectation
+    title: 9.3 Properties of conditional expectation
+    reference: §9.3, pp. 394–395; PDF pp. 412–413.
+  - anchor: 9-3-adam-s-law
+    title: 9.3 Adam’s law
+    reference: §9.3, pp. 395–396; PDF pp. 413–414.
+  - anchor: 9-5-conditional-variance-and-eve-s-law
+    title: 9.5 Conditional variance and Eve’s law
+    reference: §9.5, pp. 400–401; PDF pp. 418–419. Blitzstein–Hwang, Introduction to Probability, 1st
+      edition (2015).
+  review:
+    status: source_aligned
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-16'
+    method: Selected textbook passages read from the page cache; equations compared with selected PDF
+      page renders; notation, conditions, source item numbers and numeric examples checked separately.

@@ -14,7 +14,7 @@ section: probability
 topic_id: vault-expectation
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -46,3 +46,4 @@ completion_criteria: ''
 typical_errors: []
 theory_sections:
 - vault-expectation/core
+- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge

@@ -31,7 +31,19 @@ function DraftEditor({draft, onChange, saveState, active, onSave, mode, setMode}
   </section>;
 }
 
-export function Workspace({attempt, draft, saveState, active, seconds, busy, panel, materialPending, returnLabel, readerLocation, pending, outcomes, qualities, freshness, reflection, question, restore,
+function AttemptClock({attempt, visible}: {attempt: Obj; visible: boolean}) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!visible || attempt.state !== 'running') return;
+    const timer = window.setInterval(() => tick(value => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [attempt.state, visible]);
+  const elapsed = attempt.state === 'running' ? Math.min(45, Math.max(0, (Date.now() - Date.parse(attempt.heartbeat_at)) / 1000)) : 0;
+  const seconds = Math.floor(attempt.active_seconds + elapsed);
+  return <span>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>;
+}
+
+export function Workspace({attempt, draft, saveState, active, visible, busy, panel, materialPending, returnLabel, readerLocation, pending, outcomes, qualities, freshness, reflection, question, restore,
   onDraft, onSave, onPause, onHelp, onCloseMaterial, onFinish, onAbandon, onToday, onOutcome, onQuality, onFreshness, onReflection, onQuestion,
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer,onCorrect}: Obj) {
   const [editorMode, setEditorMode] = useState('edit');
@@ -107,7 +119,7 @@ export function Workspace({attempt, draft, saveState, active, seconds, busy, pan
       {discipline&&<div className="desk-sigil"><Emblem/></div>}
       <div className="desk-header-spacer" aria-hidden="true"/>
       <div className="desk-title"><button className="back-button" onClick={onToday}>{returnLabel||'← К плану'}</button><div className="workspace-meta"><span>{sectionNames[attempt.problem.section]||attempt.problem.section} · Испытание {attempt.problem.id}</span></div><h1><MathText text={attempt.problem.title} inline/></h1></div>
-      <div className="timer"><span>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds>1&&<details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds/60)} мин {Math.round(attempt.unconfirmed_seconds%60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
+      <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds>1&&<details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds/60)} мин {Math.round(attempt.unconfirmed_seconds%60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
     </div>
     {restore && <div className="alert">Есть локальный черновик, который отличается от серверного.<button onClick={onRestore}>Восстановить в редактор</button><button onClick={onKeepServer}>Оставить серверную запись</button></div>}
     <div ref={frame} className="desk-frame">

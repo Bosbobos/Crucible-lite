@@ -1,4 +1,4 @@
-import React, {useEffect,useRef,useState} from 'react';
+import React, {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import 'katex/dist/katex.min.css';
 import './study-structure.css';
@@ -28,8 +28,8 @@ const uid=()=>crypto.randomUUID();
 let csrf='';
 let commandInFlight=false;
 const unknownCommand=()=>!commandInFlight&&!!localStorage.getItem('crucible-pending-command');
-async function api(path:string,method='GET',body?:Obj):Promise<any>{
-  const response=await fetch(path.startsWith('/')?path:'/api/v1/'+path,{method,headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},body:body?JSON.stringify(body):undefined});
+async function api(path:string,method='GET',body?:Obj,signal?:AbortSignal):Promise<any>{
+  const response=await fetch(path.startsWith('/')?path:'/api/v1/'+path,{method,signal,headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},body:body?JSON.stringify(body):undefined});
   if(!response.ok){let data;try{data=await response.json();}catch{data={detail:'Сервис временно недоступен'};}const e=new Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail));Object.assign(e,{status:response.status});throw e;}
   return response.json();
 }
@@ -67,7 +67,14 @@ function ProblemBank({problems,busy,query,section,onQuery,onSection,onStart,chil
  </>;
 }
 
+function subscribeVisibility(notify:()=>void){
+ document.addEventListener('visibilitychange',notify);
+ return ()=>document.removeEventListener('visibilitychange',notify);
+}
+const isVisible=()=>document.visibilityState==='visible';
+
 function App(){
+ const visible=useSyncExternalStore(subscribeVisibility,isVisible);
  const {route,go}=useBrowserNavigation(),page=route.page,locationKey=materialRouteKey(route);
  const routeRef=useRef(route);routeRef.current=route;
  const libraryQuery=route.query||'',librarySection=route.section||'';
@@ -89,7 +96,7 @@ function App(){
  useEffect(()=>{if(hasSearch&&searchDetails.current)searchDetails.current.open=true;},[logged,page,route.material,hasSearch]);
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
- const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[outcomes,setOutcomes]=useState<Obj>({}),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[tick,setTick]=useState(0),[pendingCommand,setPendingCommand]=useState(false);
+ const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[outcomes,setOutcomes]=useState<Obj>({}),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
  const [qualities,setQualities]=useState<Obj>({}),[freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
  const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyCount,setDailyCount]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
  const aRef=useRef<Obj|null>(null),draftAttempt=useRef<string|null>(null),savedDraft=useRef(''),draftRef=useRef(''),chain=useRef(Promise.resolve(true)),seqRef=useRef(0);
@@ -147,11 +154,27 @@ function App(){
   }).catch(e=>{if(!cancelled)setError(e.message);}).finally(()=>{if(!cancelled)setMaterialLoading(false);});
   return()=>{cancelled=true;};
  },[logged,locationKey,catalog?.content_release_id,attempt?.id,attemptLoading,materialRetry]);
- useEffect(()=>{const id=setInterval(()=>setTick(t=>t+1),1000);return()=>clearInterval(id);},[]);
- useEffect(()=>{if(!logged)return;const id=setInterval(()=>{api('learning/progress?at_least_practice_seq='+seqRef.current).then(setProgress).catch(()=>{});},2500);return()=>clearInterval(id);},[logged]);
+ const wasVisible=useRef(visible);
+ const progressDelay=!progress||progress.pending||progress.applied_practice_seq<seqRef.current?2500:30000;
+ useEffect(()=>{
+  const resumed=visible&&!wasVisible.current;
+  wasVisible.current=visible;
+  if(!logged||!visible||dataLoading)return;
+  const controller=new AbortController();
+  let timer:number;
+  async function poll(){
+   try{
+    const next=await api('learning/progress?at_least_practice_seq='+seqRef.current,'GET',undefined,controller.signal);
+    if(!controller.signal.aborted)setProgress(next);
+   }catch{/* При восстановлении связи следующая проверка обновит прогресс. */}
+   if(!controller.signal.aborted)timer=window.setTimeout(poll,progressDelay);
+  }
+  timer=window.setTimeout(poll,resumed?0:progressDelay);
+  return ()=>{controller.abort();window.clearTimeout(timer);};
+ },[logged,visible,dataLoading,progressDelay]);
  async function persist(extra:Obj={}){const a=aRef.current;if(!a||draftAttempt.current!==a.id||!['running','paused'].includes(a.state))return;setSaveState('saving');const text=draftRef.current;const result=await send('practice/attempts/'+a.id,'PATCH',{expected_revision:a.revision,draft:text,...extra});receive(result);setPendingCommand(unknownCommand());savedDraft.current=text;setSaveState(draftRef.current===text?'saved':'unsaved');if(draftRef.current===text)localStorage.removeItem('crucible-emergency-'+a.id);}
  useEffect(()=>{if(!attempt||draft===savedDraft.current)return;setSaveState('unsaved');const id=setTimeout(()=>enqueue(()=>persist()),1200);return()=>clearTimeout(id);},[draft]);
- useEffect(()=>{if(!logged)return;const id=setInterval(()=>{if(aRef.current?.state==='running'&&document.visibilityState==='visible'&&document.hasFocus())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[logged]);
+ useEffect(()=>{if(!logged||attempt?.state!=='running')return;const id=setInterval(()=>{if(aRef.current?.state==='running'&&document.visibilityState==='visible'&&document.hasFocus())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[logged,attempt?.state]);
  async function login(e:React.FormEvent){e.preventDefault();setError('');try{const s=await api('practice/auth/login','POST',{password});csrf=s.csrf;setPassword('');setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}catch(e){setError((e as Error).message);}}
  async function run(work:()=>Promise<void>){setError('');setBusy(true);try{await work();}catch(e){setError((e as Error).message);}finally{setBusy(false);setPendingCommand(unknownCommand());}}
  function atlasContext(){return {atlasDiscipline:routeRef.current.atlasDiscipline,atlasTopic:routeRef.current.atlasTopic,bank:routeRef.current.bank};}
@@ -176,8 +199,7 @@ function App(){
  const currentSkills=(progress?.skills||[]).filter((skill:Obj)=>skill.attempt_count>0&&catalog?.problems.some((problem:Obj)=>problem.primary_skill_id===skill.skill_id));
  const pending=!!progress&&(progress.pending||progress.applied_practice_seq<seqRef.current);
  const active=attempt&&['running','paused'].includes(attempt.state);
- const seconds=attempt?Math.floor(attempt.active_seconds+(attempt.state==='running'?Math.min(45,Math.max(0,(Date.now()-Date.parse(attempt.heartbeat_at))/1000)):0)):0;
- void tick;
+
 
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
  function readMaterial(id:string,anchor?:string){
@@ -264,7 +286,7 @@ function App(){
        </aside></div>
      </>}
      {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
-       returnLabel={route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану'} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} seconds={seconds} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} outcomes={outcomes} qualities={qualities} freshness={freshness} reflection={reflection} question={question} restore={restore}
+       returnLabel={route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану'} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} outcomes={outcomes} qualities={qualities} freshness={freshness} reflection={reflection} question={question} restore={restore}
        onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onFinish={finish}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
        onOutcome={(id:string,value:string)=>setOutcomes({...outcomes,[id]:value})} onQuality={(id:string,value:number)=>setQualities({...qualities,[id]:value})} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}

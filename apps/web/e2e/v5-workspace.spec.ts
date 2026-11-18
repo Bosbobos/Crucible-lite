@@ -177,3 +177,32 @@ test('длинное название и 200%: естественный рост
  expect(await page.locator('.workspace-heading h1').evaluate(el=>el.scrollHeight<=el.clientHeight+1&&getComputedStyle(el).overflow==='visible')).toBe(true);
  await shot(page,'workspace-long-title-200percent');
 });
+
+test('прогресс догоняет курсор, замедляет опрос и обновляется при возврате во вкладку', async ({page}) => {
+ const {state} = await uiFixture(page);
+ state.current.learning_input_seq = 1;
+ let requests = 0;
+ await page.route('**/api/v1/learning/progress?**', route => {
+  requests++;
+  return route.fulfill({json: {pending: requests === 1, applied_practice_seq: requests === 1 ? 0 : 1, skills: []}});
+ });
+ await page.clock.install();
+ await page.goto('/practice/v5-P-049');
+ await expect(editor(page)).toBeVisible();
+ await expect.poll(() => requests).toBe(1);
+ await page.clock.fastForward(3000);
+ await expect.poll(() => requests).toBe(2);
+ await page.clock.fastForward(10000);
+ expect(requests).toBe(2);
+ await page.evaluate(() => {
+  Object.defineProperty(document, 'visibilityState', {configurable: true, value: 'hidden'});
+  document.dispatchEvent(new Event('visibilitychange'));
+ });
+ await page.clock.fastForward(60000);
+ expect(requests).toBe(2);
+ await page.evaluate(() => {
+  Reflect.deleteProperty(document, 'visibilityState');
+  document.dispatchEvent(new Event('visibilitychange'));
+ });
+ await expect.poll(() => requests).toBe(3);
+});

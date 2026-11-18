@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-070
+title: A five-card poker hand
+primary_skill_id: v2.PR.01
+skill_title: Вероятностная модель и подсчёт
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата ST110-001.
+pool: train
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.01
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.01
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-001
+  source_title: Stat 110 Strategic Practice 1
+  author_or_course: Joe Blitzstein, Harvard University, Stat 110
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  source_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  section: 1 Naive Definition of Probability
+  exercise_label: Strategic Practice 1, section 1, problem 2
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  solution_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  solution_pdf_page_1based: [3, 4]
+  hint_source_or_null: null
+  required_context: Сохранены общая преамбула, оба подпункта и исключение для royal flush.
+  topic_ids: [P01]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate_week_2
+  source_permission_and_attribution: Joe Blitzstein, Harvard University, Stat 110, Strategic Practice 1, Fall 2011, section 1 problem 2 and solution; источник указан, перенос выполнен по прямому указанию пользователя, отдельная лицензия на распространение не установлена.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: Full selected condition and published solution read; numbers and binomial expressions compared against PDF images. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  A random 5 card poker hand is dealt from a standard deck of cards. Find the probability of each of the following (in terms of binomial coefficients).
+
+  (a) A flush (all 5 cards being of the same suit; do not count a royal flush, which is a flush with an Ace, King, Queen, Jack, and 10)
+
+  (b) Two pair (e.g., two 3’s, two 7’s, and an Ace)
+solution: |
+  (a) A flush can occur in any of the 4 suits (imagine the tree, and for concreteness suppose the suit is Hearts); there are $\binom{13}{5}$ ways to choose the cards in that suit, except for one way to have a royal flush in that suit. So the probability is
+
+  $$\frac{4\left(\binom{13}{5}-1\right)}{\binom{52}{5}}.$$
+
+  (b) Choose the two ranks of the pairs, which specific cards to have for those 4 cards, and then choose the extraneous card (which can be any of the $52-8$ cards not of the two chosen ranks). This gives that the probability of getting two pairs is
+
+  $$\frac{\binom{13}{2}\cdot\binom42^2\cdot44}{\binom{52}{5}}.$$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-4-adjusting-for-overcounting

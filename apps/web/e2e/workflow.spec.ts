@@ -219,10 +219,11 @@ test('mobile workspace and reading, two-part assisted outcome and safe solution 
 
 test('complete vault catalog, missing theory, source hints and preserved Obsidian callouts', async ({page}) => {
   await login(page);
+  const catalog = await (await page.request.get('/api/v1/content/catalog')).json();
   await page.getByRole('button',{name:'Библиотека',exact:true}).click();
   await page.locator('.atlas-catalog > summary').click();
-  await expect(page.locator('.task-list article')).toHaveCount(57);
-  await expect(page.locator('.topic-grid .card')).toHaveCount(4);
+  await expect(page.locator('.task-list article')).toHaveCount(catalog.problems.length);
+  await expect(page.locator('.topic-grid .card')).toHaveCount(catalog.topics.length);
   await page.screenshot({path:'../../.private/evidence/screenshots/materials.png',fullPage:false});
   await page.getByLabel('Поиск по задачам').fill('P-022');
   await expect(page.locator('.task-list article')).toHaveCount(1);
@@ -305,9 +306,10 @@ test('live equation preview, paired symbols, undo and source tables',async({page
   const section=page.locator('.section-choices').getByRole('radio',{name:'Все разделы',exact:true});
   await section.focus();await section.press('ArrowRight');
   await expect(section).toHaveAttribute('aria-checked','false');
+  const catalog = await (await page.request.get('/api/v1/content/catalog')).json();
   await page.locator('.section-choices').getByRole('radio',{name:'Вероятности',exact:true}).click();
-  await expect(page.locator('.task-list article')).toHaveCount(25);
-  await section.click();await expect(page.locator('.task-list article')).toHaveCount(57);
+  await expect(page.locator('.task-list article')).toHaveCount(catalog.problems.filter((problem: {section:string}) => problem.section === 'probability').length);
+  await section.click();await expect(page.locator('.task-list article')).toHaveCount(catalog.problems.length);
   await page.locator('.topic-grid .card').filter({hasText:'Карта приёмов'}).getByRole('button').click();
   await chapter(page,'Вероятность');
   const table=page.getByRole('table');

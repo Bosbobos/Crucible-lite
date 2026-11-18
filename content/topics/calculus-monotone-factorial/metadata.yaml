@@ -1,0 +1,29 @@
+id: calculus-monotone-factorial
+title: Using the Monotone Convergence Theorem
+widget: null
+skill_ids:
+- v2.CA.02
+prerequisites: []
+provenance:
+  kind: source_worked_example
+  catalog_id: FOUND-SEQ-01
+  source_id: calculus-monotone-factorial
+  title: OpenStax, Calculus Volume 2, Section 5.1 Sequences
+  edition: §5.1, Example 5.6, first sequence
+  source_url: https://openstax.org/books/calculus-volume-2/pages/5-1-sequences
+  source_sha256: dce61b85460f86a2badc755c93fbcb1fbe70f292c4ddcbd0564722d3d648e90c
+  content_language: en
+  role: worked_example
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  attribution: OpenStax, Calculus Volume 2, Section 5.1 Sequences, §5.1, Example 5.6, first sequence. Перенос для
+    личного использования.
+  sections:
+  - anchor: using-the-monotone-convergence-theorem
+    title: Using the Monotone Convergence Theorem
+    reference: §5.1, Example 5.6, first sequence, https://openstax.org/books/calculus-volume-2/pages/5-1-sequences
+  review:
+    status: source_checked
+    mathematical_review: not_independently_reviewed
+    checked_at: '2026-11-18'
+    method: Прочитаны выбранные условие и разбор. Формулы сверены с математической разметкой страницы.

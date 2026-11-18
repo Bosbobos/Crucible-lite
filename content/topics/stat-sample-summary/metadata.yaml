@@ -1,0 +1,31 @@
+id: stat-sample-summary
+title: Sample mean and variance
+widget: null
+skill_ids:
+- v2.ST.01
+prerequisites: []
+provenance:
+  kind: source_worked_example
+  catalog_id: STATISTICS-011
+  source_id: pishro-nik-probabilitycourse
+  authors:
+  - Hossein Pishro-Nik
+  title: Introduction to Probability, Statistics, and Random Processes
+  edition: Online edition, section 8.2.5, first unnumbered Problem
+  source_url: https://www.probabilitycourse.com/chapter8/8_2_5_solved_probs.php
+  source_sha256: 3445fda77264b74ef9df74c8c36b9c656b80dc8960302ef1cfa314f541104fe4
+  content_language: en
+  role: worked_example
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  attribution: Hossein Pishro-Nik, Introduction to Probability, Statistics, and Random Processes, section 8.2.5, first unnumbered Problem and Solution; перенос выполнен по прямому указанию пользователя, отдельная лицензия на распространение не установлена.
+  known_issue: Результаты источника записаны с округлением до одного знака; знак равенства сохранён как в оригинале.
+  sections:
+  - anchor: 8-2-5-sample-mean-and-variance
+    title: 8.2.5 Sample mean and variance
+    reference: §8.2.5, first unnumbered Problem and Solution, https://www.probabilitycourse.com/chapter8/8_2_5_solved_probs.php.
+  review:
+    status: source_checked
+    mathematical_review: not_independently_reviewed
+    checked_at: '2026-11-17'
+    method: Original problem, published solution and MATLAB code read from the source page; values and formulas checked against the page. No independent mathematical review.

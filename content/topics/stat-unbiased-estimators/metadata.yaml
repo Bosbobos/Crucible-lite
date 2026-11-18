@@ -1,0 +1,29 @@
+id: stat-unbiased-estimators
+title: Unbiased estimators
+widget: null
+skill_ids:
+- v2.ST.01
+prerequisites: []
+provenance:
+  kind: source_worked_example
+  catalog_id: STATISTICS-012
+  source_id: stat-unbiased-estimators
+  title: Pishro-Nik Introduction to Probability Statistics and Random Processes
+  edition: §8.2.5, second unnumbered Problem
+  source_url: https://www.probabilitycourse.com/chapter8/8_2_5_solved_probs.php
+  source_sha256: 2ebdb2b0df5b0af2593267f84d0d659d570f5c069bae2bf69bf2a85dac2f70c8
+  content_language: en
+  role: worked_example
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  attribution: Pishro-Nik Introduction to Probability Statistics and Random Processes, §8.2.5, second unnumbered
+    Problem. Перенос для личного использования.
+  sections:
+  - anchor: unbiased-estimators
+    title: Unbiased estimators
+    reference: §8.2.5, second unnumbered Problem, https://www.probabilitycourse.com/chapter8/8_2_5_solved_probs.php
+  review:
+    status: source_checked
+    mathematical_review: not_independently_reviewed
+    checked_at: '2026-11-18'
+    method: Прочитаны выбранные условие и разбор. Формулы сверены с математической разметкой страницы.

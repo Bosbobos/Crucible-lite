@@ -1,0 +1,110 @@
+schema_version: 1
+id: P-133
+title: Экстремумы кубического многочлена с параметром
+primary_skill_id: v2.CA.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.CA.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата CALC-008.
+pool: train
+status: published
+section: calculus
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.06
+  title: Часть (a)
+- id: b
+  skill_id: v2.CA.06
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: CALC-008
+  source_title: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  author_or_course: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/9ed0d442d25990a98c1c770ad331a17a_MIT18_01SC_pset2prb.pdf
+  source_sha256: 6158ef89878910322ed1079314aa2cb42a55a9ce8e8279cc9af85972c260add5
+  section: 2B-3(a,b)
+  exercise_label: 2B-3(a,b)
+  selected_parts: a,b
+  printed_page_if_present: &id001
+  - 3
+  - 4
+  pdf_page_1based: *id001
+  solution_source: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/f556ad6eaeb6efeeda61161d7a63c6d7_MIT18_01SC_pset2sol.pdf
+  solution_sha256: c5d324c7fb6561af1944eae327ef45c9b86b821adbfacd91c862a1b8aa6b0af0
+  solution_pdf_page_1based:
+  - 8
+  - 9
+  hint_source_or_null: null
+  required_context: Сохранён рисунок из разбора части (a).
+  topic_ids:
+  - A06
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets,
+    2B-3(a,b). MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find the conditions on $a,b$ and $c$ for which the cubic
+
+  $$
+  y=x^3+ax^2+bx+c
+  $$
+
+  has a local maximum and a local minimum. Use the following two methods:
+
+  **(a)** Find the condition under which $y'$ has two distinct real roots. Which of these roots is at the local maximum and which is at the local minimum? (Draw a picture.)
+
+  **(b)** Find the condition under which $y'<0$ at the inflection point. Why does this property imply that there is a local maximum and a local minimum?
+solution: |
+  **(a)** $y'=3x^2+2ax+b$. The roots of the quadratic polynomial are distinct real numbers if the discriminant is positive. (The *discriminant* is defined as the number under the square root in the quadratic formula.) Therefore there are distinct real roots if and only if
+
+  $$
+  (2a)^2-4(3)b>0,\quad\text{or}\quad a^2-3b>0.
+  $$
+
+  From the picture, since $y\to\infty$ as $x\to\infty$ and $y\to-\infty$ as $x\to-\infty$, the larger root of $3x^2+2ax+b=0$ (with the plus sign in the quadratic formula) must be the local min, and the smaller root must be the local max.
+
+  ![A cubic whose local maximum lies to the left of its local minimum](/source-figures/mit-1801-2b3-cubic.png)
+
+  **(b)** $y''=6x+2a$, so the inflection point is at $-a/3$. Therefore the condition $y'<0$ at the inflection point is
+
+  $$
+  y'(-a/3)=3(-a/3)^2+2a(-a/3)+b=-a^2/3+b<0,
+  $$
+
+  which is the same as
+
+  $$
+  a^2-3b>0.
+  $$
+
+  If $y'<0$ at some point $x_0$, then the function is decreasing at that point. But $y\to\infty$ as $x\to\infty$, so there must be a local minimum at a point $x>x_0$. Similarly, since $y\to-\infty$ as $x\to-\infty$, there must be a local maximum at a point $x<x_0$.
+
+  *Comment:* We evaluate $y'$ at the inflection point of $y$ ($x=-a/3$) since we are trying to decide (cf. part (b)) whether $y'$ is ever negative. To do this, we find the minimum of $y'$ (which occurs where $y''=0$).
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

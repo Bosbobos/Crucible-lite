@@ -1,0 +1,100 @@
+schema_version: 1
+id: P-094
+title: Companion matrix and independent real solutions
+primary_skill_id: v2.OD.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OD.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ODE-014.
+pool: train
+status: published
+section: ode
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.OD.06
+  title: Часть (a)
+- id: b
+  skill_id: v2.OD.06
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-014
+  source_title: MIT 18.03SC Fall 2011
+  author_or_course: MIT 18.03SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/d0f04c1a7627f9c84454f445ebd094f5_MIT18_03SCF11_rec_21s32.pdf
+  source_sha256: 69a52e52ce11563680750a5a3201d0ed80ac4467459a8eaff052e45363d9c4a5
+  section: Practice Problems 32
+  exercise_label: Practice Problems 32; 3; parts a,b
+  selected_parts: a,b
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/8615b6eb4d8f67348a2b5563b4c49c66_MIT18_03SCF11_rec_21s32_sol.pdf
+  solution_sha256: b76b979710d1c4786d00c6826ce8aa272cafa2f2e9c9563f76ce0728378c5311
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - O06
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.03SC Fall 2011, Practice Problems 32; 3; parts a,b. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Examine the equation
+
+  $$
+  \ddot{x}+2\dot{x}+2x=0.
+  $$
+
+  **(a)** What is the companion matrix $A$ of this second order equation?
+
+  **(b)** Find two independent real solutions of this equation.
+solution: |
+  **(a)** By definition, the companion matrix of a higher order differential equation is the matrix of the linear system obtained by introducing enough new variables to denote the intermediate derivatives of $x$.
+
+  Since this is a second order equation, we will only need to introduce one new variable, and $A$ will be a $2\times2$ matrix.
+
+  So let $y=\dot{x}$. Then $\dot y=\ddot{x}$, and our second order equation becomes $\dot y+2y+2x=0$. With the introduction of this new variable, our single-variable second order equation translates into the following first order system in two variables:
+
+  $$
+  \begin{cases}\dot x=y\\\dot y=-2x-2y.\end{cases}
+  $$
+
+  We can now read off that
+
+  $$
+  A=\begin{bmatrix}0&1\\-2&-2\end{bmatrix}.
+  $$
+
+  **(b)** The characteristic polynomial of the original equation is $p(s)=s^2+2s+2=(s+1)^2+1$. This polynomial has complex conjugate roots $s=-1\pm i$, so two independent complex solutions are $e^{(-1+i)t}$ and $e^{(-1-i)t}$, and two independent real solutions are
+
+  $$
+  \{e^{-t}\cos t,\ e^{-t}\sin t\}.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

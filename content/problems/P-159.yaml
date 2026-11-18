@@ -1,0 +1,110 @@
+schema_version: 1
+id: P-159
+title: Lagrange multipliers and global maximum
+primary_skill_id: v2.MV.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-023.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.03
+  title: Часть (a)
+- id: b
+  skill_id: v2.MV.03
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-023
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/de301eb21501d2eef5a9ebcae0b5a333_MIT18_02SC_SupProb2.pdf
+  source_sha256: 665b0e5a26446b2165de837ec83e46cddef39b156b7b358bbb98a8fff3a883ca
+  section: Supplementary Problems 2
+  exercise_label: Supplementary Problems 2; 2I-1; parts all
+  selected_parts: all
+  printed_page_if_present: 7
+  pdf_page_1based: 7
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/9f91babaa26e03faba6eddc1b302575e_MIT18_02SC_SupProbSol2.pdf
+  solution_sha256: 7a7fb1e175571f41b0e0ed4372af49aa96310c05950d87b9832039832c2a7ea4
+  solution_pdf_page_1based:
+  - 11
+  - 12
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - M03
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 2; 2I-1; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A rectangular box is placed in the first octant so that one corner $Q$ is at the origin and the three sides adjacent to $Q$ lie in the coordinate planes. The corner $P$ diagonally opposite $Q$ lies on the surface $f(x,y,z)=c$. Using Lagrange multipliers, tell for which point $P$ the box will have the largest volume, and tell how you know it gives a maximum point, if the surface is
+
+  **(a)** the plane $x+2y+3z=18$
+
+  **(b)** the ellipsoid $x^2+2y^2+4z^2=12$.
+solution: |
+  Letting $P:(x,y,z)$ be the point, in both problems we want to maximize $V=xyz$, subject to a constraint $f(x,y,z)=c$. The Lagrange equations for this, in vector form, are
+
+  $$
+  \nabla(xyz)=\lambda\cdot\nabla f(x,y,z),\qquad f(x,y,z)=c.
+  $$
+
+  **(a)** Here $f=c$ is $x+2y+3z=18$; equating components, the Lagrange equations become
+
+  $$
+  yz=\lambda,\quad xz=2\lambda,\quad xy=3\lambda;\quad x+2y+3z=18.
+  $$
+
+  To solve these symmetrically, multiply the left sides respectively by $x,y$, and $z$ to make them equal; this gives
+
+  $$
+  \lambda x=2\lambda y=3\lambda z,\qquad\text{or}\qquad x=2y=3z=6,\quad\text{since the sum is 18.}
+  $$
+
+  We get therefore as the answer $x=6$, $y=3$, $z=2$. This is a maximum point, since if $P$ lies on the triangular boundary of the region in the first octant over which it varies, the volume of the box is zero.
+
+  **(b)** Here $f=c$ is $x^2+2y^2+4z^2=12$; equating components, the Lagrange equations become
+
+  $$
+  yz=\lambda\cdot2x,\quad xz=\lambda\cdot4y,\quad xy=\lambda\cdot8z;\quad x^2+2y^2+4z^2=12.
+  $$
+
+  To solve these symmetrically, multiply the left sides respectively by $x,y$, and $z$ to make them equal; this gives
+
+  $$
+  \lambda\cdot2x^2=\lambda\cdot4y^2=\lambda\cdot8z^2,\qquad\text{or}\qquad x^2=2y^2=4z^2=4,\quad\text{since the sum is 12.}
+  $$
+
+  We get therefore as the answer $x=2$, $y=\sqrt2$, $z=1$. This is a maximum point, since if $P$ lies on the boundary of the region in the first octant over which it varies ($1/8$ of the ellipsoid), the volume of the box is zero.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

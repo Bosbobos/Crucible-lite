@@ -1,0 +1,29 @@
+id: probability-conditional-density-moments
+title: Conditional density, expectation and variance
+widget: null
+skill_ids:
+- v2.PR.10
+prerequisites: []
+provenance:
+  kind: source_worked_example
+  catalog_id: PROB-ADD-COND-01
+  source_id: probability-conditional-density-moments
+  title: Pishro-Nik, online probability textbook at ProbabilityCourse.com
+  edition: §5.2.3, Example 5.21 (first question) and following example
+  source_url: https://www.probabilitycourse.com/chapter5/5_2_3_conditioning_independence.php
+  source_sha256: 2a66e5e75e2a4f3b84ea4dd5b5ea7e655311a911d21e16d291414a91583e6b9c
+  content_language: en
+  role: worked_example
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  attribution: Pishro-Nik, online probability textbook at ProbabilityCourse.com, §5.2.3, Example 5.21 (first question)
+    and following example. Перенос для личного использования.
+  sections:
+  - anchor: conditional-density-expectation-and-variance
+    title: Conditional density, expectation and variance
+    reference: §5.2.3, Example 5.21 (first question) and following example, https://www.probabilitycourse.com/chapter5/5_2_3_conditioning_independence.php
+  review:
+    status: source_checked
+    mathematical_review: not_independently_reviewed
+    checked_at: '2026-11-18'
+    method: Прочитаны выбранные условие и разбор. Формулы сверены с математической разметкой страницы.

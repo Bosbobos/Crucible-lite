@@ -1,0 +1,95 @@
+schema_version: 1
+id: P-119
+title: Немонотонное преобразование и моменты
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-023.
+pool: train
+status: published
+section: probability
+topic_id: bh-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.06
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-023
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  source_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  section: Homework 5, problem 3
+  exercise_label: Homework 5, problem 3
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 10
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  solution_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  solution_pdf_page_1based: 13
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P06
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: transfer_candidate
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Homework 5, problem 3. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $U$ be a Uniform r.v. on the interval $(-1,1)$ (be careful about minus signs).
+
+  **(a)** Compute $E(U)$, $\operatorname{Var}(U)$, and $E(U^4)$.
+
+  **(b)** Find the CDF and PDF of $U^2$. Is the distribution of $U^2$ Uniform on $(0,1)$?
+solution: |
+  **(a)** We have $E(U)=0$ since the distribution is symmetric about $0$. By LOTUS,
+
+  $$
+  E(U^2)=\frac12\int_{-1}^1u^2\,du=\frac13.
+  $$
+
+  So $\operatorname{Var}(U)=E(U^2)-(EU)^2=E(U^2)=\frac13$. Again by LOTUS,
+
+  $$
+  E(U^4)=\frac12\int_{-1}^1u^4\,du=\frac15.
+  $$
+
+  **(b)** Let $G(t)$ be the CDF of $U^2$. Clearly $G(t)=0$ for $t\le0$ and $G(t)=1$ for $t\ge1$, because $0\le U^2\le1$. For $0<t<1$,
+
+  $$
+  G(t)=P(U^2\le t)=P(-\sqrt t\le U\le\sqrt t)=\sqrt t,
+  $$
+
+  since the probability of $U$ being in an interval in $(-1,1)$ is proportional to its length. The PDF is $G'(t)=\frac12t^{-1/2}$ for $0<t<1$ (and $0$ otherwise). The distribution of $U^2$ is *not* Uniform on $(0,1)$ as the PDF is not a constant on this interval (it is an example of a *Beta distribution*, which is another important distribution in statistics and will be discussed later).
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-transformations/theory#8-1-a-transformation-that-is-not-one-to-one

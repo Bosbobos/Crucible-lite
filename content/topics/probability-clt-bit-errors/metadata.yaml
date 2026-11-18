@@ -1,0 +1,29 @@
+id: probability-clt-bit-errors
+title: Bit errors in a data packet
+widget: null
+skill_ids:
+- v2.PR.11
+prerequisites: []
+provenance:
+  kind: source_worked_example
+  catalog_id: PROB-ADD-CLT-01
+  source_id: probability-clt-bit-errors
+  title: Pishro-Nik, online probability textbook at ProbabilityCourse.com
+  edition: §7.1.2, second worked Example
+  source_url: https://www.probabilitycourse.com/chapter7/7_1_2_central_limit_theorem.php
+  source_sha256: d10d058c50a9495f8e8f858b4c60f7b04a0c10d4405ab3e1c3d49c27ef742680
+  content_language: en
+  role: worked_example
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  attribution: Pishro-Nik, online probability textbook at ProbabilityCourse.com, §7.1.2, second worked Example.
+    Перенос для личного использования.
+  sections:
+  - anchor: bit-errors-in-a-data-packet
+    title: Bit errors in a data packet
+    reference: §7.1.2, second worked Example, https://www.probabilitycourse.com/chapter7/7_1_2_central_limit_theorem.php
+  review:
+    status: source_checked
+    mathematical_review: not_independently_reviewed
+    checked_at: '2026-11-18'
+    method: Прочитаны выбранные условие и разбор. Формулы сверены с математической разметкой страницы.

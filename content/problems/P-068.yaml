@@ -1,0 +1,81 @@
+schema_version: 1
+id: P-068
+title: Thinking conditionally
+primary_skill_id: PR-02
+skill_title: Формула Байеса и полная вероятность
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-02
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-008.
+pool: train
+status: published
+section: probability
+topic_id: vault-bayes
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-008
+  source_title: Stat 110 Strategic Practice 2
+  author_or_course: Joe Blitzstein, Harvard University, Stat 110
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: 3 Thinking Conditionally
+  exercise_label: Strategic Practice 2, section 3, problem 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: [6, 7]
+  hint_source_or_null: null
+  required_context: Сохранена авторская историческая справка из решения.
+  topic_ids: [P02]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate_week_1
+  source_permission_and_attribution: Joe Blitzstein, Harvard University, Stat 110, Strategic Practice 2, Fall 2011, section 3 problem 1 and solution; источник указан, перенос выполнен по прямому указанию пользователя, отдельная лицензия на распространение не установлена.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: possible_same_family_as_P-025_unverified
+review:
+  status: source_preserved
+  method: Condition and published solution read in full; all probabilities and equations compared against PDF images. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  A bag contains one marble which is either green or blue, with equal probabilities. A green marble is put in the bag (so there are 2 marbles now), and then a random marble is taken out. The marble taken out is green. What is the probability that the remaining marble is also green?
+solution: |
+  *Historical note: this problem was first posed by Lewis Carroll in 1893.*
+
+  Let $A$ be the event that the initial marble is green, $B$ be the event that the removed marble is green, and $C$ be the event that the remaining marble is green. We need to find $P(C\mid B)$. There are several ways to find this; one natural way is to condition on whether the initial marble is green:
+
+  $$P(C\mid B)=P(C\mid B,A)P(A\mid B)+P(C\mid B,A^c)P(A^c\mid B)=1P(A\mid B)+0P(A^c\mid B).$$
+
+  To find $P(A\mid B)$, use Bayes’ Rule:
+
+  $$P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}=\frac{1/2}{P(B\mid A)P(A)+P(B\mid A^c)P(A^c)}=\frac{1/2}{1/2+1/4}=\frac23.$$
+
+  So $P(C\mid B)=2/3$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- vault-bayes/core
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

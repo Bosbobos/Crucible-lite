@@ -1,0 +1,116 @@
+schema_version: 1
+id: P-102
+title: Frequentist confidence interpretation
+primary_skill_id: v2.ST.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата STATISTICS-010.
+pool: train
+status: published
+section: statistics
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.04
+  title: Часть (a)
+- id: c
+  skill_id: v2.ST.04
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: STATISTICS-010
+  source_title: MIT 18.05 Spring 2022
+  author_or_course: MIT 18.05 Spring 2022
+  exact_edition_or_term: Spring 2022
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset10.pdf
+  source_sha256: 47bcfcae920fc143d2fda892e16d56b713179f5934a344022276c0a1911a0902
+  section: Problem Set 10
+  exercise_label: Problem Set 10; 5; parts a,c
+  selected_parts: a,c
+  printed_page_if_present: &id001
+  - 2
+  - 3
+  pdf_page_1based: *id001
+  solution_source: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset10_sol.pdf
+  solution_sha256: e37ba6c1317c5ea4f9948d3bcf7cb396843e4f2d76e26aa1d4942b76bd8da5c8
+  solution_pdf_page_1based:
+  - 3
+  - 6
+  hint_source_or_null: null
+  required_context: Сохранены общая преамбула и авторская подсказка в (a); (b) исключён по каталогу.
+  topic_ids:
+  - S04
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.05 Spring 2022, Problem Set 10; 5; parts a,c. MIT OpenCourseWare CC
+    BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  When given a 95% confidence interval many people often mistake this to mean that there is a 95% probability that the true value of the parameter is in the confidence interval. This violates the maxim that frequentists don’t give probabilities for hypotheses, but the reasoning is subtle. This problem is aimed at understanding the subtlety.
+
+  **(a) What 95% does mean.** Imagine running the following experiment.
+
+  - Pick a value $\mu$.
+  - Draw a sample of size $n$ from a $N(\mu,5^2)$ distribution.
+  - Compute the 95% $z$-confidence interval for $\mu$.
+  - Check if $\mu$ is in the confidence interval.
+  - Record the result.
+
+  If you repeat this experiment many times, what percentage of the time will the chosen $\mu$ be in the confidence interval? (Hint, this is not a question about the probability of hypothesized values of $\mu$. It’s about the probability of random intervals.)
+
+  **(c)** A medical study shows that patients receiving a new cancer treatment survived an average of 15 months longer than patients receiving the conventional treatment. The study also found that the 95% confidence interval for this average was 10 to 20 months.
+
+  Say whether each of the following statements is true or false. False means that the statement does not follow logically from the confidence-interval result.
+
+  (i) There is a 95% probability that the true increase in survival time lies between 10 and 20 months.
+
+  (ii) The probability that the new treatment increases survival time is at least 95%.
+
+  (iii) The confidence interval provides an estimate of the true value of the average increase in survival time.
+
+  (iv) The null hypothesis that there is no change in survival time due to the new treatment is likely to be incorrect.
+
+  (v) If we ran the same study 100 times, then in approximately 95 of the studies the 95% confidence intervals would contain the true value of the change in survival time.
+
+  (vi) We would reject the null hypothesis of no improvement in survival time at the 5% significance level.
+solution: |
+  **(a)** Approximately 95%. This is exactly the definition of confidence: the probability that a randomly generated interval will contain the value of $\theta$ that was used to generate it.
+
+  **(c)** (i) This statement is a posterior probability of a hypothesis, which is not provided by a confidence interval. So, it does not follow logically and therefore should be marked as false.
+
+  (ii) Again, this is a probability of a hypothesis, which confidence intervals don’t give us.
+
+  (iii) This statement is true. This is the basic point of confidence intervals.
+
+  (iv) This statement is again a posterior probability of a hypothesis, so does not follow logically and therefore should be marked as false.
+
+  (v) This statement is true. It recognizes that the confidence interval is random and the confidence level refers to probabilities about this randomness.
+
+  (Of course, this assumes that our model of the distributions involved is accurate.)
+
+  (vi) This statement is true. Let $\bar x$ be the experimental average increase in survival time and let $\mu$ be the true average. The 95% confidence interval consists of all values $\mu_0$ for which this experimental average would not cause us to reject the null hypothesis $H_0:\mu=\mu_0$. So, since $0$ is outside the interval, we would reject the null hypothesis $\mu=0$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

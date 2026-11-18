@@ -1,0 +1,89 @@
+schema_version: 1
+id: P-112
+title: Зависимость ответа от информации
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-010.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.02
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-010
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: Homework 2, problem 6
+  exercise_label: Homework 2, problem 6
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 12
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: 17
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P02
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: transfer_candidate
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Homework 2, problem 6. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A family has two children. Assume that birth month is independent of gender, with boys and girls equally likely and all months equally likely, and assume that the elder child’s characteristics are independent of the younger child’s characteristics).
+
+  **(a)** Find the probability that both are girls, given that the elder child is a girl who was born in March.
+
+  **(b)** Find the probability that both are girls, given that at least one is a girl who was born in March.
+solution: |
+  **(a)** Let $G_j$ be the event that the $j$th born child is a girl and $M_j$ be the event that the $j$th born child was born in March, for $j\in\{1,2\}$. Then $P(G_1\cap G_2\mid G_1\cap M_1)=P(G_2\mid G_1\cap M_1)$, since if we know that $G_1$ occurs, then $G_1\cap G_2$ occurring is the same thing as $G_2$ occurring. By independence of the characteristics of the children, $P(G_2\mid G_1\cap M_1)=P(G_2)=1/2$.
+
+  **(b)**
+
+  $$
+  \begin{aligned}
+  &P(\text{both girls}\mid\text{at least one March-born girl})\\
+  &=\frac{P(\text{both girls, at least one born in March})}{P(\text{at least one March-born girl})}\\
+  &=\frac{(1/4)(1-(11/12)^2)}{1-(23/24)^2}=\frac{23}{47}\approx0.489.
+  \end{aligned}
+  $$
+
+  In contrast, $P(\text{both girls}\mid\text{at least one girl})=1/3$. So the seemingly irrelevant “born in March” information actually matters! By symmetry, the answer would stay the same if we replaced “born in March” by, say, “born in July”; so it’s not the awesomeness of March that matters, but rather the fact that the information brings “at least one” closer to being “a specific one.” The more detailed the information being conditioned on, the closer this becomes to specifying one of the children, and thus the closer the answer gets to 1/2.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-2-definition-and-intuition

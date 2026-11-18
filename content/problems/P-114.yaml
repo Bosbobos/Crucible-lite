@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-114
+title: Индикаторы и подсчёт пар
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-016.
+pool: train
+status: published
+section: probability
+topic_id: bh-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-016
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  source_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  section: Strategic Practice 4, section 2 Indicator Random Variables and Linearity of Expectation, problem 1
+  exercise_label: Strategic Practice 4, section 2 Indicator Random Variables and Linearity of Expectation, problem
+    1
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  solution_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  solution_pdf_page_1based: 7
+  hint_source_or_null: null
+  required_context: Заголовок раздела указывает индикаторы и линейность ожидания.
+  topic_ids:
+  - P07
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 4, section 2 Indicator Random Variables and Linearity of Expectation, problem 1. Перенос
+    выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A group of 50 people are comparing their birthdays (as usual, assume their birthdays are independent, are not February 29, etc.). Find the expected number of pairs of people with the same birthday, and the expected number of days in the year on which at least two of these people were born.
+solution: |
+  Creating an indicator r.v. for each pair of people, we have that the expected number of pairs of people with the same birthday is $\binom{50}2\frac1{365}$ by linearity. Now create an indicator r.v. for each day of the year, taking the value $1$ if at least two of the people were born that day (and $0$ otherwise). Then the expected number of days on which at least two people were born is
+
+  $$
+  365\left(1-\left(\frac{364}{365}\right)^{50}-50\cdot\frac1{365}\cdot\left(\frac{364}{365}\right)^{49}\right).
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge

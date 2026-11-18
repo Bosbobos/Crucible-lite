@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-075
+title: Orthogonal projection matrix
+primary_skill_id: v2.LA.07
+secondary_skill_ids: []
+problem_family_id: mit-1806-projections-15
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата LINALG-009.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-009
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/0f9710135b3fbcb08477ed8534c07229_MIT18_06SCF11_Ses2.2prob.pdf
+  source_sha256: f2a224e6ea6753c111a26004876b60530bb96fdf3b0582627aea17696ad66c0d
+  section: Projections onto subspaces
+  exercise_label: Projections onto subspaces; 15.1; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/6b76996d7b439496fa84345340096418_MIT18_06SCF11_Ses2.2sol.pdf
+  solution_sha256: 09998ac8ed8c53f6a7bacf3eed6d8d9cdb941cfe67625763930ba19cf393e037
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - L07
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1806SC-projections-15
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Projections onto subspaces; 15.1; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang, Introduction to Linear
+    Algebra, as cited in the MIT sheet, 4.2 #13.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Suppose $A$ is the four by four identity matrix with its last column removed; $A$ is four by three. Project $\mathbf b=(1,2,3,4)$ onto the column space of $A$. What shape is the projection matrix $P$ and what is $P$?
+solution: |
+  $P$ will be four by four since we are projecting a 4-dimensional vector to another 4-dimensional vector. We will have:
+
+  $$
+  P=\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&0\end{bmatrix}
+  $$
+
+  This can be seen by observing that the column space of $A$ is the $wxy$-space, so we just need to subtract the $z$ coordinate from the 4-dimensional vector $(w,x,y,z)$ we’re projecting. The projection of $\mathbf b$ is therefore:
+
+  $$
+  \mathbf p=P\mathbf b=\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&0\end{bmatrix}\begin{bmatrix}1\\2\\3\\4\end{bmatrix}=\begin{bmatrix}1\\2\\3\\0\end{bmatrix}.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

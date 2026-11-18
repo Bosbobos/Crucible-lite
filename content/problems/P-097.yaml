@@ -1,0 +1,94 @@
+schema_version: 1
+id: P-097
+title: Uniform-support parameter MLE
+primary_skill_id: v2.ST.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата STATISTICS-003.
+pool: train
+status: published
+section: statistics
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.03
+  title: Часть (a)
+- id: b
+  skill_id: v2.ST.03
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: STATISTICS-003
+  source_title: MIT 18.05 Spring 2022
+  author_or_course: MIT 18.05 Spring 2022
+  exact_edition_or_term: Spring 2022
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset06.pdf
+  source_sha256: c2a9b8dd2894855d63eec715bab14b8b28eeab5ad02b81ca00cd3a7bd27d9048
+  section: Problem Set 6
+  exercise_label: Problem Set 6; 3; parts all
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset06_sol.pdf
+  solution_sha256: 3d26cd4c41a7f071d021f829954dcdf133f274fbe146ef240b62f4db89bcd97d
+  solution_pdf_page_1based:
+  - 3
+  - 4
+  hint_source_or_null: null
+  required_context: Подсказка автора сохранена внутри условия части (a).
+  topic_ids:
+  - S03
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.05 Spring 2022, Problem Set 6; 3; parts all. MIT OpenCourseWare CC BY-NC-SA
+    4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  **(a)** Suppose we have data $1.2,\ 2.1,\ 1.3,\ 10.5,\ 5$ which we know is drawn independently from a uniform$(a,b)$ distribution. Give the maximum likelihood estimate for the parameters $a$ and $b$.
+
+  *Hint: in this case you should not try to find the MLE by differentiating the likelihood function.*
+
+  **(b)** Suppose we have data $x_1,x_2,\ldots,x_n$ which we know is drawn independently from a uniform$(a,b)$ distribution. Give the maximum likelihood estimate for the parameters $a$ and $b$.
+solution: |
+  **(a)** The pdf for uniform$(a,b)$ distribution takes two values
+
+  $$
+  f(x\mid a,b)=\begin{cases}1/(b-a)&\text{if }x\text{ is in }[a,b]\\0&\text{otherwise}\end{cases}
+  $$
+
+  Since the likelihood is the product of the likelihoods of each data point, the likelihood function is
+
+  $$
+  f(\mathrm{data}\mid a,b)=\begin{cases}1/(b-a)^5&\text{if all data is in }[a,b]\\0&\text{if not}\end{cases}
+  $$
+
+  This is maximized when $(b-a)$ is as small as possible. Since all the data has to be in the interval $[a,b]$ we minimize $(b-a)$ by taking $a=\text{minimum of data}$ and $b=\text{maximum of data}$.
+
+  Answer: $\boxed{a=1.2,\ b=10.5}$.
+
+  **(b)** The same logic as in part (a) shows $\boxed{a=\min(x_1,\ldots,x_n)\text{ and }b=\max(x_1,\ldots,x_n)}$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

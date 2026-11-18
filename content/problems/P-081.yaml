@@ -1,0 +1,109 @@
+schema_version: 1
+id: P-081
+title: Diagonalization and limit of matrix powers
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата LINALG-017.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.05
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-017
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/dde9fec9ef59ca07608a98c8cfdf47e3_MIT18_06SCF11_Ses2.9prob.pdf
+  source_sha256: 256643197350e552fc45b6111ed5da70c5a17cafe042812979fc8735745c49c9
+  section: Diagonalization and powers
+  exercise_label: Diagonalization and powers; 22.2; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/b7f1b40a20430a1fa7222bdfa8daa126_MIT18_06SCF11_Ses2.9sol.pdf
+  solution_sha256: 712fc089a32c65641e29defbc5474d2800ded8cb59483122573a4c51cb0f3df6
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - L05
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Diagonalization and powers; 22.2; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang, Introduction to Linear
+    Algebra, as cited in the MIT sheet, 6.2 #16.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find $\Lambda$ and $S$ to diagonalize $A$:
+
+  $$
+  A=\begin{bmatrix}.6&.9\\.4&.1\end{bmatrix}.
+  $$
+
+  What is the limit of $\Lambda^k$ as $k\to\infty$? What is the limit matrix of $S\Lambda^kS^{-1}$? In the columns of this matrix you see the \_\_\_\_\_\_\_\_.
+solution: |
+  Since each of the columns of $A$ sums to one, $A$ is a Markov matrix and definitely has eigenvalue $\lambda_1=1$. The trace of $A$ is $.7$, so the other eigenvalue is $\lambda_2=.7-1=-.3$. To find $S$ we need to find the corresponding eigenvectors:
+
+  $$
+  \begin{aligned}
+  (A-\lambda_1I)\mathbf x_1 &=\begin{bmatrix}-.4&.9\\.4&-.9\end{bmatrix}\begin{bmatrix}y\\z\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}\\
+  &\implies\mathbf x_1=(9,4).
+  \end{aligned}
+  $$
+
+  $$
+  \begin{aligned}
+  (A-\lambda_2I)\mathbf x_2 &=\begin{bmatrix}.9&.9\\.4&.4\end{bmatrix}\begin{bmatrix}y\\z\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}\\
+  &\implies y=-z\implies\mathbf x_2=(1,-1).
+  \end{aligned}
+  $$
+
+  Putting these together, we have:
+
+  $$
+  S=\begin{bmatrix}9&1\\4&-1\end{bmatrix}\quad\text{and}\quad \Lambda=\begin{bmatrix}1&\\&-.3\end{bmatrix}.
+  $$
+
+  As $k\to\infty$, $\Lambda^k\to\begin{bmatrix}1&\\&0\end{bmatrix}$. So
+
+  $$
+  \begin{aligned}
+  S\Lambda^\infty S^{-1}&\to\begin{bmatrix}9&1\\4&-1\end{bmatrix}\begin{bmatrix}1&\\&0\end{bmatrix}\left(\frac{1}{13}\right)\begin{bmatrix}1&1\\4&-9\end{bmatrix}\\
+  &=\frac{1}{13}\begin{bmatrix}9&9\\4&4\end{bmatrix}.
+  \end{aligned}
+  $$
+
+  In the columns of this matrix you see the **steady state vector**.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

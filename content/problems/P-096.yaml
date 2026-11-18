@@ -1,0 +1,97 @@
+schema_version: 1
+id: P-096
+title: Gamma likelihood and MLE
+primary_skill_id: v2.ST.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата STATISTICS-001.
+pool: train
+status: published
+section: statistics
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.ST.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: STATISTICS-001
+  source_title: MIT 18.05 Spring 2022
+  author_or_course: MIT 18.05 Spring 2022
+  exact_edition_or_term: Spring 2022
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset06.pdf
+  source_sha256: c2a9b8dd2894855d63eec715bab14b8b28eeab5ad02b81ca00cd3a7bd27d9048
+  section: Problem Set 6
+  exercise_label: Problem Set 6; 1; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset06_sol.pdf
+  solution_sha256: 3d26cd4c41a7f071d021f829954dcdf133f274fbe146ef240b62f4db89bcd97d
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: В условии сохранена авторская Suggestion.
+  topic_ids:
+  - S03
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.05 Spring 2022, Problem Set 6; 1; parts all. MIT OpenCourseWare CC BY-NC-SA
+    4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Suppose we have a distribution with the following pdf (called a gamma distribution)
+
+  $$
+  f(x\mid a)=\frac{a^5}{(4)!}x^4e^{-ax}.
+  $$
+
+  Suppose we have independent data $x_1,x_2,\ldots,x_m$ drawn from this distribution. Find the maximum likelihood estimate (MLE) for $a$.
+
+  **Suggestion:** The likelihood can be compactly written in terms of the sum $S$ and the product $P$ of the data.
+solution: |
+  The likelihood for $x_i$ is $f(x_i\mid a)=\frac{a^5}{4!}x_i^4e^{-ax_i}$. So, the likelihood of the data is
+
+  $$
+  f(\mathrm{data}\mid a)=\prod_{i=1}^m f(x_i\mid a)=\frac{a^{5m}}{(4!)^m}P^4e^{-aS},
+  $$
+
+  where $P=\prod x_i$ (product of data) and $S=\sum x_i$ (sum of data).
+
+  So, the log likelihood is
+
+  $$
+  l(a)=5m\ln(a)+4\ln(P)-aS-m\ln(4!).
+  $$
+
+  Taking the derivative and setting it to $0$, we get
+
+  $$
+  l'(a)=\frac{5m}{a}-S=0\quad\Rightarrow\quad\boxed{\text{The MLE }\hat a=\frac{5m}{S}.}
+  $$
+
+  Note: It turns out, the distribution mean is $5/a$ and $\hat a=5/(S/m)=5/\bar x$, where $\bar x$ is the data mean.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

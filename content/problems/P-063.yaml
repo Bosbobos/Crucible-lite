@@ -1,0 +1,107 @@
+schema_version: 1
+id: P-063
+title: First order linear ODEs
+primary_skill_id: OD-02
+skill_title: Линейные первого порядка, интегрирующий множитель
+secondary_skill_ids: []
+problem_family_id: unclassified-OD-02
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Базовая диагностическая задача ODE-006; уровень предварительный.
+pool: train
+status: published
+section: ode
+topic_id: vault-first-order
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: OD-02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-006
+  source_title: 18.03SC Differential Equations, Practice Problems 5
+  author_or_course: MIT OpenCourseWare, 18.03SC Differential Equations
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/ec99d6c64d562537e7d01708f075f1ae_MIT18_03SCF11_rec_04s5.pdf
+  source_sha256: 2567955da643ce9d9138f99e03f9f08832c5163db379540569ec2231e7322236
+  section: First order Linear ODEs, Integrating factors
+  exercise_label: Practice Problems 5, problem 2
+  selected_parts: all
+  printed_page_if_present: [1, 2]
+  pdf_page_1based: [1, 2]
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f108218b0ecb75687727a323090c8961_MIT18_03SCF11_rec_04s5_sol.pdf
+  solution_sha256: 18a73384af9767d06f23a0ce3df8b320c1c33d418ff6b8741cae4277f67abef2
+  solution_pdf_page_1based: [2, 3]
+  hint_source_or_null: null
+  required_context: Сохранены заголовок и исходная справка об интегрирующем множителе с первой страницы, а также отсылка к полю направлений.
+  topic_ids: [O01]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: diagnostic_candidate_method_cued
+  source_permission_and_attribution: MIT OpenCourseWare, 18.03SC Differential Equations, Fall 2011, Practice Problems 5, Problem 2 and Solution Suggestions, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX; original Mathlet screenshot cropped from solution PDF page 3.
+  figure_sha256: 886a034bc1e31dee017f10a07fcd6cfe609aa64e4a18bff9f5baac5d5d5104ac
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: possible_same_family_as_P-010_unverified
+review:
+  status: source_preserved
+  method: Original condition, context, full published solution and figure read; equations, initial value and cropped figure compared with PDF pages. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  **First order Linear ODEs: Integrating factors**
+
+  Reduced standard form: $\dot{x}(t)+p(t)x(t)=q(t)$, briefly $\dot{x}+px=q$ $(*)$.
+
+  Integrating factor: a function $u(t)$ such that $u\dot{x}+upx=\frac{d}{dt}(ux)$.
+
+  Computation: Thus $pu=\dot{u}$, or $u=e^{\int p(t)\,dt}$.
+
+  Multiply $(*)$ by $u$: $\frac{d}{dt}(ux)=uq$, so $x=u^{-1}\int uq\,dt$.
+
+  The general solution of $(*)$ has the form $x=x_p+cx_h$ where $x_h=u^{-1}$ is a nonzero solution of the homogeneous equation $\dot{x}+px=0$.
+
+  In a previous session we studied the direction field of the differential equation
+
+  $$\frac{dy}{dx}=x-2y.$$
+
+  Now find the general solution of this equation analytically.
+
+  When we studied the direction field we found a straight line solution. Does it occur within the general solution here?
+
+  Plot it and several other solutions, using your expression for the general solution. Is there a funnel?
+
+  Find the particular solution with initial value $y(0)=1$.
+solution: |
+  We use integrating factors. In standard form, $y'+2y=x$, so $u=e^{2x}$. Then
+
+  $$y=u^{-1}\int ux\,dx=e^{-2x}\int xe^{2x}\,dx.$$
+
+  Integrating by parts yields $\int xe^{2x}\,dx=\frac{x}{2}e^{2x}-\frac12\int e^{2x}\,dx=\frac{x}{2}e^{2x}-\frac14e^{2x}+c$. Therefore, $y=x/2-1/4+ce^{-2x}$.
+
+  The straight line solution occurs when $c=0$. There is a funnel coming from the exponentially decaying term.
+
+  Here is a reproduction of the screenshot from the Isoclines Mathlet from the session on graphical methods..
+
+  ![A plot of the straight line solution and several others for dy/dx = x − 2y](/source-figures/mit-1803-practice5-problem2.png)
+
+  Figure 1: A plot of the straight line solution and several others for $\frac{dy}{dx}=x-2y$.
+
+  The particular solution with initial value $y(0)=1$ has $1=0/2-1/4+c\cdot1=-1/4+c$, i.e. $c=5/4$. That is, it is the solution $y=x/2-1/4+5/4e^{-2x}$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- vault-first-order/core

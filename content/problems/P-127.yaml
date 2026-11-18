@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-127
+title: Вероятностный метод доказательства существования
+primary_skill_id: v2.DS.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.03
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Предварительный уровень кандидата ST110-036.
+pool: train
+status: published
+section: discrete
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-036
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  source_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  section: Strategic Practice 8, section 3 Existence, problem 2
+  exercise_label: Strategic Practice 8, section 3 Existence, problem 2
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  solution_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  solution_pdf_page_1based: 12
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - D03
+  priority: P2
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 8, section 3 Existence, problem 2. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A hundred students have taken an exam consisting of 8 problems, and for each problem at least 65 of the students got the right answer. Show that there exist two students who collectively got everything right, in the sense that for each problem, at least one of the two got it right.
+solution: |
+  Say that the “score” of a pair of students is how many problems at least one of them got right. The expected score of a random pair of students (with all pairs equally likely) is at least $8(1-0.35^2)=7.02$, as seen by creating an indicator r.v. for each problem for the event that at least one student in the pair got it right. (We can also improve the $0.35^2$ to $\frac{35}{100}\cdot\frac{34}{99}$ since the students are sampled without replacement.) So some pair of students must have gotten a score of at least 7.02, which means that they got a score of 8! ($\leftarrow$ not a factorial.)
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

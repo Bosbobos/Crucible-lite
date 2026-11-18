@@ -1,0 +1,94 @@
+schema_version: 1
+id: P-100
+title: Known-variance normal confidence interval
+primary_skill_id: v2.ST.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.04
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата STATISTICS-008.
+pool: train
+status: published
+section: statistics
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.ST.04
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: STATISTICS-008
+  source_title: MIT 18.05 Spring 2022
+  author_or_course: MIT 18.05 Spring 2022
+  exact_edition_or_term: Spring 2022
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset10.pdf
+  source_sha256: 47bcfcae920fc143d2fda892e16d56b713179f5934a344022276c0a1911a0902
+  section: Problem Set 10
+  exercise_label: Problem Set 10; 2; parts a,b
+  selected_parts: a,b
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset10_sol.pdf
+  solution_sha256: e37ba6c1317c5ea4f9948d3bcf7cb396843e4f2d76e26aa1d4942b76bd8da5c8
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - S04
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.05 Spring 2022, Problem Set 10; 2; parts a,b. MIT OpenCourseWare CC
+    BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Consider a machine that is known to fill soda cans with amounts that follow a normal distribution with (unknown) mean $\mu$ and standard deviation $\sigma=3$ mL. We measure the volume of soda in a sample of bottles and obtain the following data (in mL):
+
+  $$
+  352,\ 351,\ 361,\ 353,\ 352,\ 358,\ 360,\ 358,\ 359
+  $$
+
+  For this problem, you will probably want to use R to make the calculations.
+
+  **(a)** Construct a precise 95% confidence interval for the mean $\mu$.
+
+  **(b)** Now construct a 98% confidence interval for the mean $\mu$.
+solution: |
+  **(a)** The sample mean is $\bar x=356$. Since $z_{0.025}\approx1.96$, $\sigma=3$ and $n=9$, the 95% confidence interval is
+
+  $$
+  \bar x\pm z_{0.025}\cdot\frac{\sigma}{\sqrt n}\approx356\pm1.96=[354.04,357.96]
+  $$
+
+  (We can find $z_{0.025}$ in our memory or using R: `z = qnorm(1-0.025)`.)
+
+  **(b)** We have $z_{0.01}=\mathtt{qnorm}(0.99)\approx2.33$. So the 98% confidence interval is
+
+  $$
+  \bar x\pm z_{0.01}\cdot\frac{\sigma}{\sqrt n}\approx356\pm2.33=[353.67,358.33].
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

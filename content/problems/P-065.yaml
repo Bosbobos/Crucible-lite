@@ -1,0 +1,74 @@
+schema_version: 1
+id: P-065
+title: Nullspace of a stacked matrix
+primary_skill_id: v2.LA.01
+skill_title: Системы, ранг и ядро
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.01
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Стартовая задача LINALG-002; уровень предварительный.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-002
+  source_title: Exercises on column space and nullspace
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/255ec48e518355a8ef94b086e3a5a247_MIT18_06SCF11_Ses1.6prob.pdf
+  verified_mirror_url: https://live.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/255ec48e518355a8ef94b086e3a5a247_MIT18_06SCF11_Ses1.6prob.pdf
+  source_sha256: 8503f3558a2d0ce504f13a5ca98e63fadd962ed89c29625893a1366678fa6905
+  section: Exercises on column space and nullspace
+  exercise_label: Problem 6.3; 3.2 number 36, as cited in MIT sheet
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/f4ae8cc2b4f36574983dd4c313f106eb_MIT18_06SCF11_Ses1.6sol.pdf
+  solution_sha256: d88716a3da9be2c4dc327a387269099e74e6e149ee266d365af28d0c325f23e5
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: Сохранена авторская запись блочной матрицы.
+  topic_ids: [L01]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate_week_2
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Problem 6.3 and Solution; the sheet cites 3.2 number 36; MIT OCW CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: MIT sheet and complete published solution read; block matrix and nullspaces compared with rendered PDF pages. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  How is the nullspace $N(C)$ related to the spaces $N(A)$ and $N(B)$, if $C=\begin{bmatrix}A\\B\end{bmatrix}$?
+solution: |
+  $N(C)=N(A)\cap N(B)$ contains all vectors that are in both nullspaces:
+
+  $$Cx=\begin{bmatrix}Ax\\Bx\end{bmatrix}=0$$
+
+  if and only if $Ax=0$ and $Bx=0$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

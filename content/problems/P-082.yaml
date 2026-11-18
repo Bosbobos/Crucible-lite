@@ -1,0 +1,81 @@
+schema_version: 1
+id: P-082
+title: Quadratic form and signs
+primary_skill_id: v2.LA.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата LINALG-020.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-020
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/fdeb589c9d29a1f60e306667dd886dba_MIT18_06SCF11_Ses3.3prob.pdf
+  source_sha256: 214d7c79250d78b436b2a35fb183e3176531966ff94fcf762b88583b5f932197
+  section: Positive definite matrices and minima
+  exercise_label: Positive definite matrices and minima; 27.2; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/a034549dadd99fe2c7278d6412ddc39f_MIT18_06SCF11_Ses3.3sol.pdf
+  solution_sha256: 5a3e3acec374be7240df5b77eed3936fb253a00f1d84d998e99b2ec3b7b75c49
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - L06
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.06SC Fall 2011, Positive definite matrices and minima; 27.2; parts all.
+    MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find the quadratic form associated with the matrix $\begin{bmatrix}1&5\\7&9\end{bmatrix}$. Is this function $f(x,y)$ always positive, always negative, or sometimes positive and sometimes negative?
+solution: |
+  To find the quadratic form, compute $\mathbf x^{\mathbf T}A\mathbf x$:
+
+  $$
+  \begin{aligned}
+  f(x,y)&=\begin{bmatrix}x&y\end{bmatrix}\begin{bmatrix}1&5\\7&9\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix}\\
+  &=x(x+5y)+y(7x+9y)\\
+  &=\boldsymbol{x^2+12xy+9y^2}.
+  \end{aligned}
+  $$
+
+  This expression can be positive, e.g. when $y=0$ and $x\ne0$.
+
+  The expression will sometimes be negative because $A$ is not positive definite. For instance, $f(2,-2)=-8$. Thus the quadratic form associated with the matrix $A$ is **sometimes positive and sometimes negative**. Another way to reach this conclusion is to note that $\det A=-26$ is negative and so $A$ is not positive definite.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

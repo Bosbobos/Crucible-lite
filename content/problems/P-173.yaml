@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-173
+title: Условное ожидание через симметрию
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-040.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.10
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-040
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  source_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  section: Homework 9, problem 7
+  exercise_label: Homework 9, problem 7
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 12
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  solution_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  solution_pdf_page_1based: 17
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P10
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: transfer_candidate
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Homework 9, problem 7. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Consider a group of $n$ roommate pairs at Harvard (so there are $2n$ students). Each of these $2n$ students independently decides randomly whether to take Stat 110, with probability $p$ of “success” (where “success” is defined as taking Stat 110).
+
+  Let $N$ be the number of students among these $2n$ who take Stat 110, and let $X$ be the number of roommate pairs where both roommates in the pair take Stat 110. Find $E(X)$ and $E(X\mid N)$.
+solution: |
+  Create an indicator r.v. $I_j$ for the $j$th roommate pair, equal to 1 if both take Stat 110. The expected value of such an indicator r.v. is $p^2$, so $E(X)=np^2$ by symmetry and linearity. Similarly, $E(X\mid N)=nE(I_1\mid N)$. We have
+
+  $$
+  E(I_1\mid N)=\frac N{2n}\frac{N-1}{2n-1}
+  $$
+
+  since given that $N$ of the $2n$ students take Stat 110, the probability is $\frac N{2n}$ that any particular student takes Stat 110 (the $p$ no longer matters), and given that one particular student in a roommate pair takes Stat 110, the probability that the other roommate does is $\frac{N-1}{2n-1}$. Or write $E(I_1\mid N)=\frac{\binom N2}{\binom{2n}2}$, since given $N$, the number of students in the first roommate pair who are in Stat 110 is Hypergeometric! Thus,
+
+  $$
+  E(X\mid N)=nE(I_1\mid N)=\frac{N(N-1)}2\frac1{2n-1}.
+  $$
+
+  *Historical note:* an equivalent problem was first solved in the 1760s by Daniel Bernoulli, a nephew of Jacob Bernoulli, for whom the Bernoulli distribution is named.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-expectation/theory#9-2-conditional-expectation-given-a-random-variable

@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-083
+title: Singular values of a symmetric indefinite matrix
+primary_skill_id: v2.LA.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.08
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата LINALG-021.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.08
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-021
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/bcb9475b6b6b0e5a600daf900aa8ead0_MIT18_06SCF11_Ses3.5prob.pdf
+  source_sha256: 72de9a6d7bd810dc12669c20e8d028a58ee9bc43a68134031fd76d92628ec85b
+  section: Singular value decomposition
+  exercise_label: Singular value decomposition; 29.1; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/6c64bb0a0ede9ba88977078db4563ea0_MIT18_06SCF11_Ses3.5sol.pdf
+  solution_sha256: e3344a245724e864d3ceab109372ebb6cad0250970b525342c896bf43cc7a36a
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - L08
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Singular value decomposition; 29.1; parts all. MIT
+    OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang, Introduction
+    to Linear Algebra, as cited in the MIT sheet, based on 6.7 #4.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Verify that if we compute the singular value decomposition $A=U\Sigma V^T$ of the Fibonacci matrix $A=\begin{bmatrix}1&1\\1&0\end{bmatrix}$,
+
+  $$
+  \Sigma=\begin{bmatrix}\frac{1+\sqrt{5}}{2}&0\\0&\frac{\sqrt{5}-1}{2}\end{bmatrix}.
+  $$
+solution: |
+  $$
+  A^TA=AA^T=\begin{bmatrix}2&1\\1&1\end{bmatrix}.
+  $$
+
+  The eigenvalues of this matrix are the roots of $x^2-3x+1$, which are $\frac{3\pm\sqrt{5}}{2}$. Thus we have:
+
+  $$
+  \sigma_1^2=\frac{3+\sqrt{5}}{2}\quad\text{and}\quad\sigma_2^2=\frac{3-\sqrt{5}}{2}.
+  $$
+
+  To check that $\Sigma=\begin{bmatrix}\sigma_1&0\\0&\sigma_2\end{bmatrix}$, we will square the entries of the matrix $\Sigma$ given above.
+
+  $$
+  \left(\frac{1+\sqrt{5}}{2}\right)^2=\frac{1+2\sqrt{5}+5}{4}=\frac{3+\sqrt{5}}{2}.\ \checkmark
+  $$
+
+  $$
+  \left(\frac{\sqrt{5}-1}{2}\right)^2=\frac{5-2\sqrt{5}+1}{4}=\frac{3-\sqrt{5}}{2}.\ \checkmark
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

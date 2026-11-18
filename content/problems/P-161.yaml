@@ -1,0 +1,93 @@
+schema_version: 1
+id: P-161
+title: Lagrange multipliers and cost minimization
+primary_skill_id: v2.MV.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-025.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.MV.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-025
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/de301eb21501d2eef5a9ebcae0b5a333_MIT18_02SC_SupProb2.pdf
+  source_sha256: 665b0e5a26446b2165de837ec83e46cddef39b156b7b358bbb98a8fff3a883ca
+  section: Supplementary Problems 2
+  exercise_label: Supplementary Problems 2; 2I-3; parts all
+  selected_parts: all
+  printed_page_if_present: 7
+  pdf_page_1based: 7
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/9f91babaa26e03faba6eddc1b302575e_MIT18_02SC_SupProbSol2.pdf
+  solution_sha256: 7a7fb1e175571f41b0e0ed4372af49aa96310c05950d87b9832039832c2a7ea4
+  solution_pdf_page_1based: 12
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - M03
+  priority: reserve
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 2; 2I-3; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  (Repeat of 2F-2, but this time use Lagrange multipliers.) A rectangular produce box is to be made of cardboard; the sides are of single thickness, the ends of double thickness, and the bottom of triple thickness, with the top left open. Its volume is to be 1 cubic foot; what should be its proportions in order to use the least cardboard?
+solution: |
+  Referring to the solution of 2F-2, we let $x$ be the length of the ends, $y$ the length of the sides, and $z$ the height, and get
+
+  $$
+  \text{total area of cardboard }A=3xy+4xz+2yz,\qquad\text{volume }V=xyz=1.
+  $$
+
+  The Lagrange multiplier equations $\nabla A=\lambda\cdot\nabla(xyz)$; $xyz=1$, then become
+
+  $$
+  3y+4z=\lambda yz,\quad3x+2z=\lambda xz,\quad4x+2y=\lambda xy,\quad xyz=1.
+  $$
+
+  To solve these equations for $x,y,z,\lambda$, treat them symmetrically. Divide the first equation through by $yz$, and treat the next two equations analogously, to get
+
+  $$
+  3/z+4/y=\lambda,\quad3/z+2/x=\lambda,\quad4/y+2/x=\lambda,
+  $$
+
+  which by subtracting the equations in pairs leads to $3/z=4/y=2/x$; setting these all equal to $k$, we get $x=2/k,y=4/k,z=3/k$, which shows the proportions using least cardboard are $x:y:z=2:4:3$.
+
+  To find the actual values of $x,y,z$, we set $1/k=m$; then substituting into $xyz=1$ gives $(2m)(4m)(3m)=1$, from which $m^3=1/24$, $m=1/(2\cdot3^{1/3})$, giving finally
+
+  $$
+  x=\frac1{3^{1/3}},\quad y=\frac2{3^{1/3}},\quad z=\frac3{2\cdot3^{1/3}}.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

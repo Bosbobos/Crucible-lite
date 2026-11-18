@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-105
+title: Расстояния и диаметр конечного графа
+primary_skill_id: v2.DS.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.03
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата D-05.
+pool: train
+status: published
+section: discrete
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.03
+  title: Часть (a)
+provenance:
+  kind: source_transcription
+  catalog_id: D-05
+  source_title: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 4
+  author_or_course: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 4
+  exact_edition_or_term: Fall 2005
+  language: en
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/587366ef0ee07f57ed41715559224224_ps4.pdf
+  source_sha256: d559e0a8f155e090f0de27c05433df6a24f8c75126b6bc26a543a66547c03fab
+  section: Problem 3(a)
+  exercise_label: Problem 3(a)
+  selected_parts: all
+  printed_page_if_present: &id001
+  - 1
+  - 2
+  pdf_page_1based: *id001
+  solution_source: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56bb1f08b01137f2c65762752c629b20_ps4sol.pdf
+  solution_sha256: 64b6bbc95dc1c734d07af6c93b4000c554f64fc045b86391a2462a2769ad72e4
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: Сохранены определения из преамбулы и рисунок на с. 2. Только (a).
+  topic_ids:
+  - D03
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 4, Problem
+    3(a). MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Albert R. Meyer
+    and Ronitt Rubinfeld.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  The **distance** between two vertices in a graph is the length of the shortest path between them. For example, the distance between two vertices in a graph of airline connections is the minimum number of flights required to travel between two cities. The **diameter** of a graph is the distance between the two vertices that are farthest apart.
+
+  **(a)** What is the diameter of the following graph? Briefly explain your answer.
+
+  ![Graph with vertices A through H](/source-figures/mit-6042-ps04-diameter-graph.png)
+solution: |
+  The diameter of the graph above is $5$. The most-distant vertices are $A$ and $G$, which are at distance $5$ from one another.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

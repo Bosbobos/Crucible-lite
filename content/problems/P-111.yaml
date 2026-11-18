@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-111
+title: Включения и исключения
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-005.
+pool: train
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-005
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: Strategic Practice 2, section 1 Inclusion-Exclusion, problem 1
+  exercise_label: Strategic Practice 2, section 1 Inclusion-Exclusion, problem 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: 4
+  hint_source_or_null: null
+  required_context: Заголовок раздела Inclusion-Exclusion даёт указание на метод.
+  topic_ids:
+  - P01
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 2, section 1 Inclusion-Exclusion, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  For a group of 7 people, find the probability that all 4 seasons (winter, spring, summer, fall) occur at least once each among their birthdays, assuming that all seasons are equally likely.
+solution: |
+  Let $A_i$ be the event that there are no birthdays in the $i$th season. The probability that all seasons occur at least once is $1-P(A_1\cup A_2\cup A_3\cup A_4)$. Note that $A_1\cap A_2\cap A_3\cap A_4=\emptyset$. Using the inclusion-exclusion principle and the symmetry of the seasons,
+
+  $$
+  \begin{aligned}
+  P(A_1\cup A_2\cup A_3\cup A_4)
+  &=\sum_{i=1}^4P(A_i)-\sum_{i=1}^3\sum_{j>i}P(A_i\cap A_j)\\
+  &\quad+\sum_{i=1}^3\sum_{j>i}\sum_{k>j}P(A_i\cap A_j\cap A_k)\\
+  &=4P(A_1)-6P(A_1\cap A_2)+4P(A_1\cap A_2\cap A_3).
+  \end{aligned}
+  $$
+
+  We have $P(A_1)=(3/4)^7$. Similarly,
+
+  $$
+  P(A_1\cap A_2)=\frac1{2^7}\quad\text{and}\quad P(A_1\cap A_2\cap A_3)=\frac1{4^7}.
+  $$
+
+  Therefore, $P(A_1\cup A_2\cup A_3\cup A_4)=4(\frac34)^7-\frac6{2^7}+\frac4{4^7}$. So the probability that all 4 seasons occur at least once is $1-(4(\frac34)^7-\frac6{2^7}+\frac4{4^7})\approx0.513$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-6-inclusion-exclusion

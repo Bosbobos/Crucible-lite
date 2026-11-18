@@ -1,0 +1,94 @@
+schema_version: 1
+id: P-074
+title: Bases intersection and orthogonal complement
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата LINALG-008.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-008
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/562c31026033b44a05491b57834a5a0e_MIT18_06SCF11_Ses1.9prob.pdf
+  source_sha256: ec35794d03e054f376cfb3050048a372adb83535cfdd7e959c94dfce865dd399
+  section: Independence basis and dimension
+  exercise_label: Independence basis and dimension; 9.2; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/793cbea8c118cf3b30ba2944a5c61dee_MIT18_06SCF11_Ses1.9sol.pdf
+  solution_sha256: 9d2d9ecc7606c999879825c20ab2912100278a7f6c59ee5d95d50f3b25a27d61
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - L04
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Independence basis and dimension; 9.2; parts all. MIT
+    OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang, Introduction
+    to Linear Algebra, as cited in the MIT sheet, 3.5 #20.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find a basis for the plane $x-2y+3z=0$ in $\mathbb R^3$. Then find a basis for the intersection of that plane with the $xy$ plane. Then find a basis for all vectors perpendicular to the plane.
+solution: |
+  This plane is the nullspace of the matrix $\begin{bmatrix}1&-2&3\end{bmatrix}$ and also
+
+  $$
+  A=\begin{bmatrix}1&-2&3\\0&0&0\\0&0&0\end{bmatrix}.
+  $$
+
+  The special solutions to $A\mathbf x=\mathbf 0$ are
+
+  $$
+  \mathbf v_1=\begin{bmatrix}2\\1\\0\end{bmatrix}\quad\text{and}\quad \mathbf v_2=\begin{bmatrix}-3\\0\\1\end{bmatrix}.
+  $$
+
+  These form a basis for the nullspace of $A$ and thus for the plane.
+
+  The intersection of this plane with the $xy$ plane contains $\mathbf v_1$ and does not contain $\mathbf v_2$; the intersection must be a line. Since $\mathbf v_1$ lies on this line it also provides a basis for it.
+
+  Finally, we can use “inspection” or the cross product to find the vector
+
+  $$
+  \mathbf v_3=\begin{bmatrix}1\\-2\\3\end{bmatrix},
+  $$
+
+  which is perpendicular to both $\mathbf v_1$ and $\mathbf v_2$. It is therefore perpendicular to the plane. Since the space of vectors perpendicular to a plane in $\mathbb R^3$ is one-dimensional, $\mathbf v_3$ serves as a basis for that space.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

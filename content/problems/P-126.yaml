@@ -1,0 +1,121 @@
+schema_version: 1
+id: P-126
+title: Плотность произведения и проверка ошибочного аргумента
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: stat110-multivariate-transformations
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-035.
+pool: train
+status: published
+section: probability
+topic_id: bh-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.06
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-035
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  source_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  section: Homework 8, problem 5
+  exercise_label: Homework 8, problem 5
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 14
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  solution_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  solution_pdf_page_1based:
+  - 19
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P06
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: transfer_candidate
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Homework 8, problem 5. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $X$ and $Y$ be independent positive r.v.s, with PDFs $f_X$ and $f_Y$ respectively, and consider the product $T=XY$. When asked to find the PDF of $T$, Jacobno argues that “it’s like a convolution, with a product instead of a sum. To have $T=t$ we need $X=x$ and $Y=t/x$ for some $x$; that has probability $f_X(x)f_Y(t/x)$, so summing up these possibilities we get that the PDF of $T$ is $\int_0^\infty f_X(x)f_Y(t/x)\,dx$.” Evaluate Jacobno’s argument, while getting the PDF of $T$ (as an integral) in 2 ways:
+
+  **(a)** using the continuous law of total probability to get the CDF, and then taking the derivative (you can assume that swapping the derivative and integral is valid);
+
+  **(b)** by taking the log of both sides of $T=XY$ and doing a convolution (and then converting back to get the PDF of $T$).
+solution: |
+  **(a)** By the law of total probability (conditioning on $X$),
+
+  $$
+  \begin{aligned}
+  P(T\le t)&=\int_0^\infty P(XY\le t\mid X=x)f_X(x)\,dx\\
+  &=\int_0^\infty P(Y\le t/x\mid X=x)f_X(x)\,dx\\
+  &=\int_0^\infty F_Y(t/x)f_X(x)\,dx,
+  \end{aligned}
+  $$
+
+  which has derivative
+
+  $$
+  f_T(t)=\int_0^\infty f_X(x)f_Y(t/x)\frac{dx}{x}.
+  $$
+
+  This is *not* the same as Jacobno claimed: there is an extra $x$ in the denominator. This stems from the fact that the transformation $(X,Y)$ to $(XY,X)$ is nonlinear, in contrast to the transformation $(X,Y)$ to $(X+Y,X)$ considered in SP 8 # 2.3. Jacobno is ignoring the distinction between probabilities and probability *densities*, and is implicitly (and incorrectly) assuming that there is no Jacobian term.
+
+  **(b)** Let $Z=\log(T), W=\log(X), V=\log(Y)$, so $Z=W+V$. The PDF of $Z$ is
+
+  $$
+  f_Z(z)=\int_{-\infty}^{\infty}f_W(w)f_V(z-w)\,dw,
+  $$
+
+  where by change of variables $f_W(w)=f_X(e^w)e^w$, $f_V(v)=f_Y(e^v)e^v$. So
+
+  $$
+  \begin{aligned}
+  f_Z(z)&=\int_{-\infty}^{\infty} f_X(e^w)e^w f_Y(e^{z-w})e^{z-w}\,dw\\
+  &=e^z\int_{-\infty}^{\infty} f_X(e^w)f_Y(e^{z-w})\,dw.
+  \end{aligned}
+  $$
+
+  Transforming back to $T$, we have
+
+  $$
+  \begin{aligned}
+  f_T(t)&=f_Z(\log t)\frac1t\\
+  &=\int_{-\infty}^{\infty} f_X(e^w)f_Y(e^{\log(t)-w})\,dw\\
+  &=\int_0^\infty f_X(x)f_Y(t/x)\frac{dx}{x},
+  \end{aligned}
+  $$
+
+  letting $x=e^w$. This concurs with (a): Jacobno is missing the $x$ in the denominator.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-transformations/theory#8-1-change-of-variables-in-several-dimensions

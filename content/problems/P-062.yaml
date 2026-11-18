@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-062
+title: Linear transformations and their matrices
+primary_skill_id: v2.LA.04
+skill_title: Линейные операторы
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Стартовая задача LINALG-022 из плана; уровень предварительный.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.LA.04
+  title: Часть (b)
+- id: c
+  skill_id: v2.LA.04
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-022
+  source_title: Exercises on linear transformations and their matrices
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/8e710a09fcfdfd7994083468222efea9_MIT18_06SCF11_Ses3.6prob.pdf
+  source_sha256: 1be32be587b04778390ebad711472fb98a4a340cceb6c06064c421378d7bf7a9
+  section: Exercises on linear transformations and their matrices
+  exercise_label: Problem 30.1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/7fef2f26857398d5a96029f416f07261_MIT18_06SCF11_Ses3.6sol.pdf
+  solution_sha256: 25d592426f0162aa88098bbfe5c290f497f9e684940cb7363edb43608c34da93
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: Полное общее условие и все три подпункта сохранены.
+  topic_ids: [L04]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate_week_2
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Problem 30.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: Original condition and full published solution read; coordinate expressions, norm and matrix compared with rendered PDF pages. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  Consider the transformation $T$ that doubles the distance between each point and the origin without changing the direction from the origin to the points. In polar coordinates this is described by
+
+  $$T(r,\theta)=(2r,\theta).$$
+
+  (a) Yes or no: is $T$ a linear transformation?
+
+  (b) Describe $T$ using Cartesian $(xy)$ coordinates. Check your work by confirming that the transformation doubles the lengths of vectors.
+
+  (c) If your answer to (a) was ”yes”, find the matrix of $T$. If your answer to (a) was ”no”, explain why the $T$ isn’t linear.
+solution: |
+  (a) Yes. In terms of vectors, $T(\mathbf v)=2\mathbf v$, so $T(\mathbf v_1+\mathbf v_2)=2\mathbf v_1+2\mathbf v_2=T(\mathbf v_1)+T(\mathbf v_2)$ and $T(c\mathbf v)=2c\mathbf v=cT(\mathbf v)$.
+
+  (b) $T(x,y)=(2x,2y)$. We know $\left\|\begin{bmatrix}x\\y\end{bmatrix}\right\|=\sqrt{x^2+y^2}$ and can calculate
+
+  $$\left\|T\left(\begin{bmatrix}x\\y\end{bmatrix}\right)\right\|=\left\|\begin{bmatrix}2x\\2y\end{bmatrix}\right\|=\sqrt{4(x^2+y^2)}=2\left\|\begin{bmatrix}x\\y\end{bmatrix}\right\|.$$
+
+  This confirms that $T$ doubles the lengths of vectors.
+
+  (c) We can use our answer to (b) to find that the matrix of $T$ is $\begin{bmatrix}2&0\\0&2\end{bmatrix}$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-104
+title: Индукция в неравенстве для произведения
+primary_skill_id: BR01
+secondary_skill_ids: []
+problem_family_id: unclassified-BR01
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата D-03.
+pool: train
+status: published
+section: discrete
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: BR01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: D-03
+  source_title: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 2
+  author_or_course: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 2
+  exact_edition_or_term: Fall 2005
+  language: en
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/4923696c80e8e10c6737c3b4414bf1c2_ps2.pdf
+  source_sha256: 99a068abbc27c4083b920e8c8e97f91b87073fdc33c2708b2d9e4a22d8e206ed
+  section: Problem 1
+  exercise_label: Problem 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/8bea23439d60f510ef449d9bfa3b8340_ps2sol.pdf
+  solution_sha256: a8e2512bcd6506f03ca5ee2c6af520ccd22922481f5182c092b6b70df5ba7b01
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: В исходном решении переход заявлен при n ≥ 0, а в последней фразе использовано n ≥ 1; обе границы
+    сохранены.
+  topic_ids:
+  - BR01
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 2, Problem
+    1. MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Albert R. Meyer
+    and Ronitt Rubinfeld.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Use induction to prove that the following inequality holds for all integers $n\ge1$.
+
+  $$
+  \frac{1\cdot3\cdot5\cdots(2n+1)}{2\cdot4\cdot6\cdots(2n+2)}\ge\frac1{2n+2}
+  $$
+solution: |
+  We use induction. Let $P(n)$ be the proposition that:
+
+  $$
+  \frac{1\cdot3\cdot5\cdots(2n+1)}{2\cdot4\cdot6\cdots(2n+2)}\ge\frac1{2n+2}
+  $$
+
+  First, we prove $P(0)$. In this case, both side of the inequality are equal to $1/2$, and so the inequality holds. Next, for each $n\ge0$, we must show that $P(n)$ implies $P(n+1)$. Assume that $P(n)$ is true. Then we can reason as follows:
+
+  $$
+  \frac{1\cdot3\cdot5\cdots(2n+1)(2n+3)}{2\cdot4\cdot6\cdots(2n+2)(2n+4)}
+  \begin{aligned}
+  &\ge\frac1{2n+2}\cdot\frac{2n+3}{2n+4}\\
+  &>\frac1{2n+4}
+  \end{aligned}
+  $$
+
+  The first step uses the induction hypothesis, $P(n)$. The second step uses the fact that $(2n+3)/(2n+2)>1$ for all $n\ge1$. Therefore, by induction, the proposition $P(n)$ is true for all $n\ge1$, and the claim is proved.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

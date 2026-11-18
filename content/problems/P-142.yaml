@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-142
+title: Оценка интеграла с осциллирующим множителем
+primary_skill_id: v2.CA.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.CA.07
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата CALC-023.
+pool: train
+status: published
+section: calculus
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.CA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: CALC-023
+  source_title: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  author_or_course: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/eaabc6c74a11402341dbc120fffa5ea5_MIT18_01SC_pset3prb.pdf
+  source_sha256: edbac2381a7a049e31f18b8a55c4c77ee7d41c35c47f35a0e8893ae8eadcda26
+  section: 3E-7
+  exercise_label: 3E-7
+  selected_parts: all
+  printed_page_if_present: 5
+  pdf_page_1based: 5
+  solution_source: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/a48839fb6b53e634f6d063fd99340380_MIT18_01SC_pset3sol.pdf
+  solution_sha256: d18ba6f6d905c00d2611a8474a67fbdde680dd746b4e3cc47b0eceba19ff7f5e
+  solution_pdf_page_1based: 10
+  hint_source_or_null: null
+  required_context: В опубликованном разборе N используется как верхняя граница, N ≥ 1.
+  topic_ids:
+  - A07
+  - A11
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets,
+    3E-7. MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Show
+
+  $$
+  \left|\int_1^N\frac{\sin x}{x^2}\,dx\right|<1
+  $$
+solution: |
+  $$
+  \begin{aligned}
+  \left|\int_1^N\frac{\sin x}{x^2}\,dx\right|
+  &\le\int_1^N\frac{|\sin x|}{x^2}\,dx\le\int_1^N\frac1{x^2}\,dx\\
+  &=\left.-\frac1x\right|_1^N=-\frac1N+1<1.
+  \end{aligned}
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

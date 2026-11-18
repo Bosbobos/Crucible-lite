@@ -1,0 +1,121 @@
+schema_version: 1
+id: P-095
+title: Complex eigenvalues and general real solution of a linear system
+primary_skill_id: v2.OD.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OD.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ODE-016.
+pool: train
+status: published
+section: ode
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OD.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-016
+  source_title: MIT 18.03SC Fall 2011
+  author_or_course: MIT 18.03SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f214717d0604c688756e250bcea62e17_MIT18_03SCF11_ps8_s33q.pdf
+  source_sha256: 0bd38c9b59ad2214f6ab80659ddad070a7fcbe321d808c4d22c653166c375e95
+  section: Problem Set 8 Part I, session 33
+  exercise_label: Problem Set 8 Part I, session 33; 4; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/d22ac33fa9f7eb7d2e9b1b47f332f793_MIT18_03SCF11_ps8_s33s.pdf
+  solution_sha256: 304bb35182e2042a259b23ca8db9e513452e1571b8b7a4dd36ace2dd6be278d2
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: Унарный плюс перед x′ сохранён как на странице оригинала.
+  topic_ids:
+  - O06
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.03SC Fall 2011, Problem Set 8 Part I, session 33; 4; parts all. MIT
+    OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find the real solutions to the system
+
+  $$
+  +\mathbf x'=A\mathbf x=\begin{bmatrix}3&-4\\4&3\end{bmatrix}\mathbf x.
+  $$
+solution: |
+  The characteristic equation is $\lambda^2-6\lambda+25=0$ so eigenvalues are $\lambda=3\pm4i$.
+
+  Complex eigenvectors $\mathbf v=\begin{bmatrix}a_1\\a_2\end{bmatrix}$ satisfy:
+
+  $$
+  (A-\lambda I)\mathbf v=\mathbf 0
+  $$
+
+  so
+
+  $$
+  \begin{aligned}
+  A-\lambda I&=\begin{bmatrix}3&-4\\4&3\end{bmatrix}-\begin{bmatrix}3+4i&0\\0&3+4i\end{bmatrix}\\
+  &=\begin{bmatrix}-4i&-4\\4&-4i\end{bmatrix}.
+  \end{aligned}
+  $$
+
+  Multiplying, we have
+
+  $$
+  \begin{aligned}
+  4\begin{bmatrix}-i&-1\\1&-i\end{bmatrix}\begin{bmatrix}a_1\\a_2\end{bmatrix}&=\mathbf 0\\
+  &\to ia_1+a_2=0\to a_2=-ia_1
+  \end{aligned}
+  $$
+
+  Thus, the eigenvector is $\begin{bmatrix}1\\-i\end{bmatrix}$. The complex solution $\mathbf z(t)=e^{(3+4i)t}\begin{bmatrix}1\\-i\end{bmatrix}$ gives real solutions $\mathbf x_1=\operatorname{Re}(z)$, $\mathbf x_2=\operatorname{Im}z$.
+
+  $$
+  \begin{aligned}
+  \mathbf z(t)&=e^{3t}e^{4it}\begin{bmatrix}1\\-i\end{bmatrix}\\
+  &=e^{3t}(\cos4t+i\sin4t)\begin{bmatrix}1\\-i\end{bmatrix}\\
+  &=e^{3t}\begin{bmatrix}\cos4t\\\sin4t\end{bmatrix}+ie^{3t}\begin{bmatrix}\sin4t\\-\cos4t\end{bmatrix}\\
+  &=\mathbf x_1+i\mathbf x_2\to
+  \end{aligned}
+  $$
+
+  $$
+  \begin{aligned}
+  \mathbf x_1&=e^{3t}\begin{bmatrix}\cos4t\\\sin4t\end{bmatrix}\\
+  \mathbf x_2&=e^{3t}\begin{bmatrix}\sin4t\\-\cos4t\end{bmatrix}
+  \end{aligned}
+  $$
+
+  with general solution
+
+  $$
+  \mathbf x=c_1\mathbf x_1+c_2\mathbf x_2
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

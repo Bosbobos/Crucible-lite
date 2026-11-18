@@ -42,6 +42,8 @@ export function Workspace({attempt, draft, saveState, active, seconds, busy, pan
   const helped = attempt.help?.some((item: Obj) => item.mathematical && !item.retracted);
   const materials=attempt.problem.materials||{core:!!attempt.problem.topic_id,theory:!!attempt.problem.topic_id};
   const hasMaterial=materials.core||materials.theory;
+  // Старые снимки попыток созданы, когда у каждой карточки было три подсказки.
+  const hintCount=attempt.problem.hint_count ?? 3;
   const sectionNames:Record<string,string>={probability:'Вероятности',calculus:'Матанализ',linalg:'Линейная алгебра',ode:'Дифференциальные уравнения'};
   const completion = useRef<HTMLDivElement>(null);
   const resources = useRef<HTMLElement>(null);
@@ -117,8 +119,8 @@ export function Workspace({attempt, draft, saveState, active, seconds, busy, pan
         <section className="statement problem-paper"><div className="paper-heading"><h2>Условие</h2><MaterialInfo label="О задаче" metadata={{ID:attempt.problem.id,Навык:attempt.problem.primary_skill_id,Уровень:attempt.problem.level,Источник:attempt.problem.provenance,Публикация:attempt.problem.content_release_id}}/></div><MathText text={attempt.problem.statement}/></section>
         <section ref={resources} className="study-resources" aria-label="Помощь и материалы">
           <div className="resource-heading"><h2>Опоры</h2>{helped && <span className="help-badge">Помощь использована</span>}</div>
-          <p>При затруднении можно открыть подсказку или нужный раздел теории.</p>
-          <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].map(([kind, number]) => <button key={kind} aria-label={"Подсказка "+number} disabled={busy} onClick={() => openHelp(kind)}><span>Подсказка</span><b>{number}</b></button>)}</div>
+          <p className={hintCount ? undefined : 'no-source-hints'}>{hintCount ? 'При затруднении можно открыть подсказку или нужный раздел теории.' : 'Авторские подсказки для этой задачи отсутствуют.'}</p>
+          <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].slice(0,hintCount).map(([kind, number]) => <button key={kind} aria-label={"Подсказка "+number} disabled={busy} onClick={() => openHelp(kind)}><span>Подсказка</span><b>{number}</b></button>)}</div>
           <div className="inline-hint">{panel&&/^Подсказка [123]$/.test(panel.title||'')&&<section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{hasMaterial?<button disabled={busy} onClick={() => openHelp(materials.core?'core':'theory')}><span>Теория по теме{materials.widget&&<small>Есть лаборатория</small>}</span><span>↗</span></button>:<p className="missing-material">Теория по теме ещё не добавлена</p>}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
           <details className="solution-disclosure"><summary>Разбор решения</summary><p>Открытие готового решения будет отмечено как помощь.</p><button disabled={busy} onClick={() => setConfirmSolution(true)}>Открыть решение</button></details>
           <p className="resource-note">Подсказки и чтение теории учитываются при оценке самостоятельности.</p>

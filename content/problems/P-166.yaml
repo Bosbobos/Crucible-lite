@@ -1,0 +1,135 @@
+schema_version: 1
+id: P-166
+title: Volume in polar coordinates
+primary_skill_id: v2.MV.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-033.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.MV.04
+  title: Часть (b)
+- id: c
+  skill_id: v2.MV.04
+  title: Часть (c)
+- id: d
+  skill_id: v2.MV.04
+  title: Часть (d)
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-033
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/20dccbe7a22d354fb8d7fb0a630f2f05_MIT18_02SC_SupProb3.pdf
+  source_sha256: 9df06cc759c00482893b81a36d4d177a742f816ba2d3e491d60cf47115bf02fd
+  section: Supplementary Problems 3
+  exercise_label: Supplementary Problems 3; 3B-3; parts all
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/09f91c1171dfddd133f6757e505d4f73_MIT18_02SC_SupProbSol3.pdf
+  solution_sha256: 821c8645b8b03a037e1b6e24020b37b29db62cae5a437d4e51ad7cefa72587e9
+  solution_pdf_page_1based:
+  - 3
+  - 4
+  hint_source_or_null: null
+  required_context: Добавлено определение четверти круга из 3B-2b; сохранены два рисунка решения.
+  topic_ids:
+  - M04
+  priority: reserve
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 3; 3B-3; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find the volumes of the following domains by integrating in polar coordinates:
+
+  **(a)** a solid hemisphere of radius $a$ (place it so its base lies over the circle $x^2+y^2=a^2$)
+
+  **(b)** the domain under the graph of $xy$ and over the quarter-disc region $R$ of 3B-2b
+
+  > **3B-2b:** $R$ is the first-quadrant portion of the interior of $x^2+y^2=a^2$.
+
+  **(c)** the domain lying under the cone $z=\sqrt{x^2+y^2}$ and over the circle of radius one and center at $(0,1)$
+
+  **(d)** the domain lying under the paraboloid $z=x^2+y^2$ and over the interior of the right-hand loop of $r^2=\cos\theta$.
+solution: |
+  **(a)** The hemisphere is the graph of $z=\sqrt{a^2-x^2-y^2}=\sqrt{a^2-r^2}$, so we get
+
+  $$
+  \begin{aligned}
+  \iint_R\sqrt{a^2-r^2}\,dA&=\int_0^{2\pi}\int_0^a\sqrt{a^2-r^2}\,r\,dr\,d\theta\\
+  &=2\pi\cdot\left.-\frac13(a^2-r^2)^{3/2}\right|_0^a\\
+  &=2\pi\cdot\frac13a^3=\frac23\pi a^3.
+  \end{aligned}
+  $$
+
+  **(b)**
+
+  $$
+  \begin{aligned}
+  \int_0^{\pi/2}\int_0^a(r\cos\theta)(r\sin\theta)r\,dr\,d\theta
+  &=\int_0^ar^3\,dr\int_0^{\pi/2}\sin\theta\cos\theta\,d\theta\\
+  &=\frac{a^4}4\cdot\frac12=\frac{a^4}8.
+  \end{aligned}
+  $$
+
+  **(c)** In order to be able to use the integral formulas at the beginning of 3B, we use symmetry about the $y$-axis to compute the volume of just the right side, and double the answer.
+
+  ![Top view of the circle r = 2 sin theta](/source-figures/mit-1802-3b3-circle.png)
+
+  $$
+  \begin{aligned}
+  \iint_R\sqrt{x^2+y^2}\,dA
+  &=2\int_0^{\pi/2}\int_0^{2\sin\theta}r\,r\,dr\,d\theta\\
+  &=2\int_0^{\pi/2}\frac13(2\sin\theta)^3\,d\theta\\
+  &=2\cdot\frac83\cdot\frac23=\frac{32}9,
+  \end{aligned}
+  $$
+
+  by the integral formula at the beginning of 3B.
+
+  **(d)**
+
+  ![Right-hand loop of r squared equals cosine theta](/source-figures/mit-1802-3b3-loop.png)
+
+  $$
+  \begin{aligned}
+  2\int_0^{\pi/2}\int_0^{\sqrt{\cos\theta}}r^2\,r\,dr\,d\theta
+  &=2\int_0^{\pi/2}\frac14\cos^2\theta\,d\theta\\
+  &=2\cdot\frac14\cdot\frac\pi4=\frac\pi8.
+  \end{aligned}
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

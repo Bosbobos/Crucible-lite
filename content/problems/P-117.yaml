@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-117
+title: Преобразование непрерывной величины
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-020.
+pool: train
+status: published
+section: probability
+topic_id: bh-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-020
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  source_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  section: Strategic Practice 5, section 3 Continuous Distributions, problem 1
+  exercise_label: Strategic Practice 5, section 3 Continuous Distributions, problem 1
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  solution_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  solution_pdf_page_1based: 8
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P06
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 5, section 3 Continuous Distributions, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $Y=e^X$, where $X\sim\mathcal N(\mu,\sigma^2)$. Then $Y$ is said to have a *LogNormal* distribution; this distribution is of great importance in economics, finance, and elsewhere. Find the CDF and PDF of $Y$ (the CDF should be in terms of $\Phi$).
+solution: |
+  The CDF of $Y$ is
+
+  $$
+  \begin{aligned}
+  P(Y\le y)&=P(X\le\ln(y))\\
+  &=P\left(\frac{X-\mu}{\sigma}\le\frac{\ln(y)-\mu}{\sigma}\right)\\
+  &=\Phi\left(\frac{\ln(y)-\mu}{\sigma}\right),
+  \end{aligned}
+  $$
+
+  for $y>0$ (and is $0$ for $y\le0$). Taking the derivative using the chain rule, the PDF of $Y$ is
+
+  $$
+  f(y)=\frac1{y\sigma\sqrt{2\pi}}e^{-(\ln(y)-\mu)^2/(2\sigma^2)}.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-transformations/theory#8-1-change-of-variables-in-one-dimension

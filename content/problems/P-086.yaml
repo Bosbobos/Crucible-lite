@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-086
+title: Mixing model and dimensional check
+primary_skill_id: v2.OD.01
+secondary_skill_ids: []
+problem_family_id: mit-1803-mixing-4
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата ODE-001.
+pool: train
+status: published
+section: ode
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OD.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-001
+  source_title: MIT 18.03SC Fall 2011
+  author_or_course: MIT 18.03SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/054e9a7b5c76d77c0c2e84ab8679952e_MIT18_03SCF11_rec_03s4.pdf
+  source_sha256: 9b4f64d6a82fd4b648faa03323e0451cada1f84066f71af503b75c026cd4989d
+  section: Practice Problems 4
+  exercise_label: Practice Problems 4; 1; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/debc58fd0f352f7d797f91d92cf02312_MIT18_03SCF11_rec_03s4_sol.pdf
+  solution_sha256: 66ff554dcbbe6c84b7720679e263303da291655ac9052a2b76c52ad29c87fb33
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - O01
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1803SC-mixing-4
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.03SC Fall 2011, Practice Problems 4; 1; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A tank holds $V$ liters of salt water. Suppose that a saline solution with concentration of $c$ grams/liter is added at the rate of $r$ liters/minute. A mixer keeps the salt essentially uniformly distributed in the tank. A pipe lets solution out of the tank at the same rate of $r$ liters/minute. Write down the differential equation for the *amount* (not the concentration!) of salt in the tank. Use the notation $x(t)$ for the number of grams of salt in the tank at time $t$. Check the units in your equation. Write it in standard linear form.
+solution: |
+  The concentration of salt at any given time is $x(t)/V$ grams/liter, so for small $\Delta t$, we lose $rx(t)\Delta t/V$ gm from the output pipe, and we gain $rc\Delta t$ gm from the input pipe. This gives the differential equation $x'(t)=rc-\frac{rx(t)}V$. A check of units shows that both sides are in grams/minute. In standard linear form, this equation is
+
+  $$
+  x'+\frac{r}{V}x=rc.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

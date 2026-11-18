@@ -1,0 +1,105 @@
+schema_version: 1
+id: P-061
+title: Asymptotic Practice
+primary_skill_id: v2.DS.04
+skill_title: Асимптотический рост функций
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень A/B кандидата D-06 в плане.
+pool: train
+status: published
+section: discrete
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.DS.04
+  title: Часть (b)
+- id: c
+  skill_id: v2.DS.04
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: D-06
+  source_title: Introduction to Algorithms, Problem Set 1
+  author_or_course: Erik Demaine and Srini Devadas, MIT 6.006
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/dcc62658425ffabc1dc93e9940589a66_MIT6_006F11_ps1.pdf
+  source_sha256: 37fe0c54b508899a9d02de86a9605aa95cfa353bf3b066afca3b070009a44d56
+  section: Problem Set 1
+  exercise_label: Problem 1-1
+  selected_parts: [a, b, c]
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/15b45f7459ddae99bfe2cb519b6a9f04_MIT6_006F11_ps1_sol.pdf
+  solution_sha256: 568f4622a9270aa7298067581e766247fc37ed905da724e0ea42b739ae3f6654
+  solution_pdf_page_1based: [1, 2]
+  hint_source_or_null: null
+  required_context: Сохранены общая формулировка и все три группы задания.
+  topic_ids: [D04]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: diagnostic_candidate
+  source_permission_and_attribution: MIT OpenCourseWare, Erik Demaine and Srini Devadas, 6.006 Introduction to Algorithms, Fall 2011, Problem Set 1, Problem 1-1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: Selected condition and complete published solution read; functions, exponents and orderings compared with PDF page images. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  **Asymptotic Practice**
+
+  For each group of functions, sort the functions in increasing order of asymptotic (big-O) complexity:
+
+  (a) **Group 1:**
+
+  $$\begin{aligned}f_1(n)&=n^{0.999999}\log n\\ f_2(n)&=10000000n\\ f_3(n)&=1.000001^n\\ f_4(n)&=n^2\end{aligned}$$
+
+  (b) **Group 2:**
+
+  $$\begin{aligned}f_1(n)&=2^{2^{1000000}}\\ f_2(n)&=2^{100000n}\\ f_3(n)&=\binom n2\\ f_4(n)&=n\sqrt n\end{aligned}$$
+
+  (c) **Group 3:**
+
+  $$\begin{aligned}f_1(n)&=n^{\sqrt n}\\ f_2(n)&=2^n\\ f_3(n)&=n^{10}\cdot2^{n/2}\\ f_4(n)&=\sum_{i=1}^{n}(i+1)\end{aligned}$$
+solution: |
+  (a) The correct order of these functions is $f_1(n), f_2(n), f_4(n), f_3(n)$. To see why $f_1(n)$ grows asymptotically slower than $f_2(n)$, recall that for any $c>0$, $\log n$ is $O(n^c)$. Therefore we have:
+
+  $$f_1(n)=n^{0.999999}\log n=O(n^{0.999999}\cdot n^{0.000001})=O(n)=O(f_2(n)).$$
+
+  The function $f_2(n)$ is linear, while the function $f_4(n)$ is quadratic, so $f_2(n)$ is $O(f_4(n))$. Finally, we know that $f_3(n)$ is exponential, which grows much faster than quadratic, so $f_4(n)$ is $O(f_3(n))$.
+
+  (b) The correct order of these functions is $f_1(n), f_4(n), f_3(n), f_2(n)$. The variable $n$ never appears in the formula for $f_1(n)$, so despite the multiple exponentials, $f_1(n)$ is constant. Hence, it is asymptotically smaller than $f_4(n)$, which does grow with $n$. We may rewrite the formula for $f_4(n)$ to be $f_4(n)=n\sqrt n=n^{1.5}$. The value of $f_3(n)=\binom n2$ is given by the formula $n(n-1)/2$, which is $\Theta(n^2)$. Hence, $f_4(n)=n^{1.5}=O(n^2)=O(f_3(n))$. Finally, $f_2(n)$ is exponential, while $f_3(n)$ is quadratic, meaning that $f_3(n)$ is $O(f_2(n))$.
+
+  (c) The correct ordering of these functions is $f_4(n), f_1(n), f_3(n), f_2(n)$. To see why, we first use the rules of arithmetic series to derive a simpler formula for $f_4(n)$:
+
+  $$f_4(n)=\sum_{i=1}^{n}(i+1)=\frac{n((n+1)+2)}2=\frac{n(n+3)}2=\Theta(n^2).$$
+
+  This is clearly asymptotically smaller than $f_1(n)=n^{\sqrt n}$. Next, we want to compare $f_1(n)$, $f_2(n)$, and $f_3(n)$. To do so, we transform both $f_1(n)$ and $f_3(n)$ so that they look more like $f_3(n)$:
+
+  $$\begin{aligned}f_1(n)&=n^{\sqrt n}=(2^{\lg n})^{\sqrt n}=2^{\sqrt n\cdot\lg n}\\f_3(n)&=n^{10}\cdot2^{n/2}=2^{\lg(n^{10})}\cdot2^{n/2}=2^{n/2+10\lg n}.\end{aligned}$$
+
+  The exponent of the 2 in $f_1(n)$ is a function that grows more slowly than linear time; the exponent of the 2 in $f_3(n)$ is a function that grows linearly with $n$. Therefore, $f_1(n)=O(f_3(n))$. Finally, we wish to compare $f_3(n)$ with $f_2(n)$. Both have a linear function of $n$ in their exponent, so it’s tempting to say that they behave the same asymptotically, but they do not. If $c$ is any constant and $g(x)$ is a function, then $2^{cg(x)}=(2^c)^{g(x)}$. Hence, changing the constant of the function in the exponent is the same as changing the base of the exponent, which does affect the asymptotic running time. Hence, $f_3(n)$ is $O(f_2(n))$, but $f_2(n)$ is not $O(f_3(n))$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

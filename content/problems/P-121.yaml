@@ -1,0 +1,114 @@
+schema_version: 1
+id: P-121
+title: Совместная и маргинальная плотности
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-028.
+pool: train
+status: published
+section: probability
+topic_id: bh-joint-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.10
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.10
+  title: Часть (b)
+- id: c
+  skill_id: v2.PR.10
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-028
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_7.pdf
+  source_sha256: 4398ecf3752392e6f3f744f7d69ad7bdf845112c44c034194b76051d7750e496
+  section: Strategic Practice 7, section 1 Joint, Conditional, and Marginal Distributions, problem 1
+  exercise_label: Strategic Practice 7, section 1 Joint, Conditional, and Marginal Distributions, problem 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_7.pdf
+  solution_sha256: 4398ecf3752392e6f3f744f7d69ad7bdf845112c44c034194b76051d7750e496
+  solution_pdf_page_1based:
+  - 3
+  - 4
+  hint_source_or_null: null
+  required_context: 'Из начала решения убрано побочное сравнение с плоской областью: оригинал говорит length вместо
+    area. Для задачи нужен объём шара и интегрирование маргиналей.'
+  topic_ids:
+  - P10
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 7, section 1 Joint, Conditional, and Marginal Distributions, problem 1. Перенос выполнен
+    для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A random point $(X,Y,Z)$ is chosen uniformly in the ball $B=\{(x,y,z):x^2+y^2+z^2\le1\}$.
+
+  **(a)** Find the joint PDF of $X,Y,Z$.
+
+  **(b)** Find the joint PDF of $X,Y$.
+
+  **(c)** Find an expression for the marginal PDF of $X$, as an integral.
+solution: |
+  **(a)** Here probability is proportional to volume. That is,
+
+  $$
+  P((X,Y,Z)\in A)=c\cdot\operatorname{Volume}(A)
+  $$
+
+  if $A$ is contained in $B$, where $c$ is a constant. Letting $A=B$, we have that $\frac1c$ is $\frac43\pi$, the volume of the ball. So the joint PDF of $(X,Y,Z)$ is
+
+  $$
+  f(x,y,z)=\begin{cases}\frac3{4\pi},&\text{if }x^2+y^2+z^2\le1;\\0,&\text{otherwise.}\end{cases}
+  $$
+
+  **(b)** We just need to “integrate out” the $z$ from the joint PDF of $X,Y,Z$. The limits of integration are found by noting that for any $(x,y)$, we need to have $z$ satisfy $x^2+y^2+z^2\le1$.
+
+  $$
+  \begin{aligned}
+  f_{X,Y}(x,y)&=\int_{-\infty}^{\infty}f(x,y,z)\,dz\\
+  &=\frac3{4\pi}\int_{-\sqrt{1-x^2-y^2}}^{\sqrt{1-x^2-y^2}}dz\\
+  &=\frac3{2\pi}\sqrt{1-x^2-y^2},
+  \end{aligned}
+  $$
+
+  for $x^2+y^2\le1$ (and the PDF is $0$ otherwise).
+
+  **(c)** We can integrate out $y,z$ from the joint PDF of $X,Y,Z$, or integrate out $y$ from the joint PDF of $X,Y$. Using the result of (b), we have for $-1\le x\le1$ that the marginal PDF of $X$ is
+
+  $$
+  f_X(x)=\frac3{2\pi}\int_{-\sqrt{1-x^2}}^{\sqrt{1-x^2}}\sqrt{1-x^2-y^2}\,dy.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-joint-distributions/theory#7-1-joint-and-marginal-pdfs

@@ -1,0 +1,102 @@
+schema_version: 1
+id: P-134
+title: Число корней; монотонность и разрывы
+primary_skill_id: v2.CA.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.CA.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата CALC-012.
+pool: train
+status: published
+section: calculus
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.CA.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: CALC-012
+  source_title: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  author_or_course: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/9ed0d442d25990a98c1c770ad331a17a_MIT18_01SC_pset2prb.pdf
+  source_sha256: 6158ef89878910322ed1079314aa2cb42a55a9ce8e8279cc9af85972c260add5
+  section: 2F-2
+  exercise_label: 2F-2
+  selected_parts: all
+  printed_page_if_present: 11
+  pdf_page_1based: 11
+  solution_source: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/f556ad6eaeb6efeeda61161d7a63c6d7_MIT18_01SC_pset2sol.pdf
+  solution_sha256: c5d324c7fb6561af1944eae327ef45c9b86b821adbfacd91c862a1b8aa6b0af0
+  solution_pdf_page_1based:
+  - 22
+  - 23
+  hint_source_or_null: null
+  required_context: Рисунок из разбора на с. 23. В решении источника явно указана особая точка x = 1.
+  topic_ids:
+  - A04
+  - A06
+  priority: reserve
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets,
+    2F-2. MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Graph the function
+
+  $$
+  y=2x-4+\frac1{(x-1)^2}\qquad-\infty<x<\infty
+  $$
+
+  In particular, count how many times $y$ vanishes. (In math jargon, “vanishes” means $y=0$, not $y\to\infty$. Another name for the values of $x$ at which $y=0$ is “the zeros” of $y$.) Give reasons, based on the sign of $y'$, that the zeros you have found must be there and that there cannot be any more. (For example, “There must be exactly one zero in the interval $(-\infty,-1)$ because ….”)
+solution: |
+  $$
+  y=2x-4+\frac1{(x-1)^2}\qquad-\infty<x<\infty
+  $$
+
+  $$
+  y'=2-\frac2{(x-1)^3}=\frac{2((x-1)^3-1)}{(x-1)^3}
+  $$
+
+  $y'=0$ implies $(x-1)^3=1$, which implies $x-1=1$ and hence that $x=2$. The sign changes of $y'$ are at the critical point $x=2$ and at the singularity $x=1$. For $x<1$, the numerator and denominator are negative, so $y'>0$. For $1<x<2$, the numerator is still negative, but the denominator is positive, so $y'<0$. For $2<x$, both numerator and denominator are positive, so $y'>0$.
+
+  $$
+  y''=\frac6{(x-1)^4}
+  $$
+
+  Therefore, $y''>0$ for $x\ne1$.
+
+  Critical value: $y(2)=1$
+
+  Singular values: $y(1^-)=y(1^+)=\infty$
+
+  Endpoint values: $y\to\infty$ as $x\to\infty$ and $y\to-\infty$ as $x\to-\infty$.
+
+  ![The two branches of the function and its vertical asymptote](/source-figures/mit-1801-2f2-graph.png)
+
+  Conclusion: The function increases from $-\infty$ to $\infty$ on the interval $(-\infty,1)$. Therefore, the function vanishes exactly once in this interval. The function decreases from $\infty$ to $1$ on the interval $(1,2)$ and increases from $1$ to $\infty$ on the interval $(2,\infty)$. Therefore, the function does not vanish at all in the interval $(1,\infty)$. Finally, the function is concave up on the intervals $(-\infty,1)$ and $(1,\infty)$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-072
+title: Pairwise independence
+primary_skill_id: v2.PR.03
+skill_title: Независимость событий
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-007.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-007
+  source_title: Stat 110 Strategic Practice 2
+  author_or_course: Joe Blitzstein, Harvard University, Stat 110
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: 2 Independence
+  exercise_label: Strategic Practice 2, section 2, problem 3
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: 6
+  hint_source_or_null: Указание автора включено в исходное условие на PDF-странице 1.
+  required_context: Авторская подсказка сохранена внутри исходного условия.
+  topic_ids: [P03]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate_week_2_method_cued
+  source_permission_and_attribution: Joe Blitzstein, Harvard University, Stat 110, Strategic Practice 2, Fall 2011, section 2 problem 3 and solution; источник указан, перенос выполнен по прямому указанию пользователя, отдельная лицензия на распространение не установлена.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: Full condition, author hint and published solution read; event intersections and probabilities compared against PDF images. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  Give an example of 3 events $A,B,C$ which are pairwise independent but not independent. Hint: find an example where whether $C$ occurs is completely determined if we know whether $A$ occurred and whether $B$ occurred, but completely undetermined if we know only one of these things.
+solution: |
+  Consider two fair, independent coin tosses, and let $A$ be the event that the first toss is Heads, $B$ be the event that the second toss is Heads, and $C$ be the event that the two tosses have the same result. Then $A,B,C$ are dependent since $P(A\cap B\cap C)=P(A\cap B)=P(A)P(B)=1/4\ne1/8=P(A)P(B)P(C)$, but they are pairwise independent: $A$ and $B$ are independent by definition; $A$ and $C$ are independent since $P(A\cap C)=P(A\cap B)=1/4=P(A)P(C)$, and similarly $B$ and $C$ are independent.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-5-independence-of-events

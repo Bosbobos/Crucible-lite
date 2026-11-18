@@ -1,0 +1,102 @@
+schema_version: 1
+id: P-180
+title: Нормальная аппроксимация и эвристика Стирлинга
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-048.
+pool: train
+status: published
+section: probability
+topic_id: bh-limit-theorems
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.11
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.11
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-048
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_11.pdf
+  source_sha256: 6d715c5c643ed4c2658a9d081a11bd06ba414f82b08915d9439f6c78665a8c20
+  section: Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 2
+  exercise_label: Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 2
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_11.pdf
+  solution_sha256: 6d715c5c643ed4c2658a9d081a11bd06ba414f82b08915d9439f6c78665a8c20
+  solution_pdf_page_1based:
+  - 5
+  - 6
+  hint_source_or_null: null
+  required_context: Часть (b) просит эвристический вывод; в решении не доказывается относительная точность оценки
+    массы.
+  topic_ids:
+  - P11
+  priority: reserve
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 2. Перенос выполнен для
+    личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  **(a)** Explain why the Pois$(n)$ distribution is approximately Normal if $n$ is a large positive integer (specifying what the parameters of the Normal are).
+
+  **(b)** Stirling’s formula is an amazingly accurate approximation for factorials:
+
+  $$
+  n!\approx\sqrt{2\pi n}\left(\frac ne\right)^n,
+  $$
+
+  where in fact the ratio of the two sides goes to 1 as $n\to\infty$. Use (a) to give a quick heuristic derivation of Stirling’s formula by using a Normal approximation to the probability that a Pois$(n)$ r.v. is $n$, with the continuity correction: first write $P(N=n)=P(n-\frac12<N<n+\frac12)$, where $N\sim\operatorname{Pois}(n)$.
+solution: |
+  **(a)** Let $S_n=X_1+\cdots+X_n$, with $X_1,X_2,\ldots$ i.i.d. $\sim\operatorname{Pois}(1)$. Then $S_n\sim\operatorname{Pois}(n)$ and for $n$ large, $S_n$ is approximately $\mathcal N(n,n)$ by the CLT.
+
+  **(b)** Let $N\sim\operatorname{Pois}(n)$ and $X\sim\mathcal N(n,n)$. Then
+
+  $$
+  \begin{aligned}
+  P(N=n)&\approx P\left(n-\frac12<X<n+\frac12\right)\\
+  &=\frac1{\sqrt{2\pi n}}\int_{n-1/2}^{n+1/2}e^{-\frac{(x-n)^2}{2n}}\,dx.
+  \end{aligned}
+  $$
+
+  The integral is approximately 1 since the interval of integration has length 1 and for large $n$ the integrand is very close to 1 throughout the interval. So
+
+  $$
+  e^{-n}n^n/n!\approx(2\pi n)^{-1/2}.
+  $$
+
+  Rearranging this gives exactly Stirling’s formula.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-limit-theorems/theory#10-3-central-limit-theorem

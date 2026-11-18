@@ -1,0 +1,125 @@
+schema_version: 1
+id: P-163
+title: Regions and integration order
+primary_skill_id: v2.MV.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-028.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.MV.04
+  title: Часть (b)
+- id: c
+  skill_id: v2.MV.04
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-028
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/20dccbe7a22d354fb8d7fb0a630f2f05_MIT18_02SC_SupProb3.pdf
+  source_sha256: 9df06cc759c00482893b81a36d4d177a742f816ba2d3e491d60cf47115bf02fd
+  section: Supplementary Problems 3
+  exercise_label: Supplementary Problems 3; 3A-2; parts a,b,c
+  selected_parts: a,b,c
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/09f91c1171dfddd133f6757e505d4f73_MIT18_02SC_SupProbSol3.pdf
+  solution_sha256: 821c8645b8b03a037e1b6e24020b37b29db62cae5a437d4e51ad7cefa72587e9
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: Сохранены три рисунка. Для (c) рисунок исходного решения показывает сектор в первом квадранте.
+  topic_ids:
+  - M04
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 3; 3A-2; parts a,b,c. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Express each double integral over the given region $R$ as an iterated integral, using the given order of integration. Use the method described in Notes I to supply the limits of integration. For some of them, it may be necessary to break the integral up into two parts. In each case, begin by sketching the region.
+
+  **(a)** $R$ is the triangle with vertices at the origin, $(0,2)$, and $(-2,2)$.
+
+  Express as an iterated integral: (i) $\iint_R dy\,dx$ (ii) $\iint_R dx\,dy$
+
+  **(b)** $R$ is the finite region between the parabola $y=2x-x^2$ and the $x$-axis.
+
+  Express as an iterated integral: (i) $\iint_R dy\,dx$ (ii) $\iint_R dx\,dy$
+
+  **(c)** $R$ is the sector of the circle with center at the origin and radius 2 lying between the $x$-axis and the line $y=x$.
+
+  Express as an iterated integral: (i) $\iint_R dy\,dx$ (ii) $\iint_R dx\,dy$
+solution: |
+  **(a)**
+
+  ![Triangle with vertices (0,0), (0,2) and (-2,2)](/source-figures/mit-1802-3a2-triangle.png)
+
+  (i) $\displaystyle\iint_R dy\,dx=\int_{-2}^0\int_{-x}^2dy\,dx$
+
+  (ii) $\displaystyle\iint_R dx\,dy=\int_0^2\int_{-y}^0dx\,dy$
+
+  **(b)**
+
+  ![Region between the parabola and the x-axis](/source-figures/mit-1802-3a2-parabola.png)
+
+  (i) The ends of $R$ are at $0$ and $2$, since $2x-x^2=0$ has $0$ and $2$ as roots.
+
+  $$
+  \iint_R dy\,dx=\int_0^2\int_0^{2x-x^2}dy\,dx
+  $$
+
+  (ii) We solve $y=2x-x^2$ for $x$ in terms of $y$: write the equation as $x^2-2x+y=0$ and solve for $x$ by the quadratic formula, getting $x=1\pm\sqrt{1-y}$. Note also that the maximum point of the graph is $(1,1)$ (it lies midway between the two roots $0$ and $2$). We get
+
+  $$
+  \iint_R dx\,dy=\int_0^1\int_{1-\sqrt{1-y}}^{1+\sqrt{1-y}}dx\,dy.
+  $$
+
+  **(c)**
+
+  ![Circular sector between the positive x-axis and the ray y = x](/source-figures/mit-1802-3a2-sector.png)
+
+  (i)
+
+  $$
+  \iint_R dy\,dx=\int_0^{\sqrt2}\int_0^xdy\,dx+\int_{\sqrt2}^2\int_0^{\sqrt{4-x^2}}dy\,dx
+  $$
+
+  (ii)
+
+  $$
+  \iint_R dx\,dy=\int_0^{\sqrt2}\int_y^{\sqrt{4-y^2}}dx\,dy.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

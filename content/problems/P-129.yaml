@@ -1,0 +1,105 @@
+schema_version: 1
+id: P-129
+title: Непрерывность без дифференцируемости
+primary_skill_id: v2.CA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.CA.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата CALC-003.
+pool: train
+status: published
+section: calculus
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.CA.04
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: CALC-003
+  source_title: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  author_or_course: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/87d9380ba7de44cbeaca3b655844a1d4_MIT18_01SC_pset1prb.pdf
+  source_sha256: e95d9b5f6ae501fb003e17ee9b79c13825aa0b721477e6faa1ac995497a1e34c
+  section: 1D-8(a,b)
+  exercise_label: 1D-8(a,b)
+  selected_parts: a,b
+  printed_page_if_present: 5
+  pdf_page_1based: 5
+  solution_source: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/bc48678ef179556cc639b6b28e42d81c_MIT18_01SC_pset1sol.pdf
+  solution_sha256: 650fab8bc701471bd871bc2d5e249a13972b9ed0527d75ba7685a9468649a566
+  solution_pdf_page_1based:
+  - 9
+  - 10
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - A04
+  - A05
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets,
+    1D-8(a,b). MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  For each of the following functions, find the values of the constants $a$ and $b$ for which the function is continuous, but *not* differentiable.
+
+  **(a)** $f(x)=\begin{cases}ax+b,&x>0;\\\sin2x,&x\le0.\end{cases}$
+
+  **(b)** $f(x)=\begin{cases}ax+b,&x>0;\\\cos2x,&x\le0.\end{cases}$
+solution: |
+  **(a)**
+
+  $$
+  f(0)=\sin(2\cdot0)=0\quad\text{and}\quad f(0^+)=\lim_{x\to0}ax+b=b
+  $$
+
+  Therefore, continuity implies $b=0$. The slope from each side is
+
+  $$
+  f'(0^-)=\lim_{x\to0}2\cos(2x)=2\quad\text{and}\quad f'(0^+)=\lim_{x\to0}a=a
+  $$
+
+  Therefore, we need $a\ne2$ in order that $f$ not be differentiable.
+
+  **(b)**
+
+  $$
+  f(0)=\cos(2\cdot0)=1\quad\text{and}\quad f(0^+)=\lim_{x\to0}ax+b=b
+  $$
+
+  Therefore, continuity implies $b=1$. The slope from each side is
+
+  $$
+  f'(0^-)=\lim_{x\to0}-2\sin(2x)=0\quad\text{and}\quad f'(0^+)=\lim_{x\to0}a=a
+  $$
+
+  Therefore, we need $a\ne0$ in order that $f$ not be differentiable.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

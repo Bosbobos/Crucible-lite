@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-088
+title: Second tank model
+primary_skill_id: v2.OD.01
+secondary_skill_ids: []
+problem_family_id: mit-1803-mixing-4
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата ODE-003.
+pool: train
+status: published
+section: ode
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OD.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-003
+  source_title: MIT 18.03SC Fall 2011
+  author_or_course: MIT 18.03SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/054e9a7b5c76d77c0c2e84ab8679952e_MIT18_03SCF11_rec_03s4.pdf
+  source_sha256: 9b4f64d6a82fd4b648faa03323e0451cada1f84066f71af503b75c026cd4989d
+  section: Practice Problems 4
+  exercise_label: Practice Problems 4; 3; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/debc58fd0f352f7d797f91d92cf02312_MIT18_03SCF11_rec_03s4_sol.pdf
+  solution_sha256: 66ff554dcbbe6c84b7720679e263303da291655ac9052a2b76c52ad29c87fb33
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: Постановка бака и значения параметров из задач 1–2.
+  topic_ids:
+  - O01
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1803SC-mixing-4
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: related_followup_only_not_independent_transfer
+  source_permission_and_attribution: MIT 18.03SC Fall 2011, Practice Problems 4; 3; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  > **Problem 1:** A tank holds $V$ liters of salt water. Suppose that a saline solution with concentration of $c$ grams/liter is added at the rate of $r$ liters/minute. A mixer keeps the salt essentially uniformly distributed in the tank. A pipe lets solution out of the tank at the same rate of $r$ liters/minute.
+
+  > **Problem 2:** Now assume that $c$ and $r$ are constant. In fact, suppose that $r=2$ liters/minute and the volume of the tank is $V=1$ liter. Solve this equation under the assumption that $x(0)=0$.
+
+  Now suppose that the outflow from this tank leads into another tank, also of volume 1, and that at time $t=1$ the water in this second tank contains no salt. Again there is a mixer and an outflow. Write down a differential equation for the amount of salt in the second tank, as a function of time.
+solution: |
+  Denote the amount of salt in the second tank at moment $t$ by $y(t)$. The equation for the second tank is the same as that for the first tank, except with concentration of the inflow replaced by $x(t)$. That is, the differential equation for $y(t)$ is
+
+  $$
+  y'+ry=rx(t).
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

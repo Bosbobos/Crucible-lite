@@ -1,0 +1,85 @@
+schema_version: 1
+id: P-167
+title: Linear change of variables
+primary_skill_id: v2.MV.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-034.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.MV.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-034
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/20dccbe7a22d354fb8d7fb0a630f2f05_MIT18_02SC_SupProb3.pdf
+  source_sha256: 9df06cc759c00482893b81a36d4d177a742f816ba2d3e491d60cf47115bf02fd
+  section: Supplementary Problems 3
+  exercise_label: Supplementary Problems 3; 3D-1; parts all
+  selected_parts: all
+  printed_page_if_present: 4
+  pdf_page_1based: 4
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/09f91c1171dfddd133f6757e505d4f73_MIT18_02SC_SupProbSol3.pdf
+  solution_sha256: 821c8645b8b03a037e1b6e24020b37b29db62cae5a437d4e51ad7cefa72587e9
+  solution_pdf_page_1based: 5
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - M04
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 3; 3D-1; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Evaluate $\iint_R\frac{x-3y}{2x+y}\,dx\,dy$, where $R$ is the parallelogram bounded on the sides by $y=-2x+1$ and $y=-2x+4$, and above and below by $y=x/3$ and $y=(x-7)/3$. Use a change of variables $u=x-3y$, $v=2x+y$.
+solution: |
+  Let $u=x-3y$, $v=2x+y$;
+
+  $$
+  \frac{\partial(u,v)}{\partial(x,y)}=\begin{vmatrix}1&-3\\2&1\end{vmatrix}=7;\qquad\frac{\partial(x,y)}{\partial(u,v)}=\frac17.
+  $$
+
+  ![Boundaries of the parallelogram in the original coordinates](/source-figures/mit-1802-3d1-parallelogram.png)
+
+  $$
+  \iint_R\frac{x-3y}{2x+y}\,dx\,dy=\frac17\int_0^7\int_1^4\frac uv\,dv\,du
+  $$
+
+  Inner: $\left.u\ln v\right|_1^4=u\ln4$.
+
+  Outer: $\left.\frac12u^2\ln4\right|_0^7=\frac{49\ln4}2$.
+
+  Ans: $\frac17\frac{49\ln4}2=7\ln2$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

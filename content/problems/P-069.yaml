@@ -1,0 +1,97 @@
+schema_version: 1
+id: P-069
+title: A coin chosen from a hat
+primary_skill_id: PR-02
+skill_title: Формула Байеса и полная вероятность
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-02
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-009.
+pool: train
+status: published
+section: probability
+topic_id: vault-bayes
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-02
+  title: Часть (a)
+- id: b
+  skill_id: PR-02
+  title: Часть (b)
+- id: c
+  skill_id: PR-02
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-009
+  source_title: Stat 110 Homework 2
+  author_or_course: Joe Blitzstein, Harvard University, Stat 110
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: Homework 2
+  exercise_label: Homework 2, problem 4
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 12
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: [15, 16]
+  hint_source_or_null: null
+  required_context: Сохранены общая преамбула и уточнение к подпункту c.
+  topic_ids: [P02]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: diagnostic_candidate
+  source_permission_and_attribution: Joe Blitzstein, Harvard University, Stat 110, Homework 2, Fall 2011, problem 4 and solution; источник указан, перенос выполнен по прямому указанию пользователя, отдельная лицензия на распространение не установлена.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: possible_same_family_as_P-026_unverified
+review:
+  status: source_preserved
+  method: Condition and published solution read in full; selected parts, probability expressions and continuation compared against PDF images. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  Two coins are in a hat. The coins look alike, but one coin is fair (with probability $1/2$ of Heads), while the other coin is biased, with probability $1/4$ of Heads. One of the coins is randomly pulled from the hat, without knowing which of the two it is. Call the chosen coin “Coin C”.
+
+  (a) Coin C is tossed twice, showing Heads both times. Given this information, what is the probability that Coin C is the fair coin?
+
+  (b) Are the events “first toss of Coin C is Heads” and “second toss of Coin C is Heads” independent? Explain.
+
+  (c) Find the probability that in 10 flips of Coin C, there will be exactly 3 Heads. (The coin is equally likely to be either of the 2 coins; do not assume it already landed Heads twice as in (a).)
+solution: |
+  (a) By Bayes’ Rule,
+
+  $$P(\text{fair}\mid HH)=\frac{P(HH\mid\text{fair})P(\text{fair})}{P(HH)}=\frac{(1/4)(1/2)}{(1/4)(1/2)+(1/16)(1/2)}=\frac45.$$
+
+  (b) They’re not independent: the first toss being Heads is evidence in favor of the coin being the fair coin, giving information about probabilities for the second toss.
+
+  (c) Let $X$ be the number of Heads in 10 tosses. By the Law of Total Probability (conditioning on which of the two coins C is),
+
+  $$
+  \begin{aligned}
+  P(X=3)&=P(X=3\mid\text{fair})P(\text{fair})+P(X=3\mid\text{biased})P(\text{biased})\\
+  &=\binom{10}{3}(1/2)^{10}(1/2)+\binom{10}{3}(1/4)^3(3/4)^7(1/2)\\
+  &=\frac12\binom{10}{3}\left(\frac1{2^{10}}+\frac{3^7}{4^{10}}\right).
+  \end{aligned}
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- vault-bayes/core
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

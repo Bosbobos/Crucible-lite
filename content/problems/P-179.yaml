@@ -1,0 +1,79 @@
+schema_version: 1
+id: P-179
+title: Различение форм сходимости
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-047.
+pool: train
+status: published
+section: probability
+topic_id: bh-limit-theorems
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.11
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-047
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_11.pdf
+  source_sha256: 6d715c5c643ed4c2658a9d081a11bd06ba414f82b08915d9439f6c78665a8c20
+  section: Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 1
+  exercise_label: Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_11.pdf
+  solution_sha256: 6d715c5c643ed4c2658a9d081a11bd06ba414f82b08915d9439f6c78665a8c20
+  solution_pdf_page_1based: 5
+  hint_source_or_null: null
+  required_context: Условие запрашивает интуитивный аргумент, опубликованный разбор не является строгим доказательством.
+  topic_ids:
+  - P11
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 1. Перенос выполнен для
+    личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Give an intuitive argument that the Central Limit Theorem implies the Weak Law of Large Numbers, without worrying about the different forms of convergence; then briefly explain how the forms of convergence involved are different.
+solution: |
+  Let $X_1,X_2,\ldots$ be i.i.d. with mean $\mu$ and variance $\sigma^2$. The CLT says that
+
+  $$
+  \frac{\sqrt n}{\sigma}(\overline X_n-\mu)\to\mathcal N(0,1)
+  $$
+
+  in distribution. Since $\sqrt n$ goes to infinity, it makes sense that $\overline X_n-\mu$ should go to $0$, to prevent $\sqrt n(\overline X_n-\mu)$ from exploding. The CLT is more informative in the sense that it gives the shape of the distribution of the sample mean (after standardization), and gives information about the rate at which the sample mean goes to the true mean (replacing $\sqrt n$ by a different power of $n$, the expression would go to $0$ or $\infty$ rather than to a Normal distribution).
+
+  On the other hand, the CLT is a statement about convergence in *distribution* (i.e., the distribution of the r.v. on the left goes to the standard Normal distribution), while the Weak Law of Large Numbers says that the r.v. $\overline X_n$ will be extremely close to $\mu$ with extremely high probability, for $n$ large enough.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-limit-theorems/theory#10-3-central-limit-theorem

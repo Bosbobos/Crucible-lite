@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-085
+title: Eigenvalues of triangular and sparse matrices
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата LINALG-025.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: A
+  skill_id: v2.LA.05
+  title: Часть (A)
+- id: B
+  skill_id: v2.LA.05
+  title: Часть (B)
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-025
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/45bdf363c6f1a564a61fdf61aa86748c_MIT18_06SCF11_Ses2.8prob.pdf
+  source_sha256: a52f04ffd7e107b772f63f27798f6c3baa9faeed090b14da8974f41901ac52ad
+  section: Eigenvalues and eigenvectors
+  exercise_label: Eigenvalues and eigenvectors; 21.2; parts matrices A and B only
+  selected_parts: matrices A and B only
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/a5b090d92c330788febc5b2092906af9_MIT18_06SCF11_Ses2.8sol.pdf
+  solution_sha256: 95917825d06f32f1472c3e42e02827aca042736de47bc263936ed75d86018bb4
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: По каталогу сохранены только матрицы A и B и соответствующий разбор.
+  topic_ids:
+  - L05
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Eigenvalues and eigenvectors; 21.2; parts matrices
+    A and B only. MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert
+    Strang, Introduction to Linear Algebra, as cited in the MIT sheet, 6.1 #29.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find the eigenvalues of $A$ and $B$ when
+
+  $$
+  A=\begin{bmatrix}1&2&3\\0&4&5\\0&0&6\end{bmatrix},\quad B=\begin{bmatrix}0&0&1\\0&2&0\\3&0&0\end{bmatrix}.
+  $$
+solution: |
+  Since the eigenvalues of a triangular matrix are its diagonal entries, the eigenvalues of $A$ are $1$, $4$, and $6$. For $B$ we have:
+
+  $$
+  \begin{aligned}
+  \det(B-\lambda I)&=(-\lambda)(2-\lambda)(-\lambda)-3(2-\lambda)\\
+  &=(\lambda^2-3)(2-\lambda).
+  \end{aligned}
+  $$
+
+  Hence the eigenvalues of $B$ are $\pm\sqrt{3}$ and $2$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

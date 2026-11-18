@@ -1,0 +1,104 @@
+schema_version: 1
+id: P-171
+title: Порядковая статистика равномерной выборки
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-037.
+pool: train
+status: published
+section: probability
+topic_id: bh-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-037
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  source_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  section: Strategic Practice 9, section 2 Order Statistics, problem 1
+  exercise_label: Strategic Practice 9, section 2 Order Statistics, problem 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  solution_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  solution_pdf_page_1based: 6
+  hint_source_or_null: null
+  required_context: Решение использует полученный на занятии закон j-й порядковой статистики.
+  topic_ids:
+  - P06
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 9, section 2 Order Statistics, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $U_1,\ldots,U_n$ be i.i.d. Unif$(0,1)$. Find the PDF of the $j$th order statistic $U_{(j)}$ (including the normalizing constant), and its mean and variance.
+solution: |
+  In class it was shown that $U_{(j)}\sim\operatorname{Beta}(j,n-j+1)$, so the PDF of $U_{(j)}$ is
+
+  $$
+  \begin{aligned}
+  f(t)&=\frac{\Gamma(n+1)}{\Gamma(j)\Gamma(n-j+1)}t^{j-1}(1-t)^{n-j}\\
+  &=\frac{n!}{(j-1)!(n-j)!}t^{j-1}(1-t)^{n-j},
+  \end{aligned}
+  $$
+
+  for $0<t<1$ (and $0$ otherwise). The mean of a r.v. $T\sim\operatorname{Beta}(a,b)$ was shown in class to be $\frac a{a+b}$. To get the variance, first compute the second moment of $T$:
+
+  $$
+  \begin{aligned}
+  &\int_0^1\frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}t^2t^{a-1}(1-t)^{b-1}\,dt\\
+  &=\frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}\int_0^1t^{a+1}(1-t)^{b-1}\,dt,
+  \end{aligned}
+  $$
+
+  where we're integrating the Beta$(a+2,b)$ PDF (after normalizing), so
+
+  $$
+  E(T^2)=\frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}\frac{\Gamma(a+2)\Gamma(b)}{\Gamma(a+b+2)}
+  =\frac{(a+1)a}{(a+b+1)(a+b)},
+  $$
+
+  using the fact that $\Gamma(x+1)=x\Gamma(x)$. So
+
+  $$
+  \begin{aligned}
+  \operatorname{Var}(T)&=\frac{(a+1)a}{(a+b+1)(a+b)}-\left(\frac a{a+b}\right)^2\\
+  &=\frac{ab}{(a+b)^2(a+b+1)}=\frac{\mu(1-\mu)}{a+b+1},
+  \end{aligned}
+  $$
+
+  where $\mu=a/(a+b)$. Therefore, $U_{(j)}$ has mean $\mu=\frac j{n+1}$ and variance $\frac{\mu(1-\mu)}{n+2}=\frac{j(n-j+1)}{(n+1)^2(n+2)}$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-transformations/theory#8-6-order-statistics

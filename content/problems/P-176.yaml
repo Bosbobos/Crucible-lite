@@ -1,0 +1,97 @@
+schema_version: 1
+id: P-176
+title: Ожидание и дисперсия смеси
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-043.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.10
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-043
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  source_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  section: Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 5
+  exercise_label: Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 5
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  solution_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  solution_pdf_page_1based: 6
+  hint_source_or_null: null
+  required_context: 'Убрано побочное замечание о том, когда смесь может быть биномиальной: оно не оговаривает n
+    = 1. Модель скрытого типа монеты совпадает с ST110-009.'
+  topic_ids:
+  - P10
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 5. Перенос выполнен
+    для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  One of two identical-looking coins is picked from a hat randomly, where one coin has probability $p_1$ of Heads and the other has probability $p_2$ of Heads. Let $X$ be the number of Heads after flipping the chosen coin $n$ times. Find the mean and variance of $X$.
+solution: |
+  The distribution of $X$ is a *mixture* of two Binomials. Let $I$ be the indicator of having the $p_1$ coin. Then
+
+  $$
+  \begin{aligned}
+  E(X)&=E(X\mid I=1)P(I=1)+E(X\mid I=0)P(I=0)\\
+  &=\frac12n(p_1+p_2).
+  \end{aligned}
+  $$
+
+  Alternatively, we can represent $X$ as $X=IX_1+(1-I)X_2$ with $X_j\sim\operatorname{Bin}(n,p_j)$, and $I,X_1,X_2$ independent. Then
+
+  $$
+  E(X)=E(E(X\mid I))=E(Inp_1+(1-I)np_2)=\frac12n(p_1+p_2).
+  $$
+
+  For the variance, note that it is *not* valid to say “$\operatorname{Var}(X)=\operatorname{Var}(X\mid I=1)P(I=1)+\operatorname{Var}(X\mid I=0)P(I=0)$”; an extreme example of this mistake would be claiming that “$\operatorname{Var}(I)=0$ since $\operatorname{Var}(I\mid I=1)P(I=1)+\operatorname{Var}(I\mid I=0)P(I=0)=0$”; of course, $\operatorname{Var}(I)=\frac14$. Instead, we can use Eve’s Law:
+
+  $$
+  \operatorname{Var}(X)=E(\operatorname{Var}(X\mid I))+\operatorname{Var}(E(X\mid I)),
+  $$
+
+  where $\operatorname{Var}(X\mid I)=Inp_1(1-p_1)+(1-I)np_2(1-p_2)$ is $np_1(1-p_1)$ with probability $1/2$ and $np_2(1-p_2)$ with probability $1/2$, and $E(X\mid I)=Inp_1+(1-I)np_2$ is $np_1$ or $np_2$ with probability $1/2$ each, so
+
+  $$
+  \operatorname{Var}(X)=\frac12\bigl(np_1(1-p_1)+np_2(1-p_2)\bigr)+\frac14n^2(p_1-p_2)^2.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-expectation/theory#9-5-conditional-variance-and-eve-s-law

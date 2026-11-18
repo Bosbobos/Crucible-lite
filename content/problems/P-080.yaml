@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-080
+title: Least squares with symmetric time points
+primary_skill_id: v2.LA.07
+secondary_skill_ids: []
+problem_family_id: mit-1806-least-squares-16
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата LINALG-016.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-016
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/33fdb9f7b7787e26752169e249def994_MIT18_06SCF11_Ses2.3prob.pdf
+  source_sha256: 260177734a5195d4b3c27d83b348675c48c7890a644e16701eb3b3b6087c388c
+  section: Projection matrices and least squares
+  exercise_label: Projection matrices and least squares; 16.6; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/815ad23f78e11c1a7d282022fc2db3a9_MIT18_06SCF11_Ses2.3sol.pdf
+  solution_sha256: 5f74e4165aeeb55f98877665a35cc41c944b40dbce63b5eb02564d93b63e5098
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - L07
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1806SC-least-squares-line
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Projection matrices and least squares; 16.6; parts
+    all. MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang,
+    Introduction to Linear Algebra, as cited in the MIT sheet, 4.3 #22.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Find the best line $C+Dt$ to fit $b=4,2,-1,0,0$ at times $t=-2,-1,0,1,2$.
+solution: |
+  The least squares equation is
+
+  $$
+  \begin{bmatrix}5&0\\0&10\end{bmatrix}\begin{bmatrix}C\\D\end{bmatrix}=\begin{bmatrix}5\\-10\end{bmatrix}.
+  $$
+
+  Solution: $C=1$, $D=-1$. Line $1-t$. Symmetric $t$’s $\Rightarrow$ diagonal $A^TA$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

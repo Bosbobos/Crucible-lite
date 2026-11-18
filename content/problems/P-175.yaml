@@ -1,0 +1,97 @@
+schema_version: 1
+id: P-175
+title: Остаток условного ожидания
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-042.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.10
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.10
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-042
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  source_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  section: Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 3
+  exercise_label: Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 3
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  solution_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  solution_pdf_page_1based:
+  - 4
+  - 5
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P10
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 3. Перенос выполнен
+    для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $X$ and $Y$ be random variables with finite variances, and let $W=Y-E(Y\mid X)$. This is a *residual*: the difference between the true value of $Y$ and the predicted value of $Y$ based on $X$.
+
+  **(a)** Compute $E(W)$ and $E(W\mid X)$.
+
+  **(b)** Compute $\operatorname{Var}(W)$, for the case that $W\mid X\sim\mathcal N(0,X^2)$ with $X\sim\mathcal N(0,1)$.
+solution: |
+  **(a)** Adam’s law (iterated expectation), taking out what’s known, and linearity give
+
+  $$
+  \begin{aligned}
+  E(W)&=EY-E(E(Y\mid X))=EY-EY=0,\\
+  E(W\mid X)&=E(Y\mid X)-E(E(Y\mid X)\mid X)\\
+  &=E(Y\mid X)-E(Y\mid X)=0.
+  \end{aligned}
+  $$
+
+  **(b)** Eve’s Law gives
+
+  $$
+  \begin{aligned}
+  \operatorname{Var}(W)&=\operatorname{Var}(E(W\mid X))+E(\operatorname{Var}(W\mid X))\\
+  &=\operatorname{Var}(0)+E(X^2)=0+1=1.
+  \end{aligned}
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-expectation/theory#9-5-conditional-variance-and-eve-s-law

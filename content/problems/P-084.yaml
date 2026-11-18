@@ -1,0 +1,107 @@
+schema_version: 1
+id: P-084
+title: 'What eigenvalues determine: rank determinant and matrix functions'
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата LINALG-024.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.05
+  title: Часть (a)
+- id: b
+  skill_id: v2.LA.05
+  title: Часть (b)
+- id: c
+  skill_id: v2.LA.05
+  title: Часть (c)
+- id: d
+  skill_id: v2.LA.05
+  title: Часть (d)
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-024
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/45bdf363c6f1a564a61fdf61aa86748c_MIT18_06SCF11_Ses2.8prob.pdf
+  source_sha256: a52f04ffd7e107b772f63f27798f6c3baa9faeed090b14da8974f41901ac52ad
+  section: Eigenvalues and eigenvectors
+  exercise_label: Eigenvalues and eigenvectors; 21.1; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/a5b090d92c330788febc5b2092906af9_MIT18_06SCF11_Ses2.8sol.pdf
+  solution_sha256: 95917825d06f32f1472c3e42e02827aca042736de47bc263936ed75d86018bb4
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - L05
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Eigenvalues and eigenvectors; 21.1; parts all. MIT
+    OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang, Introduction
+    to Linear Algebra, as cited in the MIT sheet, 6.1 #19.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A three by three matrix $B$ is known to have eigenvalues $0$, $1$ and $2$. This information is enough to find three of these (give the answers where possible):
+
+  a) The rank of $B$
+
+  b) The determinant of $B^TB$
+
+  c) The eigenvalues of $B^TB$
+
+  d) The eigenvalues of $(B^2+I)^{-1}$
+solution: |
+  a) $B$ has $0$ as an eigenvalue and is therefore singular (not invertible). Since $B$ is a three by three matrix, this means that its rank can be at most 2. Since $B$ has two distinct nonzero eigenvalues, its rank is exactly 2.
+
+  b) Since $B$ is singular, $\det(B)=0$. Thus $\det(B^TB)=\det(B^T)\det(B)=0$.
+
+  c) There is not enough information to find the eigenvalues of $B^TB$. For example:
+
+  $$
+  \text{If } B=\begin{bmatrix}0&&\\&1&\\&&2\end{bmatrix}\quad\text{then }B^TB=\begin{bmatrix}0&&\\&1&\\&&4\end{bmatrix}.
+  $$
+
+  $$
+  \text{If } B=\begin{bmatrix}0&1&\\&1&\\&&2\end{bmatrix}\quad\text{then }B^TB=\begin{bmatrix}0&&\\&2&\\&&4\end{bmatrix}.
+  $$
+
+  d) If $p(t)$ is a polynomial and if $\mathbf x$ is an eigenvector of $A$ with eigenvalue $\lambda$, then
+
+  $$
+  p(A)\mathbf x=p(\lambda)\mathbf x.
+  $$
+
+  We also know that if $\lambda$ is an eigenvalue of $A$ then $1/\lambda$ is an eigenvalue of $A^{-1}$. Hence the eigenvalues of $(B^2+I)^{-1}$ are $\frac1{0^2+1}$, $\frac1{1^2+1}$ and $\frac1{2^2+1}$, or **1, 1/2 and 1/5**.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

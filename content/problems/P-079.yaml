@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-079
+title: Four fundamental subspaces in least squares
+primary_skill_id: v2.LA.07
+secondary_skill_ids: []
+problem_family_id: mit-1806-least-squares-16
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата LINALG-015.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-015
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/33fdb9f7b7787e26752169e249def994_MIT18_06SCF11_Ses2.3prob.pdf
+  source_sha256: 260177734a5195d4b3c27d83b348675c48c7890a644e16701eb3b3b6087c388c
+  section: Projection matrices and least squares
+  exercise_label: Projection matrices and least squares; 16.5; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/815ad23f78e11c1a7d282022fc2db3a9_MIT18_06SCF11_Ses2.3sol.pdf
+  solution_sha256: 5f74e4165aeeb55f98877665a35cc41c944b40dbce63b5eb02564d93b63e5098
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: Постановки 16.1–16.2 даны как исходный контекст; оценивается только 16.5.
+  topic_ids:
+  - L07
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1806SC-least-squares-line
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: related_followup_only_not_independent_transfer
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Projection matrices and least squares; 16.5; parts
+    all. MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang,
+    Introduction to Linear Algebra, as cited in the MIT sheet, 4.3 #21.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  > **Problem 16.1:** Write down three equations for the line $b=C+Dt$ to go through $b=7$ at $t=-1$, $b=7$ at $t=1$, and $b=21$ at $t=2$. Find the least squares solution $\hat{\mathbf x}=(C,D)$ and draw the closest line.
+
+  > **Problem 16.2:** Find the projection $\mathbf p=A\hat{\mathbf x}$ in the previous problem. This gives the three heights of the closest line. Show that the error vector is $\mathbf e=(2,-6,4)$. Why is $P\mathbf e=\mathbf 0$?
+
+  Which of the four subspaces contains the error vector $\mathbf e$? Which contains $\mathbf p$? Which contains $\hat{\mathbf x}$? What is the nullspace of $A$?
+solution: |
+  $\mathbf e$ is in $\mathbf N(A^T)$; $\mathbf p$ is in $\mathbf C(A)$; $\hat{\mathbf x}$ is in $\mathbf C(A^T)$; $\mathbf N(A)=\{\mathbf 0\}=$ zero vector only.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

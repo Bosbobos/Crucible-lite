@@ -3,10 +3,10 @@ import {readFileSync} from 'node:fs';
 import type {Page} from '@playwright/test';
 import {topics} from './atlas-fixture';
 const root=new URL('../../../',import.meta.url);
-// Ровно шесть train-карточек. Ни сканирования банка, ни чтения holdout.
+// Явный список train-карточек. Ни сканирования банка, ни чтения holdout.
 const docs=JSON.parse(execFileSync(new URL('scripts/python',root).pathname,['-c',`import json,pathlib,yaml
 r=pathlib.Path(${JSON.stringify(new URL('content/problems/',root).pathname)})
-d=[yaml.safe_load((r/(i+'.yaml')).read_text()) for i in ['P-001','P-004','P-010','P-049','P-054','P-055']]
+d=[yaml.safe_load((r/(i+'.yaml')).read_text()) for i in ['P-001','P-004','P-010','P-049','P-054','P-055','P-058','P-060','P-063','P-067','P-072','P-073','P-164','P-188']]
 assert all(p['pool']=='train' for p in d)
 print(json.dumps(d))`],{env:{...process.env,CRUCIBLE_LOCAL_PYTHON:'1'},stdio:['ignore','pipe','ignore']}).toString());
 export const publishedProblems:any[]=docs;
@@ -14,7 +14,7 @@ export function material(id:string,part:string){return {id,title:topics.find(t=>
 export async function uiFixture(page:Page,activeId:string|null='P-049'){
  const trace:{path:string;method:string;body:any}[]=[];
  const state={saveDelay:0,saveFailure:'',catalogFailure:false,catalogDelay:0,lateMaterial:0,helpDelay:0,current:null as any};
- function snapshot(id:string){const p=docs.find((p:any)=>p.id===id);return {...p,content_release_id:'v5-fixture',materials:topics.find(t=>t.id===p.topic_id)?.materials||{core:false,theory:false}};}
+ function snapshot(id:string){const p=docs.find((p:any)=>p.id===id);return {...p,hint_count:p.hints.length,content_release_id:'v5-fixture',materials:topics.find(t=>t.id===p.topic_id)?.materials||{core:false,theory:false}};}
  function attempt(id:string){return {id:'v5-'+id,state:'paused',revision:1,learning_input_seq:0,draft:'',reflection:'',active_seconds:73,unconfirmed_seconds:123,help:[],part_outcomes:[],questions:[],reviews:[],proposals:[],problem:snapshot(id)};}
  state.current=activeId?attempt(activeId):null;
  const receipts=new Map<string,any>();

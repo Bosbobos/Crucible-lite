@@ -1,0 +1,105 @@
+schema_version: 1
+id: P-113
+title: Хвостовая формула ожидания
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-015.
+pool: train
+status: published
+section: probability
+topic_id: bh-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-015
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  source_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  section: Strategic Practice 4, section 1 Distributions and Expected Values for Discrete Random Variables, problem
+    5
+  exercise_label: Strategic Practice 4, section 1 Distributions and Expected Values for Discrete Random Variables,
+    problem 5
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  solution_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  solution_pdf_page_1based:
+  - 5
+  - 6
+  hint_source_or_null: null
+  required_context: Авторская подсказка сохранена внутри условия.
+  topic_ids:
+  - P07
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 4, section 1 Distributions and Expected Values for Discrete Random Variables, problem 5.
+    Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $X$ be a discrete r.v. with possible values $1,2,3,\ldots$. Let $F(x)=P(X\le x)$ be the CDF of $X$. Show that
+
+  $$
+  E(X)=\sum_{n=0}^\infty(1-F(n)).
+  $$
+
+  Hint: organize the order of summation carefully, using the fact that, for example, $P(X>3)=P(X=4)+P(X=5)+\cdots$.
+solution: |
+  Note that
+
+  $$
+  \begin{aligned}
+  \sum_{n=0}^\infty(1-F(n))&=\sum_{n=0}^\infty P(X>n)\\
+  &=\sum_{n=0}^\infty\sum_{k=n+1}^\infty P(X=k)
+  \end{aligned}
+  $$
+
+  For each $k$, the term $P(X=k)$ appears exactly $k$ times: there is one $P(X=k)$ term for each nonnegative integer $n<k$. More visually, write out some terms:
+
+  $$
+  \begin{aligned}
+  &P(X=1)+P(X=2)+P(X=3)+P(X=4)+\cdots+\\
+  &\phantom{P(X=1)+{}}P(X=2)+P(X=3)+P(X=4)+\cdots+\\
+  &\phantom{P(X=1)+P(X=2)+{}}P(X=3)+P(X=4)+\cdots+\\
+  &\phantom{P(X=1)+P(X=2)+{}}\cdots
+  \end{aligned}
+  $$
+
+  Rearranging the terms of this series (which is allowed since the terms are nonnegative),
+
+  $$
+  \sum_{n=0}^\infty(1-F(n))=\sum_{k=1}^\infty kP(X=k)=E[X].
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-expectation/theory#4-1-definition-of-expectation

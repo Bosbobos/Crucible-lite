@@ -1,0 +1,124 @@
+schema_version: 1
+id: P-101
+title: Variance confidence interval and model assumptions
+primary_skill_id: v2.ST.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата STATISTICS-009.
+pool: train
+status: published
+section: statistics
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.ST.04
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: STATISTICS-009
+  source_title: MIT 18.05 Spring 2022
+  author_or_course: MIT 18.05 Spring 2022
+  exact_edition_or_term: Spring 2022
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset10.pdf
+  source_sha256: 47bcfcae920fc143d2fda892e16d56b713179f5934a344022276c0a1911a0902
+  section: Problem Set 10
+  exercise_label: Problem Set 10; 3; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset10_sol.pdf
+  solution_sha256: e37ba6c1317c5ea4f9948d3bcf7cb396843e4f2d76e26aa1d4942b76bd8da5c8
+  solution_pdf_page_1based:
+  - 2
+  - 3
+  hint_source_or_null: null
+  required_context: Из начала решения опущена неразрешённая перекрёстная ссылка на 3c. Формула выборочной дисперсии
+    из комментария к коду вынесена отдельной строкой.
+  topic_ids:
+  - S04
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.05 Spring 2022, Problem Set 10; 3; parts all. MIT OpenCourseWare CC
+    BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  In a study on cholesterol levels a sample of 12 men and women was chosen. The plasma cholesterol levels (mmol/L) of the subjects were as follows:
+
+  $$
+  6.0,\ 6.4,\ 7.0,\ 5.8,\ 6.0,\ 5.8,\ 5.9,\ 6.7,\ 6.1,\ 6.5,\ 6.3,\ 5.8.
+  $$
+
+  **(a)** Estimate the variance of the plasma cholesterol levels with a 95% confidence interval.
+
+  **(b)** What assumptions did you make about the sample in order to make your estimate?
+solution: |
+  **(a)** We assume the data is normally distributed with unknown mean $\mu$ and variance $\sigma^2$.
+
+  We have the number of data points $n=12$. We use the following R code:
+
+  ```r
+  data = c(6.0, 6.4, 7.0, 5.8, 6.0, 5.8, 5.9, 6.7, 6.1, 6.5, 6.3, 5.8)
+  s2 = var(data) # sample variance
+  n = length(data)
+
+  conf = 0.95
+  alpha = 1-conf
+  df = n - 1 # degrees of freedom
+  c_alpha_2 = qchisq(1-alpha/2, df) # critical value
+  c_1_minus_alpha_2 = qchisq(alpha/2, df) # critical value
+
+  CI = c((n-1)*s2/c_alpha_2, (n-1)*s2/c_1_minus_alpha_2)
+  cat('s2 =', s2, '\n')
+  cat('c_alpha_2 =', c_alpha_2, ', c_1_minus_alpha_2 =', c_1_minus_alpha_2, '\n')
+  cat(conf, 'CI = [', CI[1], ',', CI[2], ']','\n')
+  ```
+
+  $$
+  s^2=\frac{\sum(x_i-\bar x)^2}{n-1}
+  $$
+
+  The code outputs:
+
+  ```text
+  s2 = 0.1535606
+  c_alpha_2 = 21.92005 , c_1_minus_alpha_2 = 3.815748
+  0.95 CI = [ 0.07706035 , 0.4426829 ]
+  ```
+
+  So the 95% confidence interval is
+
+  $$
+  \left[\frac{(n-1)\cdot s^2}{c_{0.025}},\frac{(n-1)\cdot s^2}{c_{0.975}}\right]\approx[0.077,0.443].
+  $$
+
+  $s^2=0.154$ is our point estimate for $\sigma^2$ and the confidence interval is our range estimate with 95% confidence.
+
+  **(b)** We have assumed that the plasma cholesterol levels are independent and normally distributed. This might not be a good assumption because, e.g. cholesterol for men and women might follow different distributions. We’d have to do further exploration to understand this.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

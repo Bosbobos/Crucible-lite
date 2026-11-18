@@ -1,0 +1,89 @@
+schema_version: 1
+id: P-098
+title: Type I and II errors and power
+primary_skill_id: v2.ST.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.05
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата STATISTICS-004.
+pool: train
+status: published
+section: statistics
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.05
+  title: Часть (a)
+- id: b
+  skill_id: v2.ST.05
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: STATISTICS-004
+  source_title: MIT 18.05 Spring 2022
+  author_or_course: MIT 18.05 Spring 2022
+  exact_edition_or_term: Spring 2022
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset08.pdf
+  source_sha256: b9f58b3605c3eb046801524125779fa538f6498004f2be877b93df8c52e15bd9
+  section: Problem Set 8
+  exercise_label: Problem Set 8; 2; parts all
+  selected_parts: all
+  printed_page_if_present: &id001
+  - 1
+  - 2
+  pdf_page_1based: *id001
+  solution_source: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset08_sol.pdf
+  solution_sha256: 914292fb664abcb8c0597896a69ad928cd1f844d4857ee54ba252e1aec39e0cb
+  solution_pdf_page_1based: 5
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - S05
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.05 Spring 2022, Problem Set 8; 2; parts all. MIT OpenCourseWare CC BY-NC-SA
+    4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  In an experiment on the accuracy of polygraph tests, 140 people were instructed to tell the truth and 140 people were instructed to lie. Testers used a polygraph to guess whether or not each person was lying. By analogy, let’s say $H_0$ corresponds to the testee telling the truth and $H_A$ corresponds to the testee lying.
+
+  **(a)** Describe the meaning of type I and type II errors in this context, and estimate their probabilities based on the table.
+
+  | | Testee is truthful | Testee is lying |
+  |---|---:|---:|
+  | Tester thinks testee is truthful | 131 | 15 |
+  | Tester thinks testee is lying | 9 | 125 |
+
+  **(b)** In NHST, what relationships exist between the terms significance level, power, type I error, and type II error?
+solution: |
+  **(a)** Type I error is rejecting the null-hypothesis when it is indeed true. This corresponds to thinking someone is lying when they are in fact being truthful. The experiment had $\frac{9}{140}$ type I errors. This is our estimate of the probability of a type I error.
+
+  Type II error is not rejecting the null-hypothesis when it is indeed false. This corresponds to thinking someone is telling the truth when they are in fact lying. Based on the data our estimate of the probability of a Type II error is $\frac{15}{140}$.
+
+  **(b)** Significance $=P(\text{type I error})=P(\text{reject }H_0\mid H_0)$.
+
+  Power $=1-P(\text{type II error})=P(\text{reject }H_0\mid H_A)$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

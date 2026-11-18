@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-145
+title: Выделение квадрата и тригонометрическая замена
+primary_skill_id: v2.CA.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.CA.07
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата CALC-026.
+pool: train
+status: published
+section: calculus
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.CA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: CALC-026
+  source_title: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  author_or_course: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/50d9ff5b7a30fe96bd69017ca5104d6e_MIT18_01SC_pset5prb.pdf
+  source_sha256: 5015876951651a4f4695ccbbb74e22fdf1a43b1798d4859ed3324cdc9e90d23d
+  section: 5D-10
+  exercise_label: 5D-10
+  selected_parts: all
+  printed_page_if_present: 4
+  pdf_page_1based: 4
+  solution_source: https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/06979381db650b91c0de9d6755f03154_MIT18_01SC_pset5sol.pdf
+  solution_sha256: bd91eb3edcebe44790ac3dc355356d422ee1f90cd6deffc089d48fbf3a9c75fd
+  solution_pdf_page_1based: 11
+  hint_source_or_null: null
+  required_context: Заголовок подраздела Completing the square подсказывает приём.
+  topic_ids:
+  - A07
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT OpenCourseWare 18.01SC Single Variable Calculus, Fall 2010, Problem Sets,
+    5D-10. MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Calculate the integral
+
+  $$
+  \int\frac{dx}{(x^2+4x+13)^{3/2}}.
+  $$
+solution: |
+  $$
+  \begin{aligned}
+  \int\frac{dx}{(x^2+4x+13)^{3/2}}&=\int\frac{dx}{((x+2)^2+3^2)^{3/2}}
+  \end{aligned}
+  $$
+
+  ($x+2=3\tan\theta$, $dx=3\sec^2\theta\,d\theta$)
+
+  $$
+  \frac19\int\cos\theta\,d\theta=\frac19\sin\theta+c=\frac{x+2}{9\sqrt{x^2+4x+13}}+c
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

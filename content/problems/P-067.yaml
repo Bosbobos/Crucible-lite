@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-067
+title: Independent vectors
+primary_skill_id: v2.LA.02
+skill_title: Базисы и линейная независимость
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.02
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Базовая диагностическая задача LINALG-007; уровень предварительный.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-007
+  source_title: Exercises on independence, basis, and dimension
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/562c31026033b44a05491b57834a5a0e_MIT18_06SCF11_Ses1.9prob.pdf
+  source_sha256: ec35794d03e054f376cfb3050048a372adb83535cfdd7e959c94dfce865dd399
+  section: Exercises on independence, basis, and dimension
+  exercise_label: Problem 9.1; Strang, Introduction to Linear Algebra, 3.5 number 2, as cited in MIT sheet
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/793cbea8c118cf3b30ba2944a5c61dee_MIT18_06SCF11_Ses1.9sol.pdf
+  solution_sha256: 9d2d9ecc7606c999879825c20ab2912100278a7f6c59ee5d95d50f3b25a27d61
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: Все шесть исходных векторов сохранены.
+  topic_ids: [L04]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: diagnostic_candidate
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Problem 9.1 and Solution; the sheet credits Strang, Introduction to Linear Algebra, 3.5 number 2; MIT OCW CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: MIT sheet and complete published solution read; six vectors, dependence equations and row reductions compared with rendered PDF pages. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  Find the largest possible number of independent vectors among:
+
+  $$
+  \mathbf v_1=\begin{bmatrix}1\\-1\\0\\0\end{bmatrix},\quad
+  \mathbf v_2=\begin{bmatrix}1\\0\\-1\\0\end{bmatrix},\quad
+  \mathbf v_3=\begin{bmatrix}1\\0\\0\\-1\end{bmatrix},
+  $$
+
+  $$
+  \mathbf v_4=\begin{bmatrix}0\\1\\-1\\0\end{bmatrix},\quad
+  \mathbf v_5=\begin{bmatrix}0\\1\\0\\-1\end{bmatrix},\quad\text{and}\quad
+  \mathbf v_6=\begin{bmatrix}0\\0\\1\\-1\end{bmatrix}.
+  $$
+solution: |
+  Since $\mathbf v_4=\mathbf v_2-\mathbf v_1$, $\mathbf v_5=\mathbf v_3-\mathbf v_1$, and $\mathbf v_6=\mathbf v_3-\mathbf v_2$, the vectors $\mathbf v_4$, $\mathbf v_5$, and $\mathbf v_6$ are dependent on the vectors $\mathbf v_1$, $\mathbf v_2$ and $\mathbf v_3$. To determine the relationship between the vectors $\mathbf v_1$, $\mathbf v_2$ and $\mathbf v_3$ we apply row reduction to the matrix $[\mathbf v_1\ \mathbf v_2\ \mathbf v_3]$:
+
+  $$
+  \begin{bmatrix}1&1&1\\-1&0&0\\0&-1&0\\0&0&-1\end{bmatrix}
+  \longrightarrow\begin{bmatrix}1&1&1\\0&1&1\\0&-1&0\\0&0&-1\end{bmatrix}
+  \longrightarrow\begin{bmatrix}1&1&1\\0&1&1\\0&0&1\\0&0&-1\end{bmatrix}
+  \longrightarrow\begin{bmatrix}1&1&1\\0&1&1\\0&0&1\\0&0&0\end{bmatrix}.
+  $$
+
+  As there are three pivots, the vectors $\mathbf v_1$, $\mathbf v_2$, and $\mathbf v_3$ are independent. Therefore the largest number of independent vectors among the given six vectors is **three**. This will be the rank of the 4 by 6 matrix of $\mathbf v$’s.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-092
+title: Number of initial conditions
+primary_skill_id: v2.OD.03
+secondary_skill_ids: []
+problem_family_id: mit-1803-oscillator-9
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата ODE-010.
+pool: train
+status: published
+section: ode
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OD.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-010
+  source_title: MIT 18.03SC Fall 2011
+  author_or_course: MIT 18.03SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/70e2f572c6c29983b8c9017722aa6cc1_MIT18_03SCF11_rec_07s12.pdf
+  source_sha256: e45517296caecb9e5c775c70dac819c4ff6b5db48fb54993ea20fe2dc33cfb3a
+  section: Practice Problems 9
+  exercise_label: Practice Problems 9; 3; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/1806044455b5eb469582b0aeb2a1df84_MIT18_03SCF11_rec_07s12_sol.pdf
+  solution_sha256: 69f742da8ceb89f16f360af6d21ffe426965efb708ff6521e82947352ebc134f
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: Фраза as stated относится к формулировке теоремы в MIT 18.03SC; сохранена дословно.
+  topic_ids:
+  - O03
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1803SC-oscillator-9
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.03SC Fall 2011, Practice Problems 9; 3; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Among the functions $x(t)=A\cos(\omega t-\phi)$, which have $x(0)=0$? Doesn’t this contradict the uniqueness theorem for differential equations?
+solution: |
+  $x(0)=A\cos\phi$. When $A=0$, then $x(t)=0$ for every $t$; when $A\ne0$, $x(0)=0$ implies $\cos\phi=0$, and hence $\phi$ can be any odd multiple of $\pi/2$. So, up to sign, the solutions that satisfy the given initial condition are $x(t)=A\cos(\omega t-\pi/2)=A\sin(\omega t)$, where $A\ne0$ can be arbitrary.
+
+  This does not contradict the uniqueness theorem, because the uniqueness theorem as stated only applies to first order equations.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

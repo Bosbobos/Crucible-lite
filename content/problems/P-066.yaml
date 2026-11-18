@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-066
+title: Rank of a matrix product
+primary_skill_id: v2.LA.01
+skill_title: Системы, ранг и ядро
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.01
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Стартовая задача LINALG-004; уровень предварительный.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-004
+  source_title: Exercises on solving Ax = 0, pivot variables, special solutions
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/67a97b58e4ee19bfe2ac57ab94cddff8_MIT18_06SCF11_Ses1.7prob.pdf
+  source_sha256: 49c99d39a70268929faff320b0f0f6dc44ef218ff57f9b5523eb45587c5c89b1
+  section: Exercises on solving Ax = 0
+  exercise_label: Problem 7.2; Strang, Introduction to Linear Algebra, 3.3 number 17.b, as cited in MIT sheet
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d5e9b3dac09bd41988d0cba7ed021efc_MIT18_06SCF11_Ses1.7sol.pdf
+  solution_sha256: 96f26c250ad0c5348fdbd80f9234dad0cf1b600c4042364c7018163c1c3994e6
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: Авторская матрица B и оба условия ранга сохранены.
+  topic_ids: [L01]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate_week_2
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Problem 7.2 and Solution; the sheet credits Strang, Introduction to Linear Algebra, 3.3 number 17.b; MIT OCW CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: MIT sheet and complete published solution read; matrices and rank conditions compared with rendered PDF pages. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  Find $A_1$ and $A_2$ so that $\operatorname{rank}(A_1B)=1$ and $\operatorname{rank}(A_2B)=0$ for $B=\begin{bmatrix}1&1\\1&1\end{bmatrix}$.
+solution: |
+  Take $A_1=I_2$ and $A_2=0_2$.
+
+  A less trivial example is $A_2=\begin{bmatrix}1&-1\\1&-1\end{bmatrix}$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

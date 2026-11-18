@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-169
+title: Nonlinear coordinate choice
+primary_skill_id: v2.MV.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-037.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.MV.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-037
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/20dccbe7a22d354fb8d7fb0a630f2f05_MIT18_02SC_SupProb3.pdf
+  source_sha256: 9df06cc759c00482893b81a36d4d177a742f816ba2d3e491d60cf47115bf02fd
+  section: Supplementary Problems 3
+  exercise_label: Supplementary Problems 3; 3D-5; parts all
+  selected_parts: all
+  printed_page_if_present: 4
+  pdf_page_1based: 4
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/09f91c1171dfddd133f6757e505d4f73_MIT18_02SC_SupProbSol3.pdf
+  solution_sha256: 821c8645b8b03a037e1b6e24020b37b29db62cae5a437d4e51ad7cefa72587e9
+  solution_pdf_page_1based: 6
+  hint_source_or_null: null
+  required_context: Рисунок оригинала показывает область в первом квадранте.
+  topic_ids:
+  - M04
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 3; 3D-5; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Set up an iterated integral for the polar moment of inertia of the finite “triangular” region $R$ bounded by the lines $y=x$ and $y=2x$, and a portion of the hyperbola $xy=3$. Use a change of coordinates which makes the boundary curves grid curves in the new coordinate system.
+solution: |
+  Let $u=xy$, $v=y/x$; in the other direction this gives $y^2=uv$, $x^2=u/v$.
+
+  We have
+
+  $$
+  \begin{aligned}
+  \frac{\partial(u,v)}{\partial(x,y)}
+  &=\begin{vmatrix}y&x\\-y/x^2&1/x\end{vmatrix}=\frac{2y}x=2v;\\
+  \frac{\partial(x,y)}{\partial(u,v)}&=\frac1{2v};
+  \end{aligned}
+  $$
+
+  this gives
+
+  $$
+  \iint_R(x^2+y^2)\,dx\,dy=\int_0^3\int_1^2\left(\frac uv+uv\right)\frac1{2v}\,dv\,du.
+  $$
+
+  ![Region between y = x, y = 2x, and xy = 3](/source-figures/mit-1802-3d5-region.png)
+
+  Inner: $\left.-\frac u{2v}+\frac u2v\right|_1^2=u(-\frac14+1+\frac12-\frac12)=\frac{3u}4$.
+
+  Outer: $\left.\frac38u^2\right|_0^3=\frac{27}8$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

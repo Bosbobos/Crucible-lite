@@ -1,0 +1,96 @@
+schema_version: 1
+id: P-124
+title: Двумерная замена переменных
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-033.
+pool: train
+status: published
+section: probability
+topic_id: bh-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-033
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  source_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  section: Strategic Practice 8, section 2 Transformations, problem 2
+  exercise_label: Strategic Practice 8, section 2 Transformations, problem 2
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  solution_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  solution_pdf_page_1based: 10
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P06
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 8, section 2 Transformations, problem 2. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $U\sim\operatorname{Unif}(0,2\pi)$ and let $T\sim\operatorname{Expo}(1)$ be independent of $U$. Define $X=\sqrt{2T}\cos U$ and $Y=\sqrt{2T}\sin U$. Find the joint PDF of $(X,Y)$. Are they independent? What are their marginal distributions?
+solution: |
+  The joint PDF of $U$ and $T$ is
+
+  $$
+  f_{U,T}(u,t)=\frac1{2\pi}e^{-t},
+  $$
+
+  for $u\in(0,2\pi)$ and $t>0$. Thinking of $(X,Y)$ as a point in the $(x,y)$-plane, $X^2+Y^2=2T(\cos^2(U)+\sin^2(U))=2T$ is the squared distance from the origin and $U$ is the angle. To make the change of variables, we need the Jacobian:
+
+  $$
+  \begin{aligned}
+  J&=\left|\frac{\partial(x,y)}{\partial(u,t)}\right|\\
+  &=\begin{vmatrix}-\sqrt{2t}\sin(u)&(2t)^{-1/2}\cos(u)\\\sqrt{2t}\cos(u)&(2t)^{-1/2}\sin(u)\end{vmatrix}\\
+  &=-\sin^2(u)-\cos^2(u)=-1.
+  \end{aligned}
+  $$
+
+  Then
+
+  $$
+  \begin{aligned}
+  f_{X,Y}(x,y)&=f_{U,T}(u,t)|J|^{-1}\\
+  &=\frac1{2\pi}\exp\left(-\frac{x^2+y^2}{2}\right)|-1|^{-1}\\
+  &=\frac1{\sqrt{2\pi}}\exp\left(-\frac{x^2}{2}\right)\cdot\frac1{\sqrt{2\pi}}\exp\left(-\frac{y^2}{2}\right).
+  \end{aligned}
+  $$
+
+  This factors into a function of $x$ times a function of $y$, so $X$ and $Y$ are independent, and they each have the $\mathcal N(0,1)$ distribution. Thus, $X$ and $Y$ are i.i.d. standard Normal r.v.s; this result is called the *Box-Muller* method for generating Normal r.v.s.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-transformations/theory#8-1-box-muller

@@ -1,0 +1,78 @@
+schema_version: 1
+id: P-110
+title: Гипергеометрическая модель
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-004.
+pool: train
+status: published
+section: probability
+topic_id: bh-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-004
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  source_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  section: Homework 1, problem 5
+  exercise_label: Homework 1, problem 5
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 7
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  solution_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  solution_pdf_page_1based: 10
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P01
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: transfer_candidate
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Homework 1, problem 5. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Elk dwell in a certain forest. There are $N$ elk, of which a simple random sample of size $n$ are captured and tagged (“simple random sample” means that all $\binom Nn$ sets of $n$ elk are equally likely). The captured elk are returned to the population, and then a new sample is drawn, this time with size $m$. This is an important method that is widely-used in ecology, known as *capture-recapture*.
+
+  What is the probability that exactly $k$ of the $m$ elk in the new sample were previously tagged? (Assume that an elk that was captured before doesn’t become more or less likely to be captured again.)
+solution: |
+  We can use the naive definition here since we’re assuming all samples of size $m$ are equally likely. To have exactly $k$ be tagged elk, we need to choose $k$ of the $n$ tagged elk, and then $m-k$ from the $N-n$ untagged elk. So the probability is
+
+  $$
+  \frac{\binom nk\cdot\binom{N-n}{m-k}}{\binom Nm},
+  $$
+
+  for $k$ such that $0\le k\le n$ and $0\le m-k\le N-n$, and the probability is $0$ for all other values of $k$ (for example, if $k>n$ the probability is $0$ since then there aren’t even $k$ tagged elk in the entire population!). This is known as a *Hypergeometric* probability; we will encounter these probabilities again later in the course.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-random-variables/theory#3-4-hypergeometric

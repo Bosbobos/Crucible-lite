@@ -1,0 +1,30 @@
+id: stat-gamma-moments
+title: Method of moments for a gamma distribution
+widget: null
+skill_ids:
+- v2.ST.02
+prerequisites: []
+provenance:
+  kind: source_worked_example
+  catalog_id: STAT-ADD-02
+  source_id: stat-gamma-moments
+  title: Penn State Department of Statistics, STAT 415 Introduction to Mathematical Statistics, Lesson 3 Estimation
+    (Part II), Section 3.2 Method of Moments
+  edition: §3.2, Example 3.10
+  source_url: https://online.stat.psu.edu/stat415/Lesson03
+  source_sha256: 146b38911720655167a604974599db5c77ad2be45ae5c4f98fe8a1e58f31d48c
+  content_language: en
+  role: worked_example
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  attribution: Penn State Department of Statistics, STAT 415 Introduction to Mathematical Statistics, Lesson 3 Estimation
+    (Part II), Section 3.2 Method of Moments, §3.2, Example 3.10. Перенос для личного использования.
+  sections:
+  - anchor: method-of-moments-for-a-gamma-distribution
+    title: Method of moments for a gamma distribution
+    reference: §3.2, Example 3.10, https://online.stat.psu.edu/stat415/Lesson03
+  review:
+    status: source_checked
+    mathematical_review: not_independently_reviewed
+    checked_at: '2026-11-18'
+    method: Прочитаны выбранные условие и разбор. Формулы сверены с математической разметкой страницы.

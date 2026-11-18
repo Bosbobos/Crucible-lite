@@ -1,0 +1,82 @@
+schema_version: 1
+id: P-076
+title: Complementary projection
+primary_skill_id: v2.LA.07
+secondary_skill_ids: []
+problem_family_id: mit-1806-projections-15
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата LINALG-010.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-010
+  source_title: MIT 18.06SC Fall 2011
+  author_or_course: MIT 18.06SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/0f9710135b3fbcb08477ed8534c07229_MIT18_06SCF11_Ses2.2prob.pdf
+  source_sha256: f2a224e6ea6753c111a26004876b60530bb96fdf3b0582627aea17696ad66c0d
+  section: Projections onto subspaces
+  exercise_label: Projections onto subspaces; 15.2; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/6b76996d7b439496fa84345340096418_MIT18_06SCF11_Ses2.2sol.pdf
+  solution_sha256: 09998ac8ed8c53f6a7bacf3eed6d8d9cdb941cfe67625763930ba19cf393e037
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: Дословно добавлена постановка матрицы A из 15.1. Продолжение P-075.
+  topic_ids:
+  - L07
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1806SC-projections-15
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: related_followup_only_not_independent_transfer
+  source_permission_and_attribution: 'MIT 18.06SC Fall 2011, Projections onto subspaces; 15.2; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Gilbert Strang, Introduction to Linear
+    Algebra, as cited in the MIT sheet, 4.2 #17.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  > **Problem 15.1:** Suppose $A$ is the four by four identity matrix with its last column removed; $A$ is four by three.
+
+  If $P^2=P$, show that $(I-P)^2=I-P$. For the matrices $A$ and $P$ from the previous question, $P$ projects onto the column space of $A$ and $I-P$ projects onto the \_\_\_\_\_\_\_\_.
+solution: |
+  $$
+  (I-P)^2=I^2-IP-PI+P^2=I-2P+P^2=I-2P+P=I-P.
+  $$
+
+  Using the matrices $A$ and $P$ from the previous question,
+
+  $$
+  I-P=\begin{bmatrix}0&0&0&0\\0&0&0&0\\0&0&0&0\\0&0&0&1\end{bmatrix}
+  $$
+
+  projects onto the **left nullspace** of $A$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

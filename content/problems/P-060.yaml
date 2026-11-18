@@ -1,0 +1,103 @@
+schema_version: 1
+id: P-060
+title: Solving $Ax=0$
+primary_skill_id: v2.LA.01
+skill_title: Системы, ранг и ядро
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.01
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Базовая диагностическая задача LINALG-003; уровень предварительный.
+pool: train
+status: published
+section: linalg
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.01
+  title: Часть (a)
+- id: b
+  skill_id: v2.LA.01
+  title: Часть (b)
+- id: c
+  skill_id: v2.LA.01
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: LINALG-003
+  source_title: Exercises on solving Ax = 0, pivot variables, special solutions
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/67a97b58e4ee19bfe2ac57ab94cddff8_MIT18_06SCF11_Ses1.7prob.pdf
+  source_sha256: 49c99d39a70268929faff320b0f0f6dc44ef218ff57f9b5523eb45587c5c89b1
+  section: Exercises on solving Ax = 0
+  exercise_label: Problem 7.1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d5e9b3dac09bd41988d0cba7ed021efc_MIT18_06SCF11_Ses1.7sol.pdf
+  solution_sha256: 96f26c250ad0c5348fdbd80f9234dad0cf1b600c4042364c7018163c1c3994e6
+  solution_pdf_page_1based: [1, 2]
+  hint_source_or_null: null
+  required_context: Заголовок авторского листа сохранён в условии.
+  topic_ids: [L01]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: diagnostic_candidate_method_cued
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on solving Ax = 0, Problem 7.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: exact_overlap_unknown_existing_original_sources_unverified
+review:
+  status: source_preserved
+  method: Original condition and full published solution read; all matrices and solution vectors compared with PDF page images. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  **Exercises on solving $Ax=0$: pivot variables, special solutions**
+
+  (a) Find the row reduced form of:
+
+  $$A=\begin{bmatrix}1&5&7&9\\0&4&1&7\\2&-2&11&-3\end{bmatrix}.$$
+
+  (b) What is the rank of this matrix?
+
+  (c) Find any special solutions to the equation $Ax=0$.
+solution: |
+  (a) To transform $A$ into its reduced row form, we perform a series of row operations. Different operations are possible (same answer!). First, we multiply the first row by 2 and subtract it from the third row:
+
+  $$\begin{bmatrix}1&5&7&9\\0&4&1&7\\2&-2&11&-3\end{bmatrix}\longrightarrow\begin{bmatrix}1&5&7&9\\0&4&1&7\\0&-12&-3&-21\end{bmatrix}.$$
+
+  We then multiply the second row by $\frac14$ to make the second pivot 1:
+
+  $$\begin{bmatrix}1&5&7&9\\0&4&1&7\\0&-12&-3&-21\end{bmatrix}\longrightarrow\begin{bmatrix}1&5&7&9\\0&1&1/4&7/4\\0&-12&-3&-21\end{bmatrix}.$$
+
+  Multiply the second row by 12 and add it to the third row:
+
+  $$\begin{bmatrix}1&5&7&9\\0&1&1/4&7/4\\0&-12&-3&-21\end{bmatrix}\longrightarrow\begin{bmatrix}1&5&7&9\\0&1&1/4&7/4\\0&0&0&0\end{bmatrix}.$$
+
+  Finally, multiply the second row by 5 and subtract it from the first row:
+
+  $$\begin{bmatrix}1&5&7&9\\0&1&1/4&7/4\\0&0&0&0\end{bmatrix}\longrightarrow\begin{bmatrix}1&0&23/4&1/4\\0&1&1/4&7/4\\0&0&0&0\end{bmatrix}.$$
+
+  (b) The matrix is of **rank 2** because it has 2 pivots.
+
+  (c) The special solutions to $Ax=0$ are:
+
+  $$\begin{bmatrix}-23/4\\-1/4\\1\\0\end{bmatrix}\quad\text{and}\quad\begin{bmatrix}-1/4\\-7/4\\0\\1\end{bmatrix}.$$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

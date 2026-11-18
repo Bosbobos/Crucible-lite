@@ -1,0 +1,111 @@
+schema_version: 1
+id: P-164
+title: Changing integration order
+primary_skill_id: v2.MV.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.04
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-030.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.04
+  title: Часть (a)
+- id: b
+  skill_id: v2.MV.04
+  title: Часть (b)
+- id: c
+  skill_id: v2.MV.04
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-030
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/20dccbe7a22d354fb8d7fb0a630f2f05_MIT18_02SC_SupProb3.pdf
+  source_sha256: 9df06cc759c00482893b81a36d4d177a742f816ba2d3e491d60cf47115bf02fd
+  section: Supplementary Problems 3
+  exercise_label: Supplementary Problems 3; 3A-5; parts all
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/09f91c1171dfddd133f6757e505d4f73_MIT18_02SC_SupProbSol3.pdf
+  solution_sha256: 821c8645b8b03a037e1b6e24020b37b29db62cae5a437d4e51ad7cefa72587e9
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - M04
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 3; 3A-5; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Evaluate each of the following iterated integrals, by changing the order of integration (begin by figuring out what the region $R$ is, and sketching it).
+
+  **(a)** $\displaystyle\int_0^2\int_x^2e^{-y^2}\,dy\,dx$
+
+  **(b)** $\displaystyle\int_0^{1/4}\int_{\sqrt t}^{1/2}\frac{e^u}u\,du\,dt$
+
+  **(c)** $\displaystyle\int_0^1\int_{x^{1/3}}^1\frac1{1+u^4}\,du\,dx$
+solution: |
+  ![Original regions for parts (a), (b), and (c)](/source-figures/mit-1802-3a5-regions.png)
+
+  **(a)**
+
+  $$
+  \begin{aligned}
+  \int_0^2\int_x^2e^{-y^2}\,dy\,dx
+  &=\int_0^2\int_0^ye^{-y^2}\,dx\,dy=\int_0^2e^{-y^2}y\,dy\\
+  &=\left.-\frac12e^{-y^2}\right|_0^2=\frac12(1-e^{-4}).
+  \end{aligned}
+  $$
+
+  **(b)**
+
+  $$
+  \begin{aligned}
+  \int_0^{1/4}\int_{\sqrt t}^{1/2}\frac{e^u}u\,du\,dt
+  &=\int_0^{1/2}\int_0^{u^2}\frac{e^u}u\,dt\,du=\int_0^{1/2}ue^u\,du\\
+  &=\left.(u-1)e^u\right|_0^{1/2}=1-\frac12\sqrt e
+  \end{aligned}
+  $$
+
+  **(c)**
+
+  $$
+  \begin{aligned}
+  \int_0^1\int_{x^{1/3}}^1\frac1{1+u^4}\,du\,dx
+  &=\int_0^1\int_0^{u^3}\frac1{1+u^4}\,dx\,du=\int_0^1\frac{u^3}{1+u^4}\,du\\
+  &=\left.\frac14\ln(1+u^4)\right|_0^1=\frac{\ln2}{4}.
+  \end{aligned}
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

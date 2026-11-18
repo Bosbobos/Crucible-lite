@@ -1,0 +1,172 @@
+schema_version: 1
+id: P-106
+title: Рекуррентные оценки времени алгоритмов
+primary_skill_id: v2.DS.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.02
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата D-07.
+pool: train
+status: published
+section: discrete
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.02
+  title: Часть (a)
+- id: b
+  skill_id: v2.DS.02
+  title: Часть (b)
+- id: c
+  skill_id: v2.DS.02
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: D-07
+  source_title: MIT 6.006 Introduction to Algorithms Fall 2011 Problem Set 1
+  author_or_course: MIT 6.006 Introduction to Algorithms Fall 2011 Problem Set 1
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/dcc62658425ffabc1dc93e9940589a66_MIT6_006F11_ps1.pdf
+  source_sha256: 37fe0c54b508899a9d02de86a9605aa95cfa353bf3b066afca3b070009a44d56
+  section: Problem 1-2(a,b,c)
+  exercise_label: Problem 1-2(a,b,c)
+  selected_parts: all
+  printed_page_if_present: &id001
+  - 2
+  - 3
+  pdf_page_1based: *id001
+  solution_source: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/15b45f7459ddae99bfe2cb519b6a9f04_MIT6_006F11_ps1_sol.pdf
+  solution_sha256: 568f4622a9270aa7298067581e766247fc37ed905da724e0ea42b739ae3f6654
+  solution_pdf_page_1based:
+  - 3
+  - 4
+  hint_source_or_null: null
+  required_context: Варианты ответа сохранены в каждом подпункте. Условие находится на с. 2.
+  topic_ids:
+  - D02
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 6.006 Introduction to Algorithms Fall 2011 Problem Set 1, Problem 1-2(a,b,c).
+    MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Erik Demaine and Srini
+    Devadas.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  For each of the following recurrence relations, pick the correct asymptotic runtime:
+
+  **(a)** Select the correct asymptotic complexity of an algorithm with runtime $T(n,n)$ where
+
+
+  $$
+  \begin{aligned}
+  T(x,c)&=\Theta(x) &&\text{for }c\le2,\\
+  T(c,y)&=\Theta(y) &&\text{for }c\le2,\text{ and}\\
+  T(x,y)&=\Theta(x+y)+T(x/2,y/2).
+  \end{aligned}
+  $$
+
+  1. $\Theta(\log n)$.
+  2. $\Theta(n)$.
+  3. $\Theta(n\log n)$.
+  4. $\Theta(n\log^2 n)$.
+  5. $\Theta(n^2)$.
+  6. $\Theta(2^n)$.
+
+  **(b)** Select the correct asymptotic complexity of an algorithm with runtime $T(n,n)$ where
+
+
+  $$
+  \begin{aligned}
+  T(x,c)&=\Theta(x) &&\text{for }c\le2,\\
+  T(c,y)&=\Theta(y) &&\text{for }c\le2,\text{ and}\\
+  T(x,y)&=\Theta(x)+T(x,y/2).
+  \end{aligned}
+  $$
+
+  1. $\Theta(\log n)$.
+  2. $\Theta(n)$.
+  3. $\Theta(n\log n)$.
+  4. $\Theta(n\log^2 n)$.
+  5. $\Theta(n^2)$.
+  6. $\Theta(2^n)$.
+
+  **(c)** Select the correct asymptotic complexity of an algorithm with runtime $T(n,n)$ where
+
+
+  $$
+  \begin{aligned}
+  T(x,c)&=\Theta(x) &&\text{for }c\le2,\\
+  T(x,y)&=\Theta(x)+S(x,y/2),\\
+  S(c,y)&=\Theta(y) &&\text{for }c\le2,\text{ and}\\
+  S(x,y)&=\Theta(y)+T(x/2,y).
+  \end{aligned}
+  $$
+
+  1. $\Theta(\log n)$.
+  2. $\Theta(n)$.
+  3. $\Theta(n\log n)$.
+  4. $\Theta(n\log^2 n)$.
+  5. $\Theta(n^2)$.
+  6. $\Theta(2^n)$.
+solution: |
+  **(a)** The correct answer is $\Theta(n)$. To see why, we rewrite the recurrence relation to avoid $\Theta$ notation as follows:
+
+  $$
+  T(x,y)=c(x+y)+T(x/2,y/2).
+  $$
+
+  We may then begin to replace $T(x/2,y/2)$ with the recursive formula containing it:
+
+  $$
+  \begin{aligned}
+  T(x,y)&=c(x+y)+c\left(\frac{x+y}{2}\right)\\
+  &\quad+c\left(\frac{x+y}{4}\right)+c\left(\frac{x+y}{8}\right)+\cdots
+  \end{aligned}
+  $$
+
+  This geometric sequence is bounded from above by $2c(x+y)$, and is obviously bounded from below by $c(x+y)$. Therefore, $T(x,y)$ is $\Theta(x+y)$, and so $T(n,n)$ is $\Theta(n)$.
+
+  **(b)** The correct answer is $\Theta(n\log n)$. To see why, we rewrite the recurrence relation to avoid $\Theta$ notation as follows:
+
+  $$
+  T(x,y)=cx+T(x,y/2).
+  $$
+
+  We may then begin to replace $T(x,y/2)$ with the recursive formula containing it:
+
+  $$
+  T(x,y)=\underbrace{cx+cx+cx+\cdots+cx}_{\Theta(\log y)\text{ times}}.
+  $$
+
+  As a result, $T(x,y)$ is $\Theta(x\log y)$. When we substitute $n$ for $x$ and $y$, we get that $T(n,n)$ is $\Theta(n\log n)$.
+
+  **(c)** The correct answer here is $\Theta(n)$. To see why, we want to first eliminate the mutually recursive recurrence relations. To do so, we will replace all references to the function $S(x,y)$ with the definition of $S(x,y)$. This yields the following recurrence relation for $T(x,y)$:
+
+  $$
+  T(x,y)=\Theta(x)+\Theta(y/2)+T(x/2,y/2).
+  $$
+
+  We can rewrite this to eliminate the constants and get the recurrence $T(x,y)=\Theta(x+y)+T(x/2,y/2)$. This is precisely the same recurrence relation as seen in part (a) of this problem, so it must have the same complexity.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

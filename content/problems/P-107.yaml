@@ -1,0 +1,108 @@
+schema_version: 1
+id: P-107
+title: DAG, порядок зависимостей, DFS, BFS и оценка сложности
+primary_skill_id: v2.DS.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата D-08.
+pool: train
+status: published
+section: discrete
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.03
+  title: Часть (a)
+- id: b
+  skill_id: v2.DS.03
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: D-08
+  source_title: MIT 6.006 Introduction to Algorithms Fall 2011 Problem Set 6
+  author_or_course: MIT 6.006 Introduction to Algorithms Fall 2011 Problem Set 6
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/103d58e16a873ea9ca65c2785bbb9989_MIT6_006F11_ps6.pdf
+  source_sha256: 062faf7b79d14c30a69b760368ea3aec8ca5ea4dc3002a4e3769bdf8ba2bf997
+  section: Problem 6-2(a,b)
+  exercise_label: Problem 6-2(a,b)
+  selected_parts: all
+  printed_page_if_present: &id001
+  - 1
+  - 2
+  pdf_page_1based: *id001
+  solution_source: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/8a7b5b55f10715f346bf4721878b702e_MIT6_006F11_ps6_sol.pdf
+  solution_sha256: c2988d886bc95895896d66ad8c1fce72b534147f77b4396181250dffe1c3d383
+  solution_pdf_page_1based:
+  - 3
+  - 4
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - D03
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 6.006 Introduction to Algorithms Fall 2011 Problem Set 6, Problem 6-2(a,b).
+    MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Erik Demaine and Srini
+    Devadas.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Having experienced RenBook and its alternatives, you’ve come to the conclusion that the social networking websites currently out there lack focus. You’ve decided to create a social network that caters specifically to the algorithms-in-Python crowd. Excited about this idea, you’ve pitched to various investors, a few of whom have traded you a check in return for convertible debt. You’re ready to go! Now you have to implement your idea.
+
+  The first step is to rent a machine on the web, a task which you’ve easily accomplished using your newly-acquired funding. The next step, however, is harder to complete: you must install a web server library and all of its dependencies. Each library that you wish to install can depend on a number of other libraries, which you will have to install first. Each of those libraries can in turn have its own dependencies.
+
+  You can try to install these libraries one-by-one and resolve the dependencies by hand, but you’d like to write a script that will do the work for you. Fortunately, having studied graphs in 6.006, you’re confident that you will be able to accomplish this task. You will need to determine which libraries need to be installed and generate the order in which the libraries will be installed so that there will be no dependency problems.
+
+  Examining the software library repository, you see that there are $V$ total libraries, which together have a total of $E$ dependencies. The repositories enforce the rule that dependencies cannot be cyclic. Libraries rarely all depend on one another, so you can safely assume that $E\ll V^2$.
+
+  **(a)** An ***installation order*** is an ordering of all the libraries such that each library’s dependencies appear prior to it in the sequence. If we install each library in this sequence in order, we are guaranteed to avoid dependency problems. Describe in detail how to generate an installation order for the entire repository in $O(V+E)$ time.
+
+  We wish to install a web server library along with its dependencies. Suppose that some libraries are already installed on your system, and that only $P$ libraries remain to be installed (you can determine whether a library has already been installed by performing a dictionary lookup in $O(1)$ time). Assume that the maximum number of dependencies for any given library is $D$.
+
+  **(b)** Give pseudocode for an algorithm that generates an installation order for the non-installed libraries that are needed for installing the web server library in $O(P+PD)$ time. Describe your algorithm. You may use any routine given in CLRS as a subroutine in your pseudocode, and you can use a textual description, a clarifying example, or a correctness proof for the description.
+solution: |
+  **(a)** Each library is represented as a vertex. For each pair of dependency such that library $u$ depends on library $v$, add a directed edge $(u,v)$ in $G$. As $G$ is directed and acyclic, we can to topological sort on $G$ (i.e., return the vertices in increasing order of their finishing times in DFS) to produce the installation order. Constructing $G$ takes $O(V+E)$ time and topological sort (DFS) takes $O(V+E)$ time. So overall the running time is $O(V+E)$.
+
+  **(b)** Suppose that you have an unweighted graph of $G=(V,E)$ that represents the dependencies. Each vertex $v\in V$ represents a software library, and each edge $(u,v)\in E$ represents a dependency ($v$ must be installed before $u$). Let the web server library be called $s$. Perform a breadth-first search starting at $s$ through the dependency graph. At each iteration of BFS, perform a lookup in constant time to check whether the nodes currently under consideration have already been installed. If you discover that a node has been installed, cut the edge leading to it. You can safely do this because you know that since a library has been installed, all of its dependencies have also been installed. This takes $O(PD)$ time because we only visit vertices that are not installed. We can now perform a topological sort on this new, smaller, graph. The only vertices that remain ($V'$) in this graph are the packages that need to be installed ($P$), and the number of edges ($E'$) at each node is at most $D$, so the running time is $O(V'+E')=O(P+PD)$.
+
+  You can also omit the BFS and do a modified topological sort that does not consider the installed vertices. Below is the pseudocode.
+
+  ```text
+  Install-Order(G, s)
+  1   order = []
+  2   visited = {s}
+  3   DFS-Visit(G, s, order, visited)
+  4   return order
+
+  DFS-Visit(G, v, order, visited)
+  1   for n ∈ G.adj[v]
+  2       if n is not installed and not in visited
+  3           Add n to visited
+  4           DFS-Visit(G, n, order, visited)
+  5   append v to order
+  ```
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

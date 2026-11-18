@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-058
+title: Undetermined coefficients
+primary_skill_id: OD-03
+skill_title: Линейные с постоянными коэффициентами
+secondary_skill_ids: []
+problem_family_id: unclassified-OD-03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Уровень кандидата ODE-013 в плане; не подтверждает освоение.
+pool: train
+status: published
+section: ode
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: OD-03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-013
+  source_title: 18.03SC Differential Equations, Practice Problems 13
+  author_or_course: MIT OpenCourseWare, 18.03SC Differential Equations
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/00311607c2ad173a34caa7639d8f4501_MIT18_03SCF11_rec_10s16.pdf
+  source_sha256: 9c118529c4474ec8e737a154f30fbbdbe70dedc584520e71a660f966139a7492
+  section: Undetermined coefficients
+  exercise_label: Practice Problems 13, problem 1
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f29f98789621bee918c013334427639a_MIT18_03SCF11_rec_10s16_sol.pdf
+  solution_sha256: 3d6d3f1aa57512ebda7d0cc958de57c94163384903a4266893b024caa436c2a7
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: Заголовок исходного листа сохранён в условии и раскрывает метод.
+  topic_ids: [O03]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: diagnostic_candidate_method_cued
+  source_permission_and_attribution: MIT OpenCourseWare, 18.03SC Differential Equations, Fall 2011, Practice Problems 13, Problem 1 and Solution Suggestions, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; mathematical notation rendered in Markdown/LaTeX, source table reformatted.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: possible_same_family_as_P-042_unverified
+review:
+  status: source_preserved
+  method: Condition and full published solution read and transcribed; equations and table compared with rendered PDF page 1. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  **Undetermined coefficients**
+
+  Find the polynomial solution of $\ddot{x}-x=t^2+t+1$.
+solution: |
+  Since no term in the right hand side satisfies the associated homogeneous equation (the constant term in $p(D)=D^2-1$ is nonzero), we can use the method of undetermined coefficients to solve by guessing a quadratic solution $x(t)=at^2+bt+c$ and determining the $a$, $b$ and $c$ that work by substituting the guessed general form for $x(t)$ into the differential equation and comparing both sides.
+
+  You can do this yourself by whatever method you feel most comfortable with. A graphical technique for carrying out the work is to make a table like the one below. Write out the multipliers of the system along the left, fill out the table from the bottom up, compute the right-hand side in the bottom row, and then read off the conditions that the coefficients of the guessed solution must satisfy.
+
+  $$
+  \begin{array}{rcl}
+  1\mid\ddot{x}&=&2a\\
+  0\mid\dot{x}&=&2at+b\\
+  -1\mid x&=&at^2+bt+c\\\hline
+  t^2+t+1&=&(-a)t^2+(-b)t+(2a-c)
+  \end{array}
+  $$
+
+  Here the conditions we get are the three equations $-a=1$, $-b=1$ and $2a-c=1$. Solving these equations simultaneously, we obtain that $a=-1$, $b=-1$ and $c=-3$.
+
+  So the polynomial solution of the equation is
+
+  $$x(t)=-t^2-t-3.$$
+
+  As a sanity check, you can make sure this is indeed a solution by plugging it in to the original equation.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

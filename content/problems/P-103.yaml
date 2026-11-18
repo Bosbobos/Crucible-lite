@@ -1,0 +1,103 @@
+schema_version: 1
+id: P-103
+title: Логическое следование и контрмодель
+primary_skill_id: BR01
+secondary_skill_ids: []
+problem_family_id: unclassified-BR01
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата D-02.
+pool: train
+status: published
+section: discrete
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: BR01
+  title: Часть (a)
+- id: b
+  skill_id: BR01
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: D-02
+  source_title: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 1
+  author_or_course: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 1
+  exact_edition_or_term: Fall 2005
+  language: en
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/d439ac58273bef2a86a52e11d78fdeae_ps1.pdf
+  source_sha256: e224ca1877b24354fb60da879212b1780723b9e71a86c329c23eb4e2a35a1949
+  section: Problem 5(a,b)
+  exercise_label: Problem 5(a,b)
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9d2ce1565e37a5ace0f0a08b043da4f4_ps1sol.pdf
+  solution_sha256: c5b2b44c4b9308b73b6721ab78477f6074df529a30569c71e5ee47374d9e6435
+  solution_pdf_page_1based:
+  - 4
+  - 5
+  hint_source_or_null: null
+  required_context: Утверждение (1) в листке условий повторено как (6) в листке решений.
+  topic_ids:
+  - BR01
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 1, Problem
+    5(a,b). MIT OpenCourseWare CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Albert R. Meyer
+    and Ronitt Rubinfeld.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  **(a)** Prove that
+
+  $$
+  \exists z.\ [P(z)\land Q(z)]\longrightarrow [\exists x.\ P(x)\land\exists y.\ Q(y)]\tag{1}
+  $$
+
+  is valid. (Use the proof in the subsection on Validity in Week 2 Notes as a guide to writing your own proof here.)
+
+  **(b)** Prove that the converse of (1) is not valid by describing a counter model as in Week 2 Notes.
+solution: |
+  **(a)** *Proof.* Assume
+
+  $$
+  \exists z.\ [P(z)\land Q(z)].\tag{7}
+  $$
+
+  That is, $P(z)\land Q(z)$ holds for some element, $z$, of the domain. Let $c$ be this element; that is, we have $P(c)\land Q(c)$.
+
+  In particular, $P(c)$ holds by itself. So we conclude (by Existential Generalization) $\exists x.\ P(x)$. We conclude $\exists y.\ Q(y)$ similarly. Hence,
+
+  $$
+  \exists x.\ P(x)\land\exists y.\ Q(y)\tag{8}
+  $$
+
+  holds.
+
+  This shows that (8) holds in any interpretation in which (7) holds. Therefore, (7) implies (8) in all interpretations, that is, (6) is valid.
+
+  **(b)** *Proof.* We describe a counter model in which (8) is true and (7) is false. Namely, let the domain, $D$, be $\{\pi,e\}$, $P(x)$ mean “$x=\pi$,” and $Q(y)$ mean “$y=e$.” Then, $\exists x.\ P(x)$ is true (let $x$ be $\pi$) and likewise $\exists y.\ Q(y)$ is true (let $y$ be $e$), so (8) holds.
+
+  On the other hand, $Q(\pi)$ is not true, so $P(\pi)\land Q(\pi)$ is not true. Likewise $P(e)\land Q(e)$ is not true. Since these are the only elements of $D$, it is not true that there is an element, $z$, of $D$, such that $P(z)\land Q(z)$, That is, (7) is not true.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-181
+title: ЗБЧ для отношения сумм
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-049.
+pool: train
+status: published
+section: probability
+topic_id: bh-limit-theorems
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.11
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-049
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_11.pdf
+  source_sha256: 6d715c5c643ed4c2658a9d081a11bd06ba414f82b08915d9439f6c78665a8c20
+  section: Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 4
+  exercise_label: Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 4
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_11.pdf
+  solution_sha256: 6d715c5c643ed4c2658a9d081a11bd06ba414f82b08915d9439f6c78665a8c20
+  solution_pdf_page_1based: 7
+  hint_source_or_null: null
+  required_context: Требуется сильный закон больших чисел для каждой последовательности.
+  topic_ids:
+  - P11
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 11, section 1 Law of Large Numbers, Central Limit Theorem, problem 4. Перенос выполнен для
+    личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $X_1,X_2,\ldots$ be i.i.d. positive random variables with mean 2. Let $Y_1,Y_2,\ldots$ be i.i.d. positive random variables with mean 3. Show that
+
+  $$
+  \frac{X_1+X_2+\cdots+X_n}{Y_1+Y_2+\cdots+Y_n}\to\frac23
+  $$
+
+  with probability 1. Does it matter whether the $X_i$ are independent of the $Y_j$?
+solution: |
+  By the Law of Large Numbers, $\frac{X_1+X_2+\cdots+X_n}{n}\to2$ with probability 1 and $\frac{Y_1+Y_2+\cdots+Y_n}{n}\to3$ with probability 1, as $n\to\infty$. Note that if two events $A$ and $B$ both have probability 1, then the event $A\cap B$ also has probability 1. So with probability 1, *both* the convergence involving the $X_i$ and the convergence involving the $Y_j$ occur. Therefore,
+
+  $$
+  \frac{X_1+X_2+\cdots+X_n}{Y_1+Y_2+\cdots+Y_n}
+  =\frac{(X_1+X_2+\cdots+X_n)/n}{(Y_1+Y_2+\cdots+Y_n)/n}\to\frac23
+  $$
+
+  with probability 1 as $n\to\infty$. It was not necessary to assume that the $X_i$ are independent of the $Y_j$ because of the pointwise with probability 1 convergence.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-limit-theorems/theory#10-2-law-of-large-numbers

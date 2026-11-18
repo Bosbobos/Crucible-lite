@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-148
+title: Linearization
+primary_skill_id: v2.MV.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.01
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата MULTIVAR-005.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.01
+  title: Часть (a)
+- id: b
+  skill_id: v2.MV.01
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-005
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/de301eb21501d2eef5a9ebcae0b5a333_MIT18_02SC_SupProb2.pdf
+  source_sha256: 665b0e5a26446b2165de837ec83e46cddef39b156b7b358bbb98a8fff3a883ca
+  section: Supplementary Problems 2
+  exercise_label: Supplementary Problems 2; 2B-5; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/9f91babaa26e03faba6eddc1b302575e_MIT18_02SC_SupProbSol2.pdf
+  solution_sha256: 7a7fb1e175571f41b0e0ed4372af49aa96310c05950d87b9832039832c2a7ea4
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - M01
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 2; 2B-5; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Give the linearizations of each of the following functions at the indicated points:
+
+  **(a)** $(x+y+2)^2$ at $(0,0)$; at $(1,2)$
+
+  **(b)** $e^x\cos y$ at $(0,0)$; at $(0,\pi/2)$
+solution: |
+  **(a)** We have $f(x,y)=(x+y+2)^2$, $f_x=2(x+y+2)$, $f_y=2(x+y+2)$. Therefore
+
+  at $(0,0)$, $f_x(0,0)=f_y(0,0)=4$, $f(0,0)=4$; linearization is $4+4x+4y$;
+
+  at $(1,2)$, $f_x(1,2)=f_y(1,2)=10$, $f(1,2)=25$; linearization is $10(x-1)+10(y-2)+25$, or $10x+10y-5$.
+
+  **(b)** $f=e^x\cos y$; $f_x=e^x\cos y$; $f_y=-e^x\sin y$.
+
+  linearization at $(0,0)$: $1+x$; linearization at $(0,\pi/2)$: $-(y-\pi/2)$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

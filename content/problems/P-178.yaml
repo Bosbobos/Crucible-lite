@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-178
+title: Оценка отклонения выборочной доли
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-046.
+pool: train
+status: published
+section: probability
+topic_id: bh-limit-theorems
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.11
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-046
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  source_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  section: Penultimate Homework, problem 6
+  exercise_label: Penultimate Homework, problem 6
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 10
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  solution_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  solution_pdf_page_1based: 15
+  hint_source_or_null: null
+  required_context: Неравенство Чебышёва для выборки с возвращением; общая цепочка с ST110-045.
+  topic_ids:
+  - S02
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: related_followup_only_not_independent_transfer
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Penultimate Homework, problem 6. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  In a national survey, a random sample of people are chosen and asked whether they support a certain policy. Assume that everyone in the population is equally likely to be surveyed at each step, and that the sampling is with replacement (sampling without replacement is typically more realistic, but with replacement will be a good approximation if the sample size is small compared to the population size). Let $n$ be the sample size, and let $\hat p$ and $p$ be the proportion of people who support the policy in the sample and in the entire population, respectively. Show that for every $c>0$,
+
+  $$
+  P(|\hat p-p|>c)\le\frac1{4nc^2}.
+  $$
+solution: |
+  We can write $\hat p=X/n$ with $X\sim\operatorname{Bin}(n,p)$. So $E(\hat p)=p$, $\operatorname{Var}(\hat p)=p(1-p)/n$. Then by Chebyshev’s inequality,
+
+  $$
+  P(|\hat p-p|>c)\le\frac{\operatorname{Var}(\hat p)}{c^2}=\frac{p(1-p)}{nc^2}\le\frac1{4nc^2},
+  $$
+
+  where the last inequality is because $p(1-p)$ is maximized at $p=1/2$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-limit-theorems/theory#10-1-markov-chebyshev-and-chernoff

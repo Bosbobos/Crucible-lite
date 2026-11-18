@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-174
+title: Полная дисперсия и доказательство
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-041.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.10
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-041
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  source_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  section: Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 2
+  exercise_label: Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 2
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_10.pdf
+  solution_sha256: f12103ed0f0ac0a7dae2460d6d496e17d5adcd810c33159526f7e123dffd0e84
+  solution_pdf_page_1based: 4
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P10
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 10, section 1 Conditional Expectation & Conditional Variance, problem 2. Перенос выполнен
+    для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Prove Eve’s Law.
+solution: |
+  We will show that $\operatorname{Var}(Y)=E(\operatorname{Var}(Y\mid X))+\operatorname{Var}(E(Y\mid X))$. Let $g(X)=E(Y\mid X)$. By Adam’s Law, $E(g(X))=E(Y)$. Then
+
+  $$
+  \begin{aligned}
+  E(\operatorname{Var}(Y\mid X))&=E(E(Y^2\mid X)-g(X)^2)\\
+  &=E(Y^2)-E(g(X)^2),
+  \end{aligned}
+  $$
+
+  $$
+  \begin{aligned}
+  \operatorname{Var}(E(Y\mid X))&=E(g(X)^2)-(E(g(X)))^2\\
+  &=E(g(X)^2)-(E(Y))^2.
+  \end{aligned}
+  $$
+
+  Adding these equations, we have Eve’s Law.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-expectation/theory#9-5-conditional-variance-and-eve-s-law

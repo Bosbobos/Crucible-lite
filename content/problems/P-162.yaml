@@ -1,0 +1,107 @@
+schema_version: 1
+id: P-162
+title: Dual constrained optimization formulations
+primary_skill_id: v2.MV.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.03
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-026.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.03
+  title: Часть (a)
+- id: b
+  skill_id: v2.MV.03
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-026
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/de301eb21501d2eef5a9ebcae0b5a333_MIT18_02SC_SupProb2.pdf
+  source_sha256: 665b0e5a26446b2165de837ec83e46cddef39b156b7b358bbb98a8fff3a883ca
+  section: Supplementary Problems 2
+  exercise_label: Supplementary Problems 2; 2I-4; parts all
+  selected_parts: all
+  printed_page_if_present: 7
+  pdf_page_1based: 7
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/9f91babaa26e03faba6eddc1b302575e_MIT18_02SC_SupProbSol2.pdf
+  solution_sha256: 7a7fb1e175571f41b0e0ed4372af49aa96310c05950d87b9832039832c2a7ea4
+  solution_pdf_page_1based: 13
+  hint_source_or_null: null
+  required_context: Полное условие (a) и (b) на физической с. 7; с. 8 начинается следующий раздел.
+  topic_ids:
+  - M03
+  priority: reserve
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 2; 2I-4; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  In an open-top wooden drawer, the two sides and back cost \$2/sq.ft., the bottom \$1/sq.ft. and the front \$4/sq.ft. Using Lagrange multipliers, show that the following problems lead to the same set of three equations in $\lambda$, plus a different fourth equation, and they have the same solution.
+
+  **(a)** Find the dimensions of the drawer with largest capacity that can be made for a total wood cost of \$72.
+
+  **(b)** Find the dimensions of the most economical drawer having volume 24 cu. ft.
+solution: |
+  The equations for the cost $C$ and the volume $V$ are $xy+4yz+6xz=C$ and $xyz=V$. The Lagrange multiplier equations for the two problems are
+
+  **(a)**
+
+  $$
+  \begin{aligned}
+  yz&=\lambda(y+6z),\quad xz=\lambda(x+4z),\\
+  xy&=\lambda(4y+6x);\quad xy+4yz+6xz=72.
+  \end{aligned}
+  $$
+
+  **(b)**
+
+  $$
+  y+6z=\mu\cdot yz,\quad x+4z=\mu\cdot xz,\quad4y+6x=\mu\cdot xy;\quad xyz=24.
+  $$
+
+  The first three equations are the same in both cases, since we can set $\mu=1/\lambda$. Solving the first three equations in (a) symmetrically, we multiply the equations through by $x,y$, and $z$ respectively, which makes the left sides equal; since the right sides are therefore equal, we get after cancelling the $\lambda$,
+
+  $$
+  xy+6xz=xy+4yz=4yz+6xz,\qquad\text{which implies }xy=4yz=6xz.
+  $$
+
+  **(a)** Since the sum of the three equal products is 72, by hypothesis, we get
+
+  $$
+  xy=24,\quad yz=6,\quad xz=4;
+  $$
+
+  from the first two we get $x=4z$, and from the first and third we get $y=6z$, which lead to the solution $x=4$, $y=6$, $z=1$.
+
+  **(b)** Dividing $xy=4yz=6xz$ by $xyz$ leads after cross-multiplication to $x=4z$, $y=6z$; since by hypothesis, $xyz=24$, again this leads to the solution $x=4$, $y=6$, $z=1$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

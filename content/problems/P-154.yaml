@@ -1,0 +1,113 @@
+schema_version: 1
+id: P-154
+title: Chain rule
+primary_skill_id: v2.MV.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.MV.01
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата MULTIVAR-013.
+pool: train
+status: published
+section: multivariable
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.01
+  title: Часть (a)
+- id: b
+  skill_id: v2.MV.01
+  title: Часть (b)
+- id: c
+  skill_id: v2.MV.01
+  title: Часть (c)
+provenance:
+  kind: source_transcription
+  catalog_id: MULTIVAR-013
+  source_title: MIT 18.02SC Fall 2010
+  author_or_course: MIT 18.02SC Fall 2010
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/de301eb21501d2eef5a9ebcae0b5a333_MIT18_02SC_SupProb2.pdf
+  source_sha256: 665b0e5a26446b2165de837ec83e46cddef39b156b7b358bbb98a8fff3a883ca
+  section: Supplementary Problems 2
+  exercise_label: Supplementary Problems 2; 2E-1; parts all
+  selected_parts: all
+  printed_page_if_present: 4
+  pdf_page_1based: 4
+  solution_source: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/9f91babaa26e03faba6eddc1b302575e_MIT18_02SC_SupProbSol2.pdf
+  solution_sha256: 7a7fb1e175571f41b0e0ed4372af49aa96310c05950d87b9832039832c2a7ea4
+  solution_pdf_page_1based: 6
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - M01
+  priority: reserve
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.02SC Fall 2010, Supplementary Problems 2; 2E-1; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  In the following, find $\frac{df}{dt}$ for the composite function $f(x(t),y(t),z(t))$ in two ways:
+
+  (i) use the chain rule, then express your answer in terms of $t$ by using $x=x(t)$, etc.;
+
+  (ii) express the composite function $f$ in terms of $t$, and differentiate.
+
+  **(a)** $w=xyz$, $x=t$, $y=t^2$, $z=t^3$
+
+  **(b)** $w=x^2-y^2$, $x=\cos t$, $y=\sin t$
+
+  **(c)** $w=\ln(u^2+v^2)$, $u=2\cos t$, $v=2\sin t$
+solution: |
+  **(a)** (i)
+
+  $$
+  \begin{aligned}
+  \frac{dw}{dt}&=\frac{\partial w}{\partial x}\frac{dx}{dt}+\frac{\partial w}{\partial y}\frac{dy}{dt}+\frac{\partial w}{\partial z}\frac{dz}{dt}\\
+  &=yz\cdot1+xz\cdot2t+xy\cdot3t^2=t^5+2t^5+3t^5=6t^5
+  \end{aligned}
+  $$
+
+  (ii) $w=xyz=t^6$; $\frac{dw}{dt}=6t^5$
+
+  **(b)** (i)
+
+  $$
+  \frac{dw}{dt}=\frac{\partial w}{\partial x}\frac{dx}{dt}+\frac{\partial w}{\partial y}\frac{dy}{dt}=2x(-\sin t)-2y(\cos t)=-4\sin t\cos t
+  $$
+
+  (ii) $w=x^2-y^2=\cos^2t-\sin^2t=\cos2t$; $\frac{dw}{dt}=-2\sin2t$
+
+  **(c)** (i)
+
+  $$
+  \begin{aligned}
+  \frac{dw}{dt}&=\frac{2u}{u^2+v^2}(-2\sin t)+\frac{2v}{u^2+v^2}(2\cos t)\\
+  &=-\cos t\sin t+\sin t\cos t=0
+  \end{aligned}
+  $$
+
+  (ii) $w=\ln(u^2+v^2)=\ln(4\cos^2t+4\sin^2t)=\ln4$; $\frac{dw}{dt}=0$.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

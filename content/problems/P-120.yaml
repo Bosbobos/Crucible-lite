@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-120
+title: Отсутствие памяти и время ожидания
+primary_skill_id: v2.PR.09
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.09
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-026.
+pool: train
+status: published
+section: probability
+topic_id: bh-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.09
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.09
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-026
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_6.pdf
+  source_sha256: 3578ac9013a8006ff32514e1990d86cf4eb1babd8bb7971d2b0ceba153be6d07
+  section: Strategic Practice 6, section 1 Exponential Distribution and Memorylessness, problem 4
+  exercise_label: Strategic Practice 6, section 1 Exponential Distribution and Memorylessness, problem 4
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_6.pdf
+  solution_sha256: 3578ac9013a8006ff32514e1990d86cf4eb1babd8bb7971d2b0ceba153be6d07
+  solution_pdf_page_1based: 5
+  hint_source_or_null: null
+  required_context: Авторская подсказка сохранена. В решении используется независимость длительностей обслуживания.
+  topic_ids:
+  - P09
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 6, section 1 Exponential Distribution and Memorylessness, problem 4. Перенос выполнен для
+    личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A post office has 2 clerks. Alice enters the post office while 2 other customers, Bob and Claire, are being served by the 2 clerks. She is next in line. Assume that the time a clerk spends serving a customer has the Exponential$(\lambda)$ distribution.
+
+  **(a)** What is the probability that Alice is the last of the 3 customers to be done being served Hint: no integrals are needed.
+
+  **(b)** What is the expected total time that Alice needs to spend at the post office?
+solution: |
+  **(a)** Alice begins to be served when either Bob or Claire leaves. By the memoryless property, the additional time needed to serve whichever of Bob or Claire is still there is Exponential$(\lambda)$. The time it takes to serve Alice is also Exponential$(\lambda)$, so by symmetry the probability is $1/2$ that Alice is the last to be done being served.
+
+  **(b)** The expected time spent waiting in line is $\frac1{2\lambda}$ since the minimum of two independent Exponentials is Exponential with rate parameter the sum of the two individual rate parameters. The expected time spent being served is $\frac1\lambda$. So the expected total time is
+
+  $$
+  \frac1{2\lambda}+\frac1\lambda=\frac3{2\lambda}.
+  $$
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-continuous-distributions/theory#5-5-exponential-and-the-memoryless-property

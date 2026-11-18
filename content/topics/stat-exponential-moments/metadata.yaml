@@ -1,0 +1,29 @@
+id: stat-exponential-moments
+title: Exponential distribution
+widget: null
+skill_ids:
+- v2.ST.02
+prerequisites: []
+provenance:
+  kind: source_worked_example
+  catalog_id: FOUND-STAT-01
+  source_id: stat-exponential-moments
+  title: 'UC Berkeley, Stat 135 Spring 2026, Lecture 5: Parameter Estimation: Method of Moments'
+  edition: Lecture 5, Example 2
+  source_url: https://stat135.berkeley.edu/spring-2026/lectures/lecture-5.html
+  source_sha256: ae26541503e8712223d2dad80e151d0ce2ce1e1bf7eacf1bc8a04ce7daa271b9
+  content_language: en
+  role: worked_example
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  attribution: 'UC Berkeley, Stat 135 Spring 2026, Lecture 5: Parameter Estimation: Method of Moments, Lecture 5,
+    Example 2. Перенос для личного использования.'
+  sections:
+  - anchor: exponential-distribution
+    title: Exponential distribution
+    reference: Lecture 5, Example 2, https://stat135.berkeley.edu/spring-2026/lectures/lecture-5.html
+  review:
+    status: source_checked
+    mathematical_review: not_independently_reviewed
+    checked_at: '2026-11-18'
+    method: Прочитаны выбранные условие и разбор. Формулы сверены с математической разметкой страницы.

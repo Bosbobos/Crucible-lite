@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-093
+title: Characteristic roots
+primary_skill_id: v2.OD.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OD.03
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата ODE-012.
+pool: train
+status: published
+section: ode
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OD.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ODE-012
+  source_title: MIT 18.03SC Fall 2011
+  author_or_course: MIT 18.03SC Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/70e2f572c6c29983b8c9017722aa6cc1_MIT18_03SCF11_rec_07s12.pdf
+  source_sha256: e45517296caecb9e5c775c70dac819c4ff6b5db48fb54993ea20fe2dc33cfb3a
+  section: Practice Problems 9
+  exercise_label: Practice Problems 9; 5; parts all
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/1806044455b5eb469582b0aeb2a1df84_MIT18_03SCF11_rec_07s12_sol.pdf
+  solution_sha256: 69f742da8ceb89f16f360af6d21ffe426965efb708ff6521e82947352ebc134f
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - O03
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: MIT1803SC-oscillator-9
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training_candidate
+  source_permission_and_attribution: MIT 18.03SC Fall 2011, Practice Problems 9; 5; parts all. MIT OpenCourseWare
+    CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Let $r$ denote a constant, which is perhaps complex valued. Suppose that $e^{rt}$ is a solution to $\ddot{x}+kx=0$. What does $r$ have to be?
+solution: |
+  Let $x=e^{rt}$. Then $\dot{x}=re^{rt}$, $\ddot{x}=r^2e^{rt}$, and $\ddot{x}+kx=(r^2+k)e^{rt}$. We want this to be zero. Since $e^{rt}$ is never zero, the other factor must be zero, and $r^2=-k$. That is, $r$ must have the form $\pm i\sqrt{k}$ (this will be two real numbers if $k<0$).
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

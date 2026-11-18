@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-073
+title: Distribution of the first Heads
+primary_skill_id: v2.PR.04
+skill_title: Дискретные распределения и функция распределения
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата ST110-014.
+pool: train
+status: published
+section: probability
+topic_id: bh-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-014
+  source_title: Stat 110 Strategic Practice 4
+  author_or_course: Joe Blitzstein, Harvard University, Stat 110
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  source_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  section: 1 Distributions and Expected Values for Discrete Random Variables
+  exercise_label: Strategic Practice 4, section 1, problem 3
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  solution_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  solution_pdf_page_1based: [4, 5]
+  hint_source_or_null: null
+  required_context: Сохранены все части условия и авторский график из решения.
+  topic_ids: [P04]
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: diagnostic_candidate
+  source_permission_and_attribution: Joe Blitzstein, Harvard University, Stat 110, Strategic Practice 4, Fall 2011, section 1 problem 3 and solution; источник указан, перенос выполнен по прямому указанию пользователя, отдельная лицензия на распространение не установлена; график обрезан из PDF страницы 5.
+  figure_sha256: 23b5d62697c23275c08a6a082905d7caae47484c6cda3ef13fad25e821dc7ab8
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  duplicate_review: possible_same_family_as_P-009_unverified
+review:
+  status: source_preserved
+  method: Full condition, published solution and graph read; CDF, exponent and cropped figure compared against PDF images. No independent mathematical or family review.
+  reviewed_at: '2026-11-17'
+statement: |
+  A coin is tossed repeatedly until it lands Heads for the first time. Let $X$ be the number of tosses that are required (including the toss that landed Heads), and let $p$ be the probability of Heads. Find the CDF of $X$, and for $p=1/2$ sketch its graph.
+solution: |
+  By the story of the Geometric, we have $X-1\sim\operatorname{Geometric}(p)$. Using this or directly, the PMF is $P(X=k)=p(1-p)^{k-1}$ for $k\in\{1,2,3,\ldots\}$ (and 0 otherwise). The CDF can be obtained by adding up the PMF (from $k=1$ to $k=\lfloor x\rfloor$, where $\lfloor x\rfloor$ is the greatest integer less than or equal to $x$). We can also see directly that
+
+  $$P(X\leq x)=1-P(X>x)=1-(1-p)^{\lfloor x\rfloor}$$
+
+  for $x\geq1$, since $X>x$ says that the first $\lfloor x\rfloor$ flips land tails. The CDF is 0 for $x<1$. For a fair coin, the CDF is $F(x)=1-\frac1{2^{\lfloor x\rfloor}}$ for $x\geq1$, and $F(x)=0$ for $x<1$, as illustrated below.
+
+  ![CDF graph from Stat 110 Strategic Practice 4](/source-figures/harvard-stat110-4-cdf.png)
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-random-variables/theory#3-6-cumulative-distribution-functions

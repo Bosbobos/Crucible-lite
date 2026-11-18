@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-122
+title: Некоррелированность и независимость
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+daily_eligible: false
+level: B
+level_reason: Предварительный уровень кандидата ST110-031.
+pool: train
+status: published
+section: probability
+topic_id: bh-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: Часть (a)
+- id: b
+  skill_id: v2.PR.08
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: ST110-031
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  source_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  section: Strategic Practice 8, section 1 Covariance and Correlation, problem 1
+  exercise_label: Strategic Practice 8, section 1 Covariance and Correlation, problem 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  solution_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  solution_pdf_page_1based: 4
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - P08
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: unknown
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011,
+    Strategic Practice 8, section 1 Covariance and Correlation, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  Two fair six-sided dice are rolled (one green and one orange), with outcomes $X$ and $Y$ respectively for the green and the orange.
+
+  **(a)** Compute the covariance of $X+Y$ and $X-Y$.
+
+  **(b)** Are $X+Y$ and $X-Y$ independent? Show that they are, or that they aren’t (whichever is true).
+solution: |
+  **(a)**
+
+  $$
+  \begin{aligned}
+  \operatorname{Cov}(X+Y,X-Y)&=\operatorname{Cov}(X,X)-\operatorname{Cov}(X,Y)\\
+  &\quad+\operatorname{Cov}(Y,X)-\operatorname{Cov}(Y,Y)=0.
+  \end{aligned}
+  $$
+
+  **(b)** They are not independent: information about $X+Y$ may give information about $X-Y$, as shown by considering an *extreme example*. Note that if $X+Y=12$, then $X=Y=6$, so $X-Y=0$. Therefore, $P(X-Y=0\mid X+Y=12)=1\neq P(X-Y=0)$, which shows that $X+Y$ and $X-Y$ are not independent. Alternatively, note that $X+Y$ and $X-Y$ are both even or both odd, since the difference $X+Y-(X-Y)=2Y$ is even.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-expectation/theory#7-3-covariance-and-correlation

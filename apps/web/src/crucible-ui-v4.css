@@ -102,6 +102,7 @@ button,input,textarea{font:inherit;color:inherit}button{min-height:44px;border:1
 .study-resources{padding:20px 28px 28px;border-top:1px solid var(--atlas-line);min-width:0}
 .resource-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.resource-heading h2{font:600 14px/21px var(--atlas-ui);margin:0;color:var(--atlas-gold-ink)}
 .study-resources>p{display:none}.hint-buttons{display:flex;gap:8px}.hint-buttons button{display:flex;align-items:center;justify-content:center;width:48px;min-height:44px;padding:6px}.hint-buttons span{display:none}.hint-buttons b{font-weight:500}
+.study-resources>p.no-source-hints{display:block}
 .resource-links button{display:flex;justify-content:space-between;text-align:left;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--atlas-line);background:transparent;font-size:14px;line-height:21px}.resource-links small{display:block;font-size:12px}.resource-links .missing-material{font-size:14px;line-height:21px;margin:16px 0}
 .solution-disclosure{font-size:14px;line-height:24px}.solution-disclosure summary{font-size:14px;min-height:44px;align-content:center}.solution-disclosure p{font-size:14px}.help-badge{font-size:12px;color:var(--atlas-pending)}
 .notebook{padding:0;border:0;border-radius:0;background:var(--atlas-paper);box-shadow:none;min-width:0;height:100%}

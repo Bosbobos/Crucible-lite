@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-108
+title: 'Рекурсивная последовательность с квадратным корнем: индукция для ограниченности и монотонности, доказательство
+  сходимости и нахождение предела'
+primary_skill_id: v2.CA.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.CA.02
+family_reviewed: false
+daily_eligible: false
+level: A
+level_reason: Предварительный уровень кандидата FOUND-SEQ-02.
+pool: train
+status: published
+section: calculus
+topic_id: null
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.02
+  title: Часть (a)
+- id: b
+  skill_id: v2.CA.02
+  title: Часть (b)
+provenance:
+  kind: source_transcription
+  catalog_id: FOUND-SEQ-02
+  source_title: UC Davis, Janko Gravner course materials, Math 127A Fall 2019, Discussion problems 4
+  author_or_course: UC Davis, Janko Gravner course materials, Math 127A Fall 2019, Discussion problems 4
+  exact_edition_or_term: UC Davis, Janko Gravner course materials, Math 127A Fall 2019, Discussion problems 4
+  language: en
+  source_url: https://math.ucdavis.edu/~gravner/MAT127A/materials/disc4.pdf
+  source_sha256: a0ef2b2830c9113fb20b3c00c653db42c9877d3a03ec1e78a258d2b194af17fe
+  section: 3(a,b)
+  exercise_label: 3(a,b)
+  selected_parts: a,b
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: https://math.ucdavis.edu/~gravner/MAT127A/materials/disc4s.pdf
+  solution_sha256: 1e0d2f7e64b875e386792430423ca03d4af66f76a3edd2b46e1ba67115e96839
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  topic_ids:
+  - A02
+  priority: P0
+  source_check_status: source_checked
+  known_issue: null
+  family_id: null
+  family_review_status: unverified
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: guided_training
+  source_permission_and_attribution: UC Davis, Janko Gravner course materials, Math 127A Fall 2019, Discussion problems
+    4, 3(a,b). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-11-18'
+statement: |
+  A sequence $(x_n)$ is given by $x_1=1$ and
+
+  $$
+  x_{n+1}=\sqrt{1+x_n}
+  $$
+
+  for $n\ge1$.
+
+  **(a)** Prove that the sequence is increasing and bounded above by $2$.
+
+  **(b)** Find the limit of the sequence.
+solution: |
+  **(a)** Clearly $x_1<2$. If $x_n<2$, then $x_{n+1}<\sqrt{1+2}=\sqrt3<2$. Thus the boundedness claim follows by induction.
+
+  Next we prove that $x_n<x_{n+1}$ for all $n$. This is true for $n=1$ as $x_2=\sqrt2$. Assuming $x_n<x_{n+1}$, $1+x_n<1+x_{n+1}$ and then $\sqrt{1+x_n}<\sqrt{1+x_{n+1}}$, that is, $x_{n+1}<x_{n+2}$. By induction, the sequence is increasing.
+
+  **(b)** As the sequence is monotone and bounded, $x=\lim x_n$ exists. Then $1+x_n\to1+x$ by algebraic limit theorem, and then $\sqrt{1+x_n}\to\sqrt{1+x}$ by the homework problem 2.3.1. Therefore, $x$ must satisfy $x=\sqrt{1+x}$, $x^2-x-1=0$. As $x_n\ge1$ for all $n$, $x\ge1$. The only solution of the quadratic equation with $x\ge1$ is $x=(1+\sqrt5)/2$, the golden ratio, which is the answer.
+remember: ''
+hints: []
+completion_criteria: ''
+typical_errors: []
+theory_sections: []

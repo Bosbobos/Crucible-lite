@@ -31,7 +31,7 @@ export function EquipmentRing({character,preview,pickerId,onMissing}:{character:
  const {data,controller,slot,setSlot}=character,slots=preview||data.loadout?.slots||{},items:Obj[]=data.catalog?.items||[];
  return <div className="equipment-ring" aria-label="Экипировка персонажа">
   <svg className="ring-guide" viewBox="0 0 540 660" aria-hidden="true"><ellipse cx="270" cy="324" rx="228" ry="280"/></svg>
-  <div className="ring-figure">{data.loadout&&<CharacterScene slots={slots} items={items} preview={!!preview} onMissing={onMissing}/>}</div>
+  <div className="ring-figure">{data.loadout&&<CharacterScene revision={data.loadout.revision} slots={slots} items={items} preview={!!preview} onMissing={onMissing}/>}</div>
   <div role="group" aria-label="Слот экипировки">{ringSlots.map(([id,x,y])=>{const item=items.find(i=>i.id===slots[id]),pending=controller.confirmed&&controller.desired[id]!==controller.confirmed.slots[id];return <button key={id} className={'slot-button'+(slot===id?' slot-selected':'')+(item?' slot-filled':'')} style={{left:x/540*100+'%',top:y/660*100+'%'} as CSSProperties} aria-label={`${slotLabels[id]}: ${item?.name||'пусто'}`} aria-pressed={slot===id} aria-expanded={slot===id} aria-controls={pickerId} onClick={()=>setSlot(id)}>
    {item?.icon_path?<img src={item.icon_path} alt=""/>:<SlotIcon slot={id}/>}<span className="slot-tooltip">{slotLabels[id]}{item?' · '+item.name:''}</span>{pending&&<span className="slot-pending" aria-label="Сохраняем"/>}
   </button>;})}</div>

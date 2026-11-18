@@ -59,13 +59,13 @@ function rewardCriteria(reward:Obj,summary:Obj){
  const conditions=reward?.unlock?.all;if(!conditions?.length)return reward?.requirement_text;
  return conditions.map((c:Obj)=>{const name=labels[c.metric];if(!name||c.discipline_id)return reward.requirement_text;const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];return name+': '+(typeof value==='number'?Math.min(value,c.gte)+' из '+c.gte:'нужно '+c.gte);}).join(' · ');
 }
-export function CharacterDashboard({character,onOpen}:{character:CharacterState;onOpen:()=>void}){
+export function CharacterDashboard({character,onOpen}:{character:CharacterState;onOpen:(opener:HTMLElement)=>void}){
  const {data,status}=character,s=data.summary;
  if(data.preferences?.preferences?.rpg_visible===false||data.preferences?.preferences?.focus_mode)return null;
  const reward=data.catalog?.items.find((i:Obj)=>i.id===s?.next_reward?.id);
- return <section className="card character-dashboard" aria-label="Путь персонажа"><div className="section-heading"><span className="eyebrow">Белый Атлас</span><button className="text-button" onClick={onOpen}>Экипировка ↗</button></div>
+ return <section className="card character-dashboard" aria-label="Путь персонажа"><div className="section-heading"><span className="eyebrow">Белый Атлас</span><button className="text-button" onClick={e=>onOpen(e.currentTarget)}>Экипировка ↗</button></div>
   {s?<><h2>{s.rank.name}</h2><LevelProgress summary={s}/>
-   {data.loadout&&data.catalog&&<button className="hero-portrait-button" aria-label="Открыть экипировку" onClick={onOpen}><CharacterScene compact slots={data.loadout.slots} items={data.catalog.items}/></button>}
+   {data.loadout&&data.catalog&&<button className="hero-portrait-button" aria-label="Открыть экипировку" onClick={e=>onOpen(e.currentTarget)}><CharacterScene compact revision={data.loadout.revision} slots={data.loadout.slots} items={data.catalog.items}/></button>}
    {s.level===60&&<p className="rhythm">Хроники · {s.chronicles}</p>}<div className="next-reward">{reward?.icon_path?<img src={reward.icon_path} alt=""/>:<Emblem/>}<div><small>Следующий рубеж</small><strong>{s.next_reward?.name||'Хроники Белого Атласа'}</strong><p>{rewardCriteria(s.next_reward,s)}</p></div></div>
    {status==='stale'&&<p className="pending-text">Связь с путём временно недоступна</p>}</>:<p className="muted">{status==='loading'?'Загружаем путь…':'Путь временно недоступен'}</p>}
  </section>;

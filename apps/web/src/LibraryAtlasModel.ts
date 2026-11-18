@@ -70,3 +70,7 @@ export function readingMarks(release: string): Record<string, {material: string;
 export function rememberAtlasReading(release: string, id: string, material: string, chapter?: number) {
   try {localStorage.setItem('crucible-atlas-reading:'+release, JSON.stringify({...readingMarks(release),[id]:{material,chapter}}));} catch { /* Локальная отметка чтения не влияет на учебные факты. */ }
 }
+
+export function topicProblems(topic:AtlasTopic|undefined,problems:AtlasProblem[]) {
+  return problems.filter(problem=>(!problem.pool||problem.pool==='train')&&(!topic||topic.skills.includes(problem.primary_skill_id)));
+}

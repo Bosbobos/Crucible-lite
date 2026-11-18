@@ -58,22 +58,24 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
  return {trace,state};
 }
 
-export async function characterFixture(page:Page){
+export async function characterFixture(page:Page,{mixed=false,rpgVisible=true}={}){
  const definitions=JSON.parse(readFileSync(new URL('apps/character_service/definitions/items.json',root),'utf8'));
  const manifest=JSON.parse(readFileSync(new URL('apps/web/public/character/manifest.json',root),'utf8'));
- const items=definitions.items.filter((item:any)=>item.slot==='chest'&&[0,1].includes(item.tier)).map((item:any)=>({...item,owned:true,art_status:manifest.assets[item.asset_id]?.parts[item.render_part]?.status||'missing'}));
+ const items=definitions.items.filter((item:any)=>(item.slot==='chest'&&[0,1].includes(item.tier))||(mixed&&((item.slot==='shoulders'&&item.tier===1)||(item.slot==='chest'&&item.tier===2)))).map((item:any)=>({...item,owned:item.tier!==2,art_status:manifest.assets[item.asset_id]?.parts[item.render_part]?.status||'missing'}));
  let loadout={revision:1,slots:Object.fromEntries(definitions.slots.map((slot:string)=>[slot,null]))};
+ if(mixed)loadout.slots.shoulders=items.find((item:any)=>item.slot==='shoulders')!.id;
+ const state={delay:0,fail:false};
  const writes:any[]=[];
  await page.route('**/api/character/v1/**',async route=>{
   const path=new URL(route.request().url()).pathname.replace('/api/character/v1/','');let data:any;
   if(path==='catalog')data={items};
   else if(path==='me/inventory')data={items,total:items.length};
-  else if(path==='me/preferences')data={revision:1,preferences:{rpg_visible:true,focus_mode:false}};
+  else if(path==='me/preferences')data={revision:1,preferences:{rpg_visible:rpgVisible,focus_mode:false}};
   else if(path==='me/loadout'){
-   if(route.request().method()==='PUT'){const body=route.request().postDataJSON();writes.push(body);loadout={revision:loadout.revision+1,slots:body.slots};}
+   if(route.request().method()==='PUT'){const body=route.request().postDataJSON();writes.push(body);if(state.delay)await new Promise(resolve=>setTimeout(resolve,state.delay));if(state.fail){await route.fulfill({status:409,json:{detail:'Конфликт ревизии'}});return;}loadout={revision:loadout.revision+1,slots:body.slots};}
    data=loadout;
   }else {await route.fulfill({status:503,json:{detail:'Изолированная проверка образа'}});return;}
   await route.fulfill({json:structuredClone(data)});
  });
- return {items,writes};
+ return {items,writes,state};
 }

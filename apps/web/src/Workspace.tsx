@@ -1,11 +1,11 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {MathText} from './MarkdownView';
 import {TheoryReader} from './TheoryReader';
 import {MathEditor} from './MathEditor';
 import type {MathEditorHandle} from './MathEditor';
 import {MaterialInfo} from './MaterialInfo';
 import {ChoiceButtons} from './Choice';
-import {AtlasConstruction} from './AtlasGeometry';
+import {Emblem} from './Emblem';
 import {atlasDisciplines} from './LibraryAtlasModel';
 
 type Obj = Record<string, any>;
@@ -46,7 +46,17 @@ export function Workspace({attempt, draft, saveState, active, seconds, busy, pan
   const completion = useRef<HTMLDivElement>(null);
   const resources = useRef<HTMLElement>(null);
   const frame=useRef<HTMLDivElement>(null),actions=useRef<HTMLDivElement>(null);
-  useEffect(()=>{if(!actions.current)return;const observer=new ResizeObserver(([entry])=>frame.current?.style.setProperty('--desk-action-height',entry.borderBoxSize[0].blockSize+'px'));observer.observe(actions.current);return()=>observer.disconnect();},[active,finishing,materialPending,panel]);
+  useEffect(()=>{
+    if(!actions.current)return;
+    let update=0;
+    const observer=new ResizeObserver(([entry])=>{
+      cancelAnimationFrame(update);
+      const height=entry.borderBoxSize[0].blockSize+'px';
+      update=requestAnimationFrame(()=>frame.current?.style.setProperty('--desk-action-height',height));
+    });
+    observer.observe(actions.current);
+    return()=>{observer.disconnect();cancelAnimationFrame(update);};
+  },[active,finishing,materialPending,panel]);
   const solutionDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {setFinishing(false); setEditorMode('edit');}, [attempt.id]);
@@ -65,22 +75,42 @@ export function Workspace({attempt, draft, saveState, active, seconds, busy, pan
   }, [confirmSolution]);
 
   function openHelp(kind: string) {returnScroll.current = window.scrollY; onHelp(kind); if(!['h1','h2','h3'].includes(kind))window.scrollTo({top: 0});}
-  function closeMaterial() {onCloseMaterial(); requestAnimationFrame(() => window.scrollTo({top: returnScroll.current}));}
+  function closeMaterial() {onCloseMaterial(); requestAnimationFrame(() => {if(frame.current)window.scrollTo({top:returnScroll.current});});}
   const reading=!!materialPending||!!panel&&!/^Подсказка [123]$/.test(panel.title||'');
+  const joint=useRef<SVGSVGElement>(null),heading=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const mark=joint.current,header=heading.current,body=frame.current;
+    if(!mark||!header||!body||reading)return;
+    const text=[...header.querySelectorAll('.desk-title > *,.timer > *'),...body.querySelectorAll('.paper-heading > *,.notebook-header > *')];
+    const check=()=>{
+      const m=mark.getBoundingClientRect();
+      mark.dataset.clear=String(m.width>0&&text.every(element=>{
+        const range=document.createRange();
+        range.selectNodeContents(element);
+        const r=range.getBoundingClientRect();
+        return !r.width||!r.height||r.right<=m.left-8||r.left>=m.right+8||r.bottom<=m.top-8||r.top>=m.bottom+8;
+      }));
+    };
+    const observer=new ResizeObserver(check);
+    for(const element of [header,body,...text])observer.observe(element);
+    check();
+    return()=>observer.disconnect();
+  },[reading,active]);
   const discipline=atlasDisciplines.find(d=>d.sections.includes(attempt.problem.section));
   const editor = <DraftEditor draft={draft} onChange={onDraft} saveState={saveState} active={active} onSave={onSave} mode={editorMode} setMode={setEditorMode}/>;
 
 
   return <div className={"study-workspace trial-desk-v5"+(reading?" desk-reading":"")}>
-    <div className="workspace-heading" hidden={reading}>
-      {discipline&&<div className="desk-sigil"><AtlasConstruction discipline={discipline.id} color={discipline.color}/></div>}
-      <div className="desk-niche" aria-hidden="true"><i/><i/></div>
+    <div ref={heading} className="workspace-heading" hidden={reading}>
+      {discipline&&<div className="desk-sigil"><Emblem/></div>}
+      <div className="desk-header-spacer" aria-hidden="true"/>
       <div className="desk-title"><button className="back-button" onClick={onToday}>{returnLabel||'← К плану'}</button><div className="workspace-meta"><span>{sectionNames[attempt.problem.section]||attempt.problem.section} · Испытание {attempt.problem.id}</span></div><h1><MathText text={attempt.problem.title} inline/></h1></div>
       <div className="timer"><span>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds>1&&<details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds/60)} мин {Math.round(attempt.unconfirmed_seconds%60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
     </div>
     {restore && <div className="alert">Есть локальный черновик, который отличается от серверного.<button onClick={onRestore}>Восстановить в редактор</button><button onClick={onKeepServer}>Оставить серверную запись</button></div>}
-    <div ref={frame} className="desk-frame"><div className="desk-silk" aria-hidden="true"/>
+    <div ref={frame} className="desk-frame">
     <div className="workspace-grid">
+      <svg ref={joint} className="desk-joint" viewBox="0 0 104 28" aria-hidden="true"><path d="M0 14H41M63 14H104M18 10H32M72 10H86" fill="none"/><path d="M52 5l9 9-9 9-9-9Z"/><path d="M52 10v8m-4-4h8" fill="none"/></svg>
       <div className="problem-column">
         <div className="desk-reader" hidden={!reading}>{reading&&(materialPending||<TheoryReader material={panel} {...readerLocation} onClose={closeMaterial} assistance={active&&helped}/>)}</div>
         <div hidden={reading}>

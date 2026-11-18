@@ -12,8 +12,8 @@ export async function decoded(path:string):Promise<HTMLImageElement>{
  return images.get(path)!;
 }
 
-export async function composeCharacter(canvas:HTMLCanvasElement,manifest:Obj,slots:Obj,items:Obj[],current:()=>boolean){
- const width=1024,height=1536;
+const width=1024,height=1536;
+async function composeCharacter(manifest:Obj,slots:Obj,items:Obj[]){
  if(manifest.base?.status!=='runtime_ready')throw new Error('База проходит подготовку');
  const base=await decoded(manifest.base.path);
  const candidates=await Promise.all(Object.entries(slots).map(async([slot,id])=>{
@@ -29,7 +29,6 @@ export async function composeCharacter(canvas:HTMLCanvasElement,manifest:Obj,slo
    return {slot,id,part,image,hide,regions,handRegion,dependencies,missing:false};
   }catch{return {slot,id,missing:true};}
  }));
- if(!current())return null;
  const ready=candidates.filter((p):p is NonNullable<typeof p>=>!!p&&!p.missing);
  const scratch=document.createElement('canvas');scratch.width=width;scratch.height=height;
  const sc=scratch.getContext('2d',{willReadFrequently:true})!;
@@ -58,28 +57,72 @@ export async function composeCharacter(canvas:HTMLCanvasElement,manifest:Obj,slo
  draw('back_ornament');draw('cloak');ctx.drawImage(scratch,0,0);grip('grip_back');
  for(const slot of ['chest','legs','shoulders','bracers','insignia','sword'])draw(slot);
  grip('grip_front');draw('shield');
- if(!current())return null;
- canvas.width=width;canvas.height=height;canvas.getContext('2d')!.drawImage(frame,0,0);
- return {rendered:ready.map(p=>p.id),missing:candidates.filter(p=>p?.missing).map(p=>p!.id)};
+ return {frame,rendered:ready.map(p=>p.id),missing:candidates.filter(p=>p?.missing).map(p=>p!.id)};
 }
 
-export function CharacterScene({slots,items,compact=false,preview=false,manifestOverride,onMissing}:{slots:Obj;items:Obj[];compact?:boolean;preview?:boolean;manifestOverride?:Obj;onMissing?:(ids:string[])=>void}){
- const canvas=useRef<HTMLCanvasElement>(null),generation=useRef(0);
+// The manifest object identifies an immutable set of hashed assets, including lab overrides.
+const frames=new WeakMap<Obj,Map<string,ReturnType<typeof composeCharacter>>>();
+function characterFrame(manifest:Obj,key:string,slots:Obj,items:Obj[]){
+ let cache=frames.get(manifest);
+ if(!cache){cache=new Map();frames.set(manifest,cache);}
+ const cached=cache.get(key);
+ if(cached)return cached;
+ const next=composeCharacter(manifest,slots,items);
+ cache.set(key,next);
+ if(cache.size>8)cache.delete(cache.keys().next().value!);
+ const forget=()=>{if(cache.get(key)===next)cache.delete(key);};
+ void next.then(result=>{if(result.missing.length)forget();},forget);
+ return next;
+}
+
+type CanvasProps={slots:Obj;items:Obj[];revision?:number;manifestOverride?:Obj};
+function useCharacterFrame({slots,items,revision,manifestOverride}:CanvasProps,onMissing?:(ids:string[])=>void){
+ const canvas=useRef<HTMLCanvasElement>(null),hasFrame=useRef(false);
  const missingCallback=useRef(onMissing);missingCallback.current=onMissing;
- const [state,setState]=useState<Obj>({loading:true});
- const key=JSON.stringify(slots);
- useEffect(()=>{const token=++generation.current;let cancelled=false;setState(previous=>({...previous,loading:true}));
-  (manifestOverride?Promise.resolve(manifestOverride):characterManifest()).then(m=>composeCharacter(canvas.current!,m,slots,items,()=>!cancelled&&token===generation.current))
-   .then(result=>{if(result&&!cancelled){setState({...result,loading:false});missingCallback.current?.(result.missing);}}).catch(()=>{if(!cancelled)setState({unavailable:true,loading:false});});
+ const [state,setState]=useState({loading:true,unavailable:false,missing:[] as string[]});
+ const signature=Object.keys(slotLabels).map(slot=>{
+  const id=slots[slot],item=id&&items.find(i=>i.id===id);
+  return [slot,id||null,item?.asset_id,item?.render_part];
+ });
+ const key=JSON.stringify([revision,width,height,signature]);
+ const plan=useRef({slots,items});plan.current={slots,items};
+ useEffect(()=>{
+  let cancelled=false;
+  setState(previous=>({...previous,loading:!hasFrame.current}));
+  const {slots,items}=plan.current;
+  (manifestOverride?Promise.resolve(manifestOverride):characterManifest())
+   .then(manifest=>cancelled?undefined:characterFrame(manifest,manifest.rig_id+':'+key,slots,items))
+   .then(result=>{
+    if(cancelled||!result||!canvas.current)return;
+    const target=canvas.current;
+    target.width=width;target.height=height;
+    target.getContext('2d')!.drawImage(result.frame,0,0);
+    hasFrame.current=true;
+    setState({loading:false,unavailable:false,missing:result.missing});
+    missingCallback.current?.(result.missing);
+   }).catch(()=>{if(!cancelled)setState(previous=>({...previous,unavailable:true,loading:false}));});
   return()=>{cancelled=true;};
- },[key,items,manifestOverride]);
+ },[key,manifestOverride]);
+ return {canvas,state,hasFrame:hasFrame.current};
+}
+
+export function CharacterCanvas(props:CanvasProps){
+ const {canvas,state,hasFrame}=useCharacterFrame(props);
+ return <>
+  <canvas ref={canvas} width={width} height={height} aria-hidden="true" data-ready={hasFrame}/>
+  {state.unavailable&&!hasFrame&&<span className="atlas-owner-status">Образ временно недоступен</span>}
+ </>;
+}
+
+export function CharacterScene({slots,items,revision,compact=false,preview=false,manifestOverride,onMissing}:CanvasProps&{compact?:boolean;preview?:boolean;onMissing?:(ids:string[])=>void}){
+ const {canvas,state,hasFrame}=useCharacterFrame({slots,items,revision,manifestOverride},onMissing);
  const description=Object.entries(slots).filter(([,id])=>id).map(([slot,id])=>slotLabels[slot]+': '+(items.find(i=>i.id===id)?.name||id)).join('. ');
  return <figure className={'character-scene'+(compact?' compact':'')}>
-  <div className="scene-art"><span className="scene-seal"><Emblem/></span><canvas ref={canvas} role="img" aria-label={'Образ персонажа. '+description} style={{visibility:state.unavailable?'hidden':'visible'}}/>
-   {state.unavailable&&<div className="scene-placeholder"><Emblem name="character"/><p>Образ готовится</p></div>}
+  <div className="scene-art"><span className="scene-seal"><Emblem/></span><canvas ref={canvas} role="img" aria-label={'Образ персонажа. '+description} style={{visibility:state.unavailable&&!hasFrame?'hidden':'visible'}}/>
+   {state.unavailable&&!hasFrame&&<div className="scene-placeholder"><Emblem name="character"/><p>Образ готовится</p></div>}
    {preview&&<span className="preview-tag">Примерка · без сохранения</span>}
   </div>
-  <figcaption aria-live="polite">{state.loading&&!state.rendered?'Подготавливаем образ…':state.unavailable?'Изображение временно недоступно':state.missing?.length?'Часть изображений недоступна':''}</figcaption>
+  <figcaption aria-live="polite">{state.loading?'Подготавливаем образ…':state.unavailable?'Изображение временно недоступно':state.missing.length?'Часть изображений недоступна':''}</figcaption>
   <ul className="sr-only" aria-label="Текущая экипировка">{Object.entries(slotLabels).map(([slot,label])=><li key={slot}>{label}: {items.find(i=>i.id===slots[slot])?.name||'пусто'}</li>)}</ul>
  </figure>;
 }

@@ -9,14 +9,14 @@ import {TheoryReader} from './TheoryReader';
 import {StudyNavigation} from './StudyNavigation';
 import {ChoiceButtons} from './Choice';
 import {migrateBrowserStorage} from './BrowserStorage';
-import {routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
+import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
 import type {Page, Route} from './BrowserNavigation';
 import {useCharacter,CharacterDashboard,CharacterScreen} from './Character';
 import {Emblem} from './Emblem';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {PaperDollLab} from './PaperDollLab';
 import {LibraryAtlas} from './LibraryAtlas';
-import {readingMarks, rememberAtlasReading} from './LibraryAtlasModel';
+import {atlasDisciplines, topicProblems, rememberAtlasReading} from './LibraryAtlasModel';
 
 
 
@@ -48,10 +48,33 @@ function displayReason(reason:string){if(/Новая практика|new_practi
 const sections:Obj={probability:'Вероятности',statistics:'Статистика',calculus:'Математический анализ',multivariable:'Многомерный анализ',linalg:'Линейная алгебра',ode:'Дифференциальные уравнения',combinatorics:'Комбинаторика'};
 const skillLabels:Obj={not_seen:'Нет завершённых попыток',learning:'Требует разбора',practicing:'В работе',transfer_confirmed:'Перенос подтверждён',review_due:'Пора повторить',insufficient_bank:'Мало размеченных семейств'};
 
+
+function ProblemBank({problems,busy,query,section,onQuery,onSection,onStart,children}:{
+ problems:Obj[];busy:boolean;query:string;section:string;children?:React.ReactNode;
+ onQuery:(value:string)=>void;onSection:(value:string)=>void;onStart:(problem:Obj)=>void;
+}){
+ const filtered=problems.filter(p=>(!section||p.section===section)&&[p.id,p.title,p.skill_title,p.primary_skill_id].join(' ').toLowerCase().includes(query.toLowerCase()));
+ return <>
+  <div className="library-filters">
+   <label>Поиск по задачам<input type="search" value={query} onChange={event=>onQuery(event.target.value)} placeholder="ID, название или тип"/></label>
+   <ChoiceButtons label="Раздел" className="section-choices" value={section} onChange={onSection} options={[{value:'',label:'Все разделы'},...[...new Set<string>(problems.map(p=>p.section))].map(id=>({value:id,label:sections[id]||id}))]}/>
+  </div>
+  {children}
+  {filtered.length?<div className="task-list">{filtered.map(p=><article className="task-card" key={p.id}>
+   <span className="task-number">{p.level}</span><div><small>{p.id} · {p.primary_skill_id} · {sections[p.section]||p.section}</small><h3><MathText text={p.title} inline/></h3></div>
+   <button disabled={busy} aria-label={'Начать '+p.id} onClick={()=>onStart(p)}>Начать →</button>
+  </article>)}</div>:<p>{problems.length?'По этим фильтрам задач нет.':'Задачи пока не опубликованы.'}</p>}
+ </>;
+}
+
 function App(){
  const {route,go}=useBrowserNavigation(),page=route.page,locationKey=materialRouteKey(route);
  const routeRef=useRef(route);routeRef.current=route;
  const libraryQuery=route.query||'',librarySection=route.section||'';
+ const searchDetails=useRef<HTMLDetailsElement>(null);
+ const hasSearch=!!(libraryQuery||librarySection);
+ const atlasHelpPending=useRef(false);
+ const inBank=page==='practice'&&route.bank&&!route.attemptId;
  const setLibraryQuery=(query:string)=>go({...route,query},true),setLibrarySection=(section:string)=>go({...route,section},true);
  const [attemptLoading,setAttemptLoading]=useState(false),[materialLoading,setMaterialLoading]=useState(false),[materialRetry,setMaterialRetry]=useState(0);
  const [attemptError,setAttemptError]=useState(false);
@@ -63,6 +86,7 @@ function App(){
  const character=useCharacter(logged,api);
  const heroPanel=useHeroPanel(page,!!route.material&&!['h1','h2','h3'].includes(route.material)),[moreOpen,setMoreOpen]=useState(false);
  const focusMode=!!character.data.preferences?.preferences?.focus_mode;
+ useEffect(()=>{if(hasSearch&&searchDetails.current)searchDetails.current.open=true;},[logged,page,route.material,hasSearch]);
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
  const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[outcomes,setOutcomes]=useState<Obj>({}),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[tick,setTick]=useState(0),[pendingCommand,setPendingCommand]=useState(false);
@@ -98,7 +122,7 @@ function App(){
   api('practice/attempts/'+encodeURIComponent(route.attemptId)).then(a=>{if(!cancelled)receive(a,true);}).catch(e=>{if(!cancelled){setError(e.message);setAttemptError(true);}}).finally(()=>{if(!cancelled)setAttemptLoading(false);});
   return()=>{cancelled=true;setAttemptLoading(false);};
  },[logged,page,route.attemptId]);
- useEffect(()=>{if(logged&&page==='practice'&&!route.attemptId&&attempt)go({...route,attemptId:attempt.id},true);},[logged,page,route.attemptId,attempt?.id]);
+ useEffect(()=>{if(logged&&page==='practice'&&!route.bank&&!route.attemptId&&attempt)go({...route,attemptId:attempt.id},true);},[logged,page,route.bank,route.attemptId,attempt?.id]);
  useEffect(()=>{
   if(!logged)return;
   if(!locationKey){setPanel(null);setMaterialLoading(false);return;}
@@ -130,20 +154,20 @@ function App(){
  useEffect(()=>{if(!logged)return;const id=setInterval(()=>{if(aRef.current?.state==='running'&&document.visibilityState==='visible'&&document.hasFocus())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[logged]);
  async function login(e:React.FormEvent){e.preventDefault();setError('');try{const s=await api('practice/auth/login','POST',{password});csrf=s.csrf;setPassword('');setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}catch(e){setError((e as Error).message);}}
  async function run(work:()=>Promise<void>){setError('');setBusy(true);try{await work();}catch(e){setError((e as Error).message);}finally{setBusy(false);setPendingCommand(unknownCommand());}}
- function atlasContext(){return {atlasDiscipline:routeRef.current.atlasDiscipline,atlasTopic:routeRef.current.atlasTopic};}
- function rememberAtlasPosition(){if(page==='library')try{sessionStorage.setItem('crucible-atlas-position:'+route.atlasDiscipline+':'+route.atlasTopic,String(window.scrollY));}catch{}}
- async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setStartConflict(p);return;}if(!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()});return;}const a=await send('practice/attempts','POST',{problem_id:p.id,content_release_id:p.content_release_id||today?.plan?.content_release_id||catalog?.content_release_id,...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()});await load();});}
+ function atlasContext(){return {atlasDiscipline:routeRef.current.atlasDiscipline,atlasTopic:routeRef.current.atlasTopic,bank:routeRef.current.bank};}
+ function rememberAtlasPosition(){if(page==='library')rememberAtlasReturn();}
+ async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setStartConflict(p);return;}if(!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const a=await send('practice/attempts','POST',{problem_id:p.id,content_release_id:p.content_release_id||today?.plan?.content_release_id||catalog?.content_release_id,...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
  function openAttempt(id:string){go({page:'practice',attemptId:id});window.scrollTo({top:0});}
- async function help(kind:string,topicId?:string,anchor?:string){
-  const origin=routeHref(routeRef.current),context=atlasContext(),atlasReturn=page==='library'||route.atlasReturn;
-  const current=aRef.current;if(current){const next:Route={page:'practice',attemptId:current.id,...context,atlasReturn,material:kind,topicId:topicId||current.problem.topic_id,releaseId:current.problem.content_release_id,anchor};const key=materialRouteKey(next),cached=openedMaterial(key);if(cached&&current.help?.some((h:Obj)=>h.kind===kind&&!h.retracted)){setPanel({...cached,locationKey:key});go(next);return;}}
+ async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route){
+  const origin=routeHref(routeRef.current),context=atlasLeaf?{atlasDiscipline:atlasLeaf.atlasDiscipline,atlasTopic:atlasLeaf.atlasTopic,chapter:atlasLeaf.chapter}:atlasContext(),atlasReturn=page==='library'||route.atlasReturn;
+  const current=aRef.current;if(current){const next:Route={page:'practice',attemptId:current.id,...context,atlasReturn,material:kind,topicId:topicId||current.problem.topic_id,releaseId:current.problem.content_release_id,anchor};const key=materialRouteKey(next),cached=openedMaterial(key);if(cached&&current.help?.some((h:Obj)=>h.kind===kind&&!h.retracted)){setPanel({...cached,locationKey:key});go(next,false,!!atlasLeaf);return;}}
   await run(async()=>{
   if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');
   const a=aRef.current!,result=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind,...(topicId?{topic_id:topicId}:{})});receive(result.attempt);
   if(result.attempt.help?.some((h:Obj)=>h.mathematical&&!h.retracted))setOutcomes(previous=>Object.fromEntries(Object.entries(previous).map(([key,value])=>[key,value==='independent'?'assisted':value])));
   const next:Route={page:'practice',attemptId:a.id,...context,atlasReturn,material:kind,topicId:topicId||a.problem.topic_id,releaseId:a.problem.content_release_id,anchor};
   const t=result.material,material=kind==='core'||kind==='theory'?{...t,kind}:t?{kind:'help',text:t.text,title:kind==='solution'?'Разбор решения':'Подсказка '+kind.slice(1)}:{kind:'help',title:'Разбор с внешним агентом',text:'Сохранённый контекст доступен через study-mcp. Откройте внешний агент и вызовите get_study_context. Встроенного чата и вызовов LLM в приложении нет.'};
-  const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next);
+  const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next,false,!!atlasLeaf);
  });}
  async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;const result=await send('practice/attempts/'+a.id+'/complete','POST',{expected_revision:a.revision,part_outcomes:a.problem.parts.map((p:Obj)=>({part_id:p.id,outcome:outcomes[p.id],quality:(qualities[p.id]??100)/100})),reflection,freshness});receive(result);setSaveState('saved');go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);await load();});}
  async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load();});}
@@ -156,12 +180,51 @@ function App(){
  void tick;
 
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
- function readMaterial(id:string,anchor?:string,part?:'core'|'theory',resume=false){const topic=catalog?.topics.find((t:Obj)=>t.id===id),mark=resume?readingMarks(catalog?.content_release_id||'')[id]:undefined,bookmark=mark&&topic?.materials?.[mark.material]?mark:undefined,material=part||bookmark?.material||(topic?.materials?.core?'core':'theory');if(page==='practice'&&attempt){help(material,id,anchor);return;}rememberAtlasPosition();const current=aRef.current;if(current&&['running','paused'].includes(current.state)&&(current.problem.topic_id===id||topic?.skill_ids?.includes(current.problem.primary_skill_id))){help(material,id,anchor);return;}go({page:'library',topicId:id,material,releaseId:catalog?.content_release_id,anchor,chapter:!part&&!anchor?bookmark?.chapter:undefined,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic});window.scrollTo({top:0});}
- function navigate(next:Page){go({page:next,...(next==='practice'&&attempt?{attemptId:attempt.id}:{})});window.scrollTo({top:0});}
+ function readMaterial(id:string,anchor?:string){
+  const topic=catalog?.topics.find((t:Obj)=>t.id===id),material=topic?.materials?.core?'core':'theory';
+  if(page==='practice'&&attempt){void help(material,id,anchor);return;}
+  rememberAtlasPosition();
+  if(isAttemptMaterial(id)){void help(material,id,anchor);return;}
+  go({page:'library',topicId:id,material,releaseId:catalog?.content_release_id,anchor,...atlasContext()});
+  window.scrollTo(0,0);
+ }
+ function navigateRoute(next:Route){
+  if(routeHref(next)===routeHref(routeRef.current))return;
+  go(next);
+  window.scrollTo(0,0);
+ }
+ function isAttemptMaterial(id:string){
+  const current=aRef.current,topic=catalog?.topics.find((t:Obj)=>t.id===id);
+  return current&&['running','paused'].includes(current.state)&&(current.problem.topic_id===id||topic?.skill_ids?.includes(current.problem.primary_skill_id));
+ }
+ function openAtlasLeaf(next:Route,link:HTMLAnchorElement){
+  if(next.material&&next.topicId&&isAttemptMaterial(next.topicId)){
+   if(atlasHelpPending.current)return;
+   rememberAtlasReturn(link);
+   atlasHelpPending.current=true;
+   void help(next.material,next.topicId,next.anchor,next).finally(()=>{atlasHelpPending.current=false;});
+   return;
+  }
+  rememberAtlasReturn(link);
+  go(next,false,true);
+  window.scrollTo(0,0);
+ }
+ function navigate(next:Page){navigateRoute({page:next,...(next==='practice'&&attempt?{attemptId:attempt.id}:{})});}
  function changeDraft(text:string){setDraft(text);draftRef.current=text;const a=aRef.current;if(a)localStorage.setItem('crucible-emergency-'+a.id,JSON.stringify({draft:text,revision:a.revision}));}
- function closeMaterial(){go({page:route.atlasReturn?'library':page,attemptId:route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic});if(page==='practice'&&active)enqueue(()=>persist({timer_mode:'solving'}));}
+ function closeMaterial(){
+  if(window.history.state?.fromAtlas)window.history.back();
+  else go({page:route.atlasReturn?'library':page,attemptId:route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
+  if(page==='practice'&&active)enqueue(()=>persist({timer_mode:'solving'}));
+ }
+ function returnFromWorkspace(){
+  if(window.history.state?.fromAtlas){window.history.back();return;}
+  if(route.bank){navigateRoute({page:'practice',...atlasContext()});return;}
+  if(route.atlasDiscipline){navigateRoute({page:'library',...atlasContext()});return;}
+  navigate('today');
+ }
  const visiblePanel=panel?.locationKey===locationKey?{...panel,anchor:route.anchor}:null;
- const readerLocation={chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined});}};
+ const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined},!!window.history.state?.fromAtlas);}};
+ const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
  const routePending=attemptLoading||attemptUnavailable&&!attemptError;
  const materialPlaceholder=<section className="empty card"><p>{materialLoading?'Загрузка материала…':'Не удалось открыть материал.'}</p>{!materialLoading&&<button onClick={()=>setMaterialRetry(value=>value+1)}>Повторить загрузку</button>}<button onClick={closeMaterial}>Вернуться</button></section>;
@@ -178,7 +241,7 @@ function App(){
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
      <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['questions','questions','Вопросы'],['character','character','Персонаж'],['path','path','Путь'],['collection','collection','Коллекция']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={page===id?'selected':''} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='questions'&&questions.length>0&&<small>{questions.length}</small>}</button>)}</nav>
    </aside>
-   <div className="body"><header className="topbar"><span>{page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='questions'?'Вопросы и история':['character','path','collection'].includes(page)?'Белый Атлас':'План и повторения'}</span><div className="topbar-actions">{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   <div className="body"><header className="topbar"><span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='questions'?'Вопросы и история':['character','path','collection'].includes(page)?'Белый Атлас':'План и повторения'}</span><div className="topbar-actions">{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -200,22 +263,35 @@ function App(){
          {job&&<div className="card"><p>Экспорт: {job.status==='ready'?'готов':job.status==='queued'?'в очереди':job.status}</p><button onClick={()=>run(async()=>{const j=await api('reports/jobs/'+(job.job_id||job.id));setJob({...j,job_id:job.job_id||job.id});if(j.status==='ready'){const data=await api('reports/jobs/'+(job.job_id||job.id)+'/artifact');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study-export.json';a.click();URL.revokeObjectURL(url);}})}>Проверить и скачать</button></div>}
        </aside></div>
      </>}
-     {page==='practice'&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
-       returnLabel={route.atlasDiscipline?'← К Атласу':'← К плану'} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} seconds={seconds} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} outcomes={outcomes} qualities={qualities} freshness={freshness} reflection={reflection} question={question} restore={restore}
+     {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
+       returnLabel={route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану'} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} seconds={seconds} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} outcomes={outcomes} qualities={qualities} freshness={freshness} reflection={reflection} question={question} restore={restore}
        onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onFinish={finish}
-       onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={()=>route.atlasDiscipline?go({page:'library',...atlasContext()}):navigate('today')}
+       onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
        onOutcome={(id:string,value:string)=>setOutcomes({...outcomes,[id]:value})} onQuality={(id:string,value:number)=>setQualities({...qualities,[id]:value})} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}
        onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load();})}
        onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',{expected_revision:a.revision,part_outcomes:a.problem.parts.map((p:Obj)=>({part_id:p.id,outcome:outcomes[p.id],quality:(qualities[p.id]??100)/100})),reflection,freshness,reason});receive(result);if(result.character_operation_id)void character.wait(result.character_operation_id);await load();})}
        onApprove={(id:string)=>run(async()=>{receive(await send('practice/proposals/'+id+'/approve','POST',{}));await load();})}
        onRestore={()=>{changeDraft(restore!.draft);setRestore(null);}} onKeepServer={()=>{localStorage.removeItem('crucible-emergency-'+attempt.id);setRestore(null);}}
      />)}
-     {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="К материалам"/>:materialPlaceholder):<>
-       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} busy={busy} discipline={route.atlasDiscipline} topic={route.atlasTopic} skills={progress?.skills||null} progressPending={pending} heroOverlay={heroPanel.open&&!heroPanel.pinned} attempt={attempt as any} onSelect={(atlasDiscipline,atlasTopic)=>go({page:'library',atlasDiscipline,atlasTopic})} onRead={(id,part)=>readMaterial(id,undefined,part,!part)} onPractice={problem=>start({...problem,content_release_id:catalog?.content_release_id})} onResume={()=>{rememberAtlasPosition();attempt&&go({page:'practice',attemptId:attempt.id,...atlasContext()});}} onRetry={()=>run(load)} onSearch={()=>{const catalog=document.querySelector<HTMLDetailsElement>('.atlas-catalog');if(catalog){catalog.open=true;catalog.scrollIntoView({block:'start'});catalog.querySelector('input')?.focus();}}}/>
-       <details className="atlas-catalog" open={!!libraryQuery||!!librarySection}><summary>Поиск по всем материалам и задачам</summary>
-       <div className="topic-grid">{catalog?.topics.map((t:Obj)=><section className="card" key={t.id}><span className="eyebrow">Библиотека Белого Атласа</span><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
-       <div className="library-filters"><label>Поиск по задачам<input type="search" value={libraryQuery} onChange={event=>setLibraryQuery(event.target.value)} placeholder="ID, название или тип"/></label><ChoiceButtons label="Раздел" className="section-choices" value={librarySection} onChange={setLibrarySection} options={[{value:"",label:"Все разделы"},...[...new Set<string>((catalog?.problems||[]).map((p:Obj)=>p.section))].map(section=>({value:section,label:sections[section]||section}))]}/></div>
-       <h2>Задачи</h2><div className="task-list">{catalog?.problems.filter((p:Obj)=>(!librarySection||p.section===librarySection)&&[p.id,p.title,p.skill_title,p.primary_skill_id].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((p:Obj)=><article className="task-card" key={p.id}><span className="task-number">{p.level}</span><div><small>{p.id} · {p.primary_skill_id} · {sections[p.section]||p.section}</small><h3><MathText text={p.title} inline/></h3></div><button disabled={busy} onClick={()=>start({...p,content_release_id:catalog.content_release_id})}>Начать →</button></article>)}</div>
+     {inBank&&<section className="problem-bank">
+       <a className="atlas-back" href={routeHref({page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic})}
+         onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic},next=>window.history.state?.fromAtlas?window.history.back():navigateRoute(next))}>← К Атласу</a>
+       <h1 className="problem-bank-heading">{bankTopic?<MathText text={bankTopic.title} inline/>:'Банк задач'}</h1>
+       {dataLoading?<p role="status">Загрузка задач…</p>:catalogError?<p role="status">Не удалось загрузить задачи. <button onClick={()=>run(load)}>Повторить загрузку</button></p>:
+         route.atlasTopic&&!bankTopic?<p>Тема недоступна.</p>:<ProblemBank
+           problems={topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
+           onQuery={setLibraryQuery} onSection={setLibrarySection} onStart={p=>start({...p,content_release_id:catalog?.content_release_id})}/>}
+     </section>}
+     {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasDiscipline?'К Своду':'К материалам'}/>:materialPlaceholder):<>
+       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} attempt={attempt as any}
+         character={character} onHero={heroPanel.launch} onNavigate={navigateRoute} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
+         onSearch={()=>{const search=searchDetails.current;if(search){search.open=true;search.scrollIntoView({block:'start'});search.querySelector('input')?.focus();}}}/>
+       <details className="atlas-catalog" ref={searchDetails}><summary>Поиск по всем материалам и задачам</summary>
+       <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
+         onQuery={setLibraryQuery} onSection={setLibrarySection} onStart={p=>start({...p,content_release_id:catalog?.content_release_id})}>
+         <div className="topic-grid">{catalog?.topics.filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
+         <h2>Задачи</h2>
+       </ProblemBank>
        </details>
      </>)}
      {page==='questions'&&<>

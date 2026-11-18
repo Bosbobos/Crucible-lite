@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
+import type {MouseEvent} from 'react';
 
 export type Page = 'today' | 'practice' | 'library' | 'questions' | 'character' | 'path' | 'collection';
 export type Route = {
@@ -15,6 +16,7 @@ export type Route = {
   atlasDiscipline?: string;
   atlasTopic?: string;
   atlasReturn?: boolean;
+  bank?: boolean;
 };
 
 export function readRoute(): Route {
@@ -28,11 +30,13 @@ export function readRoute(): Route {
     page,
     ...(page === 'practice' && parts[1] ? {attemptId: parts[1], material: params.get('material') || undefined, topicId: params.get('topic') || undefined} : {}),
     ...(page === 'library' ? {topicId: parts[1], material: parts[1] ? params.get('part') === 'theory' ? 'theory' : 'core' : undefined, query: params.get('q') || '', section: params.get('section') || ''} : {}),
+    ...(page === 'practice' && params.get('bank') === '1' && !parts[1] ? {query:params.get('q')||'',section:params.get('section')||''} : {}),
     releaseId: params.get('release') || undefined,
     anchor: params.get('anchor') || undefined,
     chapter: Number.isSafeInteger(chapter) && chapter > 0 ? chapter - 1 : undefined,
     laboratory: params.get('view') === 'lab',
     atlasReturn: params.get('return') === 'atlas',
+    bank: page === 'practice' && params.get('bank') === '1',
     ...(['library','practice'].includes(page) ? {atlasDiscipline: params.get('discipline') || undefined, atlasTopic: params.get('node') || undefined} : {}),
   };
 }
@@ -47,6 +51,7 @@ export function routeHref(route: Route) {
     if (route.atlasDiscipline) params.set('discipline', route.atlasDiscipline);
     if (route.atlasTopic) params.set('node', route.atlasTopic);
   }
+  if (route.page === 'practice' && route.bank) params.set('bank','1');
   if (route.material) {
     if (route.atlasReturn) params.set('return','atlas');
     params.set(route.page === 'library' ? 'part' : 'material', route.material);
@@ -55,7 +60,7 @@ export function routeHref(route: Route) {
     if (route.anchor) params.set('anchor', route.anchor);
     if (route.chapter !== undefined) params.set('chapter', String(route.chapter + 1));
     if (route.laboratory) params.set('view', 'lab');
-  } else if (route.page === 'library') {
+  } else if (route.page === 'library' || route.bank && !route.attemptId) {
     if (route.query) params.set('q', route.query);
     if (route.section) params.set('section', route.section);
   }
@@ -73,12 +78,28 @@ export function useBrowserNavigation() {
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, []);
-  const go = useCallback((next: Route, replace = false) => {
+  const go = useCallback((next: Route, replace = false, fromAtlas = false) => {
     const href = routeHref(next);
-    if (href !== window.location.pathname + window.location.search) window.history[replace ? 'replaceState' : 'pushState'](null, '', href);
+    if (href !== window.location.pathname + window.location.search) {
+      const state = replace ? window.history.state : fromAtlas ? {fromAtlas:true} : null;
+      window.history[replace ? 'replaceState' : 'pushState'](state, '', href);
+    }
     setRoute(next);
   }, []);
   return {route, go};
+}
+
+export function activateRoute(event: MouseEvent<HTMLAnchorElement | SVGAElement>, route: Route, go: (next:Route)=>void) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  go(route);
+}
+
+export function rememberAtlasReturn(link?: HTMLAnchorElement) {
+  window.history.replaceState({
+    ...window.history.state,
+    atlasPosition:{scroll:window.scrollY, focus:link?.id},
+  }, '');
 }
 
 // Уже раскрытые подсказки переживают обновление вкладки без повторной команды помощи.

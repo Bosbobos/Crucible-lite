@@ -1,0 +1,13 @@
+.handwritten { margin-block: 1rem; display: grid; gap: .65rem; min-width: 0; }
+.handwritten p, .handwritten figure { margin: 0; }
+.handwritten-actions, .handwritten-history { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .9rem; }
+.handwritten-actions h2 { margin: 0; }
+.handwritten-daily { padding: .85rem 0; border-block: 1px solid var(--line, #d7d0bf); }
+.handwritten-preview, .handwritten-item { display: grid; gap: .8rem; padding: .9rem; min-width: 0; }
+.handwritten-preview { border: 1px solid var(--line, #d7d0bf); border-radius: .6rem; }
+.handwritten-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; margin-block: .75rem; }
+.handwritten-pages img { width: 100%; height: auto; border: 1px solid #d7d0bf; }
+.handwritten-item h3 { margin: 0; }
+.handwritten-item input[type=number] { width: 6rem; }
+.handwritten-material { padding: .7rem; border-inline-start: 2px solid #a78a55; overflow-wrap: anywhere; }
+.handwritten button, .handwritten summary { min-height: 2.5rem; }

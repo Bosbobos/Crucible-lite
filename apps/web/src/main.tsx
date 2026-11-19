@@ -5,6 +5,7 @@ import './study-structure.css';
 import './crucible-ui-v4.css';
 import {MathText} from './MarkdownView';
 import {Workspace} from './Workspace';
+import {Handwritten} from './Handwritten';
 import {TheoryReader} from './TheoryReader';
 import {StudyNavigation} from './StudyNavigation';
 import {ChoiceButtons} from './Choice';
@@ -248,6 +249,22 @@ function App(){
  const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined},!!window.history.state?.fromAtlas);}};
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
+ const handwriting={
+   api,send,csrf,openAttempt,start,
+   reportPending:()=>setPendingCommand(unknownCommand()),
+   saveText:async(id:string)=>{
+     await chain.current;
+     if(aRef.current?.id===id&&draftAttempt.current===id&&draftRef.current!==savedDraft.current){
+       if(!await enqueue(()=>persist()))throw new Error('Сначала подтвердите сохранение текстового черновика.');
+     }
+   },
+   onResult:(result:Obj)=>{
+     seqRef.current=Math.max(seqRef.current,result.learning_input_seq||0);
+     if(aRef.current?.id===result.id)receive(result);
+     if(result.character_operation_id)void character.wait(result.character_operation_id);
+     void load();
+   },
+ };
  const routePending=attemptLoading||attemptUnavailable&&!attemptError;
  const materialPlaceholder=<section className="empty card"><p>{materialLoading?'Загрузка материала…':'Не удалось открыть материал.'}</p>{!materialLoading&&<button onClick={()=>setMaterialRetry(value=>value+1)}>Повторить загрузку</button>}<button onClick={closeMaterial}>Вернуться</button></section>;
  if(loading)return <div className="loading">Crucible · загрузка…</div>;
@@ -273,6 +290,7 @@ function App(){
        <div className="dashboard"><section>
          <div className="session-banner"><div><span className="eyebrow light">{active?'Текущая попытка':'Занятие'}</span><h2><MathText text={active?attempt.problem.title:'План на сегодня'} inline/></h2><p>{active?`${attempt.problem.id} · ${attempt.state==='paused'?'на паузе':'в работе'}`:`${plan?.items?.length||0} задач · условия, теория и сохранённое решение`}</p></div><button className="cream" disabled={busy||(!active&&!plan?.items?.length)} onClick={()=>active?start(attempt.problem):start(plan.items.find((p:Obj)=>!completedIds.has(p.id))||plan.items[0])}>{active?'Продолжить задачу':'Начать занятие'} →</button></div>
          <div className="section-heading"><h2>Задачи <span>{plan?.items?.length||0}</span></h2><button className="text-button" disabled={busy||!plan} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});await load();})}>Обновить план</button></div>
+         {plan&&<Handwritten key={plan.id+':'+plan.revision} plan={plan} transport={handwriting}/>}
          {!plan&&<div className="card empty">{dataLoading?'Загрузка плана…':today?.catalog_available?'План создаётся…':'План недоступен. Задачу можно выбрать в материалах.'}<button onClick={()=>run(load)}>Повторить загрузку</button></div>}
          <div className="task-list">{plan?.items.map((p:Obj,i:number)=><article className="task-card" key={p.id}><span className="task-number">{String(i+1).padStart(2,'0')}</span><div><div className="task-meta">{sections[p.section]||p.section}<span> · {p.id} · {p.level}</span></div><h3><MathText text={p.title} inline/></h3><p>{displayReason(p.reason)}</p></div><div className="task-end"><small>{p.estimated_minutes?p.estimated_minutes.join('–')+' мин':''}</small>{completedIds.has(p.id)?<span className="done">✓ Выполнено</span>:<button aria-label={'Решать '+p.id} disabled={busy} onClick={()=>start(p)}>→</button>}</div></article>)}</div>
          {plan?.shortfall_reason&&<p className="muted">{plan.shortfall_reason}</p>}
@@ -288,6 +306,7 @@ function App(){
      {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        returnLabel={route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану'} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} outcomes={outcomes} qualities={qualities} freshness={freshness} reflection={reflection} question={question} restore={restore}
        onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onFinish={finish}
+       handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
        onOutcome={(id:string,value:string)=>setOutcomes({...outcomes,[id]:value})} onQuality={(id:string,value:number)=>setQualities({...qualities,[id]:value})} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}
        onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load();})}

@@ -43,7 +43,7 @@ function AttemptClock({attempt, visible}: {attempt: Obj; visible: boolean}) {
   return <span>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>;
 }
 
-export function Workspace({attempt, draft, saveState, active, visible, busy, panel, materialPending, returnLabel, readerLocation, pending, outcomes, qualities, freshness, reflection, question, restore,
+export function Workspace({attempt, draft, saveState, active, visible, busy, panel, materialPending, returnLabel, readerLocation, pending, outcomes, qualities, freshness, reflection, question, restore, handwriting,
   onDraft, onSave, onPause, onHelp, onCloseMaterial, onFinish, onAbandon, onToday, onOutcome, onQuality, onFreshness, onReflection, onQuestion,
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer,onCorrect}: Obj) {
   const [editorMode, setEditorMode] = useState('edit');
@@ -142,6 +142,7 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
       <div className="solution-column">
         <div className="mobile-resource-shortcuts" hidden={reading}>{hasMaterial&&<button disabled={busy} onClick={() => openHelp(materials.core?'core':'theory')}>Теория по теме ↗</button>}<button onClick={() => resources.current?.scrollIntoView({behavior:'smooth',block:'start'})}>Подсказки ↓</button></div>
         {editor}
+        <div hidden={reading}>{handwriting}</div>
       </div>
     </div>
         {active && !finishing && <div ref={actions} className="attempt-actions" hidden={reading}><button onClick={()=>{const discussion=document.querySelector<HTMLDetailsElement>('.discussion');if(discussion){discussion.open=true;discussion.scrollIntoView({block:'start'});discussion.querySelector('textarea')?.focus();}}}>Задать вопрос</button><button className="primary" disabled={busy} onClick={() => {setFinishing(true); requestAnimationFrame(() => completion.current?.scrollIntoView({behavior: 'smooth', block: 'center'}));}}><svg className="desk-action-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 13 7 18 10 13 13 10 18 7 13 2 10 7 7Z M10 6v8M6 10h8"/></svg>Завершить попытку</button></div>}

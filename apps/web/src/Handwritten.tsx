@@ -95,8 +95,8 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Transpor
       ? await send(reports+'/daily','POST',{plan_id:plan.id,expected_revision:plan.revision})
       : await send(practice+'/single','POST',{problem_id:problem!.id,content_release_id:problem!.content_release_id,
                                                ...(attempt ? {attempt_id:attempt.id} : {})});
-    if(!plan)setEntry(await api(practice+'/items/'+issue.item_id));
     setIssued(issue);
+    if(!plan)void api(practice+'/items/'+issue.item_id).then(setEntry).catch(()=>{});
     return issue;
   }
 

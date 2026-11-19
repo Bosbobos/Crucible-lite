@@ -6,7 +6,6 @@ import type {MathEditorHandle} from './MathEditor';
 import {MaterialInfo} from './MaterialInfo';
 import {ChoiceButtons} from './Choice';
 import {Emblem} from './Emblem';
-import {atlasDisciplines} from './LibraryAtlasModel';
 
 type Obj = Record<string, any>;
 const labels: Record<string, string> = {independent: 'Самостоятельно', assisted: 'С помощью', reviewed: 'Разобрал решение', unfinished: 'Не закончил'};
@@ -110,19 +109,23 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
     check();
     return()=>observer.disconnect();
   },[reading,active]);
-  const discipline=atlasDisciplines.find(d=>d.sections.includes(attempt.problem.section));
   const editor = <DraftEditor draft={draft} onChange={onDraft} saveState={saveState} active={active} onSave={onSave} mode={editorMode} setMode={setEditorMode}/>;
 
 
   return <div className={"study-workspace trial-desk-v5"+(reading?" desk-reading":"")}>
-    <div ref={heading} className="workspace-heading" hidden={reading}>
-      {discipline&&<div className="desk-sigil"><Emblem/></div>}
-      <div className="desk-header-spacer" aria-hidden="true"/>
-      <div className="desk-title"><button className="back-button" onClick={onToday}>{returnLabel||'← К плану'}</button><div className="workspace-meta"><span>{sectionNames[attempt.problem.section]||attempt.problem.section} · Испытание {attempt.problem.id}</span></div><h1><MathText text={attempt.problem.title} inline/></h1></div>
-      <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds>1&&<details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds/60)} мин {Math.round(attempt.unconfirmed_seconds%60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
-    </div>
+    <nav className="workspace-navigation" aria-label="Выход из задачи" hidden={reading}>
+      <button className="back-button" onClick={onToday}>{returnLabel||'← К плану'}</button>
+      <span>Рабочее место</span>
+    </nav>
     {restore && <div className="alert">Есть локальный черновик, который отличается от серверного.<button onClick={onRestore}>Восстановить в редактор</button><button onClick={onKeepServer}>Оставить серверную запись</button></div>}
     <div ref={frame} className="desk-frame">
+    <div ref={heading} className="workspace-heading" hidden={reading}>
+      <div className="desk-title">
+        <div className="workspace-meta"><Emblem/><span>{sectionNames[attempt.problem.section]||attempt.problem.section} · Испытание {attempt.problem.id}</span></div>
+        <h1><MathText text={attempt.problem.title} inline/></h1>
+      </div>
+      <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds>1&&<details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds/60)} мин {Math.round(attempt.unconfirmed_seconds%60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
+    </div>
     <div className="workspace-grid">
       <svg ref={joint} className="desk-joint" viewBox="0 0 104 28" aria-hidden="true"><path d="M0 14H41M63 14H104M18 10H32M72 10H86" fill="none"/><path d="M52 5l9 9-9 9-9-9Z"/><path d="M52 10v8m-4-4h8" fill="none"/></svg>
       <div className="problem-column">

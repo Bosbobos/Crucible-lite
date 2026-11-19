@@ -10,7 +10,14 @@ d=[yaml.safe_load((r/(i+'.yaml')).read_text()) for i in ['P-001','P-004','P-010'
 assert all(p['pool']=='train' for p in d)
 print(json.dumps(d))`],{env:{...process.env,CRUCIBLE_LOCAL_PYTHON:'1'},stdio:['ignore','pipe','ignore']}).toString());
 export const publishedProblems:any[]=docs;
-export function material(id:string,part:string){return {id,title:topics.find(t=>t.id===id)?.title,section:part,content_release_id:'v5-fixture',text:readFileSync(new URL(`content/topics/${id}/${part}.md`,root),'utf8')};}
+export function material(id:string,part:string){
+ const topic=topics.find(t=>t.id===id)!;
+ const prerequisites=topic.prerequisites.map(id=>{
+  const parent=topics.find(t=>t.id===id)!;
+  return {id,title:parent.title,kind:parent.materials.core?'core':'theory'};
+ });
+ return {id,title:topic.title,section:part,content_release_id:'v5-fixture',prerequisites,text:readFileSync(new URL(`content/topics/${id}/${part}.md`,root),'utf8')};
+}
 export async function uiFixture(page:Page,activeId:string|null='P-049'){
  const trace:{path:string;method:string;body:any}[]=[];
  const state={saveDelay:0,saveFailure:'',catalogFailure:false,catalogDelay:0,lateMaterial:0,helpDelay:0,current:null as any};
@@ -32,7 +39,7 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
    if(path==='practice/attempts'){state.current=attempt(body.problem_id);data=state.current;}
    else if(path.endsWith('/help')){
     const a=state.current; a.help.push({id:body.command_id,kind:body.kind,mathematical:true});a.revision++;
-    data={attempt:a,material:['core','theory'].includes(body.kind)?material(body.topic_id||a.problem.topic_id,body.kind):{text:body.kind==='solution'?a.problem.solution:a.problem.hints[Number(body.kind.slice(1))-1]}};
+    data={attempt:a,material:['core','theory'].includes(body.kind)?{...material(body.topic_id||a.problem.topic_id,body.kind),content_release_id:body.theory_release_id||a.problem.content_release_id}:{text:body.kind==='solution'?a.problem.solution:a.problem.hints[Number(body.kind.slice(1))-1]}};
    }else if(path.endsWith('/complete')){Object.assign(state.current,{state:'completed',part_outcomes:body.part_outcomes,reflection:body.reflection});data=state.current;}
    else if(method==='PATCH'){Object.assign(state.current,body,{revision:state.current.revision+1});data=state.current;}
    else throw Error('Неожиданная команда '+path);
@@ -40,6 +47,7 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
   }
   if(path==='practice/auth/session')data={csrf:'v5-fixture',demo_profile:true};
   else if(path==='practice/current')data={attempt:state.current,learning_input_seq:0};
+  else if(path.startsWith('practice/worksheets/attempt/'))data=null;
   else if(path.startsWith('practice/attempts/'))data=state.current;
   else if(path==='practice/attempts')data={attempts:[]};
   else if(path==='practice/review-queue')data={questions:[]};

@@ -6,7 +6,7 @@ skill_title: Независимость событий
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.PR.03
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: B
 level_reason: Предварительный уровень кандидата ST110-006.
 pool: train

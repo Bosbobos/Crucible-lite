@@ -5,13 +5,13 @@ primary_skill_id: v2.ST.05
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.ST.05
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: C
 level_reason: Предварительный уровень кандидата STATISTICS-005.
 pool: train
 status: published
 section: statistics
-topic_id: null
+topic_id: stat-testing
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -190,4 +190,9 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- stat-testing/theory#one-sided-normal-tests
+- stat-testing/theory#rejection-regions-errors-and-power
+- stat-testing/theory#simple-and-composite-hypotheses
+- bh-continuous-distributions/theory#6-4-and-6-6-sums-of-independent-normals
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

@@ -3,7 +3,8 @@ title: Method of moments for a gamma distribution
 widget: null
 skill_ids:
 - v2.ST.02
-prerequisites: []
+prerequisites:
+- stat-estimators
 provenance:
   kind: source_worked_example
   catalog_id: STAT-ADD-02

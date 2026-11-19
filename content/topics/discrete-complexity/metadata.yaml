@@ -1,0 +1,51 @@
+id: discrete-complexity
+title: Asymptotic growth and recurrences
+widget: null
+skill_ids:
+- v2.DS.02
+- v2.DS.04
+prerequisites:
+- discrete-induction
+- calculus-sequences
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: little-o-big-o-and-theta
+    title: Little o, big O, and Theta
+    source_id: DT-03-0
+    reference: 'MIT 6.042J, Fall 2005, Week 8: Sums, Products & Asymptotics, §§7.1–7.3; PDF pp. 16, 17, 18.'
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/0287cc25b80969d0e83c5ea3e854c227_ln8.pdf
+    source_sha256: 51cea87219cb702c24cf17e006abd43864d6ff2cacff21b743b60becea6c71e8
+    pdf_pages:
+    - 16
+    - 17
+    - 18
+  - anchor: geometric-costs
+    title: Geometric costs
+    source_id: DT-03-0
+    reference: 'MIT 6.042J, Fall 2005, Week 8: Sums, Products & Asymptotics, §1.2, Geometric Sums and Series; PDF
+      pp. 3, 4, 5.'
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/0287cc25b80969d0e83c5ea3e854c227_ln8.pdf
+    source_sha256: 51cea87219cb702c24cf17e006abd43864d6ff2cacff21b743b60becea6c71e8
+    pdf_pages:
+    - 3
+    - 4
+    - 5
+  - anchor: expanding-a-recurrence
+    title: Expanding a recurrence
+    source_id: DT-04-0
+    reference: 'MIT 6.006, Fall 2011, Lecture 3: Insertion Sort, Merge Sort, Recursion tree; PDF pp. 35, 43, 44,
+      45, 46.'
+    source_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/90a37c49b07b105ea7a027abc67eddc6_MIT6_006F11_lec03.pdf
+    source_sha256: addb9ea7b4e1bdf9f341579650d605239ddce1ae9675517f76a831810554155c
+    pdf_pages:
+    - 35
+    - 43
+    - 44
+    - 45
+    - 46
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

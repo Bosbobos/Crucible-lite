@@ -1,6 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {MathText} from './MarkdownView';
 import {TheoryReader} from './TheoryReader';
+import {parseTheoryReference} from './StudyNavigation';
 import {MathEditor} from './MathEditor';
 import type {MathEditorHandle} from './MathEditor';
 import {MaterialInfo} from './MaterialInfo';
@@ -42,7 +43,7 @@ function AttemptClock({attempt, visible}: {attempt: Obj; visible: boolean}) {
   return <span>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>;
 }
 
-export function Workspace({attempt, draft, saveState, active, visible, busy, panel, materialPending, returnLabel, readerLocation, pending, outcomes, qualities, freshness, reflection, question, restore, handwriting,
+export function Workspace({attempt, draft, saveState, active, visible, busy, panel, materialPending, returnLabel, readerLocation, pending, outcomes, qualities, freshness, reflection, question, restore, updatedTheory, handwriting,
   onDraft, onSave, onPause, onHelp, onCloseMaterial, onFinish, onAbandon, onToday, onOutcome, onQuality, onFreshness, onReflection, onQuestion,
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer,onCorrect}: Obj) {
   const [editorMode, setEditorMode] = useState('edit');
@@ -52,7 +53,9 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
   const returnScroll = useRef(0);
   const helped = attempt.help?.some((item: Obj) => item.mathematical && !item.retracted);
   const materials=attempt.problem.materials||{core:!!attempt.problem.topic_id,theory:!!attempt.problem.topic_id};
-  const hasMaterial=materials.core||materials.theory;
+  const reference=attempt.problem.theory_sections?.map(parseTheoryReference).find((ref: ReturnType<typeof parseTheoryReference>)=>ref?.topicId===attempt.problem.topic_id);
+  const useUpdatedTheory=updatedTheory&&(updatedTheory.prefer||!(materials.core||materials.theory));
+  const theoryKind=useUpdatedTheory?updatedTheory.kind:reference?.kind||(materials.core?'core':materials.theory?'theory':undefined);
   // Старые снимки попыток созданы, когда у каждой карточки было три подсказки.
   const hintCount=attempt.problem.hint_count ?? 3;
   const sectionNames:Record<string,string>={probability:'Вероятности',calculus:'Матанализ',linalg:'Линейная алгебра',ode:'Дифференциальные уравнения'};
@@ -88,6 +91,13 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
   }, [confirmSolution]);
 
   function openHelp(kind: string) {returnScroll.current = window.scrollY; onHelp(kind); if(!['h1','h2','h3'].includes(kind))window.scrollTo({top: 0});}
+  function openTheory() {
+    if (!theoryKind) return;
+    returnScroll.current = window.scrollY;
+    if (useUpdatedTheory) onHelp(theoryKind, updatedTheory.topicId, updatedTheory.anchor, undefined, updatedTheory.releaseId);
+    else onHelp(theoryKind, undefined, reference?.anchor);
+    window.scrollTo({top: 0});
+  }
   function closeMaterial() {onCloseMaterial(); requestAnimationFrame(() => {if(frame.current)window.scrollTo({top:returnScroll.current});});}
   const reading=!!materialPending||!!panel&&!/^Подсказка [123]$/.test(panel.title||'');
   const joint=useRef<SVGSVGElement>(null),heading=useRef<HTMLDivElement>(null);
@@ -136,14 +146,14 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
           <div className="resource-heading"><h2>Опоры</h2>{helped && <span className="help-badge">Помощь использована</span>}</div>
           <p className={hintCount ? undefined : 'no-source-hints'}>{hintCount ? 'При затруднении можно открыть подсказку или нужный раздел теории.' : 'Авторские подсказки для этой задачи отсутствуют.'}</p>
           <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].slice(0,hintCount).map(([kind, number]) => <button key={kind} aria-label={"Подсказка "+number} disabled={busy} onClick={() => openHelp(kind)}><span>Подсказка</span><b>{number}</b></button>)}</div>
-          <div className="inline-hint">{panel&&/^Подсказка [123]$/.test(panel.title||'')&&<section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{hasMaterial?<button disabled={busy} onClick={() => openHelp(materials.core?'core':'theory')}><span>Теория по теме{materials.widget&&<small>Есть лаборатория</small>}</span><span>↗</span></button>:<p className="missing-material">Теория по теме ещё не добавлена</p>}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
+          <div className="inline-hint">{panel&&/^Подсказка [123]$/.test(panel.title||'')&&<section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{theoryKind?<button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget&&<small>Есть лаборатория</small>}</span><span>↗</span></button>:<p className="missing-material">Теория по теме ещё не добавлена</p>}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
           <details className="solution-disclosure"><summary>Разбор решения</summary><p>Открытие готового решения будет отмечено как помощь.</p><button disabled={busy} onClick={() => setConfirmSolution(true)}>Открыть решение</button></details>
           <p className="resource-note">Подсказки и чтение теории учитываются при оценке самостоятельности.</p>
         </section>
         </div>
       </div>
       <div className="solution-column">
-        <div className="mobile-resource-shortcuts" hidden={reading}>{hasMaterial&&<button disabled={busy} onClick={() => openHelp(materials.core?'core':'theory')}>Теория по теме ↗</button>}<button onClick={() => resources.current?.scrollIntoView({behavior:'smooth',block:'start'})}>Подсказки ↓</button></div>
+        <div className="mobile-resource-shortcuts" hidden={reading}>{theoryKind&&<button disabled={busy} onClick={openTheory}>Теория по теме ↗</button>}<button onClick={() => resources.current?.scrollIntoView({behavior:'smooth',block:'start'})}>Подсказки ↓</button></div>
         {editor}
         <div hidden={reading}>{handwriting}</div>
       </div>

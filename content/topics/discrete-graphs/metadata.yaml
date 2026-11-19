@@ -1,0 +1,58 @@
+id: discrete-graphs
+title: Graphs and graph search
+widget: null
+skill_ids:
+- v2.DS.03
+prerequisites:
+- discrete-foundations
+- discrete-complexity
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: shortest-paths-and-diameter
+    title: Shortest paths and diameter
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §§12.7–12.8
+      and Problem 12.50; PDF pp. 527, 528, 529, 574.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 527
+    - 528
+    - 529
+    - 574
+    printed_pages:
+    - 519
+    - 520
+    - 521
+    - 566
+  - anchor: breadth-first-search
+    title: Breadth-first search
+    source_id: DT-06-0
+    reference: 'MIT 6.006, Fall 2011, Lecture 13: Graphs I, BFS, Adjacency lists, Breadth-First Search, Analysis;
+      PDF pp. 3, 4, 5, 6.'
+    source_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/1208e162775f6f5cedfbb9f2b694ede0_MIT6_006F11_lec13.pdf
+    source_sha256: d10f747d886f4fa930d5cef470af7421a74877587276d45cbf2aa7e9fc43cd0c
+    pdf_pages:
+    - 3
+    - 4
+    - 5
+    - 6
+  - anchor: depth-first-search-and-topological-order
+    title: Depth-first search and topological order
+    source_id: DT-07-0
+    reference: 'MIT 6.006, Fall 2011, Lecture 14: Graphs II, DFS, Depth-First Search, Cycle Detection, and Topological
+      Sort; PDF pp. 2, 3, 4, 5, 6.'
+    source_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/e59f8a55929028498953691891229a17_MIT6_006F11_lec14.pdf
+    source_sha256: 531c70ff75c9c892ea79b204021032d8a8310bd5444ce927d504bab07d42b3f3
+    pdf_pages:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

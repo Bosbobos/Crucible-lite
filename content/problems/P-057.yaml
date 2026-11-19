@@ -11,7 +11,7 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: linalg
-topic_id: null
+topic_id: linalg-spectrum
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -41,4 +41,6 @@ hints:
 - Eigenvalues, nilpotent operators — Axler, ch. 5, 8.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- linalg-spectrum/theory#eigenvalues-and-eigenspaces
+- calculus-sequences/theory#partial-sums-and-telescoping

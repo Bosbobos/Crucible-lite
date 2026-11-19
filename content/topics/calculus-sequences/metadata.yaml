@@ -1,0 +1,50 @@
+id: calculus-sequences
+title: Sequences and numerical series
+widget: null
+skill_ids:
+- v2.CA.09
+- v2.CA.02
+prerequisites:
+- calculus-continuity
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: monotonicity-and-convergence
+    title: Monotonicity and convergence
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §10.3, pp. 381; PDF pp. 401.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 401
+    printed_pages:
+    - 381
+  - anchor: partial-sums-and-telescoping
+    title: Partial sums and telescoping
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §10.7, pp. 386; PDF pp. 406.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 406
+    printed_pages:
+    - 386
+  - anchor: comparison-ratio-and-absolute-convergence
+    title: Comparison, ratio and absolute convergence
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§10.12, 10.15, 10.18, pp. 395, 400, 401, 406;
+      PDF pp. 415, 420, 421, 426.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 415
+    - 420
+    - 421
+    - 426
+    printed_pages:
+    - 395
+    - 400
+    - 401
+    - 406
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

@@ -1,0 +1,46 @@
+id: calculus-derivatives
+title: Derivatives and the mean-value theorem
+widget: null
+skill_ids:
+- v2.CA.04
+- v2.CA.06
+- CA-08
+- CA-07
+prerequisites:
+- calculus-continuity
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: derivative-and-product-rule
+    title: Derivative and product rule
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§4.2–4.3, 4.5, 4.8, pp. 159, 164, 171; PDF
+      pp. 179, 184, 191.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 179
+    - 184
+    - 191
+    printed_pages:
+    - 159
+    - 164
+    - 171
+  - anchor: rolle-and-the-mean-value-theorem
+    title: Rolle and the mean-value theorem
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§4.13–4.14, pp. 183, 184, 185; PDF pp. 203,
+      204, 205.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 203
+    - 204
+    - 205
+    printed_pages:
+    - 183
+    - 184
+    - 185
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

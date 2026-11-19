@@ -3,7 +3,8 @@ title: Exponential distribution
 widget: null
 skill_ids:
 - v2.ST.02
-prerequisites: []
+prerequisites:
+- stat-estimators
 provenance:
   kind: source_worked_example
   catalog_id: FOUND-STAT-01

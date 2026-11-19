@@ -3,7 +3,8 @@ title: Using the Monotone Convergence Theorem
 widget: null
 skill_ids:
 - v2.CA.02
-prerequisites: []
+prerequisites:
+- calculus-sequences
 provenance:
   kind: source_worked_example
   catalog_id: FOUND-SEQ-01

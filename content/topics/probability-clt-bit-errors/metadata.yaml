@@ -3,7 +3,8 @@ title: Bit errors in a data packet
 widget: null
 skill_ids:
 - v2.PR.11
-prerequisites: []
+prerequisites:
+- bh-limit-theorems
 provenance:
   kind: source_worked_example
   catalog_id: PROB-ADD-CLT-01

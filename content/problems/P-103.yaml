@@ -5,13 +5,13 @@ primary_skill_id: BR01
 secondary_skill_ids: []
 problem_family_id: unclassified-BR01
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: B
 level_reason: Предварительный уровень кандидата D-02.
 pool: train
 status: published
 section: discrete
-topic_id: null
+topic_id: discrete-foundations
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -100,4 +100,6 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- discrete-foundations/theory#quantifiers-and-countermodels
+- discrete-foundations/theory#propositions-and-truth-values

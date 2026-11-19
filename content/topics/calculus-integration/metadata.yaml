@@ -1,0 +1,62 @@
+id: calculus-integration
+title: Definite integrals and methods of integration
+widget: null
+skill_ids:
+- CA-04
+- v2.CA.07
+prerequisites:
+- calculus-derivatives
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: integral-averages-and-the-fundamental-theorem
+    title: Integral averages and the fundamental theorem
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§3.19, 5.1, 5.3, pp. 154, 203, 205; PDF pp.
+      174, 223, 225.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 174
+    - 223
+    - 225
+    printed_pages:
+    - 154
+    - 203
+    - 205
+  - anchor: substitution-and-integration-by-parts
+    title: Substitution and integration by parts
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§5.7, 5.9, pp. 213, 218; PDF pp. 233, 238.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 233
+    - 238
+    printed_pages:
+    - 213
+    - 218
+  - anchor: partial-fractions-and-trigonometric-substitution
+    title: Partial fractions and trigonometric substitution
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§6.23–6.24, pp. 258, 259, 265; PDF pp. 278,
+      279, 285.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 278
+    - 279
+    - 285
+    printed_pages:
+    - 258
+    - 259
+    - 265
+  - anchor: tangent-substitution-for-a-sum-of-squares
+    title: Tangent substitution for a sum of squares
+    source_id: trig-substitution
+    reference: OpenStax, Calculus Volume 2, §3.3, Using Substitution with Integrals Involving a Sum of Squares,
+      Example 3.24 and Section Exercises on completing the square.
+    source_url: https://openstax.org/books/calculus-volume-2/pages/3-3-trigonometric-substitution
+    source_sha256: f147604d95c3f78521e903563f24dfc2d475db62cbfd2d9919792a82d8ff870c
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

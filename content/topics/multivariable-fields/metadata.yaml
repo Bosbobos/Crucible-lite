@@ -1,0 +1,56 @@
+id: multivariable-fields
+title: Scalar fields, gradients and differentials
+widget: null
+skill_ids:
+- v2.MV.01
+prerequisites:
+- calculus-derivatives
+- linalg-maps
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: partial-and-directional-derivatives
+    title: Partial and directional derivatives
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§8.1, 8.6–8.8, 8.12, pp. 243, 252, 254, 255,
+      259; PDF pp. 265, 274, 276, 277, 281.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 265
+    - 274
+    - 276
+    - 277
+    - 281
+    printed_pages:
+    - 243
+    - 252
+    - 254
+    - 255
+    - 259
+  - anchor: total-derivative-and-linearization
+    title: Total derivative and linearization
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§8.11–8.12, pp. 258, 259; PDF pp. 280, 281.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 280
+    - 281
+    printed_pages:
+    - 258
+    - 259
+  - anchor: level-surfaces-and-tangent-planes
+    title: Level surfaces and tangent planes
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §8.16, pp. 266, 267; PDF pp. 288, 289.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 288
+    - 289
+    printed_pages:
+    - 266
+    - 267
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

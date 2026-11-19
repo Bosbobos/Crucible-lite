@@ -6,13 +6,13 @@ skill_title: Асимптотический рост функций
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.DS.04
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: B
 level_reason: Предварительный уровень A/B кандидата D-06 в плане.
 pool: train
 status: published
 section: discrete
-topic_id: null
+topic_id: discrete-complexity
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -102,4 +102,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- discrete-complexity/theory#little-o-big-o-and-theta

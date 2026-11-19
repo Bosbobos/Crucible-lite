@@ -6,7 +6,7 @@ skill_title: Дискретные распределения и функция �
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.PR.04
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: A
 level_reason: Предварительный уровень кандидата ST110-014.
 pool: train

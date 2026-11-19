@@ -1,0 +1,40 @@
+id: multivariable-chain
+title: The chain rule and implicit functions
+widget: null
+skill_ids:
+- v2.MV.01
+prerequisites:
+- multivariable-fields
+- calculus-exponential
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: jacobian-matrix-and-chain-rule
+    title: Jacobian matrix and chain rule
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§8.20–8.21, pp. 272, 273; PDF pp. 294, 295.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 294
+    - 295
+    printed_pages:
+    - 272
+    - 273
+  - anchor: implicit-partial-derivatives
+    title: Implicit partial derivatives
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §9.6, pp. 294, 295, 296; PDF pp. 316, 317, 318.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 316
+    - 317
+    - 318
+    printed_pages:
+    - 294
+    - 295
+    - 296
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

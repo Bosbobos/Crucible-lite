@@ -1,0 +1,41 @@
+id: calculus-continuity
+title: Limits and continuity
+widget: null
+skill_ids:
+- v2.CA.04
+- CA-08
+prerequisites:
+- calculus-functions
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: limits-and-one-sided-limits
+    title: Limits and one-sided limits
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§3.2–3.3, pp. 128, 130; PDF pp. 148, 150.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 148
+    - 150
+    printed_pages:
+    - 128
+    - 130
+  - anchor: continuity-and-intermediate-values
+    title: Continuity and intermediate values
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§3.3, 3.10, 3.16, pp. 130, 144, 150; PDF pp.
+      150, 164, 170.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 150
+    - 164
+    - 170
+    printed_pages:
+    - 130
+    - 144
+    - 150
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

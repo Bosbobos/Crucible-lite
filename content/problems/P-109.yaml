@@ -5,13 +5,13 @@ primary_skill_id: v2.ST.01
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.ST.01
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: A
 level_reason: Предварительный уровень кандидата STAT-ADD-01.
 pool: train
 status: published
 section: statistics
-topic_id: null
+topic_id: stat-estimators
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -100,4 +100,6 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- stat-estimators/theory#bias-variance-and-consistency
+- bh-random-variables/theory#3-3-bernoulli-and-binomial

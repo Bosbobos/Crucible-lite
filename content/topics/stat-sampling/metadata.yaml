@@ -1,0 +1,34 @@
+id: stat-sampling
+title: Data, samples, and statistical models
+widget: null
+skill_ids: []
+prerequisites:
+- bh-continuous-distributions
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: data-and-statistics
+    title: Data and statistics
+    source_id: ST-T01.1-0
+    reference: 'MIT 18.05, Spring 2022, Class 10: Introduction to Statistics, §§2.2–2.4; PDF pp. 1, 2.'
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class10-prep-a.pdf
+    source_sha256: e410da384d1be284e55c35a8fc40547791ad67cbc84091a0f13ae00ab9b4810f
+    pdf_pages:
+    - 1
+    - 2
+  - anchor: independent-samples-and-likelihood
+    title: Independent samples and likelihood
+    source_id: ST-T01.2-0
+    reference: 'MIT 18.05, Spring 2022, Class 10: Maximum Likelihood Estimates, §§2–3 and §4, Example 3; PDF pp.
+      1, 2, 4.'
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class10-prep-b.pdf
+    source_sha256: 595cbbfd98f2894c7f6afd968a8e505fb30604545df1ce23933f3aee5cdc0387
+    pdf_pages:
+    - 1
+    - 2
+    - 4
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

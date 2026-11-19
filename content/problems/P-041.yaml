@@ -11,7 +11,7 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: ode
-topic_id: null
+topic_id: ode-second-order
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -57,4 +57,5 @@ hints:
 - Linear equations with constant coefficients — Hirsch–Smale, ch. 3; the MIT ODE course, lecture 13.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- ode-second-order/theory#modes-and-characteristic-roots

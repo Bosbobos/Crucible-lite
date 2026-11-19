@@ -2,7 +2,10 @@ id: vault-methods
 title: Карта приёмов
 widget: null
 skill_ids: []
-prerequisites: []
+prerequisites:
+- vault-bayes
+- vault-expectation
+- vault-first-order
 provenance:
   kind: obsidian_vault
   source_file: Ядро темы/Карта приёмов.md

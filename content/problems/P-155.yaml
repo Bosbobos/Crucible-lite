@@ -5,13 +5,13 @@ primary_skill_id: v2.MV.01
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.MV.01
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: A
 level_reason: Предварительный уровень кандидата MULTIVAR-015.
 pool: train
 status: published
 section: multivariable
-topic_id: null
+topic_id: multivariable-chain
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -80,4 +80,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- multivariable-chain/theory#jacobian-matrix-and-chain-rule

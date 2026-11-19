@@ -5,13 +5,13 @@ primary_skill_id: v2.LA.07
 secondary_skill_ids: []
 problem_family_id: mit-1806-least-squares-16
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: B
 level_reason: Предварительный уровень кандидата LINALG-016.
 pool: train
 status: published
 section: linalg
-topic_id: null
+topic_id: linalg-projections
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -73,4 +73,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- linalg-projections/theory#least-squares-line-fitting

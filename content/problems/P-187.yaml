@@ -5,13 +5,13 @@ primary_skill_id: v2.CA.08
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.CA.08
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: B
 level_reason: Предварительный уровень кандидата CALC-033.
 pool: train
 status: published
 section: calculus
-topic_id: null
+topic_id: calculus-improper
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -83,4 +83,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- calculus-improper/theory#limits-at-improper-endpoints

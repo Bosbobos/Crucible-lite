@@ -1,0 +1,22 @@
+id: discrete-sorting
+title: Adjacent exchanges and inversions
+widget: null
+skill_ids:
+- v2.DS.05
+prerequisites:
+- discrete-complexity
+- bh-expectation
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: inversions-and-exchange-sorting
+    title: Inversions and exchange sorting
+    source_id: exchange-sorting
+    reference: Virginia Tech OpenDSA, Data Structures and Algorithms Modules, §13.6.1, The Cost of Exchange Sorting.
+    source_url: https://opendsax.cs.vt.edu/OpenDSA/Books/Everything/html/ExchangeSort.html#id1
+    source_sha256: feeb26f5308074ebadbb86a2e96c9a7c6839c64fb29e3ad70265f4ebeba9e852
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

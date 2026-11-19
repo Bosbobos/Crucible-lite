@@ -7,8 +7,8 @@ skill_ids:
 - v2.PR.05
 - v2.PR.09
 prerequisites:
-- bh-random-variables
 - bh-expectation
+- calculus-integration
 provenance:
   kind: textbook_abridgement
   source_id: blitzstein-hwang-2015

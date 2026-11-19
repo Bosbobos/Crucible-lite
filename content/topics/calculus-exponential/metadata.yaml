@@ -1,0 +1,48 @@
+id: calculus-exponential
+title: Chain rule, logarithm and exponential
+widget: null
+skill_ids:
+- v2.CA.01
+- CA-03
+- CA-01
+- v2.CA.05
+prerequisites:
+- calculus-integration
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: chain-rule-and-implicit-differentiation
+    title: Chain rule and implicit differentiation
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§4.10–4.11, pp. 174, 177, 178, 179; PDF pp.
+      194, 197, 198, 199.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 194
+    - 197
+    - 198
+    - 199
+    printed_pages:
+    - 174
+    - 177
+    - 178
+    - 179
+  - anchor: logarithmic-differentiation-and-real-powers
+    title: Logarithmic differentiation and real powers
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§6.3, 6.8, 6.14–6.16, pp. 229, 235, 245; PDF
+      pp. 249, 255, 265.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 249
+    - 255
+    - 265
+    printed_pages:
+    - 229
+    - 235
+    - 245
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

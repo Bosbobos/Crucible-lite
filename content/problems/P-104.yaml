@@ -5,13 +5,13 @@ primary_skill_id: BR01
 secondary_skill_ids: []
 problem_family_id: unclassified-BR01
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: A
 level_reason: Предварительный уровень кандидата D-03.
 pool: train
 status: published
 section: discrete
-topic_id: null
+topic_id: discrete-induction
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -88,4 +88,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- discrete-induction/theory#base-case-and-inductive-step

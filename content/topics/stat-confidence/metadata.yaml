@@ -1,0 +1,47 @@
+id: stat-confidence
+title: Confidence intervals
+widget: null
+skill_ids:
+- v2.ST.04
+prerequisites:
+- stat-sampling
+- stat-testing
+- stat-estimators
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: normal-mean-with-known-variance
+    title: Normal mean with known variance
+    source_id: ST-T03.1-0
+    reference: 'MIT 18.05, Spring 2022, Class 22: Confidence intervals based on normal data, §4, z-confidence intervals;
+      PDF pp. 4, 5.'
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class22-prep.pdf
+    source_sha256: 64a99c52ee01d948d941654111437293c2dfc633feaeb7f29a9673bf4c0af54c
+    pdf_pages:
+    - 4
+    - 5
+  - anchor: variance-of-a-normal-population
+    title: Variance of a normal population
+    source_id: ST-T03.1-0
+    reference: 'MIT 18.05, Spring 2022, Class 22: Confidence intervals based on normal data, §6, Chi-square confidence
+      intervals; PDF pp. 11, 12.'
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class22-prep.pdf
+    source_sha256: 64a99c52ee01d948d941654111437293c2dfc633feaeb7f29a9673bf4c0af54c
+    pdf_pages:
+    - 11
+    - 12
+  - anchor: repeated-sample-coverage
+    title: Repeated-sample coverage
+    source_id: ST-T03.2-0
+    reference: 'MIT 18.05, Spring 2022, Class 23: Confidence intervals continued, Interpretation of confidence intervals;
+      PDF pp. 8, 10.'
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class23-prep-a.pdf
+    source_sha256: ac96cd4a5c8c843b8f99be1434c06e17dc195fc5869f33f183862ccd7c0fedd8
+    pdf_pages:
+    - 8
+    - 10
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

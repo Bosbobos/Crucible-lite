@@ -3,10 +3,13 @@ import type {CSSProperties, ReactNode} from 'react';
 import {MathText, headingId} from './MarkdownView';
 import {VaultLab} from './VaultLab';
 import {StudyNavigation} from './StudyNavigation';
+import type {TheoryKind, TheoryReference} from './StudyNavigation';
 import {MaterialInfo} from './MaterialInfo';
 import {useChapterNavigation} from './useChapterNavigation';
 
-type Material={kind?:string;title?:string;text:string;widget?:string;anchor?:string;content_release_id?:string;section?:string;provenance?:Record<string,any>};
+type TopicLink={id:string;title:string;kind:TheoryKind};
+type ProblemSection=TheoryReference & {title:string};
+type Material={id?:string;kind?:string;title?:string;text:string;widget?:string;anchor?:string;content_release_id?:string;section?:string;provenance?:Record<string,any>;prerequisites?:TopicLink[]};
 type Chapter={title:string;text:string};
 function chaptersOf(body:string):Chapter[]{
   const chapters:Chapter[]=[];let title='Введение',lines:string[]=[],fence='';
@@ -20,7 +23,7 @@ function chaptersOf(body:string):Chapter[]{
   if(lines.join('\n').trim())chapters.push({title,text:lines.join('\n').trim()});
   return chapters.length?chapters:[{title:'Материал',text:body}];
 }
-export function TheoryReader({material,onClose,editor,assistance=false,closeLabel='Вернуться к задаче',chapter,laboratory,onLocationChange}:{material:Material;onClose:()=>void;editor?:ReactNode;assistance?:boolean;closeLabel?:string;chapter?:number;laboratory?:boolean;onLocationChange?:(location:{chapter:number;laboratory:boolean})=>void}){
+export function TheoryReader({material,onClose,editor,assistance=false,closeLabel='Вернуться к задаче',chapter,laboratory,onLocationChange,problemSections=[]}:{material:Material;onClose:()=>void;editor?:ReactNode;assistance?:boolean;closeLabel?:string;chapter?:number;laboratory?:boolean;onLocationChange?:(location:{chapter:number;laboratory:boolean})=>void;problemSections?:ProblemSection[]}){
   const navigation=useContext(StudyNavigation),toolbar=useRef<HTMLElement>(null),reader=useRef<HTMLElement>(null),paper=useRef<HTMLElement>(null),text=useRef<HTMLDivElement>(null),textPosition=useRef(0),turnDirection=useRef(1);
   const [fontSize,setFontSize]=useState(19),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
   const lab=laboratory??localLab;
@@ -69,6 +72,17 @@ export function TheoryReader({material,onClose,editor,assistance=false,closeLabe
       <div hidden={lab} className="theory-text" ref={text} tabIndex={-1}>{chapters.map((chapter,i)=>seen.includes(i)&&<div key={material.text+':'+i} hidden={index!==i} className="reader-chapter" aria-label={chapter.title}>{!chapter.text.startsWith('## ')&&<h2 className="chapter-intro-title">{chapter.title}</h2>}<MathText text={chapter.text} anchors/></div>)}</div>
       {material.widget==='vault-indicators'&&<div hidden={!lab} className="theory-lab"><VaultLab/></div>}
       {!lab&&<nav className="chapter-navigation" aria-label="Переходы по конспекту"><button disabled={index===0} onClick={()=>visit(index-1)}>← Назад<span>{index>0?<MathText text={chapters[index-1].title} inline/>:'Начало конспекта'}</span></button><span>{index+1} / {chapters.length}</span><button disabled={index===chapters.length-1} onClick={()=>visit(index+1)}>Далее →<span>{index<chapters.length-1?<MathText text={chapters[index+1].title} inline/>:'Конец конспекта'}</span></button></nav>}
+      {!!material.id&&problemSections.length>1&&<nav className="reader-topic-links" aria-label="Разделы по задаче">
+        <h2>Разделы по задаче</h2>
+        <ul>{problemSections.map(({topicId,kind,anchor,title})=>{
+          const localChapter=topicId===material.id&&kind===material.kind?chapters.findIndex(item=>anchor&&headingId(item.title)===headingId(anchor)):-1;
+          return <li key={[topicId,kind,anchor].join('/')}><button aria-current={localChapter===index&&!lab?'location':undefined} onClick={()=>localChapter>=0?visit(localChapter):navigation.material(topicId,anchor,kind)}><MathText text={chapters[localChapter]?.title||title} inline/></button></li>;
+        })}</ul>
+      </nav>}
+      {!!material.prerequisites?.length&&<nav className="reader-topic-links" aria-label="Предыдущие темы">
+        <h2>Предыдущие темы</h2>
+        <ul>{material.prerequisites.map(({id,title,kind})=><li key={id}><button onClick={()=>navigation.material(id,undefined,kind)}><MathText text={title} inline/></button></li>)}</ul>
+      </nav>}
       <div className="material-info"><MaterialInfo label="О материале" metadata={{Название:title,Тип:material.kind,Публикация:material.content_release_id,Раздел:material.section,Источник:material.provenance}}/><span>О материале</span></div>
       <div className="reading-end"><button onClick={onClose}>← {closeLabel}</button></div>
     </article>{editor&&alongside&&<aside className="reader-draft" aria-label="Черновик рядом с теорией">{editor}</aside>}</div>

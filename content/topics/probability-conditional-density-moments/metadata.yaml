@@ -3,7 +3,8 @@ title: Conditional density, expectation and variance
 widget: null
 skill_ids:
 - v2.PR.10
-prerequisites: []
+prerequisites:
+- bh-conditional-expectation
 provenance:
   kind: source_worked_example
   catalog_id: PROB-ADD-COND-01

@@ -1,0 +1,25 @@
+id: linalg-svd
+title: Singular value decomposition
+widget: null
+skill_ids:
+- v2.LA.08
+prerequisites:
+- linalg-spectrum
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: singular-values-and-orthonormal-factors
+    title: Singular values and orthonormal factors
+    source_id: LA-T08.1-0
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Singular value decomposition; PDF pp.
+      1, 2.
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d273f75ee2552a5c3c35ccab37e5edce_MIT18_06SCF11_Ses3.5sum.pdf
+    source_sha256: d3d42fe7848da2179290b7157d92414e1e74c130b1b8b1a184e315a71066623a
+    pdf_pages:
+    - 1
+    - 2
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

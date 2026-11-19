@@ -1,0 +1,49 @@
+id: multivariable-extrema
+title: Stationary points and constrained extrema
+widget: null
+skill_ids:
+- v2.MV.03
+- v2.MV.02
+prerequisites:
+- multivariable-chain
+- linalg-spectrum
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: hessian-test-for-a-stationary-point
+    title: Hessian test for a stationary point
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§9.9–9.12, pp. 303, 309, 310, 312; PDF pp.
+      325, 331, 332, 334.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 325
+    - 331
+    - 332
+    - 334
+    printed_pages:
+    - 303
+    - 309
+    - 310
+    - 312
+  - anchor: boundary-extrema-and-lagrange-multipliers
+    title: Boundary extrema and Lagrange multipliers
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§9.9, 9.14, 9.16, pp. 303, 314, 315, 319; PDF
+      pp. 325, 336, 337, 341.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 325
+    - 336
+    - 337
+    - 341
+    printed_pages:
+    - 303
+    - 314
+    - 315
+    - 319
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

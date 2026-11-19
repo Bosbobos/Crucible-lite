@@ -1,0 +1,34 @@
+id: ode-systems
+title: First-order systems and the companion matrix
+widget: null
+skill_ids:
+- v2.OD.06
+prerequisites:
+- ode-second-order
+- linalg-spectrum
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: the-companion-matrix
+    title: The companion matrix
+    source_id: DE-T04.1-2
+    reference: MIT OCW 18.03SC Differential Equations, Fall 2011, The Companion Matrix, §§1–2; PDF pp. 1, 2.
+    source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f1cedd18c1ece0045e03d9bd8ff63ca8_MIT18_03SCF11_s32_9text.pdf
+    source_sha256: d62c03e73de680864dbd81cbf206152334186b5d8bf46eade00d542558b88d60
+    pdf_pages:
+    - 1
+    - 2
+  - anchor: eigenvectors-and-real-solutions
+    title: Eigenvectors and real solutions
+    source_id: DE-T04.2-4
+    reference: MIT OCW 18.03SC Differential Equations, Fall 2011, Complex Eigenvalues, §1; PDF pp. 1, 2.
+    source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/a9fea43fe0a632b64d08223fdf472249_MIT18_03SCF11_s33_7text.pdf
+    source_sha256: baa1b62b2eae8cdedc5cf7df5661544a0983e99b70c4595446b9a40afdfc4533
+    pdf_pages:
+    - 1
+    - 2
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

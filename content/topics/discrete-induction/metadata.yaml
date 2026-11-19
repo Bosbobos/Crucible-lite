@@ -1,0 +1,30 @@
+id: discrete-induction
+title: Mathematical induction
+widget: null
+skill_ids:
+- BR01
+prerequisites:
+- discrete-foundations
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: base-case-and-inductive-step
+    title: Base case and inductive step
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §5.1,
+      Ordinary Induction; PDF pp. 145, 146, 147.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 145
+    - 146
+    - 147
+    printed_pages:
+    - 137
+    - 138
+    - 139
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

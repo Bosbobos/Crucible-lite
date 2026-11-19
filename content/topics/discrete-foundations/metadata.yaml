@@ -1,0 +1,48 @@
+id: discrete-foundations
+title: Propositions, predicates, and proofs
+widget: null
+skill_ids:
+- BR01
+prerequisites: []
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: propositions-and-truth-values
+    title: Propositions and truth values
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §1.1
+      and §§3.1.1–3.1.3; PDF pp. 13, 56, 57, 58.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 13
+    - 56
+    - 57
+    - 58
+    printed_pages:
+    - 5
+    - 48
+    - 49
+    - 50
+  - anchor: quantifiers-and-countermodels
+    title: Quantifiers and countermodels
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §§3.6.1
+      and 3.6.6; PDF pp. 72, 73, 75, 76.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 72
+    - 73
+    - 75
+    - 76
+    printed_pages:
+    - 64
+    - 65
+    - 67
+    - 68
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

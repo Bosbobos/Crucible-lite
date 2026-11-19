@@ -1,0 +1,46 @@
+id: discrete-probabilistic-method
+title: The probabilistic method
+widget: null
+skill_ids:
+- v2.DS.03
+prerequisites:
+- discrete-foundations
+- bh-expectation
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: existence-by-expectation
+    title: Existence by expectation
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §§19.4–19.5 and
+      Problem 19.15; PDF pp. 877, 878, 889, 891, 907.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 877
+    - 878
+    - 889
+    - 891
+    - 907
+    printed_pages:
+    - 869
+    - 870
+    - 881
+    - 883
+    - 899
+  - anchor: the-union-bound
+    title: The union bound
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §17.5,
+      Rule 17.5.4; PDF pp. 802.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 802
+    printed_pages:
+    - 794
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

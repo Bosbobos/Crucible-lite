@@ -11,7 +11,7 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: linalg
-topic_id: null
+topic_id: linalg-determinants
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -41,4 +41,5 @@ hints:
 - Determinants, recurrences — Axler, ch. 10.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- linalg-determinants/theory#cofactors-and-tridiagonal-matrices

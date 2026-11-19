@@ -1,0 +1,23 @@
+id: stat-estimators
+title: Point estimators and their accuracy
+widget: null
+skill_ids:
+- v2.ST.01
+prerequisites:
+- stat-sampling
+- bh-limit-theorems
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: bias-variance-and-consistency
+    title: Bias, variance, and consistency
+    source_id: ST-T04.1
+    reference: Hossein Pishro-Nik, Introduction to Probability, Statistics, and Random Processes, §8.2.1, Evaluating
+      Estimators.
+    source_url: https://www.probabilitycourse.com/chapter8/8_2_1_evaluating_estimators.php
+    source_sha256: 704c001164137494c56101a09db92eb9bc47a0a8ffc42a8ac1abe8e6cacbe3c0
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

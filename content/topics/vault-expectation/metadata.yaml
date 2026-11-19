@@ -3,7 +3,8 @@ title: Матожидание, дисперсия и индикаторы
 widget: vault-indicators
 skill_ids:
 - PR-03
-prerequisites: []
+prerequisites:
+- bh-expectation
 provenance:
   kind: obsidian_vault
   source_file: Ядро темы/Матожидание, дисперсия и индикаторы.md

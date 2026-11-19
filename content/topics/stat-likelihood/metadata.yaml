@@ -1,0 +1,36 @@
+id: stat-likelihood
+title: Maximum likelihood
+widget: null
+skill_ids:
+- v2.ST.03
+prerequisites:
+- stat-sampling
+- calculus-derivatives
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: maximizing-the-log-likelihood
+    title: Maximizing the log likelihood
+    source_id: ST-T01.2-0
+    reference: 'MIT 18.05, Spring 2022, Class 10: Maximum Likelihood Estimates, §§2–4, including Example 3; PDF
+      pp. 2, 3, 4.'
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class10-prep-b.pdf
+    source_sha256: 595cbbfd98f2894c7f6afd968a8e505fb30604545df1ce23933f3aee5cdc0387
+    pdf_pages:
+    - 2
+    - 3
+    - 4
+  - anchor: when-the-support-depends-on-a-parameter
+    title: When the support depends on a parameter
+    source_id: ST-T01.2-0
+    reference: 'MIT 18.05, Spring 2022, Class 10: Maximum Likelihood Estimates, §4, Example 5, Uniform distributions;
+      PDF pp. 5.'
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class10-prep-b.pdf
+    source_sha256: 595cbbfd98f2894c7f6afd968a8e505fb30604545df1ce23933f3aee5cdc0387
+    pdf_pages:
+    - 5
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

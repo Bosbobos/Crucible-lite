@@ -4,7 +4,8 @@ widget: null
 skill_ids:
 - PR-01
 - PR-02
-prerequisites: []
+prerequisites:
+- bh-conditional-probability
 provenance:
   kind: obsidian_vault
   source_file: Ядро темы/Условная вероятность и формула Байеса.md

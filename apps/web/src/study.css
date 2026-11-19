@@ -409,6 +409,11 @@ kbd{font:inherit;font-size:10px;color:#738077;margin-left:7px}
 .chapter-navigation>button>span{display:block;margin-top:7px;font-size:11px;color:#718273;line-height:1.5}
 .chapter-navigation>span{font-size:11px;color:#8a988a;white-space:nowrap}
 .chapter-reader .reading-end{margin-top:20px;border:0;padding-top:0}
+.reader-topic-links{margin-top:28px;border-top:1px solid var(--reader-accent-line,var(--line));padding-top:16px}
+.reader-topic-links h2{margin:0 0 8px;font-size:1rem}
+.reader-topic-links ul{margin:0;padding:0;list-style:none}
+.reader-topic-links button{padding:.45rem 0;text-align:left;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em}
+.reader-topic-links button[aria-current]{font-weight:600}
 .chapter-reader.theory-compact-contents .reader-layout{grid-template-columns:minmax(0,1fr);gap:18px}
 @media(min-width:1280px){.chapter-reader.theory-with-draft .reader-layout{grid-template-columns:minmax(0,1fr) clamp(310px,25vw,400px);gap:18px 24px}}
 @media(max-width:760px){.library-filters>.section-choices{margin-top:18px}.reader-location{align-items:start;flex-wrap:wrap;gap:12px}.reader-draft .math-editor .cm-editor{height:27vh;min-height:180px}.chapter-navigation{gap:12px}.chapter-navigation>button>span{font-size:10px}}

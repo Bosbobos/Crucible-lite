@@ -1,0 +1,35 @@
+id: calculus-foundations
+title: Sets and real numbers
+widget: null
+skill_ids: []
+prerequisites: []
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: sets-and-subsets
+    title: Sets and subsets
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§I 2.2–I 2.3, pp. 12, 13; PDF pp. 32, 33.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 32
+    - 33
+    printed_pages:
+    - 12
+    - 13
+  - anchor: supremum-and-completeness
+    title: Supremum and completeness
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§I 3.8–I 3.9, pp. 24, 25; PDF pp. 44, 45.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 44
+    - 45
+    printed_pages:
+    - 24
+    - 25
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

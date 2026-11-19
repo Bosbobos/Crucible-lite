@@ -1,0 +1,23 @@
+id: ode-complex-numbers
+title: Complex numbers and Euler’s formula
+widget: null
+skill_ids: []
+prerequisites:
+- calculus-power-series
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: euler-formula-and-complex-exponentials
+    title: Euler formula and complex exponentials
+    source_id: BR-T02.3-2
+    reference: MIT OCW 18.03SC Differential Equations, Fall 2011, Euler’s Formula, Polar Representation, §2; PDF
+      pp. 2.
+    source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/6ae2bc2f86967cd3cf686b0b2e782544_MIT18_03SCF11_s6_5text.pdf
+    source_sha256: 7dd9451b113c6b35cd8d96a42bd0f52558625fc93f38eae06823fb82e19faad9
+    pdf_pages:
+    - 2
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

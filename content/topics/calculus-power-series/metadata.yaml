@@ -1,0 +1,26 @@
+id: calculus-power-series
+title: Power series and radius of convergence
+widget: null
+skill_ids:
+- v2.CA.10
+prerequisites:
+- calculus-taylor
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: radius-of-convergence
+    title: Radius of convergence
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §11.6, pp. 428, 429; PDF pp. 448, 449.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 448
+    - 449
+    printed_pages:
+    - 428
+    - 429
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

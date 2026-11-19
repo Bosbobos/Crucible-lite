@@ -6,13 +6,13 @@ skill_title: Системы, ранг и ядро
 secondary_skill_ids: []
 problem_family_id: unclassified-v2.LA.01
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: A
 level_reason: Стартовая задача LINALG-001; уровень предварительный.
 pool: train
 status: published
 section: linalg
-topic_id: null
+topic_id: linalg-spaces
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -82,4 +82,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- linalg-spaces/theory#span-independence-and-bases

@@ -7,7 +7,8 @@ import {MathText} from './MarkdownView';
 import {Workspace} from './Workspace';
 import {Handwritten} from './Handwritten';
 import {TheoryReader} from './TheoryReader';
-import {StudyNavigation} from './StudyNavigation';
+import {StudyNavigation, parseTheoryReference} from './StudyNavigation';
+import type {TheoryKind} from './StudyNavigation';
 import {ChoiceButtons} from './Choice';
 import {migrateBrowserStorage} from './BrowserStorage';
 import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
@@ -182,14 +183,14 @@ function App(){
  function rememberAtlasPosition(){if(page==='library')rememberAtlasReturn();}
  async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setStartConflict(p);return;}if(!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const a=await send('practice/attempts','POST',{problem_id:p.id,content_release_id:p.content_release_id||today?.plan?.content_release_id||catalog?.content_release_id,...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
  function openAttempt(id:string){go({page:'practice',attemptId:id});window.scrollTo({top:0});}
- async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route){
+ async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route,theoryReleaseId?:string){
   const origin=routeHref(routeRef.current),context=atlasLeaf?{atlasDiscipline:atlasLeaf.atlasDiscipline,atlasTopic:atlasLeaf.atlasTopic,chapter:atlasLeaf.chapter}:atlasContext(),atlasReturn=page==='library'||route.atlasReturn;
-  const current=aRef.current;if(current){const next:Route={page:'practice',attemptId:current.id,...context,atlasReturn,material:kind,topicId:topicId||current.problem.topic_id,releaseId:current.problem.content_release_id,anchor};const key=materialRouteKey(next),cached=openedMaterial(key);if(cached&&current.help?.some((h:Obj)=>h.kind===kind&&!h.retracted)){setPanel({...cached,locationKey:key});go(next,false,!!atlasLeaf);return;}}
+  const current=aRef.current;if(current){const next:Route={page:'practice',attemptId:current.id,...context,atlasReturn,material:kind,topicId:topicId||current.problem.topic_id,releaseId:theoryReleaseId||current.problem.content_release_id,anchor};const key=materialRouteKey(next),cached=openedMaterial(key);if(cached&&current.help?.some((h:Obj)=>h.kind===kind&&!h.retracted)){setPanel({...cached,locationKey:key});go(next,false,!!atlasLeaf);return;}}
   await run(async()=>{
   if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');
-  const a=aRef.current!,result=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind,...(topicId?{topic_id:topicId}:{})});receive(result.attempt);
+  const a=aRef.current!,result=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind,...(topicId?{topic_id:topicId}:{}),...(theoryReleaseId?{theory_release_id:theoryReleaseId}:{})});receive(result.attempt);
   if(result.attempt.help?.some((h:Obj)=>h.mathematical&&!h.retracted))setOutcomes(previous=>Object.fromEntries(Object.entries(previous).map(([key,value])=>[key,value==='independent'?'assisted':value])));
-  const next:Route={page:'practice',attemptId:a.id,...context,atlasReturn,material:kind,topicId:topicId||a.problem.topic_id,releaseId:a.problem.content_release_id,anchor};
+  const next:Route={page:'practice',attemptId:a.id,...context,atlasReturn,material:kind,topicId:topicId||a.problem.topic_id,releaseId:theoryReleaseId||a.problem.content_release_id,anchor};
   const t=result.material,material=kind==='core'||kind==='theory'?{...t,kind}:t?{kind:'help',text:t.text,title:kind==='solution'?'Разбор решения':'Подсказка '+kind.slice(1)}:{kind:'help',title:'Разбор с внешним агентом',text:'Сохранённый контекст доступен через study-mcp. Откройте внешний агент и вызовите get_study_context. Встроенного чата и вызовов LLM в приложении нет.'};
   const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next,false,!!atlasLeaf);
  });}
@@ -197,18 +198,32 @@ function App(){
  async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load();});}
  const completedIds=new Set(history.filter(h=>h.state==='completed'&&today?.plan&&h.completed_at>=today.plan.generated_at).map(h=>h.problem_id));
  const plan=today?.plan;
+ const updatedCard=catalog?.problems.find((p:Obj)=>p.id===attempt?.problem.id);
+ const updatedTopic=catalog?.topics.find((t:Obj)=>t.id===updatedCard?.topic_id);
+ const updatedTopicId=updatedTopic?.id;
+ const updatedReference=updatedCard?.theory_sections?.map(parseTheoryReference).find((ref: ReturnType<typeof parseTheoryReference>)=>ref?.topicId===updatedTopicId);
+ const updatedTheoryKind=updatedReference?.kind||(updatedTopic?.materials?.core?'core':updatedTopic?.materials?.theory?'theory':undefined);
+ const updatedTheory=updatedTheoryKind&&updatedTopicId&&catalog&&attempt&&catalog.content_release_id!==attempt.problem.content_release_id
+  ? {kind:updatedTheoryKind,topicId:updatedTopicId,anchor:updatedReference?.anchor,releaseId:catalog.content_release_id,prefer:!!updatedReference}
+  : undefined;
  const currentSkills=(progress?.skills||[]).filter((skill:Obj)=>skill.attempt_count>0&&catalog?.problems.some((problem:Obj)=>problem.primary_skill_id===skill.skill_id));
  const pending=!!progress&&(progress.pending||progress.applied_practice_seq<seqRef.current);
  const active=attempt&&['running','paused'].includes(attempt.state);
 
 
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
- function readMaterial(id:string,anchor?:string){
-  const topic=catalog?.topics.find((t:Obj)=>t.id===id),material=topic?.materials?.core?'core':'theory';
-  if(page==='practice'&&attempt){void help(material,id,anchor);return;}
+ function readMaterial(id:string,anchor?:string,kind?:TheoryKind){
+  const topic=catalog?.topics.find((t:Obj)=>t.id===id),material=kind||(topic?.materials?.core?'core':'theory');
+  const readingRelease=(route.material==='core'||route.material==='theory')?route.releaseId:undefined;
+  if(page==='practice'&&attempt){
+   const release=readingRelease||catalog?.content_release_id;
+   void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release);
+   return;
+  }
   rememberAtlasPosition();
-  if(isAttemptMaterial(id)){void help(material,id,anchor);return;}
-  go({page:'library',topicId:id,material,releaseId:catalog?.content_release_id,anchor,...atlasContext()});
+  const release=readingRelease||catalog?.content_release_id;
+  if(isAttemptMaterial(id)&&attempt){void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release);return;}
+  go({page:'library',topicId:id,material,releaseId:release,anchor,...atlasContext()});
   window.scrollTo(0,0);
  }
  function navigateRoute(next:Route){
@@ -225,7 +240,9 @@ function App(){
    if(atlasHelpPending.current)return;
    rememberAtlasReturn(link);
    atlasHelpPending.current=true;
-   void help(next.material,next.topicId,next.anchor,next).finally(()=>{atlasHelpPending.current=false;});
+   const release=next.releaseId||catalog?.content_release_id;
+   void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release)
+    .finally(()=>{atlasHelpPending.current=false;});
    return;
   }
   rememberAtlasReturn(link);
@@ -246,7 +263,14 @@ function App(){
   navigate('today');
  }
  const visiblePanel=panel?.locationKey===locationKey?{...panel,anchor:route.anchor}:null;
- const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined},!!window.history.state?.fromAtlas);}};
+ const problemSections=page==='practice'&&route.releaseId===catalog?.content_release_id
+  ? ((updatedCard?.theory_sections||[]) as string[]).flatMap(reference=>{
+     const section=parseTheoryReference(reference);
+     const topic=section&&catalog?.topics.find((item:Obj)=>item.id===section.topicId);
+     return section&&topic?[{...section,title:topic.title}]:[];
+    })
+  : [];
+ const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,problemSections,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined},!!window.history.state?.fromAtlas);}};
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
  const handwriting={
@@ -305,7 +329,7 @@ function App(){
      </>}
      {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        returnLabel={route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану'} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} outcomes={outcomes} qualities={qualities} freshness={freshness} reflection={reflection} question={question} restore={restore}
-       onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onFinish={finish}
+       updatedTheory={updatedTheory} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
        onOutcome={(id:string,value:string)=>setOutcomes({...outcomes,[id]:value})} onQuality={(id:string,value:number)=>setQualities({...qualities,[id]:value})} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}

@@ -3,7 +3,8 @@ title: Unbiased estimators
 widget: null
 skill_ids:
 - v2.ST.01
-prerequisites: []
+prerequisites:
+- stat-estimators
 provenance:
   kind: source_worked_example
   catalog_id: STATISTICS-012

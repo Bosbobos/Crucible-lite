@@ -3,7 +3,8 @@ title: Sample mean and variance
 widget: null
 skill_ids:
 - v2.ST.01
-prerequisites: []
+prerequisites:
+- stat-sampling
 provenance:
   kind: source_worked_example
   catalog_id: STATISTICS-011

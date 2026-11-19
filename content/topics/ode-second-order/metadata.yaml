@@ -1,0 +1,45 @@
+id: ode-second-order
+title: Homogeneous equations and characteristic roots
+widget: null
+skill_ids:
+- v2.OD.03
+- OD-03
+prerequisites:
+- ode-linear-first-order
+- ode-complex-numbers
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: modes-and-characteristic-roots
+    title: Modes and characteristic roots
+    source_id: DE-T02.1-3
+    reference: MIT OCW 18.03SC Differential Equations, Fall 2011, Modes and Roots, §§1–3; PDF pp. 1, 2, 3.
+    source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/ea91ae824e246f63146357124f67e7bf_MIT18_03SCF11_s12_4text.pdf
+    source_sha256: 068d434c26722baede04bf96e3c8b38054ae577d605ff91d8ccb7ce8008c7026
+    pdf_pages:
+    - 1
+    - 2
+    - 3
+  - anchor: the-harmonic-oscillator
+    title: The harmonic oscillator
+    source_id: DE-T03.1-3
+    reference: MIT OCW 18.03SC Differential Equations, Fall 2011, The Simple Harmonic Oscillator; PDF pp. 1, 2.
+    source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/db0d09cb638aeab0707e1e8b18d2169d_MIT18_03SCF11_s14_4text.pdf
+    source_sha256: 2a22cc8b1cbadd7145f5ca949e59e6ea8d03aeaa5e70978c48d59135d317ab24
+    pdf_pages:
+    - 1
+    - 2
+  - anchor: basis-and-initial-data
+    title: Basis and initial data
+    source_id: ODE-euler
+    reference: MIT OCW 18.034 Honors Differential Equations, Spring 2009, Lecture 12, basis of solutions; PDF pp.
+      4.
+    source_url: https://ocw.mit.edu/courses/18-034-honors-differential-equations-spring-2009/13e52f2db55e8a9b8f9893418630aee6_MIT18_034s09_lec12.pdf
+    source_sha256: 7956bafcd75621609c4ef5a0dd754c2968b7759310332aee0d79c5e36c0a45a9
+    pdf_pages:
+    - 4
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

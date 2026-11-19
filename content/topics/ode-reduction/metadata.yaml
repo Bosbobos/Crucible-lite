@@ -1,0 +1,33 @@
+id: ode-reduction
+title: Changes of variable and reduction of order
+widget: null
+skill_ids:
+- OD-05
+- OD-04
+prerequisites:
+- ode-second-order
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: the-euler-cauchy-equation
+    title: The Euler–Cauchy equation
+    source_id: ODE-euler
+    reference: MIT OCW 18.034 Honors Differential Equations, Spring 2009, Lecture 12, The Euler-Cauchy equation;
+      PDF pp. 4.
+    source_url: https://ocw.mit.edu/courses/18-034-honors-differential-equations-spring-2009/13e52f2db55e8a9b8f9893418630aee6_MIT18_034s09_lec12.pdf
+    source_sha256: 7956bafcd75621609c4ef5a0dd754c2968b7759310332aee0d79c5e36c0a45a9
+    pdf_pages:
+    - 4
+  - anchor: when-the-dependent-variable-is-absent
+    title: When the dependent variable is absent
+    source_id: ODE-reduction
+    reference: McGill University Math 325A, Differential Equations, Lecture 10, §1.1 Case I; PDF pp. 1.
+    source_url: https://www.math.mcgill.ca/jakobson/courses/ma261/lecture10.pdf
+    source_sha256: f6777d0e58375dc1d015404b78e603cf09d3fa72a5f6caf4fd99c4d6b450dc98
+    pdf_pages:
+    - 1
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

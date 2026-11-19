@@ -6,13 +6,13 @@ skill_title: Линейные с постоянными коэффициента
 secondary_skill_ids: []
 problem_family_id: unclassified-OD-03
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: B
 level_reason: Уровень кандидата ODE-013 в плане; не подтверждает освоение.
 pool: train
 status: published
 section: ode
-topic_id: null
+topic_id: ode-forcing
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -87,4 +87,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- ode-forcing/theory#undetermined-coefficients

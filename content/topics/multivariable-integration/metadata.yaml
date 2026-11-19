@@ -1,0 +1,52 @@
+id: multivariable-integration
+title: Double integrals, regions and coordinates
+widget: null
+skill_ids:
+- v2.MV.04
+prerequisites:
+- multivariable-chain
+- calculus-integration
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: iterated-integration-over-a-region
+    title: Iterated integration over a region
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§11.6–11.7, 11.12–11.13, pp. 358, 359, 365,
+      366, 367, 368; PDF pp. 380, 381, 387, 388, 389, 390.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 380
+    - 381
+    - 387
+    - 388
+    - 389
+    - 390
+    printed_pages:
+    - 358
+    - 359
+    - 365
+    - 366
+    - 367
+    - 368
+  - anchor: change-of-variables-and-polar-coordinates
+    title: Change of variables and polar coordinates
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§11.26–11.27, pp. 392, 395, 396, 397; PDF pp.
+      414, 417, 418, 419.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 414
+    - 417
+    - 418
+    - 419
+    printed_pages:
+    - 392
+    - 395
+    - 396
+    - 397
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

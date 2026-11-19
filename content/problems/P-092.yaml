@@ -5,13 +5,13 @@ primary_skill_id: v2.OD.03
 secondary_skill_ids: []
 problem_family_id: mit-1803-oscillator-9
 family_reviewed: false
-daily_eligible: false
+daily_eligible: true
 level: A
 level_reason: Предварительный уровень кандидата ODE-010.
 pool: train
 status: published
 section: ode
-topic_id: null
+topic_id: ode-second-order
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -68,4 +68,5 @@ remember: ''
 hints: []
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- ode-second-order/theory#basis-and-initial-data

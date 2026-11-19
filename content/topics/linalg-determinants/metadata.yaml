@@ -1,0 +1,54 @@
+id: linalg-determinants
+title: Determinants and rank-one changes
+widget: null
+skill_ids:
+- LA-02
+- LA-01
+prerequisites:
+- linalg-maps
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: row-operations-and-determinants
+    title: Row operations and determinants
+    source_id: LA-T03.2-0
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Properties of determinants; PDF pp. 1,
+      2.
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/5dd3f8ec0a398fd74264fef3fd591f81_MIT18_06SCF11_Ses2.5sum.pdf
+    source_sha256: aea16eae29ec03cfc3bda4d8c0019d55b56e839d490ecddde62b2e2caeda27bc
+    pdf_pages:
+    - 1
+    - 2
+  - anchor: cofactors-and-tridiagonal-matrices
+    title: Cofactors and tridiagonal matrices
+    source_id: LA-T03.3-0
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Determinant formulas and cofactors; PDF
+      pp. 3.
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/cc79f04d92ee282758780bac2ec5e403_MIT18_06SCF11_Ses2.6sum.pdf
+    source_sha256: ee780a63031f19a66e87d248cc513feb5988489ec4c0542a05e41f6f1ee739c2
+    pdf_pages:
+    - 3
+  - anchor: rank-one-updates
+    title: Rank-one updates
+    source_id: LA-rank-one
+    reference: MIT OCW 15.094J, Working with the Basis Inverse, §§3.1–3.2; PDF pp. 4.
+    source_url: https://ocw.mit.edu/courses/15-094j-systems-optimization-models-and-computation-sma-5223-spring-2004/1b3a1b6d03110705039c24a39a037f83_basis_art_revise.pdf
+    source_sha256: f10784e95803797ce5805da9efb974692c4739d344dadb62a37545f464b355c4
+    pdf_pages:
+    - 4
+  - anchor: matrix-determinant-lemma
+    title: Matrix determinant lemma
+    source_id: determinant-lemma
+    reference: A. W. Marcus, D. A. Spielman and N. Srivastava, Interlacing Families II, Lemma 3.10, p. 335; PDF
+      p. 9.
+    source_url: https://www.cs.yale.edu/homes/spielman/PAPERS/Marcus_Spielman_Srivastava_IFII.pdf
+    source_sha256: 81b90ead30c732703649649a5f3cea60618404e8a7ebcbfb60f977ae0de26d52
+    pdf_pages:
+    - 9
+    printed_pages:
+    - 335
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

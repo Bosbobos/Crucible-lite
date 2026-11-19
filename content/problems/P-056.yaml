@@ -11,7 +11,7 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: linalg
-topic_id: null
+topic_id: linalg-spectrum
 estimated_minutes: null
 content_language: en
 revision: 1
@@ -59,4 +59,5 @@ hints:
 - Eigenvalues of polynomials in $A$ — Axler, ch. 5.
 completion_criteria: ''
 typical_errors: []
-theory_sections: []
+theory_sections:
+- linalg-spectrum/theory#diagonalization-and-powers

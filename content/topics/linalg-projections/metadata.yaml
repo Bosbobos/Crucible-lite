@@ -1,0 +1,43 @@
+id: linalg-projections
+title: Orthogonality, projections and least squares
+widget: null
+skill_ids:
+- v2.LA.07
+- v2.LA.04
+prerequisites:
+- linalg-maps
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: orthogonal-subspaces
+    title: Orthogonal subspaces
+    source_id: LA-T04.1-0
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Orthogonal vectors and subspaces; PDF
+      pp. 1.
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/fdce42d9c8d8dc4eac7a9db3c1978e18_MIT18_06SCF11_Ses2.1sum.pdf
+    source_sha256: 072b7a96bf2c95731acaa18092f3a06e6e6777540834da1119c8a8a6457501ff
+    pdf_pages:
+    - 1
+  - anchor: orthogonal-projection-and-residual
+    title: Orthogonal projection and residual
+    source_id: LA-T04.2-0
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Projections onto subspaces; PDF pp. 2.
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/00e9c8f0eafedeab21a3d079a17ed3d8_MIT18_06SCF11_Ses2.2sum.pdf
+    source_sha256: f4fb4cfb984123331a44ade66a8755767ec0369540b8acde7ab19bd299e7ca65
+    pdf_pages:
+    - 2
+  - anchor: least-squares-line-fitting
+    title: Least squares line fitting
+    source_id: LA-T04.3-0
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Projection matrices and least squares;
+      PDF pp. 1, 2.
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/198bde3a6536b62989b6cc09495575c1_MIT18_06SCF11_Ses2.3sum.pdf
+    source_sha256: 2f4b442d3b9b2cb1047b4170388a8a6b6f17f210544e3c1463b2c4987f12d64a
+    pdf_pages:
+    - 1
+    - 2
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

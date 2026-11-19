@@ -1,0 +1,45 @@
+id: linalg-systems
+title: Linear equations and elimination
+widget: null
+skill_ids:
+- v2.LA.01
+prerequisites: []
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: row-and-column-pictures
+    title: Row and column pictures
+    source_id: LA-intro-0
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, The geometry of linear equations; PDF
+      pp. 1, 2, 3.
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/6913aa2f37dada8fdda334168b30339b_MIT18_06SCF11_Ses1.1sum.pdf
+    source_sha256: bde3d194d02b96e787e1d95c9f9f64fc56910ed1b7ea9e059114baa5ace5ee23
+    pdf_pages:
+    - 1
+    - 2
+    - 3
+  - anchor: pivots-and-special-solutions
+    title: Pivots and special solutions
+    source_id: LA-T01.3-0
+    reference: 'Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Solving Ax = 0: pivot variables, special
+      solutions; PDF pp. 1, 2.'
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/dddb31dfe72d2e2e2fd09e74713b7775_MIT18_06SCF11_Ses1.7sum.pdf
+    source_sha256: 8ed8e07e230fe8c77ff01588677eb2912cce3bb1bb62cdcab1f661ed941142a3
+    pdf_pages:
+    - 1
+    - 2
+  - anchor: solvability-and-the-complete-solution
+    title: Solvability and the complete solution
+    source_id: LA-T01.4-0
+    reference: 'Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Solving Ax = b: row reduced form R; PDF
+      pp. 1, 2.'
+    source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/f5a74578196a8afc2fd2ba8581acb17f_MIT18_06SCF11_Ses1.8sum.pdf
+    source_sha256: e0ceffc569fe263f6c0f27e03aca0c91d8cd997af0e201df580fb866b1f10ab6
+    pdf_pages:
+    - 1
+    - 2
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

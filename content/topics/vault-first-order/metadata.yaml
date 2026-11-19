@@ -4,7 +4,9 @@ widget: null
 skill_ids:
 - OD-01
 - OD-02
-prerequisites: []
+prerequisites:
+- calculus-derivatives
+- calculus-integration
 provenance:
   kind: obsidian_vault
   source_file: Ядро темы/Уравнения первого порядка.md

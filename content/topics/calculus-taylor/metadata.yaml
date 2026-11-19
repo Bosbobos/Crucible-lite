@@ -1,0 +1,47 @@
+id: calculus-taylor
+title: Taylor polynomials and limiting forms
+widget: null
+skill_ids:
+- v2.CA.01
+- v2.CA.10
+- v2.CA.03
+- CA-02
+- CA-01
+prerequisites:
+- calculus-exponential
+- calculus-sequences
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: taylor-polynomial-and-error
+    title: Taylor polynomial and error
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§7.2–7.3, 7.5–7.6, pp. 273, 275, 279, 280;
+      PDF pp. 293, 295, 299, 300.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 293
+    - 295
+    - 299
+    - 300
+    printed_pages:
+    - 273
+    - 275
+    - 279
+    - 280
+  - anchor: the-indeterminate-form-zero-over-zero
+    title: The indeterminate form zero over zero
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §7.12, pp. 292, 293; PDF pp. 312, 313.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 312
+    - 313
+    printed_pages:
+    - 292
+    - 293
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

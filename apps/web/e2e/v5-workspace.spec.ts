@@ -3,6 +3,40 @@ import {uiFixture,publishedProblems,characterFixture} from './v5-fixture';
 import {mkdirSync} from 'node:fs';
 const folder=new URL('../../../.private/evidence/ui-v5',import.meta.url).pathname;mkdirSync(folder,{recursive:true});
 const editor=(page:any)=>page.getByRole('textbox',{name:'Черновик решения'});
+test('новый конспект открывается из старой попытки P-049 без потери черновика',async({page})=>{
+ const {state,trace}=await uiFixture(page,'P-049');
+ const topicId=state.current.problem.topic_id;
+ state.current.problem={...state.current.problem,content_release_id:'before-gamma-theory',topic_id:null,materials:{core:false,theory:false}};
+ state.current.draft='draft';
+ await page.goto('/practice/v5-P-049');
+ await expect(editor(page)).toHaveText('draft');
+ await page.locator('.study-resources').getByRole('button',{name:/^Теория по теме/}).click();
+ await expect(page.getByRole('heading',{name:'8.4 Gamma function',exact:true}).first()).toBeVisible();
+ const request=trace.find(t=>t.path.endsWith('/help'));
+ expect(request?.body).toMatchObject({kind:'theory',topic_id:topicId,theory_release_id:'v5-fixture'});
+ expect(state.current.problem.content_release_id).toBe('before-gamma-theory');
+ await expect(page).toHaveURL(/release=v5-fixture/);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'8.4 Gamma function',exact:true}).first()).toBeVisible();
+ expect(trace.filter(t=>t.path.endsWith('/help'))).toHaveLength(1);
+ const sections=page.getByRole('navigation',{name:'Разделы по задаче'});
+ await sections.getByRole('button',{name:'5.4 Standard Normal integrals'}).click();
+ await expect(page.getByRole('heading',{name:'5.4 Standard Normal integrals',exact:true})).toBeVisible();
+ const prerequisites=page.getByRole('navigation',{name:'Предыдущие темы'});
+ for(const title of [
+  'Improper integrals and comparison', 'Definite integrals and methods of integration',
+  'Derivatives and the mean-value theorem', 'Limits and continuity',
+  'Functions and composition', 'Sets and real numbers',
+ ]){
+  await prerequisites.getByRole('button',{name:title,exact:true}).click();
+  await expect(page.getByRole('heading',{name:title,exact:true,level:1})).toBeVisible();
+  await expect(page).toHaveURL(/release=v5-fixture/);
+ }
+ await expect(prerequisites).toHaveCount(0);
+ expect(trace.filter(t=>t.path.endsWith('/help')).every(t=>t.body.theory_release_id==='v5-fixture')).toBe(true);
+ await page.locator('.reader-toolbar .back-button').click();
+ await expect(editor(page)).toHaveText('draft');
+});
 test('карточка без авторских подсказок не предлагает несуществующую помощь',async({page})=>{
  const {state,trace}=await uiFixture(page);state.current.problem.hint_count=0;
  await page.goto('/practice/v5-P-049');await expect(editor(page)).toBeVisible();

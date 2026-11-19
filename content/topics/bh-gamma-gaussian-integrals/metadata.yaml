@@ -1,0 +1,32 @@
+id: bh-gamma-gaussian-integrals
+title: Gamma and Gaussian integrals
+widget: null
+skill_ids:
+- CA-05
+prerequisites:
+- calculus-improper
+- calculus-exponential
+provenance:
+  kind: textbook_abridgement
+  source_id: blitzstein-hwang-2015
+  authors:
+  - Joseph K. Blitzstein
+  - Jessica Hwang
+  title: Introduction to Probability
+  edition: 1st edition, 2015
+  source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+  content_language: en
+  sections:
+  - anchor: 8-4-gamma-function
+    title: 8.4 Gamma function
+    reference: §8.4, Definition 8.4.1, p. 357; PDF p. 375.
+  - anchor: 5-4-standard-normal-integrals
+    title: 5.4 Standard Normal integrals
+    reference: §5.4, Definition 5.4.1 and variance calculation, pp. 211, 214; PDF pp. 229, 232.
+  - anchor: 6-4-normal-mgf
+    title: 6.4 Normal MGF
+    reference: §6.4, Example 6.4.12, p. 258; PDF p. 276.
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    method: Формулы и номера разделов сверены с PDF.

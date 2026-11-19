@@ -1,0 +1,33 @@
+id: ode-forcing
+title: Forcing, particular solutions and resonance
+widget: null
+skill_ids:
+- OD-03
+prerequisites:
+- ode-second-order
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: undetermined-coefficients
+    title: Undetermined coefficients
+    source_id: DE-T02.3-0
+    reference: 'MIT OCW 18.03SC Differential Equations, Fall 2011, Polynomial Input: The Method of Undetermined
+      Coefficients, §§1–2; PDF pp. 1.'
+    source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/9d0e784821a7244dda5444311dea2251_MIT18_03SCF11_s16_1text.pdf
+    source_sha256: 1a470dc361b3cdee0cf8555a7067fda220a944f1cf891577852d4f90b18f57b9
+    pdf_pages:
+    - 1
+  - anchor: exponential-forcing-and-resonance
+    title: Exponential forcing and resonance
+    source_id: DE-T03.2-0
+    reference: 'MIT OCW 18.03SC Differential Equations, Fall 2011, The Exponential Response Formula: Resonant Case;
+      PDF pp. 1.'
+    source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/50553b283ca7133bddec2911bae27ea1_MIT18_03SCF11_s18_1text.pdf
+    source_sha256: 2ff1627d4ee48284386647995d0a1dbde14b5e88db5944869a11fba9a96fc668
+    pdf_pages:
+    - 1
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-19'

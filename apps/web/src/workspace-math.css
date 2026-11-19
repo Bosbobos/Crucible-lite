@@ -1,6 +1,0 @@
-/* KaTeX с тем же масштабом относительно текста, что и в PDF-листе. */
-.study-workspace :is(.markdown, .inline-markdown, .formula-render) .katex {
-  font-family: KaTeX_Main, "Times New Roman", serif;
-  font-size: 1em;
-  letter-spacing: normal;
-}

@@ -6,6 +6,7 @@ import type {MathEditorHandle} from './MathEditor';
 import {MaterialInfo} from './MaterialInfo';
 import {ChoiceButtons} from './Choice';
 import {Emblem} from './Emblem';
+import './workspace-math.css';
 import {atlasDisciplines} from './LibraryAtlasModel';
 
 type Obj = Record<string, any>;

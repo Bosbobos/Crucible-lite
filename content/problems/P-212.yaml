@@ -1,0 +1,67 @@
+schema_version: 1
+id: P-212
+title: Неподвижная точка интегрального оператора
+primary_skill_id: v2.X.02
+skill_title: Сжатие и интегральное уравнение
+secondary_skill_ids: []
+problem_family_id: volterra-sine-kernel-sup-norm-contraction
+family_reviewed: true
+daily_eligible: false
+level: C
+level_reason: Продвинутый перенос метода
+pool: extension
+status: published
+section: calculus
+topic_id: X-C02
+estimated_minutes:
+- 15
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.X.02
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: N. Spronk, University of Waterloo, PMATH 351 Real Analysis
+  source_url: https://www.math.uwaterloo.ca/~nspronk/math351/PMATH351Notes.pdf
+  section: Example 2.14, eq. (2.2), printed pp. 49–50
+  source_sha256: 3b833b13f603cb3f0c199ecb75899ddc3e2935066c1b600124f1b270f7a9370e
+  pdf_pages:
+  - 50
+  - 51
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_extension_slot: C-12
+review:
+  status: verified
+  method: 'Проверена непрерывность образа и оценка сжатия. Независимо точная норма линейной части найдена на единичной
+    функции: $(1-\cos 1)/2<1/2$.'
+  reviewed_at: '2026-11-20'
+statement: |-
+  Show that there is a unique $f\in C[0,1]$ satisfying
+  $$
+  f(x)=e^x+\int_0^x\frac{\sin t}{2}f(t)\,dt .
+  $$
+hints:
+- Use the right side to define a map on continuous functions.
+- Subtract the two map values so the exponential cancels.
+- Take the uniform norm and use $|\sin t|\le1$ and $0\le x\le1$.
+solution: |-
+  Define $(\Gamma g)(x)=e^x+\int_0^x(\sin t/2)g(t)\,dt$. For continuous $g$, the integrand is continuous, so $\Gamma g$ belongs to $C[0,1]$. For $x\in[0,1]$,
+  $$
+  |(\Gamma g)(x)-(\Gamma f)(x)|\le \frac12\int_0^x |g(t)-f(t)|\,dt
+  \le \frac12\|g-f\|_\infty.
+  $$
+  Taking the supremum, $\Gamma$ is a contraction on $C[0,1]$ in the uniform norm. This space is complete. The Banach contraction theorem gives a unique fixed point of $\Gamma$, which is exactly a continuous solution of the equation.
+remember: For a Volterra integral equation use the uniform norm. If the integral of the absolute kernel over every
+  integration range is bounded by a constant below one, apply the contraction theorem in the complete space.
+completion_criteria: Show that the operator maps continuous functions into themselves and give a uniform contraction
+  bound below one. Apply the fixed point theorem.
+typical_errors: []
+theory_sections:
+- X-C02/theory#the-integral-operator-in-the-uniform-norm
+- X-C02/core

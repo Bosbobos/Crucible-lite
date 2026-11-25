@@ -1,0 +1,29 @@
+id: linalg-matrix-operators
+title: Linear operators on spaces of matrices
+widget: null
+skill_ids:
+- v2.LA.09
+prerequisites:
+- linalg-maps
+- linalg-spectrum
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: column-stacking-and-matrix-operators
+    title: Column stacking and matrix operators
+    source_id: higham-kronecker
+    reference: Nicholas J. Higham, What Is the Kronecker Product?, Vec Operator and Kronecker Sum.
+    source_url: https://nhigham.com/2020/08/25/what-is-the-kronecker-product/
+    source_sha256: cd8a908573a01c7a757eef02df7da5f62ffbc71bfc5c22603592a3ec0adfcbc6
+  - anchor: when-a-sylvester-equation-is-invertible
+    title: When a Sylvester equation is invertible
+    source_id: higham-sylvester
+    reference: Nicholas J. Higham, What Is the Sylvester Equation?, Equation (1), Schur reduction and vectorized
+      coefficient matrix.
+    source_url: https://nhigham.com/2020/09/01/what-is-the-sylvester-equation/
+    source_sha256: 027c2cdac4d97e6e31ca3e0e9214fbd202b281a94b2c5e26794768dd5d6c1d96
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

@@ -1,0 +1,34 @@
+id: ST-C01
+title: Как устроена оценка параметра
+widget: curriculum-lab
+skill_ids:
+- v2.ST.01
+- v2.ST.02
+- v2.ST.03
+prerequisites:
+- stat-sampling
+- stat-estimators
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - stat-estimators/theory
+  - stat-method-of-moments/theory
+  - stat-likelihood/theory
+  theory_sources:
+  - stat-estimators/theory
+  - stat-method-of-moments/theory
+  - stat-likelihood/theory
+  - stat-unbiased-estimators/theory
+  - stat-gamma-moments/theory
+  - stat-exponential-moments/theory
+  motivating_problem_id: P-206
+  interactive_engine: sampling-inference
+  interactive_reference: P-206, UC Berkeley STAT 135, Lecture 5, Example 1
+  microchecks:
+  - title: Сохранение несмещённости
+    source: '[stat-unbiased-estimators](study-material:stat-unbiased-estimators/theory#unbiased-estimators)'
+  - title: Один момент экспоненциальной модели
+    source: '[stat-exponential-moments](study-material:stat-exponential-moments/theory#exponential-distribution)'
+  - title: Правдоподобие экспоненциальной выборки
+    source: 'MIT 18.05, Spring 2022, Class 10: Maximum Likelihood Estimates, §§2–4, including Example 3. §3.2, Example
+      3, PDF с. 4. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class10-prep-b.pdf)'

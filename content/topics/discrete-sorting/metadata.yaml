@@ -16,7 +16,28 @@ provenance:
     reference: Virginia Tech OpenDSA, Data Structures and Algorithms Modules, §13.6.1, The Cost of Exchange Sorting.
     source_url: https://opendsax.cs.vt.edu/OpenDSA/Books/Everything/html/ExchangeSort.html#id1
     source_sha256: feeb26f5308074ebadbb86a2e96c9a7c6839c64fb29e3ad70265f4ebeba9e852
+  - anchor: counting-inversions-while-merging
+    title: Counting inversions while merging
+    source_id: sort-inversions
+    reference: 'Deeparnab Chakrabarty, Dartmouth CS 31, Divide and Conquer: Counting Inversions, §1, Theorems 1–2
+      and Sort-and-Count; PDF pp. 1, 2, 4.'
+    source_url: https://cs.dartmouth.edu/~deepc/LecNotes/cs31/lec5.pdf
+    source_sha256: 7d887f1725447d4c04e4581e73b719e9bd05fcaaeee6f93585c62b3162babf8e
+    pdf_pages:
+    - 1
+    - 2
+    - 4
+  - anchor: sweep-line-counting-for-orthogonal-segments
+    title: Sweep-line counting for orthogonal segments
+    source_id: sort-sweep-cmu
+    reference: Carnegie Mellon 15-451/651, Lecture 26, April 2016, §3, Counting Intersections of Horizontal and
+      Vertical Segments; PDF pp. 4, 5.
+    source_url: https://www.cs.cmu.edu/afs/cs/academic/class/15451-s16/www/lectures/lec26-segments-intersect.pdf
+    source_sha256: 5a18768cea3b070cb41c78fd9b2069f7a8d70974b8adb1cc892e573b7f86a868
+    pdf_pages:
+    - 4
+    - 5
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed
-    checked_at: '2026-11-19'
+    checked_at: '2026-11-20'

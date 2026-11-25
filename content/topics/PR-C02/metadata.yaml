@@ -1,0 +1,29 @@
+id: PR-C02
+title: Распределение как модель случайной величины
+widget: curriculum-lab
+skill_ids:
+- v2.PR.04
+- v2.PR.05
+- v2.PR.06
+prerequisites:
+- bh-probability-counting
+- bh-conditional-probability
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - bh-random-variables/theory#3-6-cumulative-distribution-functions
+  - bh-continuous-distributions/theory#5-1-probability-density-functions
+  theory_sources:
+  - bh-random-variables/theory
+  - bh-continuous-distributions/theory
+  - bh-transformations/theory
+  motivating_problem_id: P-073
+  interactive_engine: distribution-transform
+  interactive_reference: P-033; bh-transformations/theory
+  microchecks:
+  - title: Распределение суммы двух кубиков
+    source: '[bh-random-variables](study-material:bh-random-variables/theory#3-2-sum-of-die-rolls)'
+  - title: Вероятность для нормальной величины
+    source: '[bh-continuous-distributions](study-material:bh-continuous-distributions/theory#5-4-location-scale-and-standardization)'
+  - title: Сумма и разность нормальных величин
+    source: '[bh-joint-distributions](study-material:bh-joint-distributions/theory#7-5-multivariate-normal)'

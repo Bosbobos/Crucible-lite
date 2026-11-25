@@ -1,0 +1,53 @@
+schema_version: 1
+id: P-216
+title: Интеграл с бесконечным левым пределом
+primary_skill_id: v2.CA.08
+skill_title: Несобственные интегралы
+secondary_skill_ids: []
+problem_family_id: arctangent-primitive-one-infinite-end
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Базовый приём
+pool: train
+status: published
+section: calculus
+topic_id: calculus-improper
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.08
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: OpenStax Calculus
+  source_url: https://openstax.org/books/calculus-volume-2/pages/3-7-improper-integrals#fs-id1165042804162
+  section: Example 3.50
+  source_sha256: 8f7653127d12380426914b94961efcee15714b075e4b5193fb80afe3bb38c537
+  pdf_pages: null
+  source_permission_and_attribution: OpenStax, Calculus. CC BY-NC-SA 4.0. Adapted from the cited worked example.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.CA.08.A
+review:
+  status: verified
+  method: Ответ дополнительно проверен заменой x=2 tan θ, превращающей интеграл в половину длины углового интервала.
+  reviewed_at: '2026-11-20'
+statement: Evaluate $\int_{-\infty}^{0}(x^2+4)^{-1}\,dx$ and decide whether it converges.
+hints:
+- Replace the infinite endpoint by $t<0$.
+- Use the arctangent antiderivative.
+- Take the limit of the antiderivative as $t\to-\infty$.
+solution: With a finite left endpoint $t<0$ the integral is $[\tfrac12\arctan(x/2)]_t^0$. As $t\to-\infty$, $\arctan(t/2)\to-\pi/2$.
+  The improper integral converges to $\pi/4$.
+remember: An improper integral with one infinite endpoint is the limit of ordinary integrals. Evaluate the antiderivative
+  before taking that limit.
+completion_criteria: Show the finite-endpoint calculation and the limit at the infinite endpoint.
+typical_errors: []
+theory_sections:
+- calculus-improper/theory#limits-at-improper-endpoints

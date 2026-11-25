@@ -1,35 +1,41 @@
 import {expect,test} from '@playwright/test';
-import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync} from 'node:fs';
 import {characterFixture,uiFixture} from './v5-fixture';
 
 const evidence=new URL('../../../.private/evidence/ui-v7/',import.meta.url).pathname;
 mkdirSync(evidence,{recursive:true});
-const sizes=[{width:1440,height:900},{width:1280,height:800},{width:1024,height:768},{width:390,height:844}];
+const sizes=[{width:1440,height:1007},{width:1280,height:800},{width:1024,height:768},{width:390,height:844}];
 
-test('геометрия рабочего места совпадает с измеренным baseline',async({page})=>{
- test.skip(!process.env.CRUCIBLE_CAPTURE_BASELINE&&!existsSync(evidence+'baseline.json'),'Нужен baseline того же Chrome и набора данных');
+test('единый рабочий лист повторяет расположение элементов референса',async({page})=>{
  await uiFixture(page);
  await page.goto('/practice/v5-P-049');
  await expect(page.getByRole('textbox',{name:'Черновик решения'})).toBeVisible();
- const selectors=['.desk-frame','.workspace-heading','.workspace-heading h1','.problem-column','.solution-column','.editor-toolbar','.cm-editor','.attempt-actions','.attempt-actions .primary','.timer'];
- const measurements:Record<number,Record<string,number[]>>={};
  for(const size of sizes){
   await page.setViewportSize(size);
-  await page.evaluate(async()=>{window.scrollTo(0,0);await document.fonts.ready;await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);});
-  measurements[size.width]=await page.evaluate(selectors=>Object.fromEntries(selectors.map(selector=>{
-   const rect=document.querySelector(selector)!.getBoundingClientRect();
-   return [selector,[rect.x,rect.y,rect.width,rect.height]];
-  })),selectors);
-  await page.screenshot({path:evidence+(process.env.CRUCIBLE_CAPTURE_BASELINE?'baseline-':'workspace-')+size.width+'.png'});
- }
- if(process.env.CRUCIBLE_CAPTURE_BASELINE){
-  writeFileSync(evidence+'baseline.json',JSON.stringify(measurements,null,2));
- }else{
-  const baseline=JSON.parse(readFileSync(evidence+'baseline.json','utf8'));
-  writeFileSync(evidence+'workspace.json',JSON.stringify(measurements,null,2));
-  for(const {width} of sizes)for(const selector of selectors)for(const [i,value] of measurements[width][selector].entries()){
-   expect(Math.abs(value-baseline[width][selector][i]),width+' '+selector+' '+i).toBeLessThanOrEqual(1);
+  await page.evaluate(()=>document.fonts.ready);
+  const layout=await page.evaluate(()=>{
+   const box=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect().toJSON();
+   return {
+    frame:box('.desk-frame'),header:box('.workspace-heading'),condition:box('.problem-column'),
+    editor:box('.solution-column'),footer:box('.attempt-actions'),tools:box('.editor-footnote'),
+    navigation:box('.workspace-navigation'),overflow:document.documentElement.scrollWidth>innerWidth,
+   };
+  });
+  expect(layout.overflow).toBe(false);
+  expect(layout.navigation.bottom).toBeLessThan(layout.frame.top);
+  expect(layout.header.top-layout.frame.top).toBeCloseTo(1);
+  expect(layout.condition.top-layout.header.bottom).toBeCloseTo(0);
+  expect(layout.tools.bottom-layout.footer.top).toBeCloseTo(0);
+  expect(layout.frame.bottom-layout.footer.bottom).toBeCloseTo(1);
+  if(size.width>=1280){
+   expect(layout.frame.width).toBeLessThanOrEqual(1248);
+   expect(layout.condition.right-layout.editor.left).toBeCloseTo(0);
+   expect(layout.condition.width/(layout.frame.width-2)).toBeCloseTo(.38,3);
+  }else{
+   expect(layout.editor.top-layout.condition.bottom).toBeGreaterThanOrEqual(0);
+   expect(layout.editor.width-layout.condition.width).toBeCloseTo(0);
   }
+  await page.screenshot({path:evidence+'workspace-'+size.width+'.png'});
  }
 });
 

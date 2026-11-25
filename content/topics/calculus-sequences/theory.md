@@ -27,3 +27,11 @@ For nonnegative terms $a_n\le c b_n$ with $c>0$, convergence of $\sum b_n$ impli
 A series is absolutely convergent if $\sum |a_n|$ converges. This implies convergence of $\sum a_n$.
 
 *Source: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§10.12, 10.15, 10.18, pp. 395, 400, 401, 406; PDF pp. 415, 420, 421, 426.*
+
+## Characteristic roots of a recurrence
+
+For the homogeneous part of a second-order linear recurrence, the trial sequence $r^n$ gives a characteristic quadratic. When the roots $r_1,r_2$ are distinct, combine the modes $r_1^n$ and $r_2^n$. For a repeated nonzero root $r$, combine $r^n$ and $nr^n$.
+
+For an inhomogeneous recurrence, add one particular solution to the general homogeneous solution. A constant forcing term suggests trying a constant particular solution, then checking the resulting equation. Use the two starting values in the complete expression to determine its two coefficients.
+
+*Source: MIT OpenCourseWare 6.042J, Fall 2010, Notes for Recitation 14, §4, Linear Recurrences; PDF pp. 5, 6.* [Original source](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/b6c5cecb1804b69a6ad12245303f2af3_MIT6_042JF10_rec14_sol.pdf). Adapted under CC BY-NC-SA 4.0.

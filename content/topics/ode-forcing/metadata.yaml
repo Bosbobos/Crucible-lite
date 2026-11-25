@@ -2,6 +2,7 @@ id: ode-forcing
 title: Forcing, particular solutions and resonance
 widget: null
 skill_ids:
+- v2.OD.04
 - OD-03
 prerequisites:
 - ode-second-order

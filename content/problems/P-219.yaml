@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-219
+title: Интеграл с затухающим синусом
+primary_skill_id: v2.CA.12
+skill_title: Параметрические интегралы
+secondary_skill_ids: []
+problem_family_id: damped-sine-integral-parameter-differentiation
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Выбор метода
+pool: train
+status: published
+section: calculus
+topic_id: calculus-parameter-integrals
+estimated_minutes:
+- 12
+- 24
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.12
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Keith Conrad, Differentiating under the Integral Sign
+  source_url: https://kconrad.math.uconn.edu/blurbs/analysis/diffunderint.pdf
+  section: §3, equations (3.1)–(3.3), and §12, Table 2
+  source_sha256: 06c331d558aae8cacc84f6ab2acd440c60a32b6d42be71924999d06377ac3bdd
+  pdf_pages:
+  - 3
+  - 4
+  - 16
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.CA.12.B1
+review:
+  status: verified
+  method: Правильность первообразной подтверждена дифференцированием. Значение также проверено независимым преобразованием
+    Лапласа синуса.
+  reviewed_at: '2026-11-20'
+statement: Evaluate $F(t)=\int_0^\infty e^{-tx}(\sin x)/x\,dx$ for $t>0$ by differentiating with respect to $t$.
+hints:
+- Continuously extend $\sin x/x$ at zero.
+- In a positive parameter neighborhood, dominate by a decaying exponential and differentiate.
+- Use the limit as $t\to\infty$ to determine the constant.
+solution: |-
+  The factor $\sin x/x$ extends continuously to $1$ at $x=0$. Near any $t>0$, use $t\ge c>0$. Both the integrand and its $t$ derivative are bounded by $e^{-cx}$, so
+  $$
+  F'(t)=-\int_0^\infty e^{-tx}\sin x\,dx=-\frac1{1+t^2}.
+  $$
+  For the last equality, evaluate the antiderivative $-e^{-tx}(t\sin x+\cos x)/(1+t^2)$ at $0$ and $\infty$. Hence $F(t)=C-\arctan t$. Since $|F(t)|\le1/t$, it tends to zero at infinity. Therefore $C=\pi/2$.
+remember: Parameter differentiation removes the factor $1/x$ in this integral. Use an integrable bound locally in
+  the parameter and a limiting value to fix the constant.
+completion_criteria: Justify differentiation under the integral and determine the integration constant.
+typical_errors: []
+theory_sections:
+- calculus-parameter-integrals/theory#differentiating-under-the-integral-sign

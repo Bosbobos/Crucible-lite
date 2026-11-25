@@ -10,7 +10,7 @@ async function shot(page:any,name:string){await page.evaluate(()=>document.fonts
 const a='Нагрудник · Странник Архивов',b='Нагрудник · Послушник Белого Атласа';
 
 test('реальный owned toggle, очередь 700ms, base restore и mixed loadout',async({page})=>{
- await login(page);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await shot(page,'today-1280');await expect(page.locator('.session-banner button')).toBeInViewport();
+ await login(page);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await shot(page,'today-1280');await expect(page.getByRole('region',{name:'Карусель практики'}).getByRole('button').first()).toBeInViewport();
  const inventory=(await(await page.request.get('/api/character/v1/me/inventory')).json()).items;const chestA=inventory.find((i:any)=>i.id==='armor-0-chest'),chestB=inventory.find((i:any)=>i.id==='armor-1-chest');expect(chestA.owned&&chestB.owned).toBe(true);
  const before=await loadout(page);await mutate(page,'/api/character/v1/me/loadout','PUT',{expected_revision:before.revision,slots:{...before.slots,chest:null}});await page.reload();await page.getByRole('button',{name:/Открыть персонажа, уровень/}).click();const dock=page.getByRole('dialog',{name:'Экипировка персонажа'});await expect(dock.locator('.slot-button')).toHaveCount(9);
  const buttonA=dock.getByRole('button',{name:chestA.name,exact:true}),buttonB=dock.getByRole('button',{name:chestB.name,exact:true});await expect(buttonA).toBeVisible();await expect(buttonB).toBeVisible();

@@ -1,0 +1,26 @@
+id: linalg-invariant-subspaces
+title: Invariant subspaces and block spectra
+widget: null
+skill_ids:
+- v2.LA.10
+prerequisites:
+- linalg-spectrum
+- linalg-spaces
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: restriction-to-an-invariant-subspace
+    title: Restriction to an invariant subspace
+    source_id: operator-blocks
+    reference: James Demmel, Berkeley Math 221, Lecture 9, Invariant subspaces and block triangular form; PDF pp.
+      5, 6.
+    source_url: https://people.eecs.berkeley.edu/~demmel/ma221_Fall23/Lectures/Lecture_09.pdf
+    source_sha256: a97b918122022ad435683dc5e92c3ba679bcb27d143adf1ad2c4f452e59be794
+    pdf_pages:
+    - 5
+    - 6
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

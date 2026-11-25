@@ -1,0 +1,31 @@
+id: ode-initial-value-domains
+title: Existence, uniqueness and solution intervals
+widget: null
+skill_ids:
+- v2.OD.07
+prerequisites:
+- ode-second-order
+- ode-reduction
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: initial-data-at-a-regular-point
+    title: Initial data at a regular point
+    source_id: apostol-calculus-2
+    reference: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §6.5, Theorem 6.3, pp. 147; PDF pp. 169.
+    source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+    pdf_pages:
+    - 169
+    printed_pages:
+    - 147
+  - anchor: local-existence-and-a-failure-of-uniqueness
+    title: Local existence and a failure of uniqueness
+    source_id: ode-union
+    reference: Union College, Differential Equations, §2.6, Theorem 2.6.4 and Example 2.6.8 (Lack of uniqueness).
+    source_url: https://www.math.union.edu/~marianop/ODEv2/ch2-6.html
+    source_sha256: 88e3d3ed5bf26416e7822c05832ec2363554438c19decdc3f83f8060f3e2695e
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

@@ -4,7 +4,7 @@ widget: null
 skill_ids:
 - v2.ST.02
 prerequisites:
-- stat-estimators
+- stat-method-of-moments
 provenance:
   kind: source_worked_example
   catalog_id: STAT-ADD-02

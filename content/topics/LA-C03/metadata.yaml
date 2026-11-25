@@ -1,0 +1,34 @@
+id: LA-C03
+title: Спектр, формы и операторы
+widget: curriculum-lab
+skill_ids:
+- v2.LA.05
+- v2.LA.06
+- v2.LA.09
+- v2.LA.10
+prerequisites:
+- linalg-systems
+- linalg-maps
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - linalg-spectrum/theory#eigenvalues-and-eigenspaces
+  - linalg-invariant-subspaces/theory
+  - linalg-matrix-operators/theory
+  theory_sources:
+  - linalg-spectrum/theory
+  - linalg-invariant-subspaces/theory
+  - linalg-matrix-operators/theory
+  motivating_problem_id: P-202
+  interactive_engine: linear-map-svd
+  interactive_reference: linalg-matrix-operators/theory#when-a-sylvester-equation-is-invertible
+  microchecks:
+  - title: Инвариантность ядра
+    source: §5A, example 5.4, печатная с. 133. Sheldon Axler, Linear Algebra Done Right, 4th ed., CC BY-NC 4.0.
+      [Источник](https://linear.axler.net/LADR4e.pdf)
+  - title: Инвариантность образа
+    source: §5A, example 5.4, печатная с. 133. Sheldon Axler, Linear Algebra Done Right, 4th ed., CC BY-NC 4.0.
+      [Источник](https://linear.axler.net/LADR4e.pdf)
+  - title: Одномерное подпространство
+    source: §5A, text immediately preceding Definition 5.5, печатная с. 134. Sheldon Axler, Linear Algebra Done
+      Right, 4th ed., CC BY-NC 4.0. [Источник](https://linear.axler.net/LADR4e.pdf)

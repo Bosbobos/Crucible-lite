@@ -1,0 +1,60 @@
+id: calculus-parameter-integrals
+title: Integrals depending on a parameter
+widget: null
+skill_ids:
+- v2.CA.12
+prerequisites:
+- calculus-improper
+- calculus-sequences
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: passing-a-limit-through-an-integral
+    title: Passing a limit through an integral
+    source_id: apostol-calculus-1
+    reference: Tom M. Apostol, Calculus, vol. 1, 2nd edition, 1967, §§11.1–11.4, Example 2 and Theorem 11.3, pp.
+      422, 423, 425, 426; PDF pp. 442, 443, 445, 446.
+    source_sha256: 9d70477000212db4fa040a570189dbc4926720d7f6baef802048d1226a929e27
+    pdf_pages:
+    - 442
+    - 443
+    - 445
+    - 446
+    printed_pages:
+    - 422
+    - 423
+    - 425
+    - 426
+  - anchor: differentiating-under-the-integral-sign
+    title: Differentiating under the integral sign
+    source_id: parameter-integrals
+    reference: Keith Conrad, Differentiating under the Integral Sign, §12, Theorem 12.3; PDF pp. 16.
+    source_url: https://kconrad.math.uconn.edu/blurbs/analysis/diffunderint.pdf
+    source_sha256: 06c331d558aae8cacc84f6ab2acd440c60a32b6d42be71924999d06377ac3bdd
+    pdf_pages:
+    - 16
+  - anchor: when-differentiation-fails
+    title: When differentiation fails
+    source_id: parameter-integrals
+    reference: Keith Conrad, Differentiating under the Integral Sign, §12, Example 12.2; PDF pp. 15, 16.
+    source_url: https://kconrad.math.uconn.edu/blurbs/analysis/diffunderint.pdf
+    source_sha256: 06c331d558aae8cacc84f6ab2acd440c60a32b6d42be71924999d06377ac3bdd
+    pdf_pages:
+    - 15
+    - 16
+  - anchor: a-laplace-integral-with-a-parameter
+    title: A Laplace integral with a parameter
+    source_id: parameter-integrals
+    reference: Keith Conrad, Differentiating under the Integral Sign, §2, equations (2.3)–(2.4), and §12, Table
+      2; PDF pp. 2, 3, 16.
+    source_url: https://kconrad.math.uconn.edu/blurbs/analysis/diffunderint.pdf
+    source_sha256: 06c331d558aae8cacc84f6ab2acd440c60a32b6d42be71924999d06377ac3bdd
+    pdf_pages:
+    - 2
+    - 3
+    - 16
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

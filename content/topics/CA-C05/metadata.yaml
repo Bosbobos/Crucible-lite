@@ -1,0 +1,31 @@
+id: CA-C05
+title: Ряды, суммы и рекуррентные оценки
+widget: curriculum-lab
+skill_ids:
+- v2.CA.09
+- v2.CA.10
+- v2.CA.11
+prerequisites:
+- calculus-foundations
+- calculus-continuity
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - calculus-sequences/theory#partial-sums-and-telescoping
+  - calculus-integral-estimates/theory
+  theory_sources:
+  - calculus-sequences/theory#partial-sums-and-telescoping
+  - calculus-sequences/theory#comparison-ratio-and-absolute-convergence
+  - calculus-power-series/theory
+  - calculus-integral-estimates/theory
+  motivating_problem_id: P-188
+  interactive_engine: sums-series-integrals
+  interactive_reference: calculus-integral-estimates/theory#comparing-a-sum-with-an-integral
+  microchecks:
+  - title: Треугольная область индексов
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 12, §2, Harmonic Sums, reversal of summation, PDF с.
+      6–7. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/0500ce233605828a0c556c282353e0af_MIT6_042JF10_rec12_sol.pdf)
+  - title: Осциллирующие частичные суммы
+    source: OpenStax, Example 5.7(b), CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-2/pages/5-2-infinite-series#fs-id1169738068351)
+  - title: Геометрический ряд со сменой знака
+    source: OpenStax, Example 5.9(a), CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-2/pages/5-2-infinite-series#fs-id1169738194429)

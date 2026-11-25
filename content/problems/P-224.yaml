@@ -1,0 +1,62 @@
+schema_version: 1
+id: P-224
+title: Композиция ортогональных проекторов
+primary_skill_id: v2.LA.07
+skill_title: Ортогональные проекции и МНК
+secondary_skill_ids: []
+problem_family_id: composition-of-orthogonal-projections-commuting-and-skew-lines
+family_reviewed: true
+daily_eligible: false
+level: C
+level_reason: Продвинутый перенос метода
+pool: extension
+status: published
+section: linalg
+topic_id: linalg-projections
+estimated_minutes:
+- 15
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Nagoya University, SML lecture notes, Orthogonal projections
+  source_url: https://www.math.nagoya-u.ac.jp/~richard/teaching/s2023/SML_Adam_3.pdf
+  section: §2, counterexample and Figure 1; §3, Proposition 3.1(i), pp. 2–3
+  source_sha256: 6fefc1802c558f0f05862eedbe289aee9560ae062d66722a5c1698eb4a8d4d6b
+  pdf_pages:
+  - 2
+  - 3
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_extension_slot: C-02
+review:
+  status: verified
+  method: Проверены равенства операторов, оба включения для образа и контрпример независимым перемножением двух
+    явных матриц.
+  reviewed_at: '2026-11-20'
+statement: Let $P$ and $Q$ be orthogonal projections onto subspaces $M$ and $N$. Show that if $PQ=QP$, their product
+  is the orthogonal projection onto $M\cap N$. Give an example showing that a product of orthogonal projections
+  need not be a projection.
+hints:
+- Check idempotence and self-adjointness of $PQ$ separately.
+- When the maps commute, the image belongs to the image of each factor.
+- For the counterexample, compare one and two applications of $QP$ to $(4,0)$.
+solution: |-
+  If $PQ=QP$, then $(PQ)^2=P^2Q^2=PQ$ and $(PQ)^*=Q^*P^*=QP=PQ$. Thus $PQ$ is an orthogonal projection. Its image lies in $M$ because the last map is $P$, and it lies in $N$ because $PQ=QP$. Every vector of $M\cap N$ is fixed by both maps, so the image is exactly $M\cap N$.
+
+  For a counterexample on $\mathbb R^2$, let $P$ project onto the $x$-axis and let $Q$ project onto the line $y=x$. Then $QP(4,0)=(2,2)$ but $(QP)^2(4,0)=QP(2,2)=(1,1)$. Thus $QP$ is not idempotent.
+remember: A commuting product is idempotent and self-adjoint and fixes the intersection. Without commutation, even
+  idempotence can fail.
+completion_criteria: Prove that the commuting product is self-adjoint and idempotent, identify its image, and exhibit
+  failure of idempotence for two projections.
+typical_errors: []
+theory_sections:
+- linalg-projections/theory#orthogonal-projection-and-residual
+- LA-C04/core

@@ -1,0 +1,60 @@
+schema_version: 1
+id: P-198
+title: Разбиение студентов на неименованные группы
+primary_skill_id: v2.DS.01
+skill_title: Подсчёт, биномиальные тождества и включения-исключения
+secondary_skill_ids: []
+problem_family_id: unlabelled-block-partition
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Перенос в иную постановку
+pool: train
+status: published
+section: discrete
+topic_id: discrete-double-counting
+estimated_minutes:
+- 10
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: MIT OpenCourseWare, 6.042J Mathematics for Computer Science, Fall 2010
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/92126efe49394a8564aa0bf70aea3f37_MIT6_042JF10_rec16_sol.pdf
+  section: Notes for Recitation 16, §3, problem 9
+  source_sha256: 6742aa465373206f52275129ea42ae59b877749e37410c5a7acf148b5995bc13
+  pdf_pages:
+  - 5
+  source_permission_and_attribution: Tom Leighton and Marten van Dijk, MIT OpenCourseWare 6.042J, Fall 2010. CC
+    BY-NC-SA 4.0. Adapted from the cited recitation notes.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.DS.01.B2
+review:
+  status: verified
+  method: Проверена мощность прообраза каждой группы при отображении из перестановок, с отдельным учётом перестановок
+    групп и участников.
+  reviewed_at: '2026-11-20'
+statement: How many partitions of 180 students into 36 unlabeled groups of five are there?
+hints:
+- Start with a line of all 180 students.
+- Permuting the five students inside a group keeps the partition unchanged.
+- Permuting the 36 groups also keeps the partition unchanged.
+solution: |-
+  Line up the 180 students and group successive sets of five. There are $180!$ lineups. Each partition arises from any of the $36!$ orders of its groups and any of the $(5!)^{36}$ orders of students within those groups. Hence there are
+  $$
+  \frac{180!}{36!(5!)^{36}}
+  $$
+  partitions.
+remember: Count ordered lineups and divide by the number of lineups representing each partition. Divide by the group-order
+  factor when the groups are unlabeled.
+completion_criteria: Account for the orders within groups and the orders of the groups.
+typical_errors: []
+theory_sections:
+- discrete-double-counting/theory#counting-a-set-in-two-ways

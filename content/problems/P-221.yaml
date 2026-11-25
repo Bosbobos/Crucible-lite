@@ -1,0 +1,53 @@
+schema_version: 1
+id: P-221
+title: Минимум нормы на плоскости
+primary_skill_id: v2.MV.03
+skill_title: Условная оптимизация и границы
+secondary_skill_ids: []
+problem_family_id: minimum-square-norm-under-affine-plane
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Базовый приём
+pool: train
+status: published
+section: multivariable
+topic_id: multivariable-extrema
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.MV.03
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: OpenStax Calculus
+  source_url: https://openstax.org/books/calculus-volume-3/pages/4-8-lagrange-multipliers#fs-id1167793618990
+  section: Example 4.44
+  source_sha256: 0cc3fb6765900984a0301cbe211e3a64af1b5a29d927188726c257095ec54266
+  pdf_pages: null
+  source_permission_and_attribution: OpenStax, Calculus. CC BY-NC-SA 4.0. Adapted from the cited worked example.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.MV.03.A
+review:
+  status: verified
+  method: Минимум независимо проверен неравенством Коши–Буняковского с проверкой условия равенства.
+  reviewed_at: '2026-11-20'
+statement: Find the minimum of $x^2+y^2+z^2$ under the constraint $x+y+z=1$.
+hints:
+- The gradient of the constraint is $(1,1,1)$.
+- Write down the three multiplier equations.
+- Use the constraint to fix the common value of the coordinates.
+solution: The multiplier equations give $2x=2y=2z=\lambda$. With the constraint this yields $x=y=z=1/3$, and the
+  value is $1/3$. This is the minimum of the positive definite quadratic restricted to the plane.
+remember: For the squared distance to the origin on this plane, the multiplier equations align the minimizing vector
+  with the plane normal.
+completion_criteria: Find the constrained point and justify the minimum value.
+typical_errors: []
+theory_sections:
+- multivariable-extrema/theory#boundary-extrema-and-lagrange-multipliers

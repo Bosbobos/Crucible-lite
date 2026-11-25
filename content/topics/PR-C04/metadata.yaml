@@ -1,0 +1,32 @@
+id: PR-C04
+title: Остановка, память и условное ожидание
+widget: curriculum-lab
+skill_ids:
+- v2.PR.09
+- v2.PR.10
+prerequisites:
+- bh-probability-counting
+- bh-joint-distributions
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - bh-conditional-expectation/theory#9-1-first-step-analysis-for-waiting-times
+  - bh-conditional-expectation/theory#9-2-conditional-expectation-given-a-random-variable
+  theory_sources:
+  - bh-conditional-expectation/theory
+  - bh-joint-distributions/theory
+  - probability-conditional-density-moments/theory
+  - probability-tail-expectation/theory
+  motivating_problem_id: P-036
+  interactive_engine: state-recurrence
+  interactive_reference: P-007; bh-conditional-expectation/theory#9-1-first-step-analysis-for-waiting-times
+  microchecks:
+  - title: Условная плотность
+    source: '[ProbabilityCourse.com](https://www.probabilitycourse.com/chapter5/5_2_3_conditioning_independence.php),
+      §5.2.3, Example 5.21, first question.'
+  - title: Условное среднее
+    source: '[ProbabilityCourse.com](https://www.probabilitycourse.com/chapter5/5_2_3_conditioning_independence.php),
+      §5.2.3, example after 5.21, first conditional moment.'
+  - title: Условная дисперсия
+    source: '[ProbabilityCourse.com](https://www.probabilitycourse.com/chapter5/5_2_3_conditioning_independence.php),
+      §5.2.3, example after 5.21, variance.'

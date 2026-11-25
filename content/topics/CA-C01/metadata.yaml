@@ -1,0 +1,31 @@
+id: CA-C01
+title: Пределы, масштабы и Тейлор
+widget: curriculum-lab
+skill_ids:
+- v2.CA.01
+- v2.CA.02
+- v2.CA.03
+prerequisites:
+- calculus-foundations
+- calculus-exponential
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - calculus-taylor/theory
+  - calculus-sequences/theory#monotonicity-and-convergence
+  theory_sources:
+  - calculus-exponential/theory
+  - calculus-taylor/theory
+  - calculus-sequences/theory#monotonicity-and-convergence
+  - calculus-sequences/theory#characteristic-roots-of-a-recurrence
+  - calculus-monotone-factorial/theory
+  motivating_problem_id: P-191
+  interactive_engine: function-approximation
+  interactive_reference: P-191; calculus-taylor/theory#taylor-polynomial-and-error
+  microchecks:
+  - title: Последовательность со степенью и факториалом
+    source: '[calculus-monotone-factorial](study-material:calculus-monotone-factorial/theory#using-the-monotone-convergence-theorem)'
+  - title: Квадрат эквивалентных последовательностей
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 13, §2, problem 2, PDF с. 2. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/d3a401bca011ac96cfc8d0f689b5522f_MIT6_042JF10_rec13_sol.pdf)
+  - title: Эквивалентность и степень
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 13, §2, problem 3, PDF с. 2. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/d3a401bca011ac96cfc8d0f689b5522f_MIT6_042JF10_rec13_sol.pdf)

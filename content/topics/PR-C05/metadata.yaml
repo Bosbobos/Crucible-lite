@@ -1,0 +1,27 @@
+id: PR-C05
+title: Предельные оценки и вероятностные рекурсии
+widget: curriculum-lab
+skill_ids:
+- v2.PR.11
+- v2.PR.12
+prerequisites:
+- bh-probability-counting
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - bh-limit-theorems/theory#10-2-law-of-large-numbers
+  - probability-first-step-recurrences/theory
+  theory_sources:
+  - bh-limit-theorems/theory
+  - probability-clt-bit-errors/theory
+  - probability-first-step-recurrences/theory
+  motivating_problem_id: P-194
+  interactive_engine: sampling-inference
+  interactive_reference: bh-limit-theorems/theory#10-1-markov-chebyshev-and-chernoff
+  microchecks:
+  - title: Три оценки гауссова хвоста
+    source: '[bh-limit-theorems](study-material:bh-limit-theorems/theory#10-1-markov-chebyshev-and-chernoff)'
+  - title: Число ошибочно принятых битов
+    source: '[probability-clt-bit-errors](study-material:probability-clt-bit-errors/theory#bit-errors-in-a-data-packet)'
+  - title: Граница Маркова
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 23, §1(c), PDF с. 2. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/efd3cf14ce1c002c63605f65f0fc54a3_MIT6_042JF10_rec23_sol.pdf)

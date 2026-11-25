@@ -1,0 +1,29 @@
+id: discrete-dynamic-programming
+title: States and dynamic programming
+widget: null
+skill_ids:
+- v2.DS.02
+prerequisites:
+- discrete-complexity
+- discrete-correctness
+- discrete-graphs
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: memoization-and-evaluation-order
+    title: Memoization and evaluation order
+    source_id: DT-08-0
+    reference: 'MIT 6.006, Fall 2011, Lecture 19: Dynamic Programming I, Memoized and bottom-up DP, and DAG view
+      of subproblems; PDF pp. 2, 3, 4, 5.'
+    source_url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/b6d4083131dd16e7d97f56d04b6e858f_MIT6_006F11_lec19.pdf
+    source_sha256: 168260a93a071f498e5a8d3b97e3be2912938fea1e8f4ca3a85329114200fd4c
+    pdf_pages:
+    - 2
+    - 3
+    - 4
+    - 5
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

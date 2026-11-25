@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-211
+title: Две оценки правого гауссова хвоста
+primary_skill_id: v2.PR.11
+skill_title: Вероятностные оценки, ЗБЧ и ЦПТ
+secondary_skill_ids: []
+problem_family_id: gaussian-tail-two-sided-laplace-bound
+family_reviewed: true
+daily_eligible: false
+level: C
+level_reason: Продвинутый перенос метода
+pool: extension
+status: published
+section: probability
+topic_id: bh-limit-theorems
+estimated_minutes:
+- 20
+- 40
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.11
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Jon A. Wellner, Two Inequalities for Mills’ Ratio
+  source_url: https://faculty.washington.edu/jonw/COURSES/520s/521/HO.521/MillsRatio.pdf
+  section: Inequality 1 and its proof, pp. 1–2
+  source_sha256: cdeb0a7cbab2e42ac7a162e30c23b8ce48dfab39ad90e249c4c19c34af28c2b6
+  pdf_pages:
+  - 1
+  - 2
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_extension_slot: C-08
+review:
+  status: verified
+  method: Проверены нормировочные множители после перестановки интегралов и замены переменной. Границы также независимо
+    выведены интегрированием по частям и проверены символически.
+  reviewed_at: '2026-11-20'
+statement: |-
+  Let $\phi$ and $\Phi$ be the standard normal density and distribution function. Show that for every $x>0$,
+  $$
+  \left(\frac1x-\frac1{x^3}\right)\phi(x)\le 1-\Phi(x)\le \frac{\phi(x)}x.
+  $$
+hints:
+- Use $y/x\ge1$ and the derivative of the density for the upper bound.
+- Represent $e^{-x^2(1+u^2)/2}/(1+u^2)$ by integrating an exponential in a second variable.
+- After integrating in $u$, use the lower bound $1/(1+u^2)\ge1-u^2$ in the representation of the ratio.
+solution: |-
+  Since $\phi'(y)=-y\phi(y)$ and $y/x\ge1$ for $y\ge x$,
+  $$
+  1-\Phi(x)\le \frac1x\int_x^\infty y\phi(y)\,dy=\frac{\phi(x)}x.
+  $$
+  For the lower bound, start with
+  $$
+  \frac{e^{-x^2(1+u^2)/2}}{1+u^2}=\int_{x^2/2}^\infty e^{-v(1+u^2)}\,dv.
+  $$
+  Integrate over $u\in\mathbb R$ and interchange the integrals, which have nonnegative integrands. The Gaussian integral in $u$ gives $\sqrt{\pi/v}$. Substituting $w=\sqrt{2v}$ in the resulting integral gives $2\pi(1-\Phi(x))$. Equivalently,
+  $$
+  \frac{1-\Phi(x)}{\phi(x)}=\frac1{\sqrt{2\pi}}\int_{\mathbb R}\frac{e^{-x^2u^2/2}}{1+u^2}\,du.
+  $$
+  For $u^2\ge0$, $1/(1+u^2)\ge1-u^2$. The Gaussian integrals of $1$ and $u^2$ on the right are, after scaling by $x$, respectively $1/x$ and $1/x^3$ including the factor $1/\sqrt{2\pi}$. This proves the lower bound.
+remember: For a normal right tail at $x>0$, the derivative of the density gives the upper bound. In the integral
+  representation of the ratio, the first two terms of the finite expansion give the lower bound.
+completion_criteria: Derive both bounds for all positive x and justify the sign of each comparison.
+typical_errors: []
+theory_sections:
+- bh-limit-theorems/theory#10-1-markov-chebyshev-and-chernoff
+- PR-C05/core

@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-199
+title: Подсчёт пар внутри троек
+primary_skill_id: v2.DS.01
+skill_title: Подсчёт, биномиальные тождества и включения-исключения
+secondary_skill_ids: []
+problem_family_id: pair-triple-incidence
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Обоснование и условия
+pool: train
+status: published
+section: discrete
+topic_id: discrete-double-counting
+estimated_minutes:
+- 10
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: MIT OpenCourseWare, 6.042J Mathematics for Computer Science, Fall 2010
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/92126efe49394a8564aa0bf70aea3f37_MIT6_042JF10_rec16_sol.pdf
+  section: Notes for Recitation 16, §2, Triangles
+  source_sha256: 6742aa465373206f52275129ea42ae59b877749e37410c5a7acf148b5995bc13
+  pdf_pages:
+  - 2
+  source_permission_and_attribution: Tom Leighton and Marten van Dijk, MIT OpenCourseWare 6.042J, Fall 2010. CC
+    BY-NC-SA 4.0. Adapted from the cited recitation notes.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.DS.01.B3
+review:
+  status: verified
+  method: Проверены тождество степеней двух долей графа инцидентности и применение условия о постоянной кратности
+    пары.
+  reviewed_at: '2026-11-20'
+statement: Let $T$ consist of $t$ three-element subsets of $\{1,\dots,n\}$. Suppose each pair is contained in exactly
+  $\lambda$ members of $T$. Prove $\lambda\binom{n}{2}=3t$ by counting incidences between pairs and members of $T$.
+hints:
+- Count incidences $(E,X)$ with $E$ a pair contained in the triple $X$.
+- First fix $E$ and use the common number of triples that contain it.
+- Then fix $X$ and count its two-element subsets.
+solution: Let $C=\{(E,X):X\in T,\ E\subseteq X,\ |E|=2\}$. For each of the $\binom n2$ pairs $E$ there are $\lambda$
+  choices of $X$, giving $|C|=\lambda\binom n2$. For each of the $t$ triples $X$ there are $\binom32=3$ choices
+  of $E$, giving $|C|=3t$. Equating the counts proves the identity.
+remember: When each pair occurs equally often, count pair–triple incidences by fixing each coordinate in turn.
+completion_criteria: Count all incidences once by pairs and once by triples. Use the constant multiplicity assumption.
+typical_errors: []
+theory_sections:
+- discrete-double-counting/theory#counting-a-set-in-two-ways

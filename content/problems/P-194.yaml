@@ -107,3 +107,4 @@ completion_criteria: ''
 typical_errors: []
 theory_sections:
 - bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step
+- probability-first-step-recurrences/theory#states-first-steps-and-boundary-values

@@ -19,3 +19,11 @@ $$
 Solve this vector relation together with the constraints. The regularity condition requires a nonzero $m$-rowed Jacobian minor of the constraints at the point.
 
 *Source: Tom M. Apostol, Calculus, vol. 2, 2nd edition, 1969, §§9.9, 9.14, 9.16, pp. 303, 314, 315, 319; PDF pp. 325, 336, 337, 341.*
+
+## Degenerate stationary points
+
+When the Hessian test gives zero discriminant, compare the function itself with its value at the stationary point. To show a local minimum by this method, establish a lower bound throughout a neighborhood. To rule out both kinds of extremum, find points arbitrarily close with values on both sides of the stationary value.
+
+The discriminant at $(0,0)$ vanishes for both $x^4+y^4$ and $x^3+y^3$. The first has a strict minimum there, since every other point has positive value. For the second, on the section $y=0$ the values $x^3$ of opposite signs occur arbitrarily close to zero.
+
+*Source: David Guichard, Calculus, Whitman College, §14.7, Examples 14.7.4–14.7.5.* [Original source](https://www.whitman.edu/mathematics/calculus_online/section14.07.html).

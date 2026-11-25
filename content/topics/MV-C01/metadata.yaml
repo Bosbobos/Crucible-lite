@@ -1,0 +1,29 @@
+id: MV-C01
+title: Локальная геометрия и оптимизация
+widget: curriculum-lab
+skill_ids:
+- v2.MV.01
+- v2.MV.02
+- v2.MV.03
+prerequisites:
+- multivariable-fields
+- multivariable-chain
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - multivariable-chain/theory
+  - multivariable-extrema/theory#hessian-test-for-a-stationary-point
+  theory_sources:
+  - multivariable-fields/theory
+  - multivariable-chain/theory
+  - multivariable-extrema/theory
+  motivating_problem_id: P-157
+  interactive_engine: gradient-contours
+  interactive_reference: P-157(a); multivariable-extrema/theory#hessian-test-for-a-stationary-point
+  microchecks:
+  - title: Стационарность квадратичной формы со смешанным членом
+    source: OpenStax, Example 4.38(b), CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-3/pages/4-7-maxima-minima-problems#fs-id1167793263462)
+  - title: Гессиан и локальный минимум
+    source: OpenStax, Example 4.39(a), CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-3/pages/4-7-maxima-minima-problems#fs-id1167793524729)
+  - title: Абсолютные экстремумы на диске
+    source: OpenStax, Example 4.40(b), CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-3/pages/4-7-maxima-minima-problems#fs-id1167793637901)

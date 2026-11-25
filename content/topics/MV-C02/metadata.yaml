@@ -1,0 +1,26 @@
+id: MV-C02
+title: Замена координат и многомерное интегрирование
+widget: curriculum-lab
+skill_ids:
+- v2.MV.04
+prerequisites:
+- multivariable-fields
+- multivariable-chain
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - multivariable-integration/theory
+  - multivariable-gaussian-forms/theory
+  theory_sources:
+  - multivariable-integration/theory
+  - multivariable-gaussian-forms/theory
+  motivating_problem_id: P-167
+  interactive_engine: gradient-contours
+  interactive_reference: P-166(a); multivariable-integration/theory#change-of-variables-and-polar-coordinates
+  microchecks:
+  - title: Полукольцо
+    source: OpenStax, Example 5.24, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-3/pages/5-3-double-integrals-in-polar-coordinates#fs-id1167793583313)
+  - title: Интеграл на единичном диске
+    source: OpenStax, Example 5.26, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-3/pages/5-3-double-integrals-in-polar-coordinates#fs-id1167794159521)
+  - title: Интеграл по половине кардиоиды
+    source: OpenStax, Example 5.28, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-3/pages/5-3-double-integrals-in-polar-coordinates#fs-id1167794070176)

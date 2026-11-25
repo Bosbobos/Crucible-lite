@@ -1,0 +1,44 @@
+id: discrete-probability-dp
+title: Probability propagation over states
+widget: null
+skill_ids:
+- v2.DS.06
+prerequisites:
+- discrete-dynamic-programming
+- probability-first-step-recurrences
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: a-state-that-retains-the-necessary-history
+    title: A state that retains the necessary history
+    source_id: blitzstein-hwang-2015
+    reference: Joseph K. Blitzstein and Jessica Hwang, Introduction to Probability, 1st ed., §11.1, Markov property
+      and transition matrix, Weather example, pp. 460, 461; PDF pp. 478, 479.
+    source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+    pdf_pages:
+    - 478
+    - 479
+    printed_pages:
+    - 460
+    - 461
+  - anchor: computing-each-layer-from-the-previous-one
+    title: Computing each layer from the previous one
+    source_id: blitzstein-hwang-2015
+    reference: Joseph K. Blitzstein and Jessica Hwang, Introduction to Probability, 1st ed., §11.1, Definition 11.1.2
+      and Proposition 11.1.6, pp. 460, 462, 463, 464; PDF pp. 478, 480, 481, 482.
+    source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+    pdf_pages:
+    - 478
+    - 480
+    - 481
+    - 482
+    printed_pages:
+    - 460
+    - 462
+    - 463
+    - 464
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

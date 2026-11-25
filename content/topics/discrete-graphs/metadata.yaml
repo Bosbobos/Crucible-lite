@@ -52,7 +52,41 @@ provenance:
     - 4
     - 5
     - 6
+  - anchor: vertex-degrees-and-parity
+    title: Vertex degrees and parity
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §12.2.1,
+      Lemma 12.2.1; PDF pp. 513.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 513
+    printed_pages:
+    - 505
+  - anchor: bipartite-graphs-and-odd-cycles
+    title: Bipartite graphs and odd cycles
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §12.8.2,
+      Theorem 12.8.3; PDF pp. 530, 531.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 530
+    - 531
+    printed_pages:
+    - 522
+    - 523
+  - anchor: coloring-from-an-ordering
+    title: Coloring from an ordering
+    source_id: MIT-6.042J-rec06
+    reference: MIT OpenCourseWare 6.042J, Fall 2010, Notes for Recitation 6, §2, Problem 1; PDF pp. 1, 2.
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/414803a4aff408a721f227c8508099d8_MIT6_042JF10_rec06_sol.pdf
+    source_sha256: 512985497aa65463240bb7ed72e4d9d5f047f286338805652b1918abae19448c
+    pdf_pages:
+    - 1
+    - 2
+    license: CC BY-NC-SA 4.0
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed
-    checked_at: '2026-11-19'
+    checked_at: '2026-11-20'

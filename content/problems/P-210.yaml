@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-210
+title: Волновое уравнение с двумя начальными профилями
+primary_skill_id: v2.X.01
+skill_title: Волновое уравнение с двумя начальными данными
+secondary_skill_ids: []
+problem_family_id: wave-sine-displacement-and-distinct-velocity-mode
+family_reviewed: true
+daily_eligible: false
+level: C
+level_reason: Продвинутый перенос метода
+pool: extension
+status: published
+section: ode
+topic_id: X-C01
+estimated_minutes:
+- 20
+- 40
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.X.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Jiří Lebl, Notes on Diffy Qs
+  source_url: https://www.jirka.org/diffyqs/html/dalemb_section.html
+  section: §4.8.5, Exercise 4.8.101 and answer; §4.8.2–4.8.3, eqs. (4.17)–(4.18)
+  source_sha256: 8d8441bf3d38f2302cda0bff35101175f5bfcf57eb72b46ac0b0de983323fe3f
+  pdf_pages: null
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_extension_slot: C-11
+review:
+  status: verified
+  method: Решение независимо сведено тригонометрически к двум стоячим модам. Символьно проверены уравнение, значения
+    на концах и оба начальных условия.
+  reviewed_at: '2026-11-20'
+statement: |-
+  Use d’Alembert’s formula to solve
+  $$
+  y_{tt}=9y_{xx},\quad 0<x<1,\quad t>0,\qquad y(0,t)=y(1,t)=0,
+  $$
+  with $y(x,0)=\sin(2\pi x)$ and $y_t(x,0)=\sin(3\pi x)$. Check the equation and both initial conditions.
+hints:
+- Use odd, $2$-periodic initial displacement and velocity functions.
+- The characteristic arguments are $x-3t$ and $x+3t$.
+- Use the fundamental theorem of calculus on the velocity integral.
+solution: |-
+  The initial functions $F(x)=\sin(2\pi x)$ and $G(x)=\sin(3\pi x)$ are already odd and $2$-periodic. For wave speed $3$, d’Alembert’s formula gives
+  $$
+  \begin{aligned}
+  y(x,t)
+  &=\frac{F(x-3t)+F(x+3t)}2+\frac16\int_{x-3t}^{x+3t}G(s)\,ds\\
+  &=\frac{\sin(2\pi(x-3t))+\sin(2\pi(x+3t))}{2}
+   +\frac{\cos(3\pi(x-3t))-\cos(3\pi(x+3t))}{18\pi}.
+  \end{aligned}
+  $$
+  Each term is a smooth function of $x-3t$ or $x+3t$, and twice differentiating in $t$ multiplies the second derivative of that function by $9$. At each endpoint, oddness about that endpoint cancels the displacement terms and the velocity integral vanishes. For $t=0$ the two displacement terms add to $F(x)$ and the integral is zero. In $y_t(x,0)$ the two $F'$ terms cancel and the two endpoint contributions from the integral give $G(x)$.
+remember: For a string with fixed ends, use odd periodic extensions. The displacement is an average of its translates,
+  and the velocity is integrated between the two characteristic arguments.
+completion_criteria: Derive the profile, then verify the differential equation, endpoint conditions and both initial
+  values.
+typical_errors: []
+theory_sections:
+- X-C01/theory#d-alembert-s-formula
+- X-C01/core

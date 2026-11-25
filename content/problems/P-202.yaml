@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-202
+title: Матричное уравнение с единицей в правой части
+primary_skill_id: v2.LA.09
+skill_title: Операторы на пространстве матриц
+secondary_skill_ids: []
+problem_family_id: trace-obstruction-for-matrix-commutator
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Обоснование и условия
+pool: train
+status: published
+section: linalg
+topic_id: linalg-matrix-operators
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.09
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Nicholas J. Higham, What Is the Sylvester Equation?
+  source_url: https://nhigham.com/2020/09/01/what-is-the-sylvester-equation/
+  section: Example following equation (1)
+  source_sha256: 027c2cdac4d97e6e31ca3e0e9214fbd202b281a94b2c5e26794768dd5d6c1d96
+  pdf_pages: null
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.LA.09.B3
+review:
+  status: verified
+  method: Цикличность проверена по сумме диагональных элементов; вывод использует n≥1 и характеристику ноль.
+  reviewed_at: '2026-11-20'
+statement: For a square complex matrix $A$ of size $n\ge1$, decide whether $AX-XA=I_n$ has a solution.
+hints:
+- Take the trace of each side.
+- Use $\operatorname{tr}(AX)=\operatorname{tr}(XA)$.
+- Compare with $\operatorname{tr}(I_n)=n$.
+solution: Taking the trace gives $\operatorname{tr}(AX-XA)=\operatorname{tr}(AX)-\operatorname{tr}(XA)=0$. But $\operatorname{tr}(I_n)=n$,
+  nonzero over $\mathbb C$. Thus there is no solution.
+remember: For a commutator over $\mathbb C$, a nonzero trace on the right rules out a solution.
+completion_criteria: Show the trace obstruction and use the field and matrix size from the statement.
+typical_errors: []
+theory_sections:
+- linalg-matrix-operators/theory#when-a-sylvester-equation-is-invertible

@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-197
+title: Маршруты с двумя запретными точками
+primary_skill_id: v2.DS.01
+skill_title: Подсчёт, биномиальные тождества и включения-исключения
+secondary_skill_ids: []
+problem_family_id: north-east-paths-two-forbidden-points
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Выбор метода
+pool: train
+status: published
+section: discrete
+topic_id: discrete-double-counting
+estimated_minutes:
+- 10
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: MIT OpenCourseWare, 6.042J Mathematics for Computer Science, Fall 2010
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/92126efe49394a8564aa0bf70aea3f37_MIT6_042JF10_rec16_sol.pdf
+  section: Notes for Recitation 16, §3, problem 8
+  source_sha256: 6742aa465373206f52275129ea42ae59b877749e37410c5a7acf148b5995bc13
+  pdf_pages:
+  - 5
+  source_permission_and_attribution: Tom Leighton and Marten van Dijk, MIT OpenCourseWare 6.042J, Fall 2010. CC
+    BY-NC-SA 4.0. Adapted from the cited recitation notes.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.DS.01.B1
+review:
+  status: verified
+  method: Вычисление по включению-исключению независимо сверено с динамическим подсчётом путей по сетке, в котором
+    запретные клетки дают ноль.
+  reviewed_at: '2026-11-20'
+statement: Count the paths from $(0,0)$ to $(50,50)$ that avoid $(10,10)$ and $(20,20)$, with each step increasing
+  exactly one coordinate by one.
+hints:
+- First count paths without restrictions.
+- Split a path at a forbidden point to count paths through it.
+- Paths visiting both points were subtracted twice.
+solution: |-
+  A path without restrictions is a string of fifty steps in each direction, giving $\binom{100}{50}$ paths. The numbers through the first and second forbidden points are $\binom{20}{10}\binom{80}{40}$ and $\binom{40}{20}\binom{60}{30}$, respectively. Going through both requires visiting them in the displayed order. That gives $\binom{20}{10}^2\binom{60}{30}$ paths. By inclusion–exclusion the answer is
+  $$
+  \binom{100}{50}-\binom{20}{10}\binom{80}{40}
+  -\binom{40}{20}\binom{60}{30}+\binom{20}{10}^2\binom{60}{30}.
+  $$
+remember: For two forbidden sets subtract paths through each set and add their intersection. Monotone steps fix
+  the order of visits.
+completion_criteria: Count paths through either forbidden point and through both. Combine the counts by inclusion–exclusion.
+typical_errors: []
+theory_sections:
+- discrete-double-counting/theory#counting-a-set-in-two-ways

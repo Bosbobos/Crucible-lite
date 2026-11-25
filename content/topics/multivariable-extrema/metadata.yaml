@@ -43,7 +43,13 @@ provenance:
     - 314
     - 315
     - 319
+  - anchor: degenerate-stationary-points
+    title: Degenerate stationary points
+    source_id: extrema-whitman
+    reference: David Guichard, Calculus, Whitman College, §14.7, Examples 14.7.4–14.7.5.
+    source_url: https://www.whitman.edu/mathematics/calculus_online/section14.07.html
+    source_sha256: 04502141d65dbd53521f0b08d77c6662401ee475588043f3ff520b6e4ec7aa41
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed
-    checked_at: '2026-11-19'
+    checked_at: '2026-11-20'

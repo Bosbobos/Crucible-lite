@@ -1,0 +1,31 @@
+id: DS-C03
+title: Графовые инварианты и быстрый подсчёт
+widget: curriculum-lab
+skill_ids:
+- v2.DS.03
+- v2.DS.04
+- v2.DS.05
+prerequisites:
+- discrete-foundations
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - discrete-graphs/theory#breadth-first-search
+  - discrete-correctness/theory
+  - discrete-sorting/theory#counting-inversions-while-merging
+  theory_sources:
+  - discrete-graphs/theory
+  - discrete-correctness/theory
+  - discrete-complexity/theory
+  - discrete-sorting/theory
+  - discrete-probabilistic-method/theory
+  motivating_problem_id: P-203
+  interactive_engine: graph-algorithm
+  interactive_reference: MIT 6.042J, Recitation 6, §1, graph on PDF p. 1; discrete-graphs/theory#breadth-first-search
+  microchecks:
+  - title: Положительные степени и связность
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 8, §1, problem 1, PDF с. 1. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/09a7ad2282e4c198e03c74e342be8b2f_MIT6_042JF10_rec08_sol.pdf)
+  - title: Ошибка в индукции по вершинам
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 8, §1, problem 2, PDF с. 1–2. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/09a7ad2282e4c198e03c74e342be8b2f_MIT6_042JF10_rec08_sol.pdf)
+  - title: Инвариант переходов
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 3, §3.1, Theorem 1, PDF с. 4, 6–7. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/53de72598d04039f51069ac2e1ac812e_MIT6_042JF10_rec03_sol.pdf)

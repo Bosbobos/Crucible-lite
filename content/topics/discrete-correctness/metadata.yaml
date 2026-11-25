@@ -1,0 +1,36 @@
+id: discrete-correctness
+title: Invariants, correctness and termination
+widget: null
+skill_ids:
+- v2.DS.03
+- v2.DS.04
+prerequisites:
+- discrete-induction
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: reachability-and-partial-correctness
+    title: Reachability and partial correctness
+    source_id: DT-01-0
+    reference: 'MIT 6.042J, Fall 2005, Week 7: State Machines, Invariants and Termination, §2, Definition 2.1 and
+      Theorem 2.2, and §3.1; PDF pp. 3, 5.'
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf
+    source_sha256: 1fc1910ed2d446d3fb62281bb6e52d1219dfecbb04dcbb20ae94ccbc170a9967
+    pdf_pages:
+    - 3
+    - 5
+  - anchor: termination-by-a-decreasing-quantity
+    title: Termination by a decreasing quantity
+    source_id: DT-01-0
+    reference: 'MIT 6.042J, Fall 2005, Week 7: State Machines, Invariants and Termination, §§3.2.2 and 4, Theorem
+      4.2 and Corollary 4.3; PDF pp. 6, 8.'
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf
+    source_sha256: 1fc1910ed2d446d3fb62281bb6e52d1219dfecbb04dcbb20ae94ccbc170a9967
+    pdf_pages:
+    - 6
+    - 8
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

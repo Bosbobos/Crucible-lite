@@ -1,0 +1,33 @@
+id: stat-method-of-moments
+title: The method of moments
+widget: null
+skill_ids:
+- v2.ST.02
+prerequisites:
+- stat-estimators
+- bh-limit-theorems
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: matching-population-and-sample-moments
+    title: Matching population and sample moments
+    source_id: stat-mom-definition
+    reference: Penn State STAT 415, Introduction to Mathematical Statistics, Lesson 3, §3.2, Method of Moments.
+    source_url: https://online.stat.psu.edu/stat415/lesson/3/3.2
+    source_sha256: b4e4ccf0ddd9cfbc3e0a920dd05f6f70b729f0e6f93381b52ea990da9b57eac1
+  - anchor: consistency-by-the-law-of-large-numbers
+    title: Consistency by the law of large numbers
+    source_id: stat-mom
+    reference: Liam Paninski, Introduction to Mathematical Statistics, Columbia University, 2005, Asymptotic ideas,
+      Method of moments, printed p. 68; PDF pp. 20.
+    source_url: https://sites.stat.columbia.edu/liam/teaching/4107-fall05/notes3.pdf
+    source_sha256: bbbcf287fff5f069565b38c953f744a0d6073f4338f7e61638f8e157355bd5f4
+    pdf_pages:
+    - 20
+    printed_pages:
+    - 68
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

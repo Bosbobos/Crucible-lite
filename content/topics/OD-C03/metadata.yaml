@@ -1,0 +1,28 @@
+id: OD-C03
+title: Системы и фазовая картина
+widget: curriculum-lab
+skill_ids:
+- v2.OD.06
+prerequisites:
+- vault-first-order
+- ode-second-order
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - ode-systems/theory#the-companion-matrix
+  - ode-systems/theory#phase-portraits-from-trace-and-determinant
+  theory_sources:
+  - ode-systems/theory
+  motivating_problem_id: P-094
+  interactive_engine: ode-field
+  interactive_reference: ode-systems/theory#phase-portraits-from-trace-and-determinant
+  microchecks:
+  - title: Устойчивое и неустойчивое направления
+    source: MIT 18.03SC Differential Equations, Fall 2011, Sketching the Basic Linear Systems, Examples 1, 2 and
+      4. Example 1, PDF с. 1–2. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f64bc0fdfcaadca3185bc1cfa495e199_MIT18_03SCF11_s34_2text.pdf)
+  - title: Устойчивый узел
+    source: MIT 18.03SC Differential Equations, Fall 2011, Sketching the Basic Linear Systems, Examples 1, 2 and
+      4. Example 2, PDF с. 2–3. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f64bc0fdfcaadca3185bc1cfa495e199_MIT18_03SCF11_s34_2text.pdf)
+  - title: Замкнутые траектории
+    source: MIT 18.03SC Differential Equations, Fall 2011, Sketching the Basic Linear Systems, Examples 1, 2 and
+      4. Example 4, PDF с. 3–4. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f64bc0fdfcaadca3185bc1cfa495e199_MIT18_03SCF11_s34_2text.pdf)

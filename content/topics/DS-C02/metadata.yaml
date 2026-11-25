@@ -1,0 +1,31 @@
+id: DS-C02
+title: Состояние, переход и динамическое программирование
+widget: curriculum-lab
+skill_ids:
+- v2.DS.02
+- v2.DS.06
+prerequisites:
+- discrete-foundations
+- discrete-dynamic-programming
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - discrete-dynamic-programming/theory
+  - discrete-probability-dp/theory
+  theory_sources:
+  - discrete-dynamic-programming/theory
+  - discrete-probability-dp/theory
+  - discrete-complexity/theory#expanding-a-recurrence
+  motivating_problem_id: P-200
+  interactive_engine: state-recurrence
+  interactive_reference: Hossein Pishro-Nik, Introduction to Probability, Statistics, and Random Processes, Chapter
+    15, §15.1, Example 3, pp. 3–4
+  microchecks:
+  - title: Неоднородная рекурсия
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 14, §4, problem 1, PDF с. 5–6. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/b6c5cecb1804b69a6ad12245303f2af3_MIT6_042JF10_rec14_sol.pdf)
+  - title: Три запрещённых орла
+    source: §15.1, problem 2, PDF с. 9. Hossein Pishro-Nik, Introduction to Probability, Statistics, and Random
+      Processes, Chapter 15. [Источник](https://www.probabilitycourse.com/chapter15/Chapter_15.pdf)
+  - title: Рекурсия третьего порядка
+    source: §15.1.1, Example 2(b), PDF с. 3. Hossein Pishro-Nik, Introduction to Probability, Statistics, and Random
+      Processes, Chapter 15. [Источник](https://www.probabilitycourse.com/chapter15/Chapter_15.pdf)

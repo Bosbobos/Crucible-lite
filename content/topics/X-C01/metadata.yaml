@@ -1,0 +1,16 @@
+id: X-C01
+title: 'Мост: простейшее волновое уравнение'
+widget: curriculum-lab
+skill_ids:
+- v2.X.01
+prerequisites:
+- multivariable-chain
+- ode-second-order
+provenance:
+  kind: curriculum_module
+  source_title: Jiří Lebl, Notes on Diffy Qs
+  source_url: https://www.jirka.org/diffyqs/html/dalemb_section.html
+  source_sha256: 8d8441bf3d38f2302cda0bff35101175f5bfcf57eb72b46ac0b0de983323fe3f
+  reference: §4.8.1–4.8.4, equations (4.15)–(4.18)
+  interactive_engine: wave
+  interactive_reference: Jiří Lebl, Notes on Diffy Qs, §4.8, problem 4.8.101

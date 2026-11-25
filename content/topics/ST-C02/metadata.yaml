@@ -1,0 +1,27 @@
+id: ST-C02
+title: Неопределённость, интервалы и гипотезы
+widget: curriculum-lab
+skill_ids:
+- v2.ST.04
+- v2.ST.05
+prerequisites:
+- stat-sampling
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - stat-confidence/theory#normal-mean-with-known-variance
+  - stat-testing/theory#rejection-regions-errors-and-power
+  - stat-testing/theory#how-to-interpret-a-p-value
+  theory_sources:
+  - stat-confidence/theory
+  - stat-testing/theory
+  motivating_problem_id: P-100
+  interactive_engine: sampling-inference
+  interactive_reference: stat-confidence/theory#normal-mean-with-known-variance
+  microchecks:
+  - title: Нормальный доверительный интервал
+    source: OpenStax, Example 8.4, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/introductory-statistics-2e/pages/8-1-a-single-population-mean-using-the-normal-distribution#element-1217)
+  - title: Размер выборки и точность
+    source: OpenStax, Example 8.5, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/introductory-statistics-2e/pages/8-1-a-single-population-mean-using-the-normal-distribution#element-542)
+  - title: Ошибки первого и второго рода
+    source: OpenStax, Example 9.5, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/introductory-statistics-2e/pages/9-2-outcomes-and-the-type-i-and-type-ii-errors#element-484)

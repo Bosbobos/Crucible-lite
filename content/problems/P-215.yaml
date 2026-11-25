@@ -1,0 +1,55 @@
+schema_version: 1
+id: P-215
+title: Касательная к листу Декарта
+primary_skill_id: v2.CA.05
+skill_title: Логарифмическое и неявное дифференцирование
+secondary_skill_ids: []
+problem_family_id: folium-tangent-through-symmetric-point
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Перенос в иную постановку
+pool: train
+status: published
+section: calculus
+topic_id: calculus-exponential
+estimated_minutes:
+- 8
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.05
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: OpenStax Calculus
+  source_url: https://openstax.org/books/calculus-volume-1/pages/3-8-implicit-differentiation#fs-id1169737142255
+  section: Example 3.72
+  source_sha256: 39649d33b87e736c11e3cae64d04e2090af2956b39c9711ea65db17fadb02e2f
+  pdf_pages: null
+  source_permission_and_attribution: OpenStax, Calculus. CC BY-NC-SA 4.0. Adapted from the cited worked example.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.CA.05.B2
+review:
+  status: verified
+  method: Проверено, что точка лежит на кривой, частная производная по y ненулевая и градиент ортогонален полученной
+    касательной.
+  reviewed_at: '2026-11-20'
+statement: Find the equation of the tangent line to $y^3+x^3-3xy=0$ at $(3/2,3/2)$.
+hints:
+- Differentiate both sides with respect to $x$.
+- For the product $xy$, use the product rule.
+- Substitute the point in the implicit derivative, then use point–slope form.
+solution: Differentiating implicitly gives $(3y^2-3x)y^\prime=3y-3x^2$. At the indicated point the coefficient of
+  $y^\prime$ is $9/4$ and the right side is $-9/4$, so the slope is $-1$. The tangent satisfies $y-3/2=-(x-3/2)$,
+  or $x+y=3$.
+remember: For a tangent line to an implicit curve, first solve for the derivative where its coefficient is nonzero,
+  then evaluate at the point.
+completion_criteria: Differentiate implicitly, evaluate the slope, and give the line through the point.
+typical_errors: []
+theory_sections:
+- calculus-exponential/theory#chain-rule-and-implicit-differentiation

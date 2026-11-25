@@ -1,0 +1,54 @@
+schema_version: 1
+id: P-218
+title: Интервал сходимости степенного ряда
+primary_skill_id: v2.CA.10
+skill_title: Степенные ряды
+secondary_skill_ids: []
+problem_family_id: shifted-power-series-alternating-versus-harmonic-endpoints
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Выбор метода
+pool: train
+status: published
+section: calculus
+topic_id: calculus-power-series
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.10
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: OpenStax Calculus
+  source_url: https://openstax.org/books/calculus-volume-2/pages/6-1-power-series-and-functions#fs-id1170572554745
+  section: Example 6.1(c)
+  source_sha256: 0641172b2b3c436f0b5c10555bd9d148d72d55c78df78a577e87ae4503bb0a4f
+  pdf_pages: null
+  source_permission_and_attribution: OpenStax, Calculus. CC BY-NC-SA 4.0. Adapted from the cited worked example.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.CA.10.B1
+review:
+  status: verified
+  method: Проверены подстановка обеих границ и критерии для получившихся гармонических рядов.
+  reviewed_at: '2026-11-20'
+statement: Find the radius and interval of convergence of $\sum_{n=0}^\infty(x-2)^n/((n+1)3^n)$.
+hints:
+- Apply the ratio test to absolute terms.
+- Check the two endpoints separately.
+- At the left endpoint the terms alternate, while at the right endpoint they do not.
+solution: The absolute term ratio tends to $|x-2|/3$ away from the center, and the center itself converges. The
+  radius is $3$. At $x=-1$ the series is alternating harmonic and converges. At $x=5$ it is harmonic and diverges.
+  Thus the interval is $[-1,5)$.
+remember: The ratio test gives the open interval from the radius. Substituting the endpoints produces two separate
+  numerical series.
+completion_criteria: Find the radius by the ratio test and justify both endpoint decisions.
+typical_errors: []
+theory_sections:
+- calculus-power-series/theory#radius-of-convergence

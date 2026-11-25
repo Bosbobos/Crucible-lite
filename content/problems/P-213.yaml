@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-213
+title: Подсчёт пересечений ортогональных отрезков
+primary_skill_id: v2.DS.05
+skill_title: Сортировка, сканирующая прямая и инверсии
+secondary_skill_ids: []
+problem_family_id: orthogonal-segment-intersection-counting-on-closed-endpoints
+family_reviewed: true
+daily_eligible: false
+level: C
+level_reason: Продвинутый перенос метода
+pool: extension
+status: published
+section: discrete
+topic_id: discrete-sorting
+estimated_minutes:
+- 20
+- 40
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.05
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Carnegie Mellon 15-451/651, Lecture 26, April 2016
+  source_url: https://www.cs.cmu.edu/afs/cs/academic/class/15451-s16/www/lectures/lec26-segments-intersect.pdf
+  section: §3, Counting Intersections of Horizontal and Vertical Segments, pp. 4–5
+  source_sha256: 5a18768cea3b070cb41c78fd9b2069f7a8d70974b8adb1cc892e573b7f86a868
+  pdf_pages:
+  - 4
+  - 5
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_extension_slot: C-10
+review:
+  status: verified
+  method: Проверены инвариант активной выборки, однократность подсчёта и сложность. Сравнение с перебором пар подтверждает
+    обе границы при совпадающих x.
+  reviewed_at: '2026-11-20'
+statement: Design an $O(n\log n)$ algorithm that counts the intersections among $n$ closed horizontal or vertical
+  segments. Assume that two horizontal segments never intersect, and that two vertical segments never intersect.
+  Include intersections at endpoints.
+hints:
+- Sweep a vertical line in increasing $x$ order.
+- Store the active horizontal heights in a segment tree and sum over the vertical segment’s height range.
+- At tied coordinates insert starts before vertical queries and remove ends afterwards.
+solution: |-
+  Sort the segment endpoints by their $x$ coordinates and compress the endpoint heights into sorted indices. Sweep in increasing $x$, with a segment tree over the height indices. At an $x$ coordinate, first insert each horizontal segment starting there. Next process each vertical segment at that coordinate. Finally remove the horizontal segments ending there.
+
+  A leaf stores the number of active horizontal segments at its height. Immediately before any vertical query at $x$, the active segments are precisely those whose closed horizontal intervals contain $x$: those starting here are already inserted, and those ending here have not yet been removed. A vertical segment intersects exactly the active horizontal segments between its bottom and top heights, inclusive. Add that segment-tree range sum to the total. Each intersection is counted at its unique vertical segment. Each segment creates at most two events, taking $O(n\log n)$ time to sort. Each event takes $O(\log n)$ time, and the storage is $O(n)$.
+remember: For closed orthogonal segments, the active set at a query includes both horizontal endpoints. Use range
+  sums with inclusive height bounds.
+completion_criteria: Describe the maintained data, event order, invariant for closed segments and time bound.
+typical_errors: []
+theory_sections:
+- discrete-sorting/theory#sweep-line-counting-for-orthogonal-segments
+- DS-C03/core

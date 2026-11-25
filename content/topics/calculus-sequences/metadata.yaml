@@ -44,6 +44,17 @@ provenance:
     - 400
     - 401
     - 406
+  - anchor: characteristic-roots-of-a-recurrence
+    title: Characteristic roots of a recurrence
+    source_id: MIT-6.042J-rec14
+    reference: MIT OpenCourseWare 6.042J, Fall 2010, Notes for Recitation 14, §4, Linear Recurrences; PDF pp. 5,
+      6.
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/b6c5cecb1804b69a6ad12245303f2af3_MIT6_042JF10_rec14_sol.pdf
+    source_sha256: dad043a3c7f2c90a685422951bd078ddf921855979c8da63f48115d88f5d2d79
+    pdf_pages:
+    - 5
+    - 6
+    license: CC BY-NC-SA 4.0
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed

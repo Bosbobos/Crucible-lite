@@ -2,6 +2,7 @@ id: linalg-determinants
 title: Determinants and rank-one changes
 widget: null
 skill_ids:
+- v2.LA.03
 - LA-02
 - LA-01
 prerequisites:

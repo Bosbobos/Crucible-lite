@@ -23,7 +23,7 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'limits', title:'Пределы, масштабы и Тейлор', description:'Вещественные числа и функции. Пределы, последовательности и формула Тейлора.', skills:['v2.CA.01','v2.CA.02','v2.CA.03','CA-01','CA-02','CA-06','CA-09'], materials:['calculus-foundations','calculus-functions']},
     {id:'derivatives', title:'Непрерывность и производная', description:'Непрерывность, логарифмическое и неявное дифференцирование.', skills:['v2.CA.04','v2.CA.05','CA-03','CA-08'], materials:[]},
     {id:'extrema', title:'Экстремумы и неравенства', description:'Монотонность, экстремумы и доказательство неравенств.', skills:['v2.CA.06','CA-07','CA-11'], materials:[]},
-    {id:'integrals', title:'Интегралы и ряды', description:'Вычисление, сходимость и параметр. Числовые и степенные ряды.', skills:['v2.CA.07','v2.CA.08','v2.CA.09','v2.CA.10','v2.CA.11','v2.CA.12','CA-04','CA-05','CA-10'], materials:['bh-gamma-gaussian-integrals']},
+    {id:'integrals', title:'Интегралы и ряды', description:'Вычисление, сходимость и параметр. Числовые и степенные ряды.', skills:['v2.CA.07','v2.CA.08','v2.CA.09','v2.CA.10','v2.CA.11','v2.CA.12','CA-04','CA-05','CA-10'], materials:['bh-gamma-gaussian-integrals','X-C02']},
     {id:'multivariable', title:'Многомерный анализ', description:'Локальная геометрия, оптимизация, замена координат и многомерное интегрирование.', skills:['v2.MV.01','v2.MV.02','v2.MV.03','v2.MV.04','MV-01','MV-02','MV-03'], materials:[]},
   ]},
   {id:'probability', title:'Вероятности', hall:'Зал Возможностей', color:'#7450A4', sections:['probability','statistics'], topics:[
@@ -42,7 +42,7 @@ export const atlasDisciplines: AtlasDiscipline[] = [
   ]},
   {id:'ode', title:'Дифференциальные уравнения', hall:'Зал Изменений', color:'#137C70', sections:['ode'], topics:[
     {id:'first-order', title:'Первый порядок', description:'Разделяющиеся, линейные и однородные уравнения. Бернулли и замены.', skills:['v2.OD.01','v2.OD.02','OD-01','OD-02'], materials:['vault-first-order']},
-    {id:'second-order', title:'Второй порядок и резонанс', description:'Однородные и неоднородные уравнения второго порядка, резонанс.', skills:['v2.OD.03','v2.OD.04','OD-03'], materials:['ode-complex-numbers']},
+    {id:'second-order', title:'Второй порядок и резонанс', description:'Однородные и неоднородные уравнения второго порядка, резонанс.', skills:['v2.OD.03','v2.OD.04','OD-03'], materials:['ode-complex-numbers','X-C01']},
     {id:'reduction', title:'Понижение порядка', description:'Понижение порядка и структурные замены.', skills:['v2.OD.05','OD-05'], materials:[]},
     {id:'systems', title:'Системы и фазовая картина', description:'Линейные системы и качественный анализ.', skills:['v2.OD.06','OD-07'], materials:[]},
     {id:'conditions', title:'Начальные условия и область решения', description:'Уравнения Эйлера, начальные условия и область решения.', skills:['v2.OD.07','OD-04'], materials:[]},

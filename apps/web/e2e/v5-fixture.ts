@@ -57,6 +57,14 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
    if(state.catalogDelay)await new Promise(resolve=>setTimeout(resolve,state.catalogDelay));
    if(state.catalogFailure){await route.fulfill({status:503,json:{detail:'Каталог недоступен'}});return;}
    data={content_release_id:'v5-fixture',topics,problems:docs.map((p:any)=>{const {statement,solution,hints,remember,...metadata}=p;return metadata;})};
+  }else if(path.startsWith('content/problems/')){
+   const id=path.split('/').at(-1)!;
+   const release=new URL(route.request().url()).searchParams.get('release_id');
+   if(release!=='v5-fixture'||!docs.some(p=>p.id===id)){
+    await route.fulfill({status:404,json:{detail:'Задача недоступна'}});return;
+   }
+   const {solution,hints,remember,...visible}=snapshot(id);
+   data=visible;
   }else if(path.startsWith('content/topics/')){
    if(state.lateMaterial)await new Promise(resolve=>setTimeout(resolve,state.lateMaterial));
    const [,,id,part]=path.split('/');data=material(id,part);

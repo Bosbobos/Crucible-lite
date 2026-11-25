@@ -14,7 +14,7 @@ section: ode
 topic_id: ode-reduction
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -27,18 +27,26 @@ provenance:
   source_reference: classic
   source_file: Задачи/P-046 - Reduction of order.md
   source_sha256: 00b1314737907dd29f06f98e2c214701e68a5fbdacdef47a74bc51b0eabd22dc
-  mathematical_review: not_performed_on_import
+  mathematical_review: automated_assistant_mathematical_review
+  correction_source:
+    title: Differential Equations for Engineers, AdaptiveBooks
+    url: https://www.adaptivebooks.org/differential-equations-for-engineers/first-order-differential-equations/reduction-of-order-first-order
+    section: Second-Order Equations with a Missing Variable, exercise on y''+(y')²=0, Case 1
+    sha256: 0535fd178f3d55eb67afb185cf7ec7be5011a93b5a90af21947f79e9d5a3ee73
 review:
-  status: source_preserved
-  method: Educational fields extracted from source; structure and checksums checked; not an expert mathematical review
-  reviewed_at: '2026-11-14'
+  status: verified
+  method: Исправление сверено с тем же уравнением в AdaptiveBooks, Case 1. Проверены подстановка обеих ветвей, отдельное
+    решение p=0 и область определения логарифма.
+  reviewed_at: '2026-11-20'
 statement: Find all solutions of $y''+(y')^2=0$.
-solution: 'With $p=y''$: $p''=-p^2$. Either $p\equiv0$, giving $y=C$, or $-\frac1p=-x-C_1$, $p=\frac1{x+C_1}$, giving $y=\ln|x+C_1|+C_2$.'
-remember: '**No $y$ in the equation** → $p=y''$ lowers the order. **No $x$** → $p(y)=y''$, $y''''=p\frac{dp}{dy}$. Don''t lose the solutions where you divided by zero.'
+solution: Put $p=y'$. Then $p'=-p^2$. The solution $p=0$ gives $y=C$. For $p\ne0$, separate variables to get $-1/p=-x+c$,
+  hence $p=1/(x-c)$ and $y=\ln|x-c|+C$. The logarithmic solutions are defined on intervals that do not contain $c$.
+remember: When $y$ is absent, write $p=y'$ and $y''=p'$. Solve the reduced first-order equation and integrate. Retain
+  the solution $p=0$ before dividing by $p^2$.
 hints:
-- '$y$ itself does not appear: put $p=y''$.'
-- '$p''=-p^2$ is separable: $p=\frac1{x+C_1}$ or $p\equiv0$.'
-- Reduction of order — Arnold, ODE, ch. 2.
+- Put $p=y'$.
+- The reduced equation $p'=-p^2$ is separable. Treat $p=0$ separately.
+- For $p\ne0$, integrate $dp/p^2=-dx$, then integrate $p$ with respect to $x$.
 completion_criteria: ''
 typical_errors: []
 theory_sections:

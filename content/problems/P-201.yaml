@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-201
+title: Проверка дифференцирования под интегралом в нуле
+primary_skill_id: v2.CA.12
+skill_title: Параметрические интегралы
+secondary_skill_ids: []
+problem_family_id: failure-leibniz-local-concentration
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Обоснование и условия
+pool: train
+status: published
+section: calculus
+topic_id: calculus-parameter-integrals
+estimated_minutes:
+- 10
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.12
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Keith Conrad, Differentiating under the Integral Sign
+  source_url: https://kconrad.math.uconn.edu/blurbs/analysis/diffunderint.pdf
+  section: §12, Example 12.2, printed pp. 15–16
+  source_sha256: 06c331d558aae8cacc84f6ab2acd440c60a32b6d42be71924999d06377ac3bdd
+  pdf_pages:
+  - 15
+  - 16
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.CA.12.B3
+review:
+  status: verified
+  method: Интеграл, производная, диагональное ограничение и производная интеграла в нуле проверены символьно; случай
+    x=0 проверен отдельно.
+  reviewed_at: '2026-11-20'
+statement: For $(x,t)\ne(0,0)$ set $f(x,t)=xt^3/(x^2+t^2)^2$, with $f(0,0)=0$. Put $F(t)=\int_0^1 f(x,t)\,dx$. Compare
+  $F'(0)$ and $\int_0^1\partial_t f(x,0)\,dx$. Which continuity condition for differentiating under the integral
+  sign fails?
+hints:
+- |-
+  Integrate first by putting $u=x^2+t^2$ for $t
+  e0$.
+- When differentiating at $t=0$, keep $x$ fixed and handle $x=0$ separately.
+- Examine the partial derivative along $t=x>0$.
+solution: |-
+  For $t\ne0$, use $u=x^2+t^2$. Then
+  $$
+  F(t)=\frac{t^3}{2}\int_{t^2}^{1+t^2}u^{-2}\,du=\frac{t}{2(1+t^2)}.
+  $$
+  This also holds at $t=0$, so $F'(0)=1/2$. For fixed $x\ne0$,
+  $$
+  \partial_t f(x,t)=\frac{xt^2(3x^2-t^2)}{(x^2+t^2)^3}.
+  $$
+  It vanishes at $t=0$ and is also zero when $x=0$, since $f(0,t)=0$. Its integral at $t=0$ is zero. On $t=x>0$ the derivative equals $1/(4x)$, so $\partial_t f$ is discontinuous at $(0,0)$.
+remember: The two sides can exist and differ. Check joint continuity of the partial derivative near the endpoint
+  and parameter value.
+completion_criteria: Compute both quantities at zero and identify the failed regularity condition.
+typical_errors: []
+theory_sections:
+- calculus-parameter-integrals/theory#differentiating-under-the-integral-sign

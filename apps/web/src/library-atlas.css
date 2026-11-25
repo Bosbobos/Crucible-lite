@@ -78,7 +78,17 @@
 .atlas-catalog{border-top:1px solid var(--atlas-line);margin-top:16px;padding-top:12px}
 .atlas-catalog>summary{font-size:14px;min-height:44px;color:var(--atlas-gold-ink)}
 .problem-bank-heading{margin:6px 0 16px}
-.problem-bank .task-card h3{overflow-wrap:anywhere}
+.bank-task-card{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+}
+.bank-task-card h3{overflow-wrap:anywhere}
+.bank-task-actions{justify-content:flex-end}
+
+@media(max-width:767px){
+  .bank-task-card{grid-template-columns:auto minmax(0,1fr)}
+  .bank-task-actions{grid-column:1/-1;justify-content:flex-start}
+}
 
 @container (width < 1120px){
   .atlas-chapters{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}

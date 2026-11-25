@@ -2,6 +2,8 @@ id: ode-reduction
 title: Changes of variable and reduction of order
 widget: null
 skill_ids:
+- v2.OD.07
+- v2.OD.05
 - OD-05
 - OD-04
 prerequisites:
@@ -27,7 +29,20 @@ provenance:
     source_sha256: f6777d0e58375dc1d015404b78e603cf09d3fa72a5f6caf4fd99c4d6b450dc98
     pdf_pages:
     - 1
+  - anchor: reduction-using-a-known-nonzero-solution
+    title: Reduction using a known nonzero solution
+    source_id: ode-second-known
+    reference: Paul Dawkins, Differential Equations, Lamar University, §3.5, Reduction of Order, Examples 1–2.
+    source_url: https://tutorial.math.lamar.edu/classes/de/ReductionofOrder.aspx
+    source_sha256: 472d599321adf6409a1013d2291f7bbf9a248592fb0880de75db6ac7c162ad2f
+  - anchor: euler-equations-on-each-side-of-zero
+    title: Euler equations on each side of zero
+    source_id: ode-euler-lamar
+    reference: Paul Dawkins, Differential Equations, Lamar University, §6.4, Euler Equations, equation (3) and the
+      substitution for negative x after Example 3.
+    source_url: https://tutorial.math.lamar.edu/classes/DE/eulerequations.aspx
+    source_sha256: d43f3cbf4c3131d15a7db2bb5e0ec4430bba12073d8cbd21d32d4366412c674b
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed
-    checked_at: '2026-11-19'
+    checked_at: '2026-11-20'

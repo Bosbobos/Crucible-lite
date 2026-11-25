@@ -1,0 +1,26 @@
+id: OD-C01
+title: Выбор замены в уравнении первого порядка
+widget: curriculum-lab
+skill_ids:
+- v2.OD.01
+- v2.OD.02
+prerequisites:
+- vault-first-order
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - ode-linear-first-order/theory#integrating-factors-and-initial-values
+  - ode-bernoulli-equations/theory
+  theory_sources:
+  - ode-linear-first-order/theory
+  - ode-bernoulli-equations/theory
+  motivating_problem_id: P-089
+  interactive_engine: ode-field
+  interactive_reference: P-010; ode-linear-first-order/theory#integrating-factors-and-initial-values
+  microchecks:
+  - title: Начальная задача с разделением
+    source: '[Уравнения первого порядка](study-material:vault-first-order/core), вопрос 1.'
+  - title: Линейное уравнение при положительном x
+    source: '[Уравнения первого порядка](study-material:vault-first-order/core), вопрос 2.'
+  - title: Правая часть зависит от отношения
+    source: '[Уравнения первого порядка](study-material:vault-first-order/core), вопрос 3.'

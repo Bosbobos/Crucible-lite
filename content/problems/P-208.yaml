@@ -1,0 +1,56 @@
+schema_version: 1
+id: P-208
+title: Интеграл со степенью и экспонентой
+primary_skill_id: v2.CA.11
+skill_title: Оценки сумм и рекуррентные интегралы
+secondary_skill_ids: []
+problem_family_id: reduction-polynomial-exponential
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Базовый приём
+pool: train
+status: published
+section: calculus
+topic_id: calculus-integral-estimates
+estimated_minutes:
+- 7
+- 13
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.CA.11
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Trinity College Dublin, Techniques of integration
+  source_url: https://www.maths.tcd.ie/~pete/calculus/weeks6-10.pdf
+  section: §6.3, Example 6.11, printed p. 67
+  source_sha256: 9449fd7f0114627b85fd3703616469b3029a1d525b96425d5ebabd46ef6affe2
+  pdf_pages:
+  - 22
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.CA.11.A
+review:
+  status: verified
+  method: Первообразная проверена точным символьным дифференцированием.
+  reviewed_at: '2026-11-20'
+statement: Use a reduction formula for $I_n=\int x^n e^{2x}\,dx$ to compute $I_3$.
+hints:
+- Take $u=x^n$ and $dv=e^{2x}dx$.
+- The integral after integration by parts is a multiple of $I_{n-1}$.
+- 'Use $I_0=\tfrac12e^{2x}$ as the base integral.'
+solution: |-
+  With $u=x^n$ and $dv=e^{2x}dx$, integration by parts gives $I_n=\tfrac12x^ne^{2x}-\tfrac n2I_{n-1}$, up to constants. Begin with $I_0=\tfrac12e^{2x}$ and apply the formula three times:
+  $$
+  I_3=e^{2x}\left(\frac{x^3}{2}-\frac{3x^2}{4}+\frac{3x}{4}-\frac38\right)+C.
+  $$
+remember: For a polynomial times an exponential, integration by parts can lower the polynomial degree by one.
+completion_criteria: Show the reduction and apply it to obtain an antiderivative for n=3.
+typical_errors: []
+theory_sections:
+- calculus-integral-estimates/theory#reduction-formulas-for-integrals

@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-206
+title: Оценка вероятности успеха
+primary_skill_id: v2.ST.02
+skill_title: Состоятельность и метод моментов
+secondary_skill_ids: []
+problem_family_id: bernoulli-sample-proportion-mom
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Базовый приём
+pool: train
+status: published
+section: statistics
+topic_id: stat-method-of-moments
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.02
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: UC Berkeley STAT 135, Spring 2026
+  source_url: https://stat135.berkeley.edu/spring-2026/lectures/lecture-5.html
+  section: Lecture 5, Example 1
+  source_sha256: ae26541503e8712223d2dad80e151d0ce2ce1e1bf7eacf1bc8a04ce7daa271b9
+  pdf_pages: null
+  source_permission_and_attribution: Сокращено по указанному фрагменту для личной учебной установки.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.ST.02.A
+review:
+  status: verified
+  method: Матожидание независимо вычислено из вероятностной массы на {0,1}. Разрешимость уравнения следует из 0≤X̄≤1.
+  reviewed_at: '2026-11-20'
+statement: Find the method of moments estimator of $p$ from a sample $X_1,\ldots,X_n$ of Bernoulli$(p)$ observations.
+hints:
+- There is one unknown parameter.
+- Compute $E(X_i)$.
+- 'Equate it to $\bar X$.'
+solution: For each $i$, $E(X_i)=p$. Equating this to the first sample moment gives $\widehat p=\bar X=n^{-1}\sum_{i=1}^n
+  X_i$.
+remember: With one parameter given by the first population moment, use the first sample moment as its estimate.
+completion_criteria: Compute the first population moment and equate it to the sample mean.
+typical_errors: []
+theory_sections:
+- stat-method-of-moments/theory#matching-population-and-sample-moments

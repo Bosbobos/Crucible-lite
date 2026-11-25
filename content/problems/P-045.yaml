@@ -43,3 +43,4 @@ completion_criteria: ''
 typical_errors: []
 theory_sections:
 - ode-reduction/theory#the-euler-cauchy-equation
+- ode-reduction/theory#euler-equations-on-each-side-of-zero

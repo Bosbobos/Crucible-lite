@@ -1,0 +1,29 @@
+id: LA-C02
+title: Определитель и структура матрицы
+widget: curriculum-lab
+skill_ids:
+- v2.LA.03
+prerequisites:
+- linalg-systems
+- linalg-maps
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - linalg-determinants/theory#row-operations-and-determinants
+  - linalg-determinants/theory#cofactors-and-tridiagonal-matrices
+  - linalg-determinants/theory#matrix-determinant-lemma
+  theory_sources:
+  - linalg-determinants/theory
+  motivating_problem_id: P-054
+  interactive_engine: linear-map-svd
+  interactive_reference: P-022; linalg-determinants/theory#matrix-determinant-lemma
+  microchecks:
+  - title: Знаки ненулевых перестановок
+    source: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Determinant formulas and cofactors. Example,
+      PDF с. 2. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/cc79f04d92ee282758780bac2ec5e403_MIT18_06SCF11_Ses2.6sum.pdf)
+  - title: Трёхдиагональный определитель
+    source: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Determinant formulas and cofactors. Tridiagonal
+      matrix, PDF с. 3. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/cc79f04d92ee282758780bac2ec5e403_MIT18_06SCF11_Ses2.6sum.pdf)
+  - title: Определитель обратной матрицы
+    source: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Properties of determinants. Property 9, PDF
+      с. 3. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/5dd3f8ec0a398fd74264fef3fd591f81_MIT18_06SCF11_Ses2.5sum.pdf)

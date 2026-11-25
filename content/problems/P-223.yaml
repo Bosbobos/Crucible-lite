@@ -1,0 +1,55 @@
+schema_version: 1
+id: P-223
+title: Фазовый портрет спирального стока
+primary_skill_id: v2.OD.06
+skill_title: Линейные системы и качественный анализ
+secondary_skill_ids: []
+problem_family_id: stable-spiral-inward-clockwise
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Перенос в иную постановку
+pool: train
+status: published
+section: ode
+topic_id: ode-systems
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.OD.06
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: MIT OpenCourseWare
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f64bc0fdfcaadca3185bc1cfa495e199_MIT18_03SCF11_s34_2text.pdf
+  section: Sketching the Basic Linear Systems, Example 5, p. 5
+  source_sha256: 43b07a5997b4f231ebe5f748ac0faee8c41ddbb660a5533d073bafa525b26bec
+  pdf_pages:
+  - 5
+  source_permission_and_attribution: MIT OpenCourseWare. CC BY-NC-SA 4.0. Adapted from the cited worked example.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.OD.06.B2
+review:
+  status: verified
+  method: Проверено независимым разложением A=−I+J с J²=−I и вычислением экспоненты матрицы.
+  reviewed_at: '2026-11-20'
+statement: Describe the phase portrait and direction of motion for $x^\prime=-x+y$, $y^\prime=-x-y$.
+hints:
+- Find the eigenvalues of the coefficient matrix.
+- The rotational part has an envelope given by the real part of the roots.
+- Read the rotation direction from the velocity at $(1,0)$.
+solution: The characteristic roots are $-1\pm i$. Trajectories rotate with the circular motion of the system without
+  the diagonal term, multiplied by $e^{-t}$. They spiral inward toward the origin. At $(1,0)$ the velocity is $(-1,-1)$,
+  so rotation is clockwise.
+remember: Complex eigenvalues with negative real part yield an inward spiral in this planar system. The velocity
+  at a point fixes the rotation direction.
+completion_criteria: Identify the eigenvalue type, radial behavior, and rotation direction.
+typical_errors: []
+theory_sections:
+- ode-systems/theory#reading-trajectories-near-an-equilibrium

@@ -1,0 +1,32 @@
+id: CA-C04
+title: 'Интеграл: вычисление, сходимость и параметр'
+widget: curriculum-lab
+skill_ids:
+- v2.CA.07
+- v2.CA.08
+- v2.CA.12
+prerequisites:
+- calculus-foundations
+- calculus-improper
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - calculus-integration/theory#substitution-and-integration-by-parts
+  - calculus-improper/theory
+  - calculus-parameter-integrals/theory#differentiating-under-the-integral-sign
+  theory_sources:
+  - calculus-integration/theory
+  - calculus-improper/theory
+  - calculus-parameter-integrals/theory
+  - bh-gamma-gaussian-integrals/theory
+  motivating_problem_id: P-049
+  interactive_engine: sums-series-integrals
+  interactive_reference: calculus-parameter-integrals/theory#a-laplace-integral-with-a-parameter
+  microchecks:
+  - title: Параметр в экспоненте
+    source: §2, eq. (2.3), PDF с. 2. Keith Conrad, Differentiating under the Integral Sign. [Источник](https://kconrad.math.uconn.edu/blurbs/analysis/diffunderint.pdf)
+  - title: Дифференцирование при бесконечном пределе
+    source: §2, eq. (2.4), and §12, Table 2, PDF с. 2 and 16. Keith Conrad, Differentiating under the Integral Sign.
+      [Источник](https://kconrad.math.uconn.edu/blurbs/analysis/diffunderint.pdf)
+  - title: Площадь с бесконечной границей
+    source: OpenStax, Example 3.47, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-2/pages/3-7-improper-integrals#fs-id1165043428127)

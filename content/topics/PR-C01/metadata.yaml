@@ -1,0 +1,28 @@
+id: PR-C01
+title: Счёт, условие и независимость
+widget: curriculum-lab
+skill_ids:
+- v2.PR.01
+- v2.PR.02
+- v2.PR.03
+prerequisites:
+- bh-probability-counting
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - bh-probability-counting/theory#1-3-naive-definition-of-probability
+  - bh-conditional-probability/theory#2-2-definition-and-intuition
+  theory_sources:
+  - bh-probability-counting/theory
+  - bh-conditional-probability/theory
+  - probability-conditional-independence/theory
+  motivating_problem_id: P-070
+  interactive_engine: probability-tree
+  interactive_reference: P-003; bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+  microchecks:
+  - title: Суммы 11 и 12
+    source: '[bh-probability-counting](study-material:bh-probability-counting/theory#1-3-naive-definition-of-probability)'
+  - title: Совпадения дней рождения
+    source: '[bh-probability-counting](study-material:bh-probability-counting/theory#1-4-birthday-problem)'
+  - title: Зонт и дождь
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 19, §1(b), PDF с. 1. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/7eaa74096b597221f259cf5ddbb3c13b_MIT6_042JF10_rec19_sol.pdf)

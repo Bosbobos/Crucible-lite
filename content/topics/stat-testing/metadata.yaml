@@ -39,7 +39,27 @@ provenance:
     pdf_pages:
     - 4
     - 11
+  - anchor: how-to-interpret-a-p-value
+    title: How to interpret a p-value
+    source_id: ST-T02.2-0
+    reference: MIT 18.05, Spring 2022, Class 17, Null Hypothesis Significance Testing I, §2, Bayesian updating comparison,
+      and §7, p-values; PDF pp. 1, 12, 13.
+    source_url: https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class17-prep-b.pdf
+    source_sha256: 209820277663f44a96c0480fc2251f6c56312bd373608d45b759c3a70c1b15e7
+    pdf_pages:
+    - 1
+    - 12
+    - 13
+  - anchor: likelihood-ratio-tests-for-simple-hypotheses
+    title: Likelihood-ratio tests for simple hypotheses
+    source_id: stat-np
+    reference: MIT 18.443, Spring 2015, Testing Hypotheses, Neyman–Pearson framework and lemma; PDF pp. 12, 13.
+    source_url: https://ocw.mit.edu/courses/18-443-statistics-for-applications-spring-2015/ed6f61037a705bff87ed90d252540b0a_MIT18_443S15_LEC9.pdf
+    source_sha256: 7169d11727d03e1b960386eb3f8f6e292fe323b658612dfdd48365e5aaa0b418
+    pdf_pages:
+    - 12
+    - 13
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed
-    checked_at: '2026-11-19'
+    checked_at: '2026-11-20'

@@ -1,0 +1,24 @@
+id: DS-C01
+title: Два способа посчитать одно множество
+widget: curriculum-lab
+skill_ids:
+- v2.DS.01
+prerequisites:
+- discrete-foundations
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - discrete-double-counting/theory
+  theory_sources:
+  - discrete-double-counting/theory
+  - bh-probability-counting/theory#1-6-inclusion-exclusion
+  motivating_problem_id: P-197
+  interactive_engine: proof-conditions
+  interactive_reference: P-199, MIT 6.042J, Recitation 16, §2, Triangles
+  microchecks:
+  - title: Перестановки с повторениями
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 15, §3, problem 3, PDF с. 4. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/a784497ca2bfa98ecb310214329c9b7e_MIT6_042JF10_rec15_sol.pdf)
+  - title: Две одинаковые колоды
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 15, §3, problem 4, PDF с. 4. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/a784497ca2bfa98ecb310214329c9b7e_MIT6_042JF10_rec15_sol.pdf)
+  - title: Последовательность бросков трёх кубиков
+    source: MIT OpenCourseWare 6.042J, Notes for Recitation 16, §3, problem 6, PDF с. 4. [Источник](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/92126efe49394a8564aa0bf70aea3f37_MIT6_042JF10_rec16_sol.pdf)

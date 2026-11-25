@@ -1,0 +1,26 @@
+id: CA-C03
+title: Монотонность, экстремумы и доказательство неравенств
+widget: curriculum-lab
+skill_ids:
+- v2.CA.06
+prerequisites:
+- calculus-foundations
+- calculus-continuity
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - calculus-derivatives/theory#rolle-and-the-mean-value-theorem
+  - calculus-continuity/theory
+  theory_sources:
+  - calculus-derivatives/theory
+  - calculus-continuity/theory
+  motivating_problem_id: P-135
+  interactive_engine: proof-conditions
+  interactive_reference: calculus-derivatives/theory#rolle-and-the-mean-value-theorem
+  microchecks:
+  - title: Равные значения квадратичной функции
+    source: OpenStax, Example 4.14(a), CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-1/pages/4-4-the-mean-value-theorem#fs-id1165043010693)
+  - title: Две точки из теоремы Ролля
+    source: OpenStax, Example 4.14(b), CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-1/pages/4-4-the-mean-value-theorem#fs-id1165043010693)
+  - title: Теорема о среднем для квадратного корня
+    source: OpenStax, Example 4.15, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-1/pages/4-4-the-mean-value-theorem#fs-id1165042979713)

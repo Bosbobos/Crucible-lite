@@ -1,0 +1,28 @@
+id: probability-first-step-recurrences
+title: First-step probability recurrences
+widget: null
+skill_ids:
+- v2.PR.12
+prerequisites:
+- bh-conditional-probability
+- calculus-sequences
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: states-first-steps-and-boundary-values
+    title: States, first steps and boundary values
+    source_id: blitzstein-hwang-2015
+    reference: Joseph K. Blitzstein and Jessica Hwang, Introduction to Probability, 1st ed., §2.7, Example 2.7.3
+      (Gambler’s ruin), pp. 64, 65; PDF pp. 82, 83.
+    source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+    pdf_pages:
+    - 82
+    - 83
+    printed_pages:
+    - 64
+    - 65
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

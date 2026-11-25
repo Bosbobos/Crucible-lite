@@ -1,0 +1,55 @@
+schema_version: 1
+id: P-207
+title: Инвариантность пространства многочленов
+primary_skill_id: v2.LA.10
+skill_title: Инвариантные подпространства, блоки и спектральные ограничения
+secondary_skill_ids: []
+problem_family_id: polynomial-degree-subspace-under-derivative
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Базовый приём
+pool: train
+status: published
+section: linalg
+topic_id: linalg-invariant-subspaces
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LA.10
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Sheldon Axler, Linear Algebra Done Right, 4th ed.
+  source_url: https://linear.axler.net/LADR4e.pdf
+  section: §5A, example 5.3, printed p. 133
+  source_sha256: e0229e3028fd91e6d48d3e6141a641d9f1154b89fde2a39aecc5769babec8372
+  pdf_pages:
+  - 147
+  source_permission_and_attribution: Sheldon Axler, Linear Algebra Done Right, fourth edition. CC BY-NC 4.0. Adapted
+    from example 5.3.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.LA.10.A
+review:
+  status: verified
+  method: Проверено на степенном базисе $1,x,x^2,x^3,x^4$ с отдельным случаем постоянного многочлена.
+  reviewed_at: '2026-11-20'
+statement: Show that the polynomials of degree at most four form an invariant subspace for differentiation on $\mathcal
+  P(\mathbb R)$.
+hints:
+- Apply the definition of invariance to an arbitrary polynomial of degree at most four.
+- The operator takes the derivative.
+- Consider the degree of the derivative.
+solution: For every polynomial $p$ of degree at most four, $p'$ has degree at most four, including the zero polynomial
+  when $p$ is constant. Thus differentiation maps this subspace into itself.
+remember: To check invariance, see whether applying the operator keeps the defining condition of the subspace.
+completion_criteria: Show that differentiation maps every polynomial in the subspace back into the same subspace.
+typical_errors: []
+theory_sections:
+- linalg-invariant-subspaces/theory#restriction-to-an-invariant-subspace

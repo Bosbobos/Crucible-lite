@@ -1,0 +1,51 @@
+id: discrete-double-counting
+title: Double counting and binomial identities
+widget: null
+skill_ids:
+- v2.DS.01
+prerequisites:
+- discrete-foundations
+- bh-probability-counting
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: counting-a-set-in-two-ways
+    title: Counting a set in two ways
+    source_id: DM-text-0
+    reference: E. Lehman, F. T. Leighton and A. R. Meyer, Mathematics for Computer Science, revised June 2018, §15.10,
+      Lemma 15.10.1 and Giving a Combinatorial Proof; PDF pp. 698, 699, 700.
+    source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+    source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+    pdf_pages:
+    - 698
+    - 699
+    - 700
+    printed_pages:
+    - 690
+    - 691
+    - 692
+  - anchor: sequences-with-prescribed-multiplicities
+    title: Sequences with prescribed multiplicities
+    source_id: MIT-6.042J-rec15
+    reference: MIT OpenCourseWare 6.042J, Fall 2010, Notes for Recitation 15, §3, More Counting Problems, problems
+      2–3; PDF pp. 4.
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/a784497ca2bfa98ecb310214329c9b7e_MIT6_042JF10_rec15_sol.pdf
+    source_sha256: 99292bc904a100c8dd5da68dab3acb7ed1163bc460f4c2d0d1a3082efa7a7b4e
+    pdf_pages:
+    - 4
+    license: CC BY-NC-SA 4.0
+  - anchor: counting-with-forbidden-events
+    title: Counting with forbidden events
+    source_id: MIT-6.042J-rec16
+    reference: MIT OpenCourseWare 6.042J, Fall 2010, Notes for Recitation 16, §3, Counting, counting, counting,
+      problems 8–9; PDF pp. 5.
+    source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/92126efe49394a8564aa0bf70aea3f37_MIT6_042JF10_rec16_sol.pdf
+    source_sha256: 6742aa465373206f52275129ea42ae59b877749e37410c5a7acf148b5995bc13
+    pdf_pages:
+    - 5
+    license: CC BY-NC-SA 4.0
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

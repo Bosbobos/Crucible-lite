@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-196
+title: Выбор пончиков пяти сортов
+primary_skill_id: v2.DS.01
+skill_title: Подсчёт, биномиальные тождества и включения-исключения
+secondary_skill_ids: []
+problem_family_id: multiset-bars-donut-selection
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Базовый приём
+pool: train
+status: published
+section: discrete
+topic_id: discrete-double-counting
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: MIT OpenCourseWare, 6.042J Mathematics for Computer Science, Fall 2010
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/a784497ca2bfa98ecb310214329c9b7e_MIT6_042JF10_rec15_sol.pdf
+  section: Notes for Recitation 15, §3, problem 2
+  source_sha256: 99292bc904a100c8dd5da68dab3acb7ed1163bc460f4c2d0d1a3082efa7a7b4e
+  pdf_pages:
+  - 4
+  source_permission_and_attribution: Tom Leighton and Marten van Dijk, MIT OpenCourseWare 6.042J, Fall 2010. CC
+    BY-NC-SA 4.0. Adapted from the cited recitation notes.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.DS.01.A
+review:
+  status: verified
+  method: Сверены условие и разбор на странице MIT. Проверены обе стороны биекции, включая пустые блоки, и подсчёт
+    позиций четырёх разделителей.
+  reviewed_at: '2026-11-20'
+statement: How many selections of a dozen donuts can be made from five varieties? Give a bijection and count the
+  selections.
+hints:
+- Record the number chosen of each variety.
+- Use twelve zeros for the donuts and four ones as separators.
+- Choose the four separator positions among the sixteen positions.
+solution: |-
+  Let $g,c,l,s,b$ be the counts of the five varieties. Encode a selection by the string
+  $$
+  0^g1\,0^c1\,0^l1\,0^s1\,0^b.
+  $$
+  It contains twelve zeros and four ones. Conversely, the four ones cut any such string into five possibly empty runs of zeros, which determine the five counts. There are $\binom{16}{4}$ choices for the positions of the ones.
+remember: When the order of selection is irrelevant, encode the five counts by runs of zeros separated by four ones.
+  Empty runs allow varieties with count zero.
+completion_criteria: Give the string encoding in both directions and count the possible separator positions.
+typical_errors: []
+theory_sections:
+- discrete-double-counting/theory#counting-a-set-in-two-ways

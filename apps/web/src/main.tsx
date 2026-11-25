@@ -6,6 +6,7 @@ import './crucible-ui-v4.css';
 import {MathText} from './MarkdownView';
 import {Workspace} from './Workspace';
 import {Handwritten} from './Handwritten';
+import {ExtraPractice,PracticeCarousel} from './ExtraPractice';
 import {TheoryReader} from './TheoryReader';
 import {StudyNavigation, parseTheoryReference} from './StudyNavigation';
 import type {TheoryKind} from './StudyNavigation';
@@ -51,9 +52,10 @@ const sections:Obj={probability:'Вероятности',statistics:'Стати�
 const skillLabels:Obj={not_seen:'Нет завершённых попыток',learning:'Требует разбора',practicing:'В работе',transfer_confirmed:'Перенос подтверждён',review_due:'Пора повторить',insufficient_bank:'Мало размеченных семейств'};
 
 
-function ProblemBank({problems,busy,query,section,onQuery,onSection,onStart,children}:{
+function ProblemBank({problems,busy,query,section,onQuery,onSection,onPreview,onStart,children}:{
  problems:Obj[];busy:boolean;query:string;section:string;children?:React.ReactNode;
- onQuery:(value:string)=>void;onSection:(value:string)=>void;onStart:(problem:Obj)=>void;
+ onQuery:(value:string)=>void;onSection:(value:string)=>void;
+ onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
 }){
  const filtered=problems.filter(p=>(!section||p.section===section)&&[p.id,p.title,p.skill_title,p.primary_skill_id].join(' ').toLowerCase().includes(query.toLowerCase()));
  return <>
@@ -62,11 +64,53 @@ function ProblemBank({problems,busy,query,section,onQuery,onSection,onStart,chil
    <ChoiceButtons label="Раздел" className="section-choices" value={section} onChange={onSection} options={[{value:'',label:'Все разделы'},...[...new Set<string>(problems.map(p=>p.section))].map(id=>({value:id,label:sections[id]||id}))]}/>
   </div>
   {children}
-  {filtered.length?<div className="task-list">{filtered.map(p=><article className="task-card" key={p.id}>
+  {filtered.length?<div className="task-list">{filtered.map(p=><article className="task-card bank-task-card" key={p.id}>
    <span className="task-number">{p.level}</span><div><small>{p.id} · {p.primary_skill_id} · {sections[p.section]||p.section}</small><h3><MathText text={p.title} inline/></h3></div>
-   <button disabled={busy} aria-label={'Начать '+p.id} onClick={()=>onStart(p)}>Начать →</button>
+   <div className="button-row bank-task-actions">
+    <button aria-label={'Посмотреть задачу '+p.id} onClick={()=>onPreview(p)}>Посмотреть задачу</button>
+    <button disabled={busy} aria-label={'Начать попытку '+p.id} onClick={()=>onStart(p)}>Начать попытку</button>
+   </div>
   </article>)}</div>:<p>{problems.length?'По этим фильтрам задач нет.':'Задачи пока не опубликованы.'}</p>}
  </>;
+}
+
+function ProblemPreview({problemId,releaseId,pool}:{problemId:string;releaseId:string;pool?:string}){
+ const [result,setResult]=useState<{statement:string}|{error:true}|null>(null);
+ const [retry,setRetry]=useState(0);
+ useEffect(()=>{
+  const controller=new AbortController();
+  api('content/problems/'+encodeURIComponent(problemId)+'?release_id='+encodeURIComponent(releaseId)+(pool==='extension'?'&pool=extension':''),'GET',undefined,controller.signal)
+   .then(({statement})=>{if(!controller.signal.aborted)setResult({statement});})
+   .catch(()=>{if(!controller.signal.aborted)setResult({error:true});});
+  return ()=>controller.abort();
+ },[problemId,releaseId,pool,retry]);
+ if(!result)return <p role="status">Загрузка условия…</p>;
+ if('error' in result)return <>
+  <p role="status">Не удалось загрузить условие.</p>
+  <button onClick={()=>{setResult(null);setRetry(retry+1);}}>Повторить загрузку</button>
+ </>;
+ return <MathText text={result.statement}/>;
+}
+
+function ExtensionBank({releaseId,busy,onPreview,onStart}:{
+ releaseId:string;busy:boolean;onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
+}){
+ const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('');
+ const [data,setData]=useState<Obj[]|null>(null),[error,setError]=useState(false),[retry,setRetry]=useState(0);
+ useEffect(()=>{
+  if(!open)return;
+  const controller=new AbortController();
+  api('content/catalog?pool=extension&release_id='+encodeURIComponent(releaseId),'GET',undefined,controller.signal)
+    .then(catalog=>{if(!controller.signal.aborted)setData(catalog.problems.map((problem:Obj)=>({...problem,content_release_id:releaseId})));})
+    .catch(()=>{if(!controller.signal.aborted)setError(true);});
+  return ()=>controller.abort();
+ },[open,releaseId,retry]);
+ return <details className="atlas-catalog" onToggle={event=>setOpen(event.currentTarget.open)}>
+   <summary>Продвинутые задачи · уровень C</summary>
+   {open&&(error?<p role="status">Не удалось загрузить задачи уровня C. <button onClick={()=>{setError(false);setRetry(retry+1);}}>Повторить</button></p>:
+     data?<ProblemBank problems={data} busy={busy} query={query} section={section} onQuery={setQuery} onSection={setSection}
+       onPreview={onPreview} onStart={onStart}/>:<p role="status">Загрузка задач уровня C…</p>)}
+ </details>;
 }
 
 function subscribeVisibility(notify:()=>void){
@@ -88,9 +132,16 @@ function App(){
  const [attemptLoading,setAttemptLoading]=useState(false),[materialLoading,setMaterialLoading]=useState(false),[materialRetry,setMaterialRetry]=useState(0);
  const [attemptError,setAttemptError]=useState(false);
  const [dataLoading,setDataLoading]=useState(true),[catalogError,setCatalogError]=useState(false);
- const [startConflict,setStartConflict]=useState<Obj|null>(null);
- const conflictDialog=useRef<HTMLDialogElement>(null),loadGeneration=useRef(0);
- useEffect(()=>{if(startConflict)conflictDialog.current?.showModal();else conflictDialog.current?.close();},[startConflict]);
+ const [problemDialog,setProblemDialog]=useState<{kind:'preview'|'conflict';problem:Obj}|null>(null);
+ const problemDialogRef=useRef<HTMLDialogElement>(null),dialogClose=useRef<HTMLButtonElement>(null),loadGeneration=useRef(0);
+ useEffect(()=>{
+  const dialog=problemDialogRef.current;
+  if(problemDialog&&dialog){
+   if(dialog.open)dialogClose.current?.focus();
+   else dialog.showModal();
+  }else dialog?.close();
+ },[problemDialog]);
+ useEffect(()=>setProblemDialog(null),[routeHref(route)]);
  const [logged,setLogged]=useState(false),[loading,setLoading]=useState(true),[password,setPassword]=useState(''),[error,setError]=useState('');
  const character=useCharacter(logged,api);
  const heroPanel=useHeroPanel(page,!!route.material&&!['h1','h2','h3'].includes(route.material)),[moreOpen,setMoreOpen]=useState(false);
@@ -181,7 +232,10 @@ function App(){
  async function run(work:()=>Promise<void>){setError('');setBusy(true);try{await work();}catch(e){setError((e as Error).message);}finally{setBusy(false);setPendingCommand(unknownCommand());}}
  function atlasContext(){return {atlasDiscipline:routeRef.current.atlasDiscipline,atlasTopic:routeRef.current.atlasTopic,bank:routeRef.current.bank};}
  function rememberAtlasPosition(){if(page==='library')rememberAtlasReturn();}
- async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setStartConflict(p);return;}if(!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const a=await send('practice/attempts','POST',{problem_id:p.id,content_release_id:p.content_release_id||today?.plan?.content_release_id||catalog?.content_release_id,...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
+ function problemRelease(p:Obj){return p.content_release_id||today?.plan?.content_release_id||catalog?.content_release_id;}
+ function catalogProblem(p:Obj){return {...p,content_release_id:catalog?.content_release_id};}
+ function previewProblem(p:Obj){setProblemDialog({kind:'preview',problem:{...p,content_release_id:problemRelease(p)}});}
+ async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setProblemDialog({kind:'conflict',problem:p});return;}if(!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const path=p.pool==='extension'?'practice/attempts?pool=extension':'practice/attempts';const a=await send(path,'POST',{problem_id:p.id,content_release_id:problemRelease(p),...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
  function openAttempt(id:string){go({page:'practice',attemptId:id});window.scrollTo({top:0});}
  async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route,theoryReleaseId?:string){
   const origin=routeHref(routeRef.current),context=atlasLeaf?{atlasDiscipline:atlasLeaf.atlasDiscipline,atlasTopic:atlasLeaf.atlasTopic,chapter:atlasLeaf.chapter}:atlasContext(),atlasReturn=page==='library'||route.atlasReturn;
@@ -198,6 +252,19 @@ function App(){
  async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load();});}
  const completedIds=new Set(history.filter(h=>h.state==='completed'&&today?.plan&&h.completed_at>=today.plan.generated_at).map(h=>h.problem_id));
  const plan=today?.plan;
+ const planComplete=!!plan?.items.length&&plan.items.every((p:Obj)=>completedIds.has(p.id));
+ const lastCompleted=history.find(h=>h.state==='completed'&&h.completed_at>=plan?.generated_at);
+ async function selectExtra(skipped:string[]){
+  const params=new URLSearchParams({at_least_practice_seq:String(seqRef.current)});
+  for(const id of skipped)params.append('skip',id);
+  const path='learning/extra-practice?'+params;
+  let selection=await api(path);
+  for(let retry=0;selection.status==='pending'&&retry<8;retry++){
+   await new Promise(resolve=>window.setTimeout(resolve,400));
+   selection=await api(path);
+  }
+  return selection;
+ }
  const updatedCard=catalog?.problems.find((p:Obj)=>p.id===attempt?.problem.id);
  const updatedTopic=catalog?.topics.find((t:Obj)=>t.id===updatedCard?.topic_id);
  const updatedTopicId=updatedTopic?.id;
@@ -209,6 +276,9 @@ function App(){
  const currentSkills=(progress?.skills||[]).filter((skill:Obj)=>skill.attempt_count>0&&catalog?.problems.some((problem:Obj)=>problem.primary_skill_id===skill.skill_id));
  const pending=!!progress&&(progress.pending||progress.applied_practice_seq<seqRef.current);
  const active=attempt&&['running','paused'].includes(attempt.state);
+ const unfinishedPlan=(plan?.items||[]).filter((p:Obj)=>!completedIds.has(p.id));
+ const currentPractice=active?attempt.problem:unfinishedPlan[0];
+ const upcomingPractice=unfinishedPlan.find((p:Obj)=>p.id!==currentPractice?.id);
 
 
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
@@ -263,6 +333,15 @@ function App(){
   navigate('today');
  }
  const visiblePanel=panel?.locationKey===locationKey?{...panel,anchor:route.anchor}:null;
+ const libraryReaderRoute:Route|undefined=page==='practice'&&route.topicId&&route.releaseId
+  &&(route.material==='core'||route.material==='theory')&&visiblePanel&&panel?.kind===route.material
+  ? {page:'library',topicId:route.topicId,material:route.material,releaseId:route.releaseId,
+     anchor:route.anchor,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic}
+  : undefined;
+ const libraryLink=libraryReaderRoute?(location:{chapter:number;laboratory:boolean})=>{
+  const next={...libraryReaderRoute,...location};
+  return <a className="reader-library-link" href={routeHref(next)} onClick={event=>activateRoute(event,next,navigateRoute)}>Открыть в библиотеке ↗</a>;
+ }:undefined;
  const problemSections=page==='practice'&&route.releaseId===catalog?.content_release_id
   ? ((updatedCard?.theory_sections||[]) as string[]).flatMap(reference=>{
      const section=parseTheoryReference(reference);
@@ -270,7 +349,7 @@ function App(){
      return section&&topic?[{...section,title:topic.title}]:[];
     })
   : [];
- const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,problemSections,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined},!!window.history.state?.fromAtlas);}};
+ const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,problemSections,libraryLink,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined},!!window.history.state?.fromAtlas);}};
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
  const handwriting={
@@ -312,13 +391,21 @@ function App(){
        <div className="page-heading"><div><span className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Сегодня</h1><p>Твой стол в Белом Атласе</p></div><button className="quiet" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></div>
        {editSettings&&today&&<section className="card settings"><label>Задач в день<input type="number" min="1" max="10" value={dailyCount} onChange={e=>setDailyCount(+e.target.value)}/></label><label>Учебный часовой пояс<input value={zone} onChange={e=>setZone(e.target.value)}/></label><button onClick={()=>run(async()=>{await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyCount});setEditSettings(false);await load();})}>Сохранить настройки</button><p className="muted">Чтобы изменить сохранённый план, обновите его отдельно.</p><details><summary>Почему эти задачи</summary>{plan?.items?.map((item:Obj)=><p key={item.id}>{item.id} · {item.reason}</p>)}</details>{[['rpg_visible','Показывать карточку героя'],['focus_mode','Фокус']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!character.data.preferences?.preferences[key]} disabled={character.busy} onChange={e=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:e.target.checked});await character.refresh();})}/>{label}</label>)}<button onClick={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);csrf='';})}>Выйти</button></section>}
        <div className="dashboard"><section>
-         <div className="session-banner"><div><span className="eyebrow light">{active?'Текущая попытка':'Занятие'}</span><h2><MathText text={active?attempt.problem.title:'План на сегодня'} inline/></h2><p>{active?`${attempt.problem.id} · ${attempt.state==='paused'?'на паузе':'в работе'}`:`${plan?.items?.length||0} задач · условия, теория и сохранённое решение`}</p></div><button className="cream" disabled={busy||(!active&&!plan?.items?.length)} onClick={()=>active?start(attempt.problem):start(plan.items.find((p:Obj)=>!completedIds.has(p.id))||plan.items[0])}>{active?'Продолжить задачу':'Начать занятие'} →</button></div>
+         {planComplete&&!active
+          ? <ExtraPractice key={plan.id+':'+plan.revision} day={plan.date+' '+plan.timezone} completed={plan.items.length} total={plan.items.length} last={lastCompleted?.title} busy={busy} select={selectExtra} start={start}/>
+          : currentPractice&&<PracticeCarousel completed={(plan?.items.length||0)-unfinishedPlan.length} total={plan?.items.length||0} last={lastCompleted?.title} next={upcomingPractice?.title}
+              actions={<button className="primary" disabled={busy} onClick={()=>start(currentPractice)}>{active?'Продолжить задачу':'Начать занятие'} →</button>}>
+              <div className="extra-practice-current" key={currentPractice.id}>
+                <span className="eyebrow">{active&&planComplete?'Сверх плана':active?'Текущая попытка':'План на сегодня'}</span>
+                <h3><MathText text={currentPractice.title} inline/></h3>
+                {active&&<p>{attempt.state==='paused'?'На паузе':'В работе'}</p>}
+              </div>
+            </PracticeCarousel>}
          <div className="section-heading"><h2>Задачи <span>{plan?.items?.length||0}</span></h2><button className="text-button" disabled={busy||!plan} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});await load();})}>Обновить план</button></div>
          {plan&&<Handwritten key={plan.id+':'+plan.revision} plan={plan} transport={handwriting}/>}
          {!plan&&<div className="card empty">{dataLoading?'Загрузка плана…':today?.catalog_available?'План создаётся…':'План недоступен. Задачу можно выбрать в материалах.'}<button onClick={()=>run(load)}>Повторить загрузку</button></div>}
          <div className="task-list">{plan?.items.map((p:Obj,i:number)=><article className="task-card" key={p.id}><span className="task-number">{String(i+1).padStart(2,'0')}</span><div><div className="task-meta">{sections[p.section]||p.section}<span> · {p.id} · {p.level}</span></div><h3><MathText text={p.title} inline/></h3><p>{displayReason(p.reason)}</p></div><div className="task-end"><small>{p.estimated_minutes?p.estimated_minutes.join('–')+' мин':''}</small>{completedIds.has(p.id)?<span className="done">✓ Выполнено</span>:<button aria-label={'Решать '+p.id} disabled={busy} onClick={()=>start(p)}>→</button>}</div></article>)}</div>
          {plan?.shortfall_reason&&<p className="muted">{plan.shortfall_reason}</p>}
-         {plan?.items?.length>0&&plan.items.every((p:Obj)=>completedIds.has(p.id))&&<div className="card success"><h3>План выполнен</h3><p>Можно закончить занятие. Другие задачи доступны в материалах.</p></div>}
          <p className="footnote">План на {plan?.date||'сегодня'} · {plan?.timezone||'Europe/Moscow'}. Сохраняется при обновлении страницы.</p>
        </section><aside className="right-column">
          {!heroPanel.pinned&&<CharacterDashboard character={character} onOpen={heroPanel.launch}/>}<section className="card progress-card"><span className="eyebrow">По завершённым попыткам</span><h2>Результаты</h2><div className="big-stat">{history.filter(h=>h.state==='completed').length}<small>попыток в истории</small></div><div className="divider"/>{currentSkills.map((s:Obj)=><div className="skill" key={s.skill_id}><div><strong><MathText text={s.skill_title||s.skill_id} inline/></strong><span>{skillLabels[s.state]}</span></div><small>{s.distinct_families} сем.</small></div>)}{!progress?<p className="muted">Расчёт временно недоступен.</p>:currentSkills.length===0&&<p className="muted">По текущему банку ещё нет результатов.</p>}<div className={'sync-state '+(pending?'pending':'')}>{pending?'Повторения пересчитываются':progress?'Учтены факты до № '+progress.applied_practice_seq:'Нет связи с планировщиком'}</div></section>
@@ -345,7 +432,7 @@ function App(){
        {dataLoading?<p role="status">Загрузка задач…</p>:catalogError?<p role="status">Не удалось загрузить задачи. <button onClick={()=>run(load)}>Повторить загрузку</button></p>:
          route.atlasTopic&&!bankTopic?<p>Тема недоступна.</p>:<ProblemBank
            problems={topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
-           onQuery={setLibraryQuery} onSection={setLibrarySection} onStart={p=>start({...p,content_release_id:catalog?.content_release_id})}/>}
+           onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}/>}
      </section>}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasDiscipline?'К Своду':'К материалам'}/>:materialPlaceholder):<>
        <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} attempt={attempt as any}
@@ -353,11 +440,13 @@ function App(){
          onSearch={()=>{const search=searchDetails.current;if(search){search.open=true;search.scrollIntoView({block:'start'});search.querySelector('input')?.focus();}}}/>
        <details className="atlas-catalog" ref={searchDetails}><summary>Поиск по всем материалам и задачам</summary>
        <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
-         onQuery={setLibraryQuery} onSection={setLibrarySection} onStart={p=>start({...p,content_release_id:catalog?.content_release_id})}>
+         onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}>
          <div className="topic-grid">{catalog?.topics.filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
          <h2>Задачи</h2>
        </ProblemBank>
        </details>
+       {catalog&&<ExtensionBank key={catalog.content_release_id} releaseId={catalog.content_release_id}
+         busy={busy} onPreview={previewProblem} onStart={start}/>}
      </>)}
      {page==='questions'&&<>
        <div className="page-heading"><div><h1>Вопросы и разбор</h1><p>Вопросы связаны с попытками. После разбора их можно закрыть вручную.</p></div></div>
@@ -365,7 +454,24 @@ function App(){
        <h2>Завершённые попытки</h2>{history.filter(h=>h.state==='completed').map(h=><button className="history-row" key={h.id} onClick={()=>openAttempt(h.id)}><span>{h.problem_id} · <MathText text={h.title} inline/></span><small>{new Date(h.completed_at).toLocaleDateString('ru-RU')} →</small></button>)}
      </>}
      {['character','path','collection'].includes(page)&&<CharacterScreen character={character} page={page}/>}
-     <dialog ref={conflictDialog} className="confirm-dialog" aria-labelledby="start-conflict-title" onCancel={()=>setStartConflict(null)}><h2 id="start-conflict-title">Уже есть активная попытка</h2><p>Чтобы начать {startConflict?.id}, сначала завершите или прервите {attempt?.problem.id} в её рабочем месте. Каталог остаётся доступен.</p><div><button autoFocus onClick={()=>setStartConflict(null)}>Остаться в каталоге</button><button onClick={()=>{setStartConflict(null);rememberAtlasPosition();attempt&&go({page:'practice',attemptId:attempt.id,...atlasContext()});}}>Вернуться к попытке</button></div></dialog>
+     <dialog ref={problemDialogRef} className="confirm-dialog" aria-labelledby="problem-dialog-title"
+       onCancel={event=>{event.preventDefault();setProblemDialog(null);}}>
+       <header className="dialog-heading">
+         <h2 id="problem-dialog-title">{problemDialog?.kind==='conflict'?'Уже есть активная попытка':
+           problemDialog&&<>{problemDialog.problem.id} · <MathText text={problemDialog.problem.title} inline/></>}</h2>
+         <button ref={dialogClose} autoFocus className="dialog-close" aria-label="Закрыть окно" onClick={()=>setProblemDialog(null)}>×</button>
+       </header>
+       {problemDialog?.kind==='preview'&&<ProblemPreview
+         key={problemDialog.problem.id+':'+problemDialog.problem.content_release_id}
+         problemId={problemDialog.problem.id} releaseId={problemDialog.problem.content_release_id} pool={problemDialog.problem.pool}/>}
+       {problemDialog?.kind==='conflict'&&<>
+         <p>Чтобы начать {problemDialog.problem.id}, сначала завершите или прервите {attempt?.problem.id} в её рабочем месте.</p>
+         <div className="button-row">
+           <button onClick={()=>previewProblem(problemDialog.problem)}>Посмотреть задачу</button>
+           <button onClick={()=>{setProblemDialog(null);rememberAtlasPosition();attempt&&go({page:'practice',attemptId:attempt.id,...atlasContext()});}}>Вернуться к попытке</button>
+         </div>
+       </>}
+     </dialog>
      <div className="reward-announcement" role="status" aria-live="polite">{character.message}</div>
      <footer><span>Crucible</span><span>Математика · подготовка к магистратуре</span></footer>
    </main></div>

@@ -1,0 +1,28 @@
+id: CA-C02
+title: Непрерывность и производная
+widget: curriculum-lab
+skill_ids:
+- v2.CA.04
+- v2.CA.05
+prerequisites:
+- calculus-foundations
+- calculus-integration
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - calculus-continuity/theory
+  - calculus-exponential/theory
+  theory_sources:
+  - calculus-continuity/theory
+  - calculus-exponential/theory
+  - calculus-derivatives/theory
+  motivating_problem_id: P-130
+  interactive_engine: function-approximation
+  interactive_reference: P-048; calculus-exponential/theory#logarithmic-differentiation-and-real-powers
+  microchecks:
+  - title: Производная вдоль окружности
+    source: OpenStax, Example 3.68, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-1/pages/3-8-implicit-differentiation#fs-id1169737819953)
+  - title: Неявное уравнение с произведением
+    source: OpenStax, Example 3.69, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-1/pages/3-8-implicit-differentiation#fs-id1169738068274)
+  - title: Переменная степень
+    source: OpenStax, Example 3.81, CC BY-NC-SA 4.0. [Источник](https://openstax.org/books/calculus-volume-1/pages/3-9-derivatives-of-exponential-and-logarithmic-functions#fs-id1169738238112)

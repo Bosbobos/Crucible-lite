@@ -1,0 +1,27 @@
+id: multivariable-gaussian-forms
+title: Multidimensional Gaussian integrals
+widget: null
+skill_ids:
+- v2.MV.04
+prerequisites:
+- multivariable-integration
+- linalg-spectrum
+- bh-gamma-gaussian-integrals
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: orthogonal-diagonalization-and-convergence
+    title: Orthogonal diagonalization and convergence
+    source_id: gaussian-forms
+    reference: 'Robert G. Littlejohn, Berkeley Physics 221, Appendix C: Gaussian Integrals, §1, equation (1) and
+      the real convergence cases, and §3, equations (10), (13)–(14); PDF pp. 1, 3.'
+    source_url: https://bohr.physics.berkeley.edu/classes/221/s16/notes/gaussint.pdf
+    source_sha256: 58e6ec40ab11901c660c611a6472e84c352f6c591efb06b393d7def87d1e4196
+    pdf_pages:
+    - 1
+    - 3
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

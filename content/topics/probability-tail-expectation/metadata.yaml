@@ -1,0 +1,29 @@
+id: probability-tail-expectation
+title: Expectation from tail probabilities
+widget: null
+skill_ids:
+- v2.PR.09
+- v2.PR.07
+prerequisites:
+- bh-expectation
+- bh-random-variables
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: summing-the-survival-probabilities
+    title: Summing the survival probabilities
+    source_id: blitzstein-hwang-2015
+    reference: Joseph K. Blitzstein and Jessica Hwang, Introduction to Probability, 1st ed., §4.4, Theorem 4.4.8,
+      pp. 155, 156; PDF pp. 173, 174.
+    source_sha256: a89a50c5ed69225394e89a00e1bf4884382d8c66e0beb7ce3e437bab051423d7
+    pdf_pages:
+    - 173
+    - 174
+    printed_pages:
+    - 155
+    - 156
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

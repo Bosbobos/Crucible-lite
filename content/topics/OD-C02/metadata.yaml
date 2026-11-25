@@ -1,0 +1,35 @@
+id: OD-C02
+title: Второй порядок, резонанс и условия решения
+widget: curriculum-lab
+skill_ids:
+- v2.OD.03
+- v2.OD.04
+- v2.OD.05
+- v2.OD.07
+prerequisites:
+- vault-first-order
+- ode-second-order
+provenance:
+  kind: curriculum_module
+  core_sources:
+  - ode-second-order/theory#basis-and-initial-data
+  - ode-forcing/theory
+  - ode-initial-value-domains/theory#initial-data-at-a-regular-point
+  theory_sources:
+  - ode-second-order/theory
+  - ode-forcing/theory
+  - ode-reduction/theory
+  - ode-initial-value-domains/theory
+  motivating_problem_id: P-046
+  interactive_engine: ode-field
+  interactive_reference: P-090; ode-second-order/theory#the-harmonic-oscillator
+  microchecks:
+  - title: Квадратичная правая часть
+    source: 'MIT OCW 18.03SC Differential Equations, Fall 2011, Polynomial Input: The Method of Undetermined Coefficients,
+      §§1–2. Example 1, PDF с. 1–2. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/9d0e784821a7244dda5444311dea2251_MIT18_03SCF11_s16_1text.pdf)'
+  - title: Резонанс с косинусом
+    source: 'MIT OCW 18.03SC Differential Equations, Fall 2011, The Exponential Response Formula: Resonant Case.
+      Example, PDF с. 1. CC BY-NC-SA 4.0. [Источник](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/50553b283ca7133bddec2911bae27ea1_MIT18_03SCF11_s18_1text.pdf)'
+  - title: Кратный корень однородного уравнения
+    source: MIT OCW 18.03SC Differential Equations, Fall 2011, Modes and Roots, §§1–3. Example 6. CC BY-NC-SA 4.0.
+      [Источник](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/ea91ae824e246f63146357124f67e7bf_MIT18_03SCF11_s12_4text.pdf)

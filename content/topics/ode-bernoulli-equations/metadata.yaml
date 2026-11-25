@@ -1,0 +1,29 @@
+id: ode-bernoulli-equations
+title: Bernoulli equations and solution branches
+widget: null
+skill_ids:
+- v2.OD.02
+prerequisites:
+- ode-linear-first-order
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: reducing-a-bernoulli-equation-to-linear-form
+    title: Reducing a Bernoulli equation to linear form
+    source_id: ode-bernoulli-lamar
+    reference: Paul Dawkins, Differential Equations, Lamar University, §2.4, Bernoulli Differential Equations, equations
+      (1)–(4) and Examples 2–4.
+    source_url: https://tutorial.math.lamar.edu/classes/de/bernoulli.aspx
+    source_sha256: 4c7785bac0213b745bcc12459f6b689d76f7aa8b8b69c7355d5b365c975b9c31
+  - anchor: solutions-excluded-by-a-substitution
+    title: Solutions excluded by a substitution
+    source_id: ode-bernoulli-hampton
+    reference: Marshall Hampton, Introduction to ODEs and Linear Algebra, University of Minnesota Duluth, First
+      Order ODE Fundamentals, Bernoulli equation example.
+    source_url: https://www.d.umn.edu/~mhampton/ODELA/FirstOrder/
+    source_sha256: 068528d290e54311b10cd8782b2d3d606d9a426ab911c2591c53c0c0e4fd4e8a
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-11-20'

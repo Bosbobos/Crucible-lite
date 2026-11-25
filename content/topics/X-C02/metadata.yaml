@@ -1,0 +1,21 @@
+id: X-C02
+title: 'Мост: сжатие и интегральный оператор'
+widget: curriculum-lab
+skill_ids:
+- v2.X.02
+prerequisites:
+- calculus-parameter-integrals
+- ode-initial-value-domains
+provenance:
+  kind: curriculum_module
+  source_title: NTNU, Banach’s Fixed Point Theorem and Applications
+  source_url: https://wiki.math.ntnu.no/_media/tma4145/2020h/banach.pdf
+  source_sha256: 3426a187c65f20ac1c300ca38f945a5c651ef60ebfd9bec05133ddee11f03a4f
+  reference: Definition 2, Theorem 2 and §1.1, equations (7)–(10), Theorems 5–6
+  pdf_pages:
+  - 1
+  - 2
+  - 4
+  - 5
+  interactive_engine: proof-conditions
+  interactive_reference: NTNU, Banach’s Fixed Point Theorem and Applications, §1.1, pp. 4–5

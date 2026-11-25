@@ -194,7 +194,7 @@ test('mobile workspace and reading, two-part assisted outcome and safe solution 
   await noOverflow(page);
   expect(await page.locator('.notebook').evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(await page.locator('.study-resources').evaluate(element => element.getBoundingClientRect().top));
   await page.screenshot({path: '../../.private/evidence/screenshots/mobile-workspace.png', fullPage: true});
-  await page.getByText('Разбор решения', {exact: true}).click();
+  await page.getByText('Готовое решение', {exact: true}).click();
   await page.getByRole('button', {name: 'Открыть решение', exact: true}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');

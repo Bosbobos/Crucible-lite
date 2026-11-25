@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
 import {Children, cloneElement, isValidElement, useContext, useMemo, useRef} from 'react';
 import type {ReactNode, ReactElement} from 'react';
-import {StudyNavigation} from './StudyNavigation';
+import {parseTheoryReference, StudyNavigation} from './StudyNavigation';
 import {VaultExercise} from './VaultExercises';
 
 function Callout({children}:{children:ReactNode}){
@@ -50,7 +50,17 @@ export function MathText({text, anchors = false, inline = false}: {text: string;
       table:({children})=><div className="table-scroll" role="region" aria-label="Таблица конспекта" tabIndex={0}><table>{children}</table></div>,
       blockquote:({children})=><Callout>{children}</Callout>,
       a:({href,children})=>{
-        if(href?.startsWith('study-material:'))return <a href="#" onClick={event=>{event.preventDefault();const [id,anchor]=href.slice(15).split('#');navigationRef.current.material(id,anchor);}}>{children}</a>;
+        if(href?.startsWith('study-material:'))return <a href="#" onClick={event=>{
+          event.preventDefault();
+          const address=href.slice(15);
+          const reference=parseTheoryReference(address);
+          if(reference){
+            navigationRef.current.material(reference.topicId,reference.anchor,reference.kind);
+          }else{
+            const [id,anchor]=address.split('#');
+            navigationRef.current.material(id,anchor);
+          }
+        }}>{children}</a>;
         if(href?.startsWith('study-problem:'))return <a href="#" onClick={event=>{event.preventDefault();navigationRef.current.problem(href.slice(14));}}>{children}</a>;
         if(href?.startsWith('study-lab:'))return <a href="#" onClick={event=>{event.preventDefault();navigationRef.current.lab();}}>{children}</a>;
         return <a href={href} rel="noreferrer">{children}</a>;

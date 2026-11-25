@@ -1,0 +1,54 @@
+schema_version: 1
+id: P-222
+title: Линейная правая часть во втором порядке
+primary_skill_id: v2.OD.04
+skill_title: Неоднородные уравнения и резонанс
+secondary_skill_ids: []
+problem_family_id: linear-polynomial-forcing-with-distinct-real-modes
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Базовый приём
+pool: train
+status: published
+section: ode
+topic_id: ode-forcing
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.OD.04
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: MIT OpenCourseWare
+  source_url: https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/9d0e784821a7244dda5444311dea2251_MIT18_03SCF11_s16_1text.pdf
+  section: 'Polynomial Input: The Method of Undetermined Coefficients, Example 2, p. 2'
+  source_sha256: 1a470dc361b3cdee0cf8555a7067fda220a944f1cf891577852d4f90b18f57b9
+  pdf_pages:
+  - 2
+  source_permission_and_attribution: MIT OpenCourseWare. CC BY-NC-SA 4.0. Adapted from the cited worked example.
+  hint_source: Последовательные шаги из разбора в том же разделе.
+  review_kind: automated_assistant_mathematical_review
+  curriculum_slot: train.OD.04.A
+review:
+  status: verified
+  method: Проверено прямой подстановкой частного решения и независимых экспоненциальных мод.
+  reviewed_at: '2026-11-20'
+statement: Solve $y^{\prime\prime}+5y^\prime+4y=2x+3$.
+hints:
+- Try a linear polynomial for a particular solution.
+- Equate the coefficient of $x$ and the constant separately.
+- Add the homogeneous modes from the characteristic polynomial.
+solution: Try $y_p=Ax+B$. Matching coefficients gives $4A=2$ and $5A+4B=3$, so $y_p=x/2+1/8$. The characteristic
+  roots for the homogeneous equation are $-1,-4$. Hence $y=x/2+1/8+C_1e^{-x}+C_2e^{-4x}$.
+remember: Solve for a polynomial particular solution by matching coefficients, then add the independent homogeneous
+  modes.
+completion_criteria: Find the particular solution and give both homogeneous modes.
+typical_errors: []
+theory_sections:
+- ode-forcing/theory#undetermined-coefficients

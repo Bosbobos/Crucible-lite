@@ -17,6 +17,8 @@ export type Route = {
   atlasTopic?: string;
   atlasReturn?: boolean;
   bank?: boolean;
+  notes?: boolean;
+  noteId?: string;
 };
 
 export function readRoute(): Route {
@@ -29,10 +31,17 @@ export function readRoute(): Route {
   return {
     page,
     ...(page === 'practice' && parts[1] ? {attemptId: parts[1], material: params.get('material') || undefined, topicId: params.get('topic') || undefined} : {}),
-    ...(page === 'library' ? {topicId: parts[1], material: parts[1] ? params.get('part') === 'theory' ? 'theory' : 'core' : undefined, query: params.get('q') || '', section: params.get('section') || ''} : {}),
+    ...(page === 'library' ? {
+      topicId: parts[1],
+      material: parts[1] ? params.get('part') === 'theory' ? 'theory' : 'core' : undefined,
+      query: params.get('q') || '',
+      section: params.get('section') || '',
+      notes: !parts[1] && params.get('notes') === '1',
+    } : {}),
     ...(page === 'practice' && params.get('bank') === '1' && !parts[1] ? {query:params.get('q')||'',section:params.get('section')||''} : {}),
     releaseId: params.get('release') || undefined,
     anchor: params.get('anchor') || undefined,
+    noteId: params.get('note') || undefined,
     chapter: Number.isSafeInteger(chapter) && chapter > 0 ? chapter - 1 : undefined,
     laboratory: params.get('view') === 'lab',
     atlasReturn: params.get('return') === 'atlas',
@@ -58,9 +67,11 @@ export function routeHref(route: Route) {
     if (route.page === 'practice' && route.topicId) params.set('topic', route.topicId);
     if (route.releaseId) params.set('release', route.releaseId);
     if (route.anchor) params.set('anchor', route.anchor);
+    if (route.noteId) params.set('note', route.noteId);
     if (route.chapter !== undefined) params.set('chapter', String(route.chapter + 1));
     if (route.laboratory) params.set('view', 'lab');
   } else if (route.page === 'library' || route.bank && !route.attemptId) {
+    if (route.page === 'library' && route.notes) params.set('notes', '1');
     if (route.query) params.set('q', route.query);
     if (route.section) params.set('section', route.section);
   }
@@ -68,7 +79,7 @@ export function routeHref(route: Route) {
 }
 
 export function materialRouteKey(route: Route) {
-  return route.material ? routeHref({...route, anchor: undefined, chapter: undefined, laboratory: false}) : '';
+  return route.material ? routeHref({...route, anchor: undefined, noteId: undefined, chapter: undefined, laboratory: false}) : '';
 }
 
 export function useBrowserNavigation() {

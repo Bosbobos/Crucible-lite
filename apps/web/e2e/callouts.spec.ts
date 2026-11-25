@@ -24,6 +24,7 @@ async function openTopic(page: Page, topic: typeof topics[number]) {
     else if (path === 'learning/today') data = {settings: {daily_count: 3, timezone: 'Europe/Moscow'}, plan: {items: []}, catalog_available: true};
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
+    else if (path === 'practice/theory-notes') data = {notes: []};
     else if (path === 'practice/review-queue') data = {questions: []};
     else if (path === 'content/catalog') data = {content_release_id: 'synthetic', problems: [], topics: [{id: topic.id, title: topic.title, materials: {core: true}}]};
     else if (path.startsWith(`content/topics/${topic.id}/`)) data = {...topic, provenance: {kind: 'obsidian_vault'}};

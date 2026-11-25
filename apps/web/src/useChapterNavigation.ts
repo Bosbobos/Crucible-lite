@@ -22,7 +22,7 @@ const controls = 'input, textarea, select, [contenteditable]:not([contenteditabl
 // Жест внутри таблицы, формулы, оглавления или черновика принадлежит этому блоку.
 function hasOwnScroll(target: Element, root: HTMLElement, axis: 'x' | 'y') {
   for (let element: Element | null = target; element && element !== root; element = element.parentElement) {
-    if (element.matches('.reader-contents, .reader-draft') || element.matches(controls)) return true;
+    if (element.matches('.reader-contents, .reader-draft, .reader-notes-panel') || element.matches(controls)) return true;
     const style = getComputedStyle(element);
     if (axis === 'x' && /auto|scroll/.test(style.overflowX) && element.scrollWidth > element.clientWidth + 1) return true;
     if (axis === 'y' && /auto|scroll/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1) return true;

@@ -20,7 +20,7 @@ export function material(id:string,part:string){
 }
 export async function uiFixture(page:Page,activeId:string|null='P-049'){
  const trace:{path:string;method:string;body:any}[]=[];
- const state={saveDelay:0,saveFailure:'',catalogFailure:false,catalogDelay:0,lateMaterial:0,helpDelay:0,current:null as any};
+ const state={saveDelay:0,saveFailure:'',catalogFailure:false,catalogDelay:0,lateMaterial:0,helpDelay:0,current:null as any,theoryNotes:[] as any[]};
  function snapshot(id:string){const p=docs.find((p:any)=>p.id===id);return {...p,hint_count:p.hints.length,content_release_id:'v5-fixture',materials:topics.find(t=>t.id===p.topic_id)?.materials||{core:false,theory:false}};}
  function attempt(id:string){return {id:'v5-'+id,state:'paused',revision:1,learning_input_seq:0,draft:'',reflection:'',active_seconds:73,unconfirmed_seconds:123,help:[],part_outcomes:[],questions:[],reviews:[],proposals:[],problem:snapshot(id)};}
  state.current=activeId?attempt(activeId):null;
@@ -37,6 +37,47 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
    }
    if(receipts.has(body.command_id)){await route.fulfill({json:receipts.get(body.command_id)});return;}
    if(path==='practice/attempts'){state.current=attempt(body.problem_id);data=state.current;}
+   else if(path==='practice/theory-notes'){
+    const now=new Date().toISOString();
+    const created={
+     id:crypto.randomUUID(),
+     topic_id:body.topic_id,
+     material_kind:body.material_kind,
+     content_release_id:body.content_release_id??null,
+     chapter_index:body.chapter_index,
+     chapter_title:body.chapter_title||'',
+     scope:body.scope,
+     quote:body.scope==='phrase'?(body.quote||''):'',
+     prefix:body.scope==='phrase'?(body.prefix||''):'',
+     suffix:body.scope==='phrase'?(body.suffix||''):'',
+     start_offset:body.scope==='phrase'?(body.start_offset??null):null,
+     end_offset:body.scope==='phrase'?(body.end_offset??null):null,
+     tone:body.tone||'gold',
+     note:body.note||'',
+     revision:1,
+     created_at:now,
+     updated_at:now,
+    };
+    state.theoryNotes.unshift(created);
+    data=created;
+   }else if(path.startsWith('practice/theory-notes/')&&path.endsWith('/delete')){
+    const id=path.slice('practice/theory-notes/'.length,-'/delete'.length);
+    const idx=state.theoryNotes.findIndex((item:any)=>item.id===id);
+    if(idx<0){await route.fulfill({status:404,json:{detail:'Запись не найдена'}});return;}
+    if(state.theoryNotes[idx].revision!==body.expected_revision){await route.fulfill({status:409,json:{detail:'Конфликт ревизии'}});return;}
+    state.theoryNotes.splice(idx,1);
+    data={deleted:true,id};
+   }else if(path.startsWith('practice/theory-notes/')&&method==='PATCH'){
+    const id=path.slice('practice/theory-notes/'.length);
+    const existing=state.theoryNotes.find((item:any)=>item.id===id);
+    if(!existing){await route.fulfill({status:404,json:{detail:'Запись не найдена'}});return;}
+    if(existing.revision!==body.expected_revision){await route.fulfill({status:409,json:{detail:'Конфликт ревизии'}});return;}
+    if(body.note!==undefined)existing.note=body.note;
+    if(body.tone!==undefined)existing.tone=body.tone;
+    existing.revision+=1;
+    existing.updated_at=new Date().toISOString();
+    data=existing;
+   }
    else if(path.endsWith('/help')){
     const a=state.current; a.help.push({id:body.command_id,kind:body.kind,mathematical:true});a.revision++;
     data={attempt:a,material:['core','theory'].includes(body.kind)?{...material(body.topic_id||a.problem.topic_id,body.kind),content_release_id:body.theory_release_id||a.problem.content_release_id}:{text:body.kind==='solution'?a.problem.solution:a.problem.hints[Number(body.kind.slice(1))-1]}};
@@ -50,6 +91,11 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
   else if(path.startsWith('practice/worksheets/attempt/'))data=null;
   else if(path.startsWith('practice/attempts/'))data=state.current;
   else if(path==='practice/attempts')data={attempts:[]};
+  else if(path==='practice/theory-notes'){
+   const url=new URL(route.request().url());
+   const tid=url.searchParams.get('topic_id'),mk=url.searchParams.get('material_kind');
+   data={notes:state.theoryNotes.filter((item:any)=>(!tid||item.topic_id===tid)&&(!mk||item.material_kind===mk))};
+  }
   else if(path==='practice/review-queue')data={questions:[]};
   else if(path==='learning/today')data={settings:{daily_count:3,timezone:'Europe/Moscow'},plan:{items:[]},catalog_available:true};
   else if(path==='learning/progress')data={applied_practice_seq:0,skills:[],pending:true};

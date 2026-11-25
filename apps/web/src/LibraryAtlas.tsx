@@ -9,6 +9,9 @@ import type {CharacterState} from './Character';
 import {AtlasFlower} from './AtlasFlower';
 import {CharacterCanvas} from './CharacterScene';
 import {Emblem} from './Emblem';
+import {TheoryNotesAtlas} from './TheoryNotesAtlas';
+import {pluralNotes} from './TheoryNotesModel';
+import type {TheoryNotesController} from './TheoryNotesModel';
 import './library-atlas.css';
 
 type Props = {
@@ -17,6 +20,7 @@ type Props = {
   skills:AtlasSkill[] | null; progressPending:boolean;
   attempt:{id:string;state:string;problem:AtlasProblem} | null;
   character:CharacterState; onHero:(opener:HTMLElement)=>void;
+  notes:TheoryNotesController;
   onNavigate:(route:Route)=>void;
   onOpen:(route:Route,link:HTMLAnchorElement)=>void;
   onRetry:()=>void; onSearch:()=>void;
@@ -32,7 +36,7 @@ function ChapterVault(){
   </svg>;
 }
 
-export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,attempt,character,onHero,onNavigate,onOpen,onRetry,onSearch}:Props){
+export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,onSearch}:Props){
   const [highlight,setHighlight]=useState<number>();
   const root=useRef<HTMLElement>(null);
   const chosen=atlasDisciplines.find(d=>d.id===route.atlasDiscipline);
@@ -42,6 +46,12 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
   const preferences=character.data.preferences?.preferences;
   const heroVisible=document.documentElement.dataset.ui!=='plain'&&preferences?.rpg_visible!==false&&!preferences?.focus_mode;
   const atlasPath=routeHref({...route,query:undefined,section:undefined});
+  const notesCountByMaterial=new Map<string,number>();
+  for(const item of notes.notes){
+    const key=item.topic_id+':'+item.material_kind;
+    notesCountByMaterial.set(key,(notesCountByMaterial.get(key)||0)+1);
+  }
+  const totalNotes=notes.notes.length;
 
   useLayoutEffect(()=>{
     setHighlight(undefined);
@@ -65,18 +75,37 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
     return()=>{cancelled=true;cancelAnimationFrame(frame);};
   },[atlasPath,loading,route.atlasTopic]);
 
-  function leaf(next:Route,id:string,text:string){
+  function leaf(next:Route,id:string,text:string,noteCount=0){
     return <a className="atlas-leaf" id={id} href={routeHref(next)} onClick={event=>{
       const link=event.currentTarget;
       activateRoute(event,next,target=>onOpen(target,link));
-    }}><span><MathText text={text} inline/></span><span aria-hidden="true">→</span></a>;
+    }}><span><MathText text={text} inline/>{noteCount>0&&<span className="atlas-leaf-notes" title={pluralNotes(noteCount)}>{noteCount}</span>}</span><span aria-hidden="true">→</span></a>;
+  }
+
+  if(route.notes){
+    return <section ref={root} className="library-atlas" data-scale="notes">
+      <TheoryNotesAtlas
+        controller={notes}
+        catalog={catalog}
+        initialDiscipline={chosen?.id}
+        onBack={()=>onNavigate(atlasRoute(chosen?.id))}
+        onOpenNote={next=>onNavigate(next)}
+      />
+    </section>;
   }
 
   return <section ref={root} className="library-atlas" data-scale={chosen?'discipline':'overview'}>
     {chosen&&<a className="atlas-back" href={routeHref(atlasRoute())} onClick={e=>activateRoute(e,atlasRoute(),onNavigate)}>← Весь Атлас</a>}
     <header className="atlas-heading">
       <div><span className="eyebrow">{chosen?'Свод дисциплины':'Орден Белого Атласа'}</span><h1>{chosen?.title||'Атлас знаний'}</h1>{chosen&&<p>{chosen.hall}</p>}</div>
-      <button onClick={onSearch}>Поиск ↗</button>
+      <div className="atlas-heading-actions">
+        <a
+          className="atlas-notes-trigger"
+          href={routeHref({page:'library',atlasDiscipline:chosen?.id,notes:true})}
+          onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:chosen?.id,notes:true},onNavigate)}
+        >Пометы на полях{totalNotes>0&&<span className="notes-count-pill">{totalNotes}</span>}</a>
+        <button onClick={onSearch}>Поиск ↗</button>
+      </div>
     </header>
     {chosen?<div className="atlas-folio">
       <nav className="atlas-discipline-rail" aria-label="Дисциплины">{atlasDisciplines.map(d=><a key={d.id} aria-current={d.id===chosen.id?'page':undefined} style={{'--discipline-color':d.color} as CSSProperties} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title}</a>)}</nav>
@@ -104,8 +133,8 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
                 const alternate=part==='core'?'theory':'core';
                 const target={page:'library',topicId:m.id,releaseId:catalog?.content_release_id,...topicRoute} as const;
                 return <li key={m.id}>
-                  {leaf({...target,material:part,chapter:mark?.material===part?mark.chapter:undefined},chapterId+'-'+m.id,m.title)}
-                  {m.materials[alternate]&&leaf({...target,material:alternate},chapterId+'-'+m.id+'-'+alternate,(alternate==='core'?'Ядро':'Теория')+' · '+m.title)}
+                  {leaf({...target,material:part,chapter:mark?.material===part?mark.chapter:undefined},chapterId+'-'+m.id,m.title,notesCountByMaterial.get(m.id+':'+part)||0)}
+                  {m.materials[alternate]&&leaf({...target,material:alternate},chapterId+'-'+m.id+'-'+alternate,(alternate==='core'?'Ядро':'Теория')+' · '+m.title,notesCountByMaterial.get(m.id+':'+alternate)||0)}
                 </li>;
               })}</ul>}
               {ready&&transfer?<p className="atlas-mark">Перенос подтверждён</p>:ready&&published.some(m=>marks[m.id])&&<p className="atlas-mark">Чтение начато</p>}

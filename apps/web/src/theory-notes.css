@@ -1,0 +1,717 @@
+/* Пометы на полях Белого Атласа: выделения в тексте, поля трактата и свод в Библиотеке. */
+
+:root {
+  --note-gold-bg: rgba(196, 161, 90, 0.24);
+  --note-gold-bg-strong: rgba(196, 161, 90, 0.4);
+  --note-gold-line: #b48a3b;
+  --note-azure-bg: rgba(22, 110, 143, 0.16);
+  --note-azure-bg-strong: rgba(22, 110, 143, 0.3);
+  --note-azure-line: #166e8f;
+  --note-emerald-bg: rgba(19, 124, 112, 0.16);
+  --note-emerald-bg-strong: rgba(19, 124, 112, 0.3);
+  --note-emerald-line: #137c70;
+  --note-vermilion-bg: rgba(166, 71, 68, 0.16);
+  --note-vermilion-bg-strong: rgba(166, 71, 68, 0.3);
+  --note-vermilion-line: #a64744;
+}
+
+/* Выделения внутри текста трактата */
+.theory-highlight,
+.theory-highlight-math {
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+  cursor: pointer;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.theory-highlight[data-tone="gold"],
+.theory-highlight-math[data-tone="gold"] {
+  background-color: var(--note-gold-bg);
+  box-shadow: inset 0 -1.5px 0 var(--note-gold-line);
+}
+.theory-highlight[data-tone="azure"],
+.theory-highlight-math[data-tone="azure"] {
+  background-color: var(--note-azure-bg);
+  box-shadow: inset 0 -1.5px 0 var(--note-azure-line);
+}
+.theory-highlight[data-tone="emerald"],
+.theory-highlight-math[data-tone="emerald"] {
+  background-color: var(--note-emerald-bg);
+  box-shadow: inset 0 -1.5px 0 var(--note-emerald-line);
+}
+.theory-highlight[data-tone="vermilion"],
+.theory-highlight-math[data-tone="vermilion"] {
+  background-color: var(--note-vermilion-bg);
+  box-shadow: inset 0 -1.5px 0 var(--note-vermilion-line);
+}
+
+.theory-highlight[data-has-note="false"],
+.theory-highlight-math[data-has-note="false"] {
+  box-shadow: none;
+  border-bottom: 1px dashed currentColor;
+}
+
+.theory-highlight[data-has-note="true"][data-theory-note-anchor="true"]::before,
+.theory-highlight-math[data-has-note="true"][data-theory-note-anchor="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+  background: var(--note-gold-line);
+}
+.theory-highlight[data-tone="azure"][data-has-note="true"][data-theory-note-anchor="true"]::before,
+.theory-highlight-math[data-tone="azure"][data-has-note="true"][data-theory-note-anchor="true"]::before {
+  background: var(--note-azure-line);
+}
+.theory-highlight[data-tone="emerald"][data-has-note="true"][data-theory-note-anchor="true"]::before,
+.theory-highlight-math[data-tone="emerald"][data-has-note="true"][data-theory-note-anchor="true"]::before {
+  background: var(--note-emerald-line);
+}
+.theory-highlight[data-tone="vermilion"][data-has-note="true"][data-theory-note-anchor="true"]::before,
+.theory-highlight-math[data-tone="vermilion"][data-has-note="true"][data-theory-note-anchor="true"]::before {
+  background: var(--note-vermilion-line);
+}
+
+.theory-highlight[data-active="true"][data-tone="gold"],
+.theory-highlight-math[data-active="true"][data-tone="gold"] {
+  background-color: var(--note-gold-bg-strong);
+  outline: 1.5px solid var(--note-gold-line);
+}
+.theory-highlight[data-active="true"][data-tone="azure"],
+.theory-highlight-math[data-active="true"][data-tone="azure"] {
+  background-color: var(--note-azure-bg-strong);
+  outline: 1.5px solid var(--note-azure-line);
+}
+.theory-highlight[data-active="true"][data-tone="emerald"],
+.theory-highlight-math[data-active="true"][data-tone="emerald"] {
+  background-color: var(--note-emerald-bg-strong);
+  outline: 1.5px solid var(--note-emerald-line);
+}
+.theory-highlight[data-active="true"][data-tone="vermilion"],
+.theory-highlight-math[data-active="true"][data-tone="vermilion"] {
+  background-color: var(--note-vermilion-bg-strong);
+  outline: 1.5px solid var(--note-vermilion-line);
+}
+
+.theory-highlight:focus-visible,
+.theory-highlight-math:focus-visible {
+  outline: 2px solid var(--atlas-focus);
+  outline-offset: 2px;
+}
+
+/* Плашка при выделении фразы */
+.theory-selection-popover {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 8px;
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-gold);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(34, 43, 50, 0.14);
+}
+.theory-selection-popover > button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Выбор тона чернил (без select) */
+.tone-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tone-picker-compact {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.tone-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 999px;
+  background: var(--atlas-paper);
+  font-size: 12px;
+  color: var(--atlas-ink);
+}
+.tone-picker-compact .tone-option {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.tone-option.selected {
+  border-color: var(--atlas-primary);
+  background: var(--atlas-soft);
+  box-shadow: inset 0 0 0 1px var(--atlas-primary);
+}
+.tone-swatch,
+.marginalia-tone-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.tone-option[data-tone="gold"] .tone-swatch,
+.notes-tone-chip[data-tone="gold"] .tone-swatch,
+.marginalia-tone-dot[data-tone="gold"] {
+  background: var(--note-gold-line);
+}
+.tone-option[data-tone="azure"] .tone-swatch,
+.notes-tone-chip[data-tone="azure"] .tone-swatch,
+.marginalia-tone-dot[data-tone="azure"] {
+  background: var(--note-azure-line);
+}
+.tone-option[data-tone="emerald"] .tone-swatch,
+.notes-tone-chip[data-tone="emerald"] .tone-swatch,
+.marginalia-tone-dot[data-tone="emerald"] {
+  background: var(--note-emerald-line);
+}
+.tone-option[data-tone="vermilion"] .tone-swatch,
+.notes-tone-chip[data-tone="vermilion"] .tone-swatch,
+.marginalia-tone-dot[data-tone="vermilion"] {
+  background: var(--note-vermilion-line);
+}
+
+/* Кнопка помет в читалке и маркеры в оглавлении */
+.notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.notes-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(186, 149, 84, 0.2);
+  color: var(--atlas-gold-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.outline-note-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(186, 149, 84, 0.18);
+  color: var(--atlas-gold-ink);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.reader-page-marks-banner {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--atlas-line);
+}
+.reader-page-marks-banner button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--atlas-gold-ink);
+}
+
+/* Боковая панель помет внутри читалки */
+.theory-with-notes .reader-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 370px);
+  gap: 24px;
+  align-items: start;
+}
+.theory-with-notes .reader-contents {
+  grid-column: 1 / -1;
+}
+.reader-notes-panel {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-line);
+  border-top: 2px solid var(--atlas-gold);
+  border-radius: 10px;
+  padding: 18px 18px 20px;
+  box-shadow: 0 8px 24px rgba(73, 62, 37, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.notes-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.notes-panel-header .eyebrow {
+  margin-bottom: 2px;
+}
+.notes-panel-header h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+}
+.notes-panel-close {
+  flex-shrink: 0;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+.notes-view-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  background: var(--atlas-stone);
+}
+.notes-view-switcher button {
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--atlas-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.notes-view-switcher button[aria-selected="true"] {
+  background: var(--atlas-paper);
+  color: var(--atlas-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(34, 43, 50, 0.08);
+}
+.notes-view-switcher button span {
+  font-size: 11px;
+  color: var(--atlas-gold-ink);
+}
+.notes-page-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.notes-page-actions button {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.notes-kind-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.notes-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 999px;
+  background: var(--atlas-paper);
+  font-size: 12px;
+  color: var(--atlas-ink);
+}
+.notes-filter-chip span {
+  color: var(--atlas-muted);
+  font-size: 11px;
+}
+.notes-filter-chip.selected {
+  background: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+  color: #ffffff;
+}
+.notes-filter-chip.selected span {
+  color: rgba(255, 255, 255, 0.85);
+}
+.notes-tone-chip.selected {
+  background: var(--atlas-soft);
+  border-color: var(--atlas-primary);
+  color: var(--atlas-ink);
+  box-shadow: inset 0 0 0 1px var(--atlas-primary);
+}
+
+/* Карточка и редактор пометы */
+.marginalia-composer,
+.marginalia-card {
+  border: 1px solid var(--atlas-line);
+  border-left: 3px solid var(--note-gold-line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #fdfbf6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.marginalia-card[data-tone="gold"] {
+  border-left-color: var(--note-gold-line);
+}
+.marginalia-card[data-tone="azure"] {
+  border-left-color: var(--note-azure-line);
+}
+.marginalia-card[data-tone="emerald"] {
+  border-left-color: var(--note-emerald-line);
+}
+.marginalia-card[data-tone="vermilion"] {
+  border-left-color: var(--note-vermilion-line);
+}
+.marginalia-card.is-active {
+  background: var(--atlas-white);
+  border-color: var(--atlas-gold);
+  box-shadow: 0 4px 16px rgba(186, 149, 84, 0.16);
+}
+.marginalia-composer {
+  background: var(--atlas-white);
+  border-color: var(--atlas-gold);
+}
+.marginalia-composer-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.marginalia-composer-head .eyebrow {
+  margin: 0;
+}
+.marginalia-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.marginalia-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.marginalia-scope-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--atlas-gold-ink);
+}
+.marginalia-chapter-ref {
+  font-size: 12px;
+  color: var(--atlas-muted);
+}
+.marginalia-date {
+  font-size: 11px;
+  color: var(--atlas-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.marginalia-quote {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--atlas-gold);
+  background: rgba(186, 149, 84, 0.09);
+  border-radius: 0 6px 6px 0;
+  font-family: var(--atlas-display);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--atlas-ink);
+  overflow-wrap: anywhere;
+}
+.marginalia-quote.is-clickable {
+  cursor: pointer;
+}
+.marginalia-quote.is-clickable:hover {
+  background: rgba(186, 149, 84, 0.18);
+}
+.marginalia-body .markdown {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.marginalia-body .markdown p {
+  margin: 0 0 0.5em;
+}
+.marginalia-body .markdown p:last-child {
+  margin-bottom: 0;
+}
+.marginalia-empty-comment {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--atlas-muted);
+}
+.marginalia-unanchored {
+  margin: 0;
+  font-size: 12px;
+  color: var(--atlas-pending);
+}
+.marginalia-field {
+  margin: 0;
+  font-size: 12px;
+}
+.marginalia-field textarea {
+  min-height: 76px;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.marginalia-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.marginalia-actions button {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.marginalia-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(217, 221, 213, 0.7);
+}
+.marginalia-card-actions .text-button {
+  min-height: 32px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+.marginalia-jump {
+  font-weight: 600;
+}
+.marginalia-delete-btn {
+  margin-left: auto;
+  color: var(--atlas-muted);
+}
+.marginalia-confirm-delete {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--atlas-muted);
+}
+.marginalia-danger {
+  color: var(--atlas-error);
+  font-weight: 600;
+}
+.marginalia-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--atlas-error);
+}
+.notes-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.notes-empty-hint {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--atlas-muted);
+}
+.notes-treatise-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.notes-treatise-chapter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--atlas-line);
+}
+.notes-treatise-chapter-head button {
+  min-height: 32px;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--atlas-ink);
+}
+.notes-treatise-chapter-head button span {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--atlas-gold-ink);
+  margin-right: 4px;
+}
+
+/* Вход в Свод помет внутри Библиотеки Атласа */
+.atlas-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.atlas-notes-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--atlas-gold);
+  border-radius: 8px;
+  background: var(--atlas-paper);
+  color: var(--atlas-ink);
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color 120ms, border-color 120ms;
+}
+.atlas-notes-trigger:is(:hover, :focus-visible) {
+  background: var(--atlas-soft);
+  border-color: var(--atlas-gold-ink);
+}
+.atlas-leaf-notes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(186, 149, 84, 0.18);
+  color: var(--atlas-gold-ink);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Общий «Свод помет на полях» в Библиотеке */
+.atlas-notes-folio {
+  padding: 24px 28px;
+}
+.atlas-notes-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--atlas-line);
+}
+.atlas-notes-search {
+  margin: 0;
+  max-width: 520px;
+}
+.atlas-notes-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.atlas-notes-subfilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+}
+.atlas-notes-treatises {
+  padding-top: 6px;
+  border-top: 1px dashed var(--atlas-line);
+}
+.atlas-notes-content {
+  padding-top: 22px;
+}
+.atlas-notes-empty {
+  text-align: center;
+  padding: 36px 16px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.atlas-notes-empty h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.atlas-notes-empty p {
+  margin-bottom: 18px;
+}
+.atlas-notes-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.atlas-notes-group {
+  border-left: 3px solid var(--discipline-color, var(--atlas-gold));
+  padding-left: 18px;
+}
+.atlas-notes-group-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.atlas-notes-group-head h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.atlas-notes-group-head .eyebrow {
+  margin-bottom: 4px;
+}
+.atlas-notes-open-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--atlas-gold-ink);
+  white-space: nowrap;
+}
+.atlas-notes-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1119px) {
+  .theory-with-notes .reader-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reader-notes-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 760px) {
+  .atlas-notes-folio {
+    padding: 18px 16px;
+  }
+  .atlas-notes-group {
+    padding-left: 12px;
+  }
+  .notes-page-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .theory-selection-popover {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import 'katex/dist/katex.min.css';
 import './study-structure.css';
 import './crucible-ui-v4.css';
+import './theory-notes.css';
 import {MathText} from './MarkdownView';
 import {Workspace} from './Workspace';
 import {Handwritten} from './Handwritten';
@@ -19,7 +20,9 @@ import {Emblem} from './Emblem';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {PaperDollLab} from './PaperDollLab';
 import {LibraryAtlas} from './LibraryAtlas';
-import {atlasDisciplines, topicProblems, rememberAtlasReading} from './LibraryAtlasModel';
+import {atlasDisciplines, sortMaterials, sortProblems, topicProblems, rememberAtlasReading} from './LibraryAtlasModel';
+import {TheoryNotesContext} from './TheoryNotesModel';
+import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
 
 
 
@@ -101,7 +104,7 @@ function ExtensionBank({releaseId,busy,onPreview,onStart}:{
   if(!open)return;
   const controller=new AbortController();
   api('content/catalog?pool=extension&release_id='+encodeURIComponent(releaseId),'GET',undefined,controller.signal)
-    .then(catalog=>{if(!controller.signal.aborted)setData(catalog.problems.map((problem:Obj)=>({...problem,content_release_id:releaseId})));})
+    .then(catalog=>{if(!controller.signal.aborted)setData(sortProblems(catalog.problems.map((problem:Obj)=>({...problem,content_release_id:releaseId}))));})
     .catch(()=>{if(!controller.signal.aborted)setError(true);});
   return ()=>controller.abort();
  },[open,releaseId,retry]);
@@ -149,6 +152,7 @@ function App(){
  useEffect(()=>{if(hasSearch&&searchDetails.current)searchDetails.current.open=true;},[logged,page,route.material,hasSearch]);
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
+ const [theoryNotesList,setTheoryNotesList]=useState<TheoryNote[]>([]),[notesLoading,setNotesLoading]=useState(false),[notesBusy,setNotesBusy]=useState(false),[notesError,setNotesError]=useState('');
  const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[outcomes,setOutcomes]=useState<Obj>({}),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
  const [qualities,setQualities]=useState<Obj>({}),[freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
  const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyCount,setDailyCount]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -174,7 +178,62 @@ function App(){
   if(missing.length)setError('Временно недоступны: '+missing.join(', ')+'. Сохранение текущей попытки не требует планировщика.');
  }
  useEffect(()=>{api('practice/auth/session').then(s=>{csrf=s.csrf;setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}).catch(()=>{}).finally(()=>setLoading(false));},[]);
- useEffect(()=>{if(logged)load();},[logged]);
+ async function refreshTheoryNotes(){
+  setNotesLoading(true);
+  try{
+   const data=await api('practice/theory-notes');
+   setTheoryNotesList(Array.isArray(data?.notes)?data.notes:[]);
+   setNotesError('');
+  }catch(e){
+   setNotesError((e as Error).message||'Не удалось загрузить пометы');
+  }finally{
+   setNotesLoading(false);
+  }
+ }
+ useEffect(()=>{if(logged){load();void refreshTheoryNotes();}},[logged]);
+ const theoryNotes:TheoryNotesController={
+  notes:theoryNotesList,
+  loading:notesLoading,
+  busy:notesBusy,
+  error:notesError,
+  clearError:()=>setNotesError(''),
+  refresh:refreshTheoryNotes,
+  create:async(input:CreateTheoryNoteInput)=>{
+   setNotesBusy(true);setNotesError('');
+   try{
+    const created:TheoryNote=await send('practice/theory-notes','POST',input);
+    setTheoryNotesList(prev=>[created,...prev.filter(item=>item.id!==created.id)]);
+    return created;
+   }catch(e){
+    setPendingCommand(unknownCommand());
+    setNotesError((e as Error).message||'Не удалось сохранить помету');
+    throw e;
+   }finally{setNotesBusy(false);}
+  },
+  update:async(target:TheoryNote,patch:UpdateTheoryNoteInput)=>{
+   setNotesBusy(true);setNotesError('');
+   try{
+    const updated:TheoryNote=await send('practice/theory-notes/'+encodeURIComponent(target.id),'PATCH',{expected_revision:target.revision,...patch});
+    setTheoryNotesList(prev=>prev.map(item=>item.id===updated.id?updated:item));
+    return updated;
+   }catch(e){
+    setPendingCommand(unknownCommand());
+    setNotesError((e as Error).message||'Не удалось обновить помету');
+    throw e;
+   }finally{setNotesBusy(false);}
+  },
+  remove:async(target:TheoryNote)=>{
+   setNotesBusy(true);setNotesError('');
+   try{
+    await send('practice/theory-notes/'+encodeURIComponent(target.id)+'/delete','POST',{expected_revision:target.revision});
+    setTheoryNotesList(prev=>prev.filter(item=>item.id!==target.id));
+   }catch(e){
+    setPendingCommand(unknownCommand());
+    setNotesError((e as Error).message||'Не удалось удалить помету');
+    throw e;
+   }finally{setNotesBusy(false);}
+  },
+ };
  useEffect(()=>{
   if(!logged||page!=='practice'||!route.attemptId)return;
   if(aRef.current?.id===route.attemptId&&draftAttempt.current===route.attemptId)return;
@@ -201,7 +260,7 @@ function App(){
   setMaterialLoading(true);setPanel(null);
   api('content/topics/'+encodeURIComponent(topic)+'/'+current.material+'?release_id='+encodeURIComponent(release)).then(result=>{
    if(cancelled)return;
-   setPanel({...result,kind:current.material,locationKey});
+   setPanel({...result,id:result.id||topic,section:result.section||current.material,kind:current.material,locationKey});
    if(current.page==='library')rememberAtlasReading(release,topic,current.material!,current.chapter);
    if(!current.releaseId)go({...routeRef.current,releaseId:release},true);
   }).catch(e=>{if(!cancelled)setError(e.message);}).finally(()=>{if(!cancelled)setMaterialLoading(false);});
@@ -245,7 +304,7 @@ function App(){
   const a=aRef.current!,result=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind,...(topicId?{topic_id:topicId}:{}),...(theoryReleaseId?{theory_release_id:theoryReleaseId}:{})});receive(result.attempt);
   if(result.attempt.help?.some((h:Obj)=>h.mathematical&&!h.retracted))setOutcomes(previous=>Object.fromEntries(Object.entries(previous).map(([key,value])=>[key,value==='independent'?'assisted':value])));
   const next:Route={page:'practice',attemptId:a.id,...context,atlasReturn,material:kind,topicId:topicId||a.problem.topic_id,releaseId:theoryReleaseId||a.problem.content_release_id,anchor};
-  const t=result.material,material=kind==='core'||kind==='theory'?{...t,kind}:t?{kind:'help',text:t.text,title:kind==='solution'?'Разбор решения':'Подсказка '+kind.slice(1)}:{kind:'help',title:'Разбор с внешним агентом',text:'Сохранённый контекст доступен через study-mcp. Откройте внешний агент и вызовите get_study_context. Встроенного чата и вызовов LLM в приложении нет.'};
+  const t=result.material,material=kind==='core'||kind==='theory'?{...t,id:t?.id||topicId||a.problem.topic_id,section:t?.section||kind,kind}:t?{kind:'help',text:t.text,title:kind==='solution'?'Разбор решения':'Подсказка '+kind.slice(1)}:{kind:'help',title:'Разбор с внешним агентом',text:'Сохранённый контекст доступен через study-mcp. Откройте внешний агент и вызовите get_study_context. Встроенного чата и вызовов LLM в приложении нет.'};
   const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next,false,!!atlasLeaf);
  });}
  async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;const result=await send('practice/attempts/'+a.id+'/complete','POST',{expected_revision:a.revision,part_outcomes:a.problem.parts.map((p:Obj)=>({part_id:p.id,outcome:outcomes[p.id],quality:(qualities[p.id]??100)/100})),reflection,freshness});receive(result);setSaveState('saved');go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);await load();});}
@@ -349,7 +408,7 @@ function App(){
      return section&&topic?[{...section,title:topic.title}]:[];
     })
   : [];
- const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,problemSections,libraryLink,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined},!!window.history.state?.fromAtlas);}};
+ const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,focusNoteId:route.noteId,problemSections,libraryLink,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);}};
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
  const handwriting={
@@ -378,7 +437,7 @@ function App(){
    {error&&<p role="alert" className="error">{error}</p>}<small>Локальный учебный профиль</small>
  </main>;
  if(import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&character.data.catalog)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
- return <StudyNavigation.Provider value={{material:readMaterial,problem:(id:string)=>{go({page:'library',query:id});window.scrollTo({top:0});},lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library'].includes(page) ? ' shell-reading' : '')}>
+ return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:(id:string)=>{go({page:'library',query:id});window.scrollTo({top:0});},lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library'].includes(page) ? ' shell-reading' : '')}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
      <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['questions','questions','Вопросы'],['character','character','Персонаж'],['path','path','Путь'],['collection','collection','Коллекция']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={page===id?'selected':''} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='questions'&&questions.length>0&&<small>{questions.length}</small>}</button>)}</nav>
@@ -436,17 +495,19 @@ function App(){
      </section>}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasDiscipline?'К Своду':'К материалам'}/>:materialPlaceholder):<>
        <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} attempt={attempt as any}
-         character={character} onHero={heroPanel.launch} onNavigate={navigateRoute} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
+         character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateRoute} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
          onSearch={()=>{const search=searchDetails.current;if(search){search.open=true;search.scrollIntoView({block:'start'});search.querySelector('input')?.focus();}}}/>
-       <details className="atlas-catalog" ref={searchDetails}><summary>Поиск по всем материалам и задачам</summary>
-       <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
-         onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}>
-         <div className="topic-grid">{catalog?.topics.filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
-         <h2>Задачи</h2>
-       </ProblemBank>
-       </details>
-       {catalog&&<ExtensionBank key={catalog.content_release_id} releaseId={catalog.content_release_id}
-         busy={busy} onPreview={previewProblem} onStart={start}/>}
+       {!route.notes&&<>
+         <details className="atlas-catalog" ref={searchDetails}><summary>Поиск по всем материалам и задачам</summary>
+         <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
+           onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}>
+           <div className="topic-grid">{sortMaterials(catalog?.topics||[]).filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
+           <h2>Задачи</h2>
+         </ProblemBank>
+         </details>
+         {catalog&&<ExtensionBank key={catalog.content_release_id} releaseId={catalog.content_release_id}
+           busy={busy} onPreview={previewProblem} onStart={start}/>}
+       </>}
      </>)}
      {page==='questions'&&<>
        <div className="page-heading"><div><h1>Вопросы и разбор</h1><p>Вопросы связаны с попытками. После разбора их можно закрыть вручную.</p></div></div>
@@ -472,9 +533,16 @@ function App(){
          </div>
        </>}
      </dialog>
-     <div className="reward-announcement" role="status" aria-live="polite">{character.message}</div>
+     <div className="reward-announcement" role="status" aria-live="polite">
+       {character.message&&<p className="reward-summary-line">{character.message}</p>}
+       {character.recentRewards.length>0&&<div className="reward-toast-list">{character.recentRewards.map((item:Obj)=><article className="reward-toast-card" key={item.id}>
+         {item.icon_path&&<img className="reward-toast-thumb" src={item.icon_path} alt=""/>}
+         <div className="reward-toast-body"><small>Получен новый предмет · не надет автоматически</small><strong>{item.name}</strong><span>{item.requirement_text}</span></div>
+         <div className="reward-toast-actions">{item.slot&&<button className="text-button" onClick={()=>{character.setSlot(item.slot);navigate('character');character.dismissRewards();}}>Открыть в инвентаре →</button>}<button aria-label="Скрыть уведомление о награде" onClick={character.dismissRewards}>×</button></div>
+       </article>)}</div>}
+     </div>
      <footer><span>Crucible</span><span>Математика · подготовка к магистратуре</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['library','Библиотека']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button>{[['questions','Вопросы'],['character','Персонаж'],['path','Путь'],['collection','Коллекция']].map(([id,label])=><button key={id} onClick={()=>{setMoreOpen(false);navigate(id as Page);}}>{label}</button>)}</section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['library','Библиотека']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button>{[['questions','Вопросы'],['character','Персонаж'],['path','Путь'],['collection','Коллекция']].map(([id,label])=><button key={id} onClick={()=>{setMoreOpen(false);navigate(id as Page);}}>{label}</button>)}</section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

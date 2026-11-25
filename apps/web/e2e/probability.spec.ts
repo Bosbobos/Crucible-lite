@@ -21,6 +21,7 @@ async function mockCatalog(page: Page) {
     else if (path === 'learning/today') data = {settings: {daily_count: 3, timezone: 'Europe/Moscow'}, plan: {items: []}, catalog_available: true};
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
+    else if (path === 'practice/theory-notes') data = {notes: []};
     else if (path === 'practice/review-queue') data = {questions: []};
     else if (path === 'content/catalog') data = {
       content_release_id: 'synthetic-probability', problems: [],

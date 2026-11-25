@@ -8,11 +8,12 @@ type API=(path:string,method?:string,body?:Obj)=>Promise<any>;
 const prefix='/api/character/v1/';
 
 export function useCharacter(logged:boolean,api:API){
- const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[recentRewards,setRecentRewards]=useState<Obj[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const writer=useRef<LoadoutController|null>(null);if(!writer.current)writer.current=new LoadoutController(api,localStorage);
  const [slot,setSlot]=useState('chest');
  const controller=writer.current;useSyncExternalStore(controller.subscribe,controller.snapshot);
- const generation=useRef(0),notified=useRef(new Set<string>());
+ const generation=useRef(0),notified=useRef(new Set<string>()),catalogRef=useRef<Obj[]>([]);
+ catalogRef.current=data.inventory?.items||data.catalog?.items||[];
  async function inventory(){
   let offset=0,items:Obj[]=[];let total=0;
   do{const page=await api(prefix+'me/inventory?offset='+offset+'&limit=60');items.push(...page.items);total=page.total??items.length;offset=items.length;if(!page.items.length)break;}while(offset<total);
@@ -23,10 +24,13 @@ export function useCharacter(logged:boolean,api:API){
   const keys=['summary','catalog','preferences','inventory',...(full?['path','collection','journal']:[])];
   const results=await Promise.allSettled(keys.map(k=>k==='inventory'?inventory():api(prefix+(k==='catalog'?k:'me/'+k))));
   if(token!==generation.current)return;
-  setData(previous=>({...previous,...Object.fromEntries(results.flatMap((r,i)=>r.status==='fulfilled'?[[keys[i],r.value]]:[]))}));
+  const nextEntries=Object.fromEntries(results.flatMap((r,i)=>r.status==='fulfilled'?[[keys[i],r.value]]:[]));
+  if(nextEntries.inventory?.items)catalogRef.current=nextEntries.inventory.items;
+  else if(nextEntries.catalog?.items)catalogRef.current=nextEntries.catalog.items;
+  setData(previous=>({...previous,...nextEntries}));
   setStatus(results.some(r=>r.status==='rejected')?'stale':'current');
  }
- useEffect(()=>{if(logged){void controller.initialize();void refresh();}else{generation.current++;controller.reset();setData({});setStatus('loading');}return()=>{generation.current++;controller.reset();};},[logged]);
+ useEffect(()=>{if(logged){void controller.initialize();void refresh();}else{generation.current++;controller.reset();setData({});setRecentRewards([]);setStatus('loading');}return()=>{generation.current++;controller.reset();};},[logged]);
  async function mutate(path:string,method:string,body:Obj){
   if(localStorage.getItem('crucible-character-command'))throw new Error('Проверьте неподтверждённую команду образа.');
   const request={path:prefix+path,method,body:{command_id:crypto.randomUUID(),...body}};
@@ -45,12 +49,19 @@ export function useCharacter(logged:boolean,api:API){
   for(const delay of [500,1000,2000,4000,8000]){
    await new Promise(resolve=>setTimeout(resolve,delay));
    try{const op=await api(prefix+'me/operations/'+correlation);if(op.status!=='pending'){
-    notified.current.add(correlation);await refresh();setMessage(op.delta>0?'Путь обновлён · +'+op.delta+' XP':op.delta<0?'Путь уточнён · '+op.delta+' XP':'Путь обновлён');return;
+    notified.current.add(correlation);await refresh();
+    const grantedIds:string[]=Array.isArray(op.items)?op.items:[];
+    if(grantedIds.length){
+     const items=catalogRef.current;
+     setRecentRewards(grantedIds.map(id=>items.find(i=>i.id===id)||{id,name:id,requirement_text:'Новое достижение'}));
+    }
+    setMessage(op.delta>0?'Путь обновлён · +'+op.delta+' XP':op.delta<0?'Путь уточнён · '+op.delta+' XP':'Путь обновлён');return;
    }}catch{setStatus('stale');}
   }
   setMessage('Попытка сохранена. Путь обновится после восстановления связи.');
  }
- return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
+ function dismissRewards(){setRecentRewards([]);setMessage('');}
+ return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,recentRewards,dismissRewards,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
 }
 export type CharacterState=ReturnType<typeof useCharacter>;
 

@@ -44,6 +44,17 @@ export class LoadoutController {
   this.desired={...this.desired,[item.slot]:this.desired[item.slot]===item.id?null:item.id};
   this.intent++;this.error='';this.publish();void this.pump();
  }
+ applySlots(patch:Slots,ownedIds?:Set<string>){
+  if(!this.confirmed||this.unknown)return;
+  const next:Slots={...this.desired};
+  for(const [slot,itemId] of Object.entries(patch)){
+   if(!(slot in this.confirmed.slots))continue;
+   if(itemId===null)next[slot]=null;
+   else if(!ownedIds||ownedIds.has(itemId))next[slot]=itemId;
+  }
+  if(same(next,this.desired))return;
+  this.desired=next;this.intent++;this.error='';this.publish();void this.pump();
+ }
  private async pump(){
   if(this.inFlight||!this.confirmed||same(this.desired,this.confirmed.slots))return;
   if(this.storage.getItem(key)){this.desired={...this.confirmed.slots};this.error='Сначала проверьте сохранение предыдущей команды персонажа.';this.publish();return;}

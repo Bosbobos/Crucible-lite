@@ -26,7 +26,8 @@ async function composeCharacter(manifest:Obj,slots:Obj,items:Obj[]){
    if(hide&&!regions.length)throw new Error('Нет допустимых анатомических областей');
    const dependencies=await Promise.all((part.dependencies||[]).map(async(d:Obj)=>({...d,image:await decoded(d.path)})));
    const handRegion=dependencies.some((d:Obj)=>d.pass==='hide_neutral_hand')?await decoded(manifest.base.region_masks.hand_right_neutral):null;
-   return {slot,id,part,image,hide,regions,handRegion,dependencies,missing:false};
+   const leftHandRegion=dependencies.some((d:Obj)=>d.pass==='hide_neutral_left_hand')?await decoded(manifest.base.region_masks.hand_left_neutral):null;
+   return {slot,id,part,image,hide,regions,handRegion,leftHandRegion,dependencies,missing:false};
   }catch{return {slot,id,missing:true};}
  }));
  const ready=candidates.filter((p):p is NonNullable<typeof p>=>!!p&&!p.missing);
@@ -40,11 +41,11 @@ async function composeCharacter(manifest:Obj,slots:Obj,items:Obj[]){
    sc.clearRect(0,0,width,height);sc.drawImage(hide!,0,0,width,height);const data=sc.getImageData(0,0,width,height).data;
    for(let i=0;i<union.length;i++)union[i]=Math.max(union[i],Math.round(data[i*4]*data[i*4+3]*allowed[i]/(255*255)));
   }
-  for(const d of (p.dependencies||[]).filter((d:Obj)=>d.pass==='hide_neutral_hand')){
-   const region=p.handRegion!;
+  for(const d of (p.dependencies||[]).filter((d:Obj)=>d.pass==='hide_neutral_hand'||d.pass==='hide_neutral_left_hand')){
+   const region=d.pass==='hide_neutral_left_hand'?p.leftHandRegion!:p.handRegion!;
    sc.clearRect(0,0,width,height);sc.drawImage(region,0,0,width,height);const r=sc.getImageData(0,0,width,height).data;
    sc.clearRect(0,0,width,height);sc.drawImage(d.image,0,0,width,height);const h=sc.getImageData(0,0,width,height).data;
-   for(let i=0;i<union.length;i++)union[i]=Math.max(union[i],Math.round(h[i*4]*r[i*4]/255));
+   for(let i=0;i<union.length;i++)union[i]=Math.max(union[i],Math.round(h[i*4]*h[i*4+3]*r[i*4]/(255*255)));
   }
  }
  sc.clearRect(0,0,width,height);sc.drawImage(base,0,0,width,height);

@@ -211,6 +211,33 @@ html[data-ui=plain] .study-workspace{--desk-condition:var(--atlas-paper);--desk-
 .item-art{flex:0 0 72px;min-height:0;overflow:hidden}.item-art img{display:block;min-width:0;min-height:0;max-height:100%}.workbench-compact .item-art{flex-basis:60px}.item-toggle{justify-content:flex-start}.item-toggle strong{flex-shrink:0}.equipped-mark{flex-shrink:0}
 .sr-only{margin:0}.hero-portrait-button .character-scene figcaption{font-size:11px}
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.gallery-grid figure{margin:0}.gallery-grid img{width:100%;aspect-ratio:2/3;object-fit:contain}.gallery-grid figcaption{font-size:12px}
+.picker-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--atlas-muted)}
+.slot-clear-button{min-height:32px;padding:4px 10px;font-size:12px}
+.set-controls{margin:0 0 14px;display:flex;flex-direction:column;gap:8px}
+.set-chips{display:flex;flex-wrap:wrap;gap:6px}
+.set-chip{min-height:32px;padding:4px 10px;font-size:12px;border-radius:999px;border:1px solid var(--atlas-line);background:var(--atlas-paper);color:var(--atlas-muted)}
+.set-chip.active{background:var(--atlas-primary);border-color:var(--atlas-primary);color:#fff}
+.set-actions{display:flex;flex-wrap:wrap;gap:8px}
+.set-actions button{min-height:36px;padding:6px 12px;font-size:12px}
+.preview-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid var(--atlas-gold);border-radius:8px;background:#fffbf0;font-size:12px;color:var(--atlas-gold-ink)}
+.preview-banner .preview-exit{margin-top:0;min-height:32px;padding:4px 10px;font-size:12px}
+.preview-mark{font-size:11px;color:var(--atlas-primary)}
+.item-set-badge{font-size:12px;color:var(--atlas-gold-ink);margin:-4px 0 10px}
+.reward-summary-line{margin:0;color:var(--atlas-ok);font-size:14px}
+.reward-toast-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.reward-toast-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--atlas-gold);border-radius:10px;background:var(--atlas-paper)}
+.reward-toast-thumb{width:48px;height:56px;object-fit:contain;flex-shrink:0;background:var(--atlas-soft);border-radius:6px;padding:4px}
+.reward-toast-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.reward-toast-body small{font-size:11px;color:var(--atlas-gold-ink)}
+.reward-toast-body strong{font-size:14px;color:var(--atlas-ink)}
+.reward-toast-body span{font-size:12px;color:var(--atlas-muted)}
+.reward-toast-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.lab-presets{margin:16px 0;display:flex;flex-direction:column;gap:8px}
+.lab-checks{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
+.lab-stage{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin:20px 0}
+.lab-compare{margin:0;border:1px solid var(--atlas-line);padding:8px;text-align:center}
+.lab-compare img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}
+.lab-compare figcaption{font-size:12px;color:var(--atlas-muted);margin-top:6px}
 html{scrollbar-gutter:stable}.ring-guide ellipse{stroke-dasharray:1230 50 300 60}
 
 /* Аварийный визуальный режим сохраняет functional layouts и единственного writer. */

@@ -61,6 +61,7 @@
 .atlas-chapter-heading h2{margin:0;font:600 22px/1.23 var(--atlas-display);overflow-wrap:anywhere}
 .atlas-chapter-number{display:block;font:400 64px/.95 var(--atlas-display);color:#a28c63;margin-bottom:13px}
 .atlas-chapter-materials{padding-top:20px}
+.atlas-material-group+.atlas-material-group{margin-top:18px;padding-top:14px;border-top:1px dashed var(--atlas-line)}
 .atlas-chapter-practice{padding-top:26px}
 .atlas-chapter h3{margin:0 0 8px;font:500 12px/1.5 var(--atlas-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--atlas-gold-ink)}
 .atlas-chapter p{font-size:13px;color:var(--atlas-muted)}

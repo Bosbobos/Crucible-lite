@@ -11,7 +11,16 @@ export type AtlasMaterial = {
   id: string; title: string; materials: {core?: boolean; theory?: boolean};
   skill_ids?: string[]; prerequisites?: string[]; provenance?: {kind?: string};
 };
-export type AtlasProblem = {id: string; title: string; primary_skill_id: string; topic_id?: string; section: string; level: string; pool?: string};
+export type AtlasProblem = {
+  id: string;
+  title: string;
+  primary_skill_id: string;
+  topic_id?: string;
+  section: string;
+  level: string;
+  pool?: string;
+  theory_sections?: string[];
+};
 export type AtlasSkill = {skill_id: string; transfer_confirmed?: boolean; state: string; skill_title?: string};
 
 const SECTION_RANK: Record<string, number> = {
@@ -96,12 +105,6 @@ function materialGroupRank(m: AtlasMaterial): number {
   return 7;
 }
 
-function materialRoleRank(m: AtlasMaterial): number {
-  if (/^X-C\d+$/.test(m.id)) return 2;
-  if (/^[A-Z]{2}-C\d+$/.test(m.id)) return 0;
-  return 1;
-}
-
 export const atlasDisciplines: AtlasDiscipline[] = [
   {id:'linalg', title:'Линейная алгебра', hall:'Зал Форм', color:'#3A58B7', sections:['linalg','linear_algebra'], topics:[
     {id:'spaces', title:'Пространства и координаты', description:'Системы, ранг, ядро и образ. Базисы и линейные операторы.', skills:['v2.LA.01','v2.LA.02','v2.LA.04','LA-08'], materials:[]},
@@ -140,6 +143,52 @@ export const atlasDisciplines: AtlasDiscipline[] = [
   ]},
 ];
 
+// Учебный порядок тем по основным источникам (Strang 18.06SC, Apostol Vol. 1 & 2,
+// Blitzstein–Hwang гл. 1–10, MIT 18.05 / STAT 415, Lehman–Leighton–Meyer / MIT 6.042J + 6.006,
+// MIT 18.03SC). Сводные модули (*-C0*) идут после базовых конспектов, на которые опираются;
+// междисциплинарные мосты (X-C0*) — в конце.
+const TOPIC_ORDER: Record<string, number> = {
+  // Линейная алгебра (Strang, MIT 18.06SC)
+  'linalg-systems': 100, 'linalg-spaces': 110, 'linalg-maps': 120, 'LA-C01': 130,
+  'linalg-determinants': 140, 'LA-C02': 150,
+  'linalg-projections': 160, 'linalg-spectrum': 170, 'linalg-invariant-subspaces': 180,
+  'linalg-matrix-operators': 190, 'LA-C03': 200, 'linalg-svd': 210, 'LA-C04': 220,
+  // Анализ одной переменной (Apostol, Calculus Vol. 1)
+  'calculus-foundations': 300, 'calculus-functions': 310, 'calculus-continuity': 320,
+  'calculus-derivatives': 330, 'calculus-integration': 340, 'calculus-exponential': 350,
+  'CA-C02': 360, 'CA-C03': 370,
+  'calculus-sequences': 380, 'calculus-monotone-factorial': 385, 'calculus-taylor': 390, 'CA-C01': 400,
+  'calculus-improper': 410, 'bh-gamma-gaussian-integrals': 420,
+  'calculus-integral-estimates': 430, 'calculus-parameter-integrals': 440, 'CA-C04': 450,
+  'calculus-power-series': 460, 'CA-C05': 470,
+  // Многомерный анализ (Apostol, Calculus Vol. 2)
+  'multivariable-fields': 500, 'multivariable-chain': 510, 'multivariable-extrema': 520, 'MV-C01': 530,
+  'multivariable-integration': 540, 'multivariable-gaussian-forms': 550, 'MV-C02': 560,
+  // Вероятности (Blitzstein & Hwang, гл. 1–10)
+  'bh-probability-counting': 600, 'bh-conditional-probability': 610,
+  'probability-conditional-independence': 620, 'vault-bayes': 625, 'PR-C01': 630,
+  'bh-random-variables': 640,
+  'bh-expectation': 650, 'probability-tail-expectation': 655, 'vault-expectation': 660, 'PR-C03': 665,
+  'bh-continuous-distributions': 670, 'bh-joint-distributions': 680, 'bh-transformations': 690, 'PR-C02': 695,
+  'bh-conditional-expectation': 700, 'probability-conditional-density-moments': 705, 'PR-C04': 710,
+  'bh-limit-theorems': 720, 'probability-clt-bit-errors': 725, 'probability-first-step-recurrences': 730, 'PR-C05': 740,
+  // Статистика (MIT 18.05, Pishro-Nik, Penn State STAT 415)
+  'stat-sampling': 800, 'stat-sample-summary': 805, 'stat-estimators': 810, 'stat-unbiased-estimators': 815,
+  'stat-method-of-moments': 820, 'stat-exponential-moments': 825, 'stat-gamma-moments': 826,
+  'stat-likelihood': 830, 'ST-C01': 840, 'stat-testing': 850, 'stat-confidence': 860, 'ST-C02': 870,
+  // Дискретная математика (Lehman–Leighton–Meyer / MIT 6.042J + MIT 6.006)
+  'discrete-foundations': 900, 'discrete-induction': 910, 'discrete-double-counting': 920, 'DS-C01': 930,
+  'discrete-correctness': 940, 'discrete-complexity': 950, 'discrete-graphs': 960,
+  'discrete-probabilistic-method': 970, 'discrete-sorting': 980, 'DS-C03': 990,
+  'discrete-dynamic-programming': 1000, 'discrete-probability-dp': 1010, 'DS-C02': 1020,
+  // Дифференциальные уравнения (MIT 18.03SC + Apostol Vol. 2)
+  'vault-first-order': 1100, 'ode-linear-first-order': 1110, 'ode-bernoulli-equations': 1120, 'OD-C01': 1130,
+  'ode-complex-numbers': 1140, 'ode-second-order': 1150, 'ode-forcing': 1160,
+  'ode-reduction': 1170, 'ode-systems': 1180, 'OD-C03': 1185, 'ode-initial-value-domains': 1190, 'OD-C02': 1200,
+  // Междисциплинарные мосты и сводные материалы
+  'X-C01': 1300, 'X-C02': 1310, 'vault-methods': 1320,
+};
+
 export function sortMaterials<T extends AtlasMaterial>(items: T[], universe: AtlasMaterial[] = items): T[] {
   const byId = new Map(universe.map(m => [m.id, m]));
   const memo = new Map<string, number>();
@@ -163,13 +212,15 @@ export function sortMaterials<T extends AtlasMaterial>(items: T[], universe: Atl
   const minSkill = (m: AtlasMaterial) =>
     m.skill_ids?.length ? Math.min(...m.skill_ids.map(skillRank)) : 999;
 
-  return [...items].sort((a, b) =>
-    materialGroupRank(a) - materialGroupRank(b)
-    || materialRoleRank(a) - materialRoleRank(b)
-    || effectiveDepth(a) - effectiveDepth(b)
-    || minSkill(a) - minSkill(b)
-    || a.id.localeCompare(b.id)
-  );
+  return [...items].sort((a, b) => {
+    const aKnown = a.id in TOPIC_ORDER, bKnown = b.id in TOPIC_ORDER;
+    if (aKnown && bKnown) return TOPIC_ORDER[a.id] - TOPIC_ORDER[b.id];
+    if (aKnown !== bKnown) return aKnown ? -1 : 1;
+    return materialGroupRank(a) - materialGroupRank(b)
+      || effectiveDepth(a) - effectiveDepth(b)
+      || minSkill(a) - minSkill(b)
+      || a.id.localeCompare(b.id);
+  });
 }
 
 export function topicMaterials(topic: AtlasTopic, materials: AtlasMaterial[], problems: AtlasProblem[]) {
@@ -211,4 +262,56 @@ export function sortProblems<T extends AtlasProblem>(problems: T[]): T[] {
 
 export function topicProblems(topic:AtlasTopic|undefined,problems:AtlasProblem[]) {
   return sortProblems(problems.filter(problem=>(!problem.pool||problem.pool==='train')&&(!topic||topic.skills.includes(problem.primary_skill_id))));
+}
+
+export function findAtlasLocation(
+  materialId: string,
+  materials: AtlasMaterial[],
+  problems: AtlasProblem[],
+): {discipline: AtlasDiscipline; topic: AtlasTopic} | undefined {
+  for (const discipline of atlasDisciplines) {
+    for (const topic of discipline.topics) {
+      if (topicMaterials(topic, materials, problems).some(m => m.id === materialId)) {
+        return {discipline, topic};
+      }
+    }
+  }
+  return undefined;
+}
+
+export function nextOrderedMaterial(
+  currentId: string,
+  materials: AtlasMaterial[],
+  currentKind?: 'core' | 'theory',
+): {material: AtlasMaterial; kind: 'core' | 'theory'} | undefined {
+  const published = sortMaterials(
+    materials.filter(m => m.materials?.core || m.materials?.theory),
+    materials,
+  );
+  const idx = published.findIndex(m => m.id === currentId);
+  if (idx < 0 || idx + 1 >= published.length) return undefined;
+  const next = published[idx + 1];
+  const kind: 'core' | 'theory' =
+    currentKind === 'theory'
+      ? (next.materials.theory ? 'theory' : 'core')
+      : (next.materials.core ? 'core' : 'theory');
+  return {material: next, kind};
+}
+
+export function materialProblems(
+  material: AtlasMaterial | undefined,
+  problems: AtlasProblem[],
+  allMaterials: AtlasMaterial[] = [],
+): AtlasProblem[] {
+  if (!material) return [];
+  const train = problems.filter(p => !p.pool || p.pool === 'train');
+  const direct = train.filter(p =>
+    p.topic_id === material.id
+    || Boolean(material.skill_ids?.includes(p.primary_skill_id))
+    || Boolean(p.theory_sections?.some(ref => ref.startsWith(material.id + '/'))),
+  );
+  if (direct.length > 0) return sortProblems(direct);
+  const location = findAtlasLocation(material.id, allMaterials.length ? allMaterials : [material], train);
+  if (location) return topicProblems(location.topic, train);
+  return [];
 }

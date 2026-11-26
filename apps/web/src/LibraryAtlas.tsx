@@ -113,12 +113,29 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       <div className="atlas-chapters" style={{'--discipline-color':chosen.color} as CSSProperties}>
         {chosen.topics.map((topic,index)=>{
           const published=topicMaterials(topic,materials,problems).filter(m=>m.materials.core||m.materials.theory);
+          const isSummary=(m:AtlasMaterial)=>
+            (m.provenance?.kind==='curriculum_module'&&!/^X-C\d+$/.test(m.id))
+            ||m.provenance?.kind==='obsidian_vault'
+            ||/^(?!X-)[A-Z]{2}-C\d+$/.test(m.id)
+            ||m.id.startsWith('vault-');
+          const summaries=published.filter(isSummary);
+          const textbooks=published.filter(m=>!isSummary(m));
           const tasks=topicProblems(topic,problems);
           const topicRoute={atlasDiscipline:chosen.id,atlasTopic:topic.id};
           const ownAttempt=attempt&&['running','paused'].includes(attempt.state)&&topic.skills.includes(attempt.problem.primary_skill_id)?attempt:null;
           const transfer=!progressPending&&skills?.some(s=>topic.skills.includes(s.skill_id)&&s.transfer_confirmed);
           const chapterId='atlas-chapter-'+topic.id;
           const ready=!loading&&!catalogError;
+          const renderItem=(m:AtlasMaterial)=>{
+            const mark=marks[m.id];
+            const part=mark&&m.materials[mark.material as 'core'|'theory']?mark.material:m.materials.core?'core':'theory';
+            const alternate=part==='core'?'theory':'core';
+            const target={page:'library',topicId:m.id,releaseId:catalog?.content_release_id,...topicRoute} as const;
+            return <li key={m.id}>
+              {leaf({...target,material:part,chapter:mark?.material===part?mark.chapter:undefined},chapterId+'-'+m.id,m.title,notesCountByMaterial.get(m.id+':'+part)||0)}
+              {m.materials[alternate]&&leaf({...target,material:alternate},chapterId+'-'+m.id+'-'+alternate,(alternate==='core'?'Ядро':'Полная теория')+' · '+m.title,notesCountByMaterial.get(m.id+':'+alternate)||0)}
+            </li>;
+          };
           return <section className="atlas-chapter" key={topic.id} id={chapterId} data-topic-id={topic.id} aria-labelledby={chapterId+'-title'}>
             <ChapterVault/>
             <header className="atlas-chapter-heading">
@@ -126,17 +143,16 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
               <h2 id={chapterId+'-title'}><MathText text={topic.title} inline/></h2>
             </header>
             <div className="atlas-chapter-materials">
-              <h3>Материалы</h3>
-              {loading?<p>Загрузка…</p>:ready&&!published.length?<p>Материалы пока не опубликованы.</p>:ready&&<ul>{published.map(m=>{
-                const mark=marks[m.id];
-                const part=mark&&m.materials[mark.material as 'core'|'theory']?mark.material:m.materials.core?'core':'theory';
-                const alternate=part==='core'?'theory':'core';
-                const target={page:'library',topicId:m.id,releaseId:catalog?.content_release_id,...topicRoute} as const;
-                return <li key={m.id}>
-                  {leaf({...target,material:part,chapter:mark?.material===part?mark.chapter:undefined},chapterId+'-'+m.id,m.title,notesCountByMaterial.get(m.id+':'+part)||0)}
-                  {m.materials[alternate]&&leaf({...target,material:alternate},chapterId+'-'+m.id+'-'+alternate,(alternate==='core'?'Ядро':'Теория')+' · '+m.title,notesCountByMaterial.get(m.id+':'+alternate)||0)}
-                </li>;
-              })}</ul>}
+              {loading?<><h3>Материалы</h3><p>Загрузка…</p></>:ready&&!published.length?<><h3>Материалы</h3><p>Материалы пока не опубликованы.</p></>:ready&&<>
+                {summaries.length>0&&<div className="atlas-material-group atlas-material-group-core">
+                  <h3>Ядро и выжимки</h3>
+                  <ul>{summaries.map(renderItem)}</ul>
+                </div>}
+                {textbooks.length>0&&<div className="atlas-material-group atlas-material-group-textbook">
+                  <h3>Учебники и разборы</h3>
+                  <ul>{textbooks.map(renderItem)}</ul>
+                </div>}
+              </>}
               {ready&&transfer?<p className="atlas-mark">Перенос подтверждён</p>:ready&&published.some(m=>marks[m.id])&&<p className="atlas-mark">Чтение начато</p>}
             </div>
             <div className="atlas-chapter-practice">

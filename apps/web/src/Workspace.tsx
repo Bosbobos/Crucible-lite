@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useDeferredValue, useEffect, useRef, useState} from 'react';
 import {MathText} from './MarkdownView';
 import {TheoryReader} from './TheoryReader';
 import {parseTheoryReference} from './StudyNavigation';
@@ -7,27 +7,168 @@ import type {MathEditorHandle} from './MathEditor';
 import {MaterialInfo} from './MaterialInfo';
 import {ChoiceButtons} from './Choice';
 import {Emblem} from './Emblem';
+import {ERROR_TAG_LABELS} from './ErrorLog';
+import type {ErrorTagId} from './ErrorLog';
+import {copyPlainText} from './latexCopy';
+import {LatexGuidePanel} from './LatexGuidePanel';
+import {AttemptSummaryCard} from './AttemptSummaryCard';
 
 type Obj = Record<string, any>;
-const labels: Record<string, string> = {independent: 'Самостоятельно', assisted: 'С помощью', reviewed: 'Разобрал решение', unfinished: 'Не закончил'};
-const saveLabels: Record<string, string> = {saved: 'Сохранено', saving: 'Сохраняем…', unsaved: 'Есть несохранённый текст', error: 'Не удалось сохранить', unknown: 'Сохранение не подтверждено'};
 
-function DraftEditor({draft, onChange, saveState, active, onSave, mode, setMode}: {
+export const SUPPORT_LABELS: Record<string, string> = {
+  closed_book: 'Без опоры',
+  with_theory: 'С теорией',
+  with_hint: 'С подсказкой',
+  saw_solution: 'Смотрел решение',
+};
+
+export const VERDICT_LABELS: Record<string, string> = {
+  correct: 'Верно',
+  minor_gap: 'Мелкий пробел',
+  partial: 'Частично',
+  incorrect: 'Неверно',
+  reviewed: 'Разобрал решение',
+  unfinished: 'Не закончил',
+};
+
+export const VERDICT_OPTIONS = Object.entries(VERDICT_LABELS).map(([value, label]) => ({value, label}));
+
+const FRESHNESS_KEYS = [
+  ['statement_seen_before_attempt', 'Раньше видел это условие'],
+  ['solution_seen_before_attempt', 'Раньше видел его решение'],
+  ['worked_example_seen_before_attempt', 'Раньше разбирал этот пример'],
+] as const;
+
+export function FreshnessBar({
+  freshness,
+  showSealHint,
+  onSetAll,
+  onSetKey,
+}: {
+  freshness: Record<string, boolean | null>;
+  showSealHint?: boolean;
+  onSetAll: (next: Record<string, boolean | null>) => void;
+  onSetKey: (key: string, value: boolean | null) => void;
+}) {
+  const anyTrue = FRESHNESS_KEYS.some(([k]) => freshness[k] === true);
+  const allFalse = FRESHNESS_KEYS.every(([k]) => freshness[k] === false);
+  const [expandedSeen, setExpandedSeen] = useState(anyTrue);
+  const mode = allFalse ? 'fresh' : (anyTrue || expandedSeen) ? 'seen' : 'unknown';
+
+  return <div className="freshness-bar">
+    <ChoiceButtons
+      label="Была ли задача новой до этой попытки?"
+      value={mode}
+      onChange={value => {
+        if (value === 'fresh') {
+          setExpandedSeen(false);
+          onSetAll({
+            statement_seen_before_attempt: false,
+            solution_seen_before_attempt: false,
+            worked_example_seen_before_attempt: false,
+          });
+        } else if (value === 'unknown') {
+          setExpandedSeen(false);
+          onSetAll({
+            statement_seen_before_attempt: null,
+            solution_seen_before_attempt: null,
+            worked_example_seen_before_attempt: null,
+          });
+        } else {
+          setExpandedSeen(true);
+        }
+      }}
+      options={[
+        {value: 'fresh', label: 'Задача была новой для меня'},
+        {value: 'seen', label: 'Уже видел раньше…'},
+        {value: 'unknown', label: 'Не знаю'},
+      ]}
+    />
+    {showSealHint && mode === 'unknown' && (
+      <p className="freshness-hint">Отметьте «Задача была новой для меня», если хотите, чтобы попытка засчиталась в печати испытаний.</p>
+    )}
+    {(expandedSeen || anyTrue) && (
+      <div className="freshness-details">
+        {FRESHNESS_KEYS.map(([key, label]) => (
+          <ChoiceButtons
+            key={key}
+            label={label}
+            value={freshness[key] === null || freshness[key] === undefined ? 'unknown' : String(freshness[key])}
+            onChange={value => onSetKey(key, value === 'unknown' ? null : value === 'true')}
+            options={[
+              {value: 'unknown', label: 'Не знаю'},
+              {value: 'false', label: 'Нет'},
+              {value: 'true', label: 'Да'},
+            ]}
+          />
+        ))}
+      </div>
+    )}
+  </div>;
+}
+
+const saveLabels: Record<string, string> = {
+  saved: 'Сохранено',
+  saving: 'Сохраняем…',
+  unsaved: 'Есть несохранённый текст',
+  error: 'Не удалось сохранить',
+  unknown: 'Сохранение не подтверждено',
+};
+
+type EditorMode = 'edit' | 'split' | 'preview';
+
+const EDITOR_MODE_KEY = 'crucible-editor-mode';
+
+function preferredEditorMode(): 'edit' | 'split' {
+  try {
+    return localStorage.getItem(EDITOR_MODE_KEY) === 'split' ? 'split' : 'edit';
+  } catch {
+    return 'edit';
+  }
+}
+
+function DraftEditor({draft, onChange, saveState, active, onSave, mode, setMode, allowSplit}: {
   draft: string; onChange: (text: string) => void; saveState: string; active: boolean;
-  onSave: () => void; mode: string; setMode: (mode: string) => void;
+  onSave: () => void; mode: EditorMode; setMode: (mode: EditorMode) => void; allowSplit: boolean;
 }) {
   const field = useRef<MathEditorHandle>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const deferredDraft = useDeferredValue(draft);
+  const splitActive = mode === 'split' && allowSplit;
+  const previewText = splitActive ? deferredDraft : draft;
+
   return <section className="draft notebook" aria-label="Редактор решения">
     <div className="notebook-header"><h2>Моё решение</h2><span className={'save-state ' + saveState} role="status">{saveState === 'saved' ? '✓ ' : ''}{saveLabels[saveState]}</span></div>
     <div className="editor-toolbar">
       <div className="segmented" role="tablist" aria-label="Режим редактора">
-        <button role="tab" aria-selected={mode === 'edit'} onClick={() => setMode('edit')}>Пишу</button>
-        <button role="tab" aria-selected={mode === 'preview'} onClick={() => setMode('preview')}>Просмотр</button>
+        <button type="button" role="tab" aria-selected={mode === 'edit'} onClick={() => setMode('edit')}>Пишу</button>
+        <button type="button" role="tab" aria-selected={mode === 'split'} onClick={() => setMode('split')}>Рядом</button>
+        <button type="button" role="tab" aria-selected={mode === 'preview'} onClick={() => setMode('preview')}>Просмотр</button>
       </div>
-      {active && mode === 'edit' && <button className="formula-button" title="Обернуть выделение в LaTeX" onMouseDown={event=>event.preventDefault()} onClick={()=>field.current?.formula()}>∑ Формула</button>}
+      <div className="editor-toolbar-actions">
+        {active && mode !== 'preview' && <button type="button" className="formula-button" title="Обернуть выделение в LaTeX" onMouseDown={event => event.preventDefault()} onClick={() => field.current?.formula()}>∑ Формула</button>}
+        {mode !== 'preview' && <button type="button" className="guide-toggle-button" aria-expanded={guideOpen} aria-controls="latex-guide-panel" onClick={() => setGuideOpen(open => !open)}>Шпаргалка LaTeX</button>}
+      </div>
     </div>
-    <div className="editor-writing" hidden={mode!=='edit'}><MathEditor ref={field} value={draft} onChange={onChange} readOnly={!active}/></div>{mode==='preview'&&<div className="draft-preview">{draft ? <MathText text={draft}/> : <p>Здесь появится текст решения с формулами.</p>}</div>}
-    <div className="editor-footnote"><details className="editor-help"><summary>Помощь редактора</summary><p>Markdown · LaTeX: <code>$x^2$</code>. Парные символы вставляются автоматически. Выделите текст и нажмите «Формула».</p></details>{active && <button onClick={onSave} aria-label="Сохранить черновик" title="Сохранить черновик">⌘ / Ctrl S</button>}</div>
+    {guideOpen && mode !== 'preview' && (
+      <LatexGuidePanel
+        active={active}
+        onInsert={(tpl, displayBlock) => field.current?.insertSnippet(tpl, displayBlock)}
+        onClose={() => setGuideOpen(false)}
+      />
+    )}
+    <div className={'editor-body' + (splitActive ? ' is-split' : '')}>
+      <div className="editor-writing" hidden={mode === 'preview'}>
+        <MathEditor ref={field} value={draft} onChange={onChange} readOnly={!active} hideFormulaPeek={splitActive}/>
+      </div>
+      {(mode === 'preview' || splitActive) && (
+        <div className={'draft-preview' + (splitActive ? ' split-preview' : '')}>
+          {splitActive && <div className="split-preview-label">Предпросмотр</div>}
+          {previewText ? <MathText text={previewText} spaciousMath/> : <p className="muted">Здесь появится текст решения с формулами.</p>}
+        </div>
+      )}
+    </div>
+    <div className="editor-footnote"><details className="editor-help"><summary>Помощь редактора</summary><p>LaTeX: <code>$x^2$</code>, макросы <code>@a</code> → <code>\alpha</code>, <code>@/</code> → дробь, <code>Ctrl+Space</code> подсказки, <code>Tab</code> следующий аргумент.</p></details>{active && <button onClick={onSave} aria-label="Сохранить черновик" title="Сохранить черновик">⌘ / Ctrl S</button>}</div>
   </section>;
 }
 
@@ -43,33 +184,68 @@ function AttemptClock({attempt, visible}: {attempt: Obj; visible: boolean}) {
   return <span>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>;
 }
 
-export function Workspace({attempt, draft, saveState, active, visible, busy, panel, materialPending, returnLabel, readerLocation, pending, outcomes, qualities, freshness, reflection, question, restore, updatedTheory, handwriting,
-  onDraft, onSave, onPause, onHelp, onCloseMaterial, onFinish, onAbandon, onToday, onOutcome, onQuality, onFreshness, onReflection, onQuestion,
-  onAddQuestion, onResolve, onApprove, onRestore, onKeepServer,onCorrect}: Obj) {
-  const [editorMode, setEditorMode] = useState('edit');
-  const [finishing, setFinishing] = useState(false);
+export function deriveObservedSupport(help: Obj[] = []): string {
+  const active = help.filter((h: Obj) => !h.retracted && h.kind !== 'translation');
+  if (active.some((h: Obj) => h.kind === 'solution')) return 'saw_solution';
+  if (active.some((h: Obj) => ['h1', 'h2', 'h3', 'tutoring'].includes(h.kind))) return 'with_hint';
+  if (active.some((h: Obj) => ['core', 'theory'].includes(h.kind))) return 'with_theory';
+  return 'closed_book';
+}
+
+export function Workspace({
+  attempt, draft, saveState, active, verifying, visible, busy, panel, materialPending,
+  returnLabel, readerLocation, pending, skillState, verdicts, effectiveSupport, overrideReason, adminPassword,
+  errorTag, errorRule, resolvedErrorIds, solutionText, nextHarder,
+  beforeSummary, afterSummary, opResult, catalogItems, rpgVisible,
+  freshness, reflection, question, restore, updatedTheory, handwriting,
+  onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onLoadSolution,
+  onFinish, onAbandon, onToday, onVerdict, onEffectiveSupport, onOverrideReason, onAdminPassword,
+  onErrorTag, onErrorRule, onToggleResolvedError, onSetFreshnessAll, onFreshness, onReflection, onQuestion,
+  onAddQuestion, onResolve, onApprove, onRestore, onKeepServer, onCorrect, onStartHarder, onOpenInventory,
+  embeddedNavigation = false,
+}: Obj) {
+  const [editorMode, setEditorMode] = useState<EditorMode>(() => attempt.state === 'verifying' ? 'preview' : preferredEditorMode());
+  const [verifyTab, setVerifyTab] = useState<'mine' | 'reference'>('reference');
+  const [editingSupport, setEditingSupport] = useState(false);
   const [confirmSolution, setConfirmSolution] = useState(false);
-  const [correcting,setCorrecting]=useState(false),[correctionReason,setCorrectionReason]=useState('');
+  const [confirmGiveUp, setConfirmGiveUp] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
+  const [correctionReason, setCorrectionReason] = useState('');
+  const [copiedStatement, setCopiedStatement] = useState(false);
+  const [statementCollapsed, setStatementCollapsed] = useState(false);
+  const copyTimer = useRef<number | null>(null);
   const returnScroll = useRef(0);
-  const helped = attempt.help?.some((item: Obj) => item.mathematical && !item.retracted);
-  const materials=attempt.problem.materials||{core:!!attempt.problem.topic_id,theory:!!attempt.problem.topic_id};
-  const reference=attempt.problem.theory_sections?.map(parseTheoryReference).find((ref: ReturnType<typeof parseTheoryReference>)=>ref?.topicId===attempt.problem.topic_id);
-  const useUpdatedTheory=updatedTheory&&(updatedTheory.prefer||!(materials.core||materials.theory));
-  const theoryKind=useUpdatedTheory?updatedTheory.kind:reference?.kind||(materials.core?'core':materials.theory?'theory':undefined);
-  // Старые снимки попыток созданы, когда у каждой карточки было три подсказки.
-  const hintCount=attempt.problem.hint_count ?? 3;
-  const sectionNames:Record<string,string>={probability:'Вероятности',calculus:'Матанализ',linalg:'Линейная алгебра',ode:'Дифференциальные уравнения'};
+  const observedSupport = attempt.observed_support || deriveObservedSupport(attempt.help);
+  const helped = observedSupport !== 'closed_book';
+  const materials = attempt.problem.materials || {core: !!attempt.problem.topic_id, theory: !!attempt.problem.topic_id};
+  const reference = attempt.problem.theory_sections?.map(parseTheoryReference).find((ref: ReturnType<typeof parseTheoryReference>) => ref?.topicId === attempt.problem.topic_id);
+  const useUpdatedTheory = updatedTheory && (updatedTheory.prefer || !(materials.core || materials.theory));
+  const theoryKind = useUpdatedTheory ? updatedTheory.kind : reference?.kind || (materials.core ? 'core' : materials.theory ? 'theory' : undefined);
+  const hintCount = attempt.problem.hint_count ?? 3;
+  const sectionNames: Record<string, string> = {
+    probability: 'Вероятности',
+    statistics: 'Статистика',
+    calculus: 'Матанализ',
+    multivariable: 'Многомерный анализ',
+    linalg: 'Линейная алгебра',
+    ode: 'Дифференциальные уравнения',
+    combinatorics: 'Комбинаторика',
+  };
   const completion = useRef<HTMLDivElement>(null);
   const resources = useRef<HTMLElement>(null);
   const discussion = useRef<HTMLDetailsElement>(null);
   const solutionDialog = useRef<HTMLDialogElement>(null);
+  const giveUpDialog = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {setFinishing(false); setEditorMode('edit');}, [attempt.id]);
-  useEffect(()=>{setCorrecting(false);},[attempt.revision]);
+  useEffect(() => {
+    setEditorMode(attempt.state === 'verifying' ? 'preview' : preferredEditorMode());
+    setEditingSupport(false);
+  }, [attempt.id, attempt.state]);
+  useEffect(() => { setCorrecting(false); }, [attempt.revision]);
   useEffect(() => {
     if (!active) return;
     function shortcut(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {event.preventDefault(); onSave();}
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') { event.preventDefault(); onSave(); }
     }
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
@@ -78,8 +254,12 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
     if (confirmSolution) solutionDialog.current?.showModal();
     else solutionDialog.current?.close();
   }, [confirmSolution]);
+  useEffect(() => {
+    if (confirmGiveUp) giveUpDialog.current?.showModal();
+    else giveUpDialog.current?.close();
+  }, [confirmGiveUp]);
 
-  function openHelp(kind: string) {returnScroll.current = window.scrollY; onHelp(kind); if(!['h1','h2','h3'].includes(kind))window.scrollTo({top: 0});}
+  function openHelp(kind: string) { returnScroll.current = window.scrollY; onHelp(kind); if (!['h1', 'h2', 'h3'].includes(kind)) window.scrollTo({top: 0}); }
   function openTheory() {
     if (!theoryKind) return;
     returnScroll.current = window.scrollY;
@@ -87,24 +267,46 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
     else onHelp(theoryKind, undefined, reference?.anchor);
     window.scrollTo({top: 0});
   }
-  function closeMaterial() {onCloseMaterial(); requestAnimationFrame(() => {window.scrollTo({top:returnScroll.current});});}
-  const reading=!!materialPending||!!panel&&!/^Подсказка [123]$/.test(panel.title||'');
-  const editor = <DraftEditor draft={draft} onChange={onDraft} saveState={saveState} active={active} onSave={onSave} mode={editorMode} setMode={setEditorMode}/>;
+  function closeMaterial() { onCloseMaterial(); requestAnimationFrame(() => { window.scrollTo({top: returnScroll.current}); }); }
+  function selectEditorMode(next: EditorMode) {
+    setEditorMode(next);
+    if (next === 'edit' || next === 'split') {
+      try { localStorage.setItem(EDITOR_MODE_KEY, next); } catch { /* ignore storage errors */ }
+    }
+  }
+  async function copyStatement() {
+    const ok = await copyPlainText(attempt.problem.statement || '');
+    if (!ok) return;
+    setCopiedStatement(true);
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopiedStatement(false), 2000);
+  }
+  const reading = !!materialPending || !!panel && !/^Подсказка [123]$/.test(panel.title || '');
+  const splitActive = editorMode === 'split' && !reading;
+  const editor = <DraftEditor draft={draft} onChange={onDraft} saveState={saveState} active={active} onSave={onSave} mode={editorMode} setMode={selectEditorMode} allowSplit={!reading}/>;
 
+  const overrideChanged = effectiveSupport !== observedSupport;
+  const needsAdmin = overrideChanged && ((observedSupport === 'saw_solution' && effectiveSupport !== 'saw_solution') || !!attempt.assessment_context);
+  const hasErrorVerdict = attempt.problem.parts.some((p: Obj) => ['minor_gap', 'partial', 'incorrect', 'reviewed'].includes(verdicts[p.id] || 'correct'));
+  const hasCleanVerdict = attempt.problem.parts.some((p: Obj) => ['correct', 'minor_gap'].includes(verdicts[p.id] || 'correct'));
+  const verificationBlocked = busy
+    || (overrideChanged && !overrideReason.trim())
+    || (needsAdmin && !adminPassword)
+    || (correcting && !correctionReason.trim());
 
-  return <div className={"study-workspace"+(reading?" desk-reading":"")}>
-    <nav className="workspace-navigation" aria-label="Выход из задачи" hidden={reading}>
-      <button className="back-button" onClick={onToday}>{returnLabel||'← К плану'}</button>
+  return <div className={'study-workspace' + (reading ? ' desk-reading' : '') + (splitActive ? ' desk-split' : '')}>
+    {!embeddedNavigation && <nav className="workspace-navigation" aria-label="Выход из задачи" hidden={reading}>
+      <button className="back-button" onClick={onToday}>{returnLabel || '← К плану'}</button>
       <span>Рабочее место</span>
-    </nav>
+    </nav>}
     {restore && <div className="alert">Есть локальный черновик, который отличается от серверного.<button onClick={onRestore}>Восстановить в редактор</button><button onClick={onKeepServer}>Оставить серверную запись</button></div>}
     <div className="desk-frame">
     <header className="workspace-heading" hidden={reading}>
       <div className="desk-title">
-        <div className="workspace-meta"><Emblem/><span>{sectionNames[attempt.problem.section]||attempt.problem.section} · Испытание {attempt.problem.id}</span></div>
+        <div className="workspace-meta"><Emblem/><span>{sectionNames[attempt.problem.section] || attempt.problem.section} · Испытание {attempt.problem.id}</span></div>
         <h1><MathText text={attempt.problem.title} inline/></h1>
       </div>
-      <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds>1&&<details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds/60)} мин {Math.round(attempt.unconfirmed_seconds%60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
+      <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds > 1 && <details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds / 60)} мин {Math.round(attempt.unconfirmed_seconds % 60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'verifying' ? 'На сверке' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
     </header>
     <div className="workspace-grid">
       <svg className="desk-joint" viewBox="0 0 104 28" aria-hidden="true">
@@ -112,34 +314,206 @@ export function Workspace({attempt, draft, saveState, active, visible, busy, pan
         <path d="m52 2 14 12-14 10-14-10Z"/>
         <path d="m52 7 2 4 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor" stroke="none"/>
       </svg>
-      <div className="problem-column">
-        <div className="desk-reader" hidden={!reading}>{reading&&(materialPending||<TheoryReader material={panel} {...readerLocation} onClose={closeMaterial} assistance={active&&helped}/>)}</div>
+      <div className={'problem-column' + (splitActive && statementCollapsed ? ' is-collapsed' : '')}>
+        <div className="desk-reader" hidden={!reading}>{reading && (materialPending || <TheoryReader
+          material={panel}
+          {...readerLocation}
+          onClose={closeMaterial}
+          assistance={active && helped}
+          problemPeek={{
+            id: attempt.problem.id,
+            title: attempt.problem.title,
+            statement: attempt.problem.statement,
+            timerNode: <AttemptClock attempt={attempt} visible={visible && reading}/>,
+          }}
+        />)}</div>
         <div hidden={reading}>
-        <section className="statement problem-paper"><div className="paper-heading"><h2>Условие</h2><MaterialInfo label="О задаче" metadata={{ID:attempt.problem.id,Навык:attempt.problem.primary_skill_id,Уровень:attempt.problem.level,Источник:attempt.problem.provenance,Публикация:attempt.problem.content_release_id}}/></div><MathText text={attempt.problem.statement}/></section>
+        <section className="statement problem-paper"><div className="paper-heading"><h2>Условие</h2><div className="paper-heading-actions"><button type="button" className="copy-latex-button" aria-label="Скопировать условие в LaTeX" title="Скопировать всё условие в формате LaTeX" onClick={() => void copyStatement()}>{copiedStatement ? '✓ Скопировано' : 'Копировать LaTeX'}</button>{splitActive && <button type="button" className="statement-collapse-button" aria-expanded={!statementCollapsed} onClick={() => setStatementCollapsed(value => !value)}>{statementCollapsed ? 'Показать условие' : 'Свернуть условие'}</button>}<MaterialInfo label="О задаче" metadata={{ID: attempt.problem.id, Навык: attempt.problem.primary_skill_id, Уровень: attempt.problem.level, Источник: attempt.problem.provenance, Публикация: attempt.problem.content_release_id}}/></div></div>{!(splitActive && statementCollapsed) && <MathText text={attempt.problem.statement}/>}</section>
         <section ref={resources} className="study-resources" aria-labelledby="workspace-resources">
-          <div className="resource-heading"><h2 id="workspace-resources">Подсказки и материалы</h2>{helped && <span className="help-badge">Помощь использована</span>}</div>
+          <div className="resource-heading"><h2 id="workspace-resources">Подсказки и материалы</h2>{helped && <span className="help-badge">{SUPPORT_LABELS[observedSupport]}</span>}</div>
           {!hintCount && <p className="missing-material">Авторские подсказки для этой задачи отсутствуют.</p>}
-          <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].slice(0,hintCount).map(([kind, number]) => <button key={kind} aria-label={"Подсказка "+number} disabled={busy} onClick={() => openHelp(kind)}>{number === '1' ? 'Подсказка 1' : number}</button>)}</div>
-          <div className="inline-hint">{panel&&/^Подсказка [123]$/.test(panel.title||'')&&<section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{theoryKind?<button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget&&<small>Есть лаборатория</small>}</span><span>↗</span></button>:<p className="missing-material">Теория по теме ещё не добавлена</p>}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
-          <details className="solution-disclosure"><summary>Готовое решение</summary><p>Открытие готового решения будет отмечено как помощь.</p><button disabled={busy} onClick={() => setConfirmSolution(true)}>Открыть решение</button></details>
+          <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].slice(0, hintCount).map(([kind, number]) => <button key={kind} aria-label={'Подсказка ' + number} disabled={busy} onClick={() => openHelp(kind)}>{number === '1' ? 'Подсказка 1' : number}</button>)}</div>
+          <div className="inline-hint">{panel && /^Подсказка [123]$/.test(panel.title || '') && <section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{theoryKind ? <button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget && <small>Есть лаборатория</small>}</span><span>↗</span></button> : <p className="missing-material">Теория по теме ещё не добавлена</p>}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
+          <details className="solution-disclosure"><summary>Готовое решение</summary><p>{verifying || attempt.state === 'completed' ? 'Решение доступно для сверки без влияния на опору.' : 'Открытие готового решения во время попытки фиксируется как просмотр решения.'}</p><button disabled={busy} onClick={() => verifying || attempt.state === 'completed' ? openHelp('solution') : setConfirmSolution(true)}>Открыть решение</button></details>
         </section>
         </div>
       </div>
       <div className="solution-column">
-        <div className="mobile-resource-shortcuts" hidden={reading}>{theoryKind&&<button disabled={busy} onClick={openTheory}>Теория по теме ↗</button>}<button onClick={() => resources.current?.scrollIntoView({behavior:'smooth',block:'start'})}>Подсказки ↓</button></div>
+        <div className="mobile-resource-shortcuts" hidden={reading}>{theoryKind && <button disabled={busy} onClick={openTheory}>Теория по теме ↗</button>}<button onClick={() => resources.current?.scrollIntoView({behavior: 'smooth', block: 'start'})}>Подсказки ↓</button></div>
         {editor}
         <div hidden={reading}>{handwriting}</div>
       </div>
     </div>
-        {active && !finishing && <div className="attempt-actions" hidden={reading}><button onClick={()=>{const thread=discussion.current;if(thread){thread.open=true;thread.querySelector('textarea')?.focus();}}}>Задать вопрос</button><span className="desk-motto">Свет не заменяет доказательства.</span><button className="primary" disabled={busy} onClick={() => {setFinishing(true); requestAnimationFrame(() => completion.current?.scrollIntoView({behavior: 'smooth', block: 'center'}));}}>Завершить попытку <span aria-hidden="true">→</span></button></div>}
-        {((active && finishing)||correcting) && <div ref={completion} className="card completion"><div className="section-heading"><h2>{correcting?'Исправление самооценки':'Результат попытки'}</h2><button className="text-button" onClick={() => {setFinishing(false);setCorrecting(false);}}>Вернуться к решению</button></div>{helped && <p className="completion-note">Вы открывали математическую помощь. Вариант «Самостоятельно» для этой попытки недоступен.</p>}{attempt.problem.parts.map((part: Obj) => <ChoiceButtons key={part.id} label={<MathText text={part.title} inline/>} value={outcomes[part.id] || (helped ? 'assisted' : 'independent')} onChange={value=>onOutcome(part.id,value)} options={Object.entries(labels).map(([value,label])=>({value,label,disabled:value==='independent'&&helped}))}/>)}<div className="rubric-quality">{attempt.problem.parts.filter((p:Obj)=>['independent','assisted'].includes(outcomes[p.id]||'independent')).map((p:Obj)=><label key={p.id}>Качество работы · <MathText text={p.title} inline/><input type="number" aria-label={'Качество работы '+p.id+' в процентах'} min="0" max="100" step="5" value={qualities[p.id]??100} onChange={e=>onQuality(p.id,Math.max(0,Math.min(100,Number(e.target.value))))}/><small>Доля верно выполненной работы, %</small></label>)}</div><details className="freshness-assessment"><summary>Была ли задача новой до этой попытки?</summary><p>Это ваша явная отметка. Если не уверены, оставьте «Не знаю».</p>{[['statement_seen_before_attempt','Раньше видел это условие'],['solution_seen_before_attempt','Раньше видел его решение'],['worked_example_seen_before_attempt','Раньше разбирал этот пример']].map(([key,label])=><ChoiceButtons key={key} label={label} value={freshness[key]===null?'unknown':String(freshness[key])} onChange={value=>onFreshness(key,value==='unknown'?null:value==='true')} options={[{value:'unknown',label:'Не знаю'},{value:'false',label:'Нет'},{value:'true',label:'Да'}]}/>)}</details><p className="muted">Разобранное решение учитывается в пути после сохранения собственной заметки.</p><label>Что стоит запомнить?<input value={reflection} onChange={event => onReflection(event.target.value)} placeholder="Метод, первый шаг или причина ошибки"/></label><>{correcting&&<label>Причина исправления<input value={correctionReason} onChange={e=>setCorrectionReason(e.target.value)} required/></label>}<button className="primary" disabled={busy||(correcting&&!correctionReason.trim())} onClick={()=>correcting?onCorrect(correctionReason):onFinish()}>{correcting?'Подтвердить исправление':'Завершить попытку'}</button></></div>}
-        {attempt.state === 'completed' && <section className="card success"><h2>Попытка сохранена</h2><p>{attempt.part_outcomes.map((part: Obj) => labels[part.outcome]).join(' · ')}</p><p>{pending ? 'Повторения пересчитываются.' : 'Результат учтён в расчёте повторений.'}</p><button onClick={onToday}>Вернуться к плану</button><button onClick={()=>setCorrecting(true)}>Исправить самооценку</button></section>}
+
+    {active && <div className="attempt-actions" hidden={reading}>
+      <div className="attempt-actions-secondary">
+        <button onClick={() => { const thread = discussion.current; if (thread) { thread.open = true; thread.querySelector('textarea')?.focus(); } }}>Задать вопрос</button>
+        <button className="quiet" disabled={busy} onClick={() => setConfirmGiveUp(true)}>Не смог решить…</button>
+      </div>
+      <span className="desk-motto">Свет не заменяет доказательства.</span>
+      <button className="primary" disabled={busy} onClick={() => { onSubmit('submit'); requestAnimationFrame(() => completion.current?.scrollIntoView({behavior: 'smooth', block: 'start'})); }}>Сдать на проверку <span aria-hidden="true">→</span></button>
+    </div>}
+
+    {(verifying || correcting) && <div ref={completion} className="card completion verify-panel">
+      <div className="section-heading">
+        <h2>{correcting ? 'Исправление самооценки' : 'Самопроверка решения'}</h2>
+        {correcting && <button className="text-button" onClick={() => setCorrecting(false)}>Вернуться к карточке</button>}
+      </div>
+
+      <div className="verify-tabs segmented" role="tablist" aria-label="Сверка решения">
+        <button role="tab" aria-selected={verifyTab === 'mine'} onClick={() => setVerifyTab('mine')}>Моё решение</button>
+        <button role="tab" aria-selected={verifyTab === 'reference'} onClick={() => setVerifyTab('reference')}>Эталон</button>
+      </div>
+
+      <div className="verify-split">
+        <section className={'verify-pane' + (verifyTab === 'mine' ? ' active-tab' : '')}>
+          <h3>Моё решение</h3>
+          {draft.trim()
+            ? <div className="verify-draft"><MathText text={draft} spaciousMath/></div>
+            : <p className="muted">Черновик пуст — сверка с решением на бумаге.</p>}
+        </section>
+        <section className={'verify-pane' + (verifyTab === 'reference' ? ' active-tab' : '')}>
+          <h3>Эталонное решение</h3>
+          {solutionText
+            ? <div className="verify-solution"><MathText text={solutionText}/></div>
+            : <div><p className="muted">Загружаем эталонное решение…</p><button disabled={busy} onClick={onLoadSolution}>Показать эталонное решение</button></div>}
+        </section>
+      </div>
+
+      <div className="support-bar">
+        <div className="support-summary">
+          <span>
+            Опора во время попытки: <strong>{SUPPORT_LABELS[observedSupport]}</strong>
+            {overrideChanged && <> → <strong>{SUPPORT_LABELS[effectiveSupport]}</strong></>}
+          </span>
+          <button type="button" className="text-button" onClick={() => setEditingSupport(!editingSupport)}>
+            {editingSupport ? 'Скрыть' : 'Изменить'}
+          </button>
+        </div>
+
+        {(editingSupport || overrideChanged) && <div className="support-override-editor">
+          <ChoiceButtons
+            label="Итоговая опора"
+            value={effectiveSupport}
+            onChange={onEffectiveSupport}
+            options={Object.entries(SUPPORT_LABELS).map(([value, label]) => ({value, label}))}
+          />
+          {overrideChanged && <>
+            <label>
+              Почему автоматическая опора не отражает реальность?
+              <input
+                value={overrideReason}
+                onChange={event => onOverrideReason(event.target.value)}
+                placeholder="Например: открыл теорию случайно, нужный приём вспомнил сам"
+                required
+              />
+            </label>
+            {needsAdmin && <div className="admin-override-box">
+              <strong>Режим владельца (Admin Mode)</strong>
+              <p>Переопределение просмотренного решения или контрольного комплекта требует пароля владельца.</p>
+              <label>
+                Пароль владельца
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={adminPassword}
+                  onChange={event => onAdminPassword(event.target.value)}
+                  required
+                />
+              </label>
+            </div>}
+          </>}
+        </div>}
+      </div>
+
+      {attempt.problem.parts.map((part: Obj) => (
+        <ChoiceButtons
+          key={part.id}
+          label={<MathText text={part.title} inline/>}
+          value={verdicts[part.id] || 'correct'}
+          onChange={value => onVerdict(part.id, value)}
+          options={VERDICT_OPTIONS}
+        />
+      ))}
+
+      {attempt.open_skill_errors?.length > 0 && <div className="open-errors-check">
+        <h3>Открытые ошибки по этому навыку</h3>
+        {attempt.open_skill_errors.map((item: Obj) => (
+          <label className="open-error-item" key={item.id}>
+            <input
+              type="checkbox"
+              checked={resolvedErrorIds.includes(item.id)}
+              onChange={() => onToggleResolvedError(item.id)}
+            />
+            <span>
+              {item.error_tag && <strong>{ERROR_TAG_LABELS[item.error_tag as ErrorTagId]} · </strong>}
+              {item.rule_text ? <MathText text={item.rule_text} inline/> : 'Без правила'}
+              <small> — избежал сегодня, закрыть ошибку</small>
+            </span>
+          </label>
+        ))}
+      </div>}
+
+      {hasErrorVerdict && <div className="error-capture-box">
+        <ChoiceButtons
+          label="Тип ошибки (по желанию)"
+          value={errorTag || ''}
+          onChange={value => onErrorTag(value || null)}
+          options={[
+            {value: '', label: 'Без тега'},
+            ...Object.entries(ERROR_TAG_LABELS).map(([value, label]) => ({value, label})),
+          ]}
+        />
+        <label>
+          Правило на будущее
+          <input
+            value={errorRule}
+            onChange={event => onErrorRule(event.target.value)}
+            placeholder="Например: перед делением проверять det A = 0 отдельно"
+          />
+        </label>
+      </div>}
+
+      <FreshnessBar
+        freshness={freshness}
+        showSealHint={effectiveSupport === 'closed_book' && hasCleanVerdict}
+        onSetAll={onSetFreshnessAll}
+        onSetKey={onFreshness}
+      />
+
+      <p className="muted">При неверном решении или разборе эталона сохранённая заметка или правило ошибки засчитывается в прогресс.</p>
+      <label>Что стоит запомнить?<input value={reflection} onChange={event => onReflection(event.target.value)} placeholder="Метод, первый шаг или причина ошибки"/></label>
+      {correcting && <label>Причина исправления<input value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} required/></label>}
+      <button className="primary" disabled={verificationBlocked} onClick={() => correcting ? onCorrect(correctionReason) : onFinish()}>
+        {correcting ? 'Подтвердить исправление' : 'Подтвердить проверку'}
+      </button>
+    </div>}
+
+    {attempt.state === 'completed' && !correcting && (
+      <AttemptSummaryCard
+        attempt={attempt}
+        skillState={skillState}
+        pending={pending}
+        beforeSummary={beforeSummary}
+        afterSummary={afterSummary}
+        opResult={opResult}
+        catalogItems={catalogItems || []}
+        rpgVisible={rpgVisible !== false}
+        nextHarder={nextHarder}
+        busy={busy}
+        onToday={onToday}
+        onCorrect={() => { setCorrecting(true); if (!solutionText) onLoadSolution(); }}
+        onStartHarder={onStartHarder}
+        onOpenInventory={onOpenInventory}
+      />
+    )}
     </div>
-        {active && <details className="abandon"><summary>Прервать попытку</summary><p>Черновик сохранится. Результат не попадёт в оценку навыка.</p><button disabled={busy} onClick={onAbandon}>Прервать без оценки</button></details>}
-    <details ref={discussion} className="discussion" open={attempt.state === 'completed' ? true : undefined}><summary><span>Вопросы и разбор</span><small>{attempt.questions?.length || 0} вопросов · {attempt.reviews?.length || 0} комментариев</small></summary><div className="discussion-body">
+    {active && <details className="abandon"><summary>Прервать попытку</summary><p>Черновик сохранится. Результат не попадёт в оценку навыка.</p><button disabled={busy} onClick={onAbandon}>Прервать без оценки</button></details>}
+    <details ref={discussion} className="discussion" open={attempt.state === 'completed' || attempt.state === 'verifying' ? true : undefined}><summary><span>Вопросы и разбор</span><small>{attempt.questions?.length || 0} вопросов · {attempt.reviews?.length || 0} комментариев</small></summary><div className="discussion-body">
       <div className="question-compose"><h2>Вопрос к этой попытке</h2><label>Что осталось непонятно?<textarea aria-label="Вопрос по попытке" value={question} onChange={event => onQuestion(event.target.value)} placeholder="Укажите шаг или утверждение, которое хотите разобрать"/></label><button disabled={busy || !question.trim()} onClick={onAddQuestion}>Сохранить вопрос</button></div>
-      <div className="discussion-history">{attempt.questions?.map((item: Obj) => <div key={item.id} className="question"><MathText text={item.text}/><small>{item.status === 'resolved' ? 'Закрыт' : 'Открыт'}</small>{item.status !== 'resolved' && <button onClick={() => onResolve(item)}>Понял, закрыть вопрос</button>}</div>)}{attempt.reviews?.map((review: Obj) => <article className="review" key={review.id}><small>{review.actor} · редакция {review.attempt_revision}{review.stale ? ' · относится к прошлой редакции' : ''}</small><MathText text={review.text}/></article>)}{attempt.proposals?.filter((proposal: Obj) => proposal.status === 'pending').map((proposal: Obj) => <div className="proposal" key={proposal.id}><strong>Предложение: {labels[proposal.outcome]}</strong><MathText text={proposal.reason}/><button disabled={busy} onClick={() => onApprove(proposal.id)}>Подтвердить исправление</button></div>)}</div>
+      <div className="discussion-history">{attempt.questions?.map((item: Obj) => <div key={item.id} className="question"><MathText text={item.text}/><small>{item.status === 'resolved' ? 'Закрыт' : 'Открыт'}</small>{item.status !== 'resolved' && <button onClick={() => onResolve(item)}>Понял, закрыть вопрос</button>}</div>)}{attempt.reviews?.map((review: Obj) => <article className="review" key={review.id}><small>{review.actor} · редакция {review.attempt_revision}{review.stale ? ' · относится к прошлой редакции' : ''}</small><MathText text={review.text}/></article>)}{attempt.proposals?.filter((proposal: Obj) => proposal.status === 'pending').map((proposal: Obj) => <div className="proposal" key={proposal.id}><strong>Предложение: {VERDICT_LABELS[proposal.outcome] || proposal.outcome}</strong><MathText text={proposal.reason}/><button disabled={busy} onClick={() => onApprove(proposal.id)}>Подтвердить исправление</button></div>)}</div>
     </div></details>
-    <dialog ref={solutionDialog} aria-labelledby="solution-title" className="confirm-dialog" onCancel={() => setConfirmSolution(false)} onClick={event => {if(event.target === event.currentTarget)setConfirmSolution(false);}}><h2 id="solution-title">Открыть готовое решение?</h2><p>Для активной попытки это будет отмечено как математическая помощь. Самостоятельный результат после этого выбрать нельзя.</p><div className="button-row"><button autoFocus onClick={() => setConfirmSolution(false)}>Вернуться к задаче</button><button className="primary" onClick={() => {setConfirmSolution(false); openHelp('solution');}}>Открыть</button></div></dialog>
+    <dialog ref={solutionDialog} aria-labelledby="solution-title" className="confirm-dialog" onCancel={() => setConfirmSolution(false)} onClick={event => { if (event.target === event.currentTarget) setConfirmSolution(false); }}><h2 id="solution-title">Открыть готовое решение?</h2><p>Для активной попытки это будет отмечено как просмотр готового решения. Если вы хотите свериться со своим решением, лучше нажмите «Сдать на проверку».</p><div className="button-row"><button autoFocus onClick={() => setConfirmSolution(false)}>Вернуться к задаче</button><button className="primary" onClick={() => { setConfirmSolution(false); openHelp('solution'); }}>Открыть</button></div></dialog>
+    <dialog ref={giveUpDialog} aria-labelledby="give-up-title" className="confirm-dialog" onCancel={() => setConfirmGiveUp(false)} onClick={event => { if (event.target === event.currentTarget) setConfirmGiveUp(false); }}><h2 id="give-up-title">Завершить попытку и открыть разбор?</h2><p>Черновик будет заморожен, а попытка отметится как просмотр готового решения.</p><div className="button-row"><button autoFocus onClick={() => setConfirmGiveUp(false)}>Вернуться к задаче</button><button className="primary" onClick={() => { setConfirmGiveUp(false); onSubmit('give_up'); requestAnimationFrame(() => completion.current?.scrollIntoView({behavior: 'smooth', block: 'start'})); }}>Открыть разбор</button></div></dialog>
   </div>;
 }

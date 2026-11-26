@@ -125,6 +125,7 @@ export function TheoryReader({
   fetchProblem,
   onStartProblem,
   onResumeAttempt,
+  problemPeek,
 }:{
   material:Material;
   onClose:()=>void;
@@ -146,6 +147,7 @@ export function TheoryReader({
   fetchProblem?:(path:string,signal?:AbortSignal)=>Promise<{statement:string}>;
   onStartProblem?:(problem:EmbeddedProblemTarget)=>void;
   onResumeAttempt?:(attemptId:string)=>void;
+  problemPeek?:{id:string;title:string;statement:string;timerNode?:ReactNode};
 }){
   const navigation=useContext(StudyNavigation);
   const notesController=useContext(TheoryNotesContext);
@@ -155,6 +157,7 @@ export function TheoryReader({
   const [fontSize,setFontSize]=useState(19),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
   const [notesOpen,setNotesOpen]=useState(false),[notesView,setNotesView]=useState<NotesViewMode>('page'),[notesFilter,setNotesFilter]=useState<NotesKindFilter>('all');
   const [problemsOpen,setProblemsOpen]=useState(false),[selectedProblemId,setSelectedProblemId]=useState<string|null>(null);
+  const [peekOpen,setPeekOpen]=useState(false);
   const [selectedTone,setSelectedTone]=useState<NoteTone>('gold');
   const [selectionAnchor,setSelectionAnchor]=useState<SelectionAnchor|null>(null);
   const [composer,setComposer]=useState<DraftComposer|null>(null);
@@ -345,10 +348,21 @@ export function TheoryReader({
     requestAnimationFrame(()=>window.scrollTo({top:next?0:textPosition.current,behavior:'instant'}));
   }
 
+  function scrollNotesPanelIfStacked(){
+    if(wideScreen)return;
+    requestAnimationFrame(()=>{
+      document.getElementById('reader-notes-panel')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+  }
+
   function toggleNotesPanel(){
     const next=!notesOpen;
     setNotesOpen(next);
-    if(next){setAlongside(false);setProblemsOpen(false);}
+    if(next){
+      setAlongside(false);
+      setProblemsOpen(false);
+      scrollNotesPanelIfStacked();
+    }
   }
 
   function toggleAlongside(){
@@ -360,7 +374,7 @@ export function TheoryReader({
   function scrollProblemPanelIfStacked(){
     if(wideScreen)return;
     requestAnimationFrame(()=>{
-      document.getElementById('reader-problem-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
+      document.getElementById('reader-problem-panel')?.scrollIntoView({behavior:'smooth',block:'nearest'});
     });
   }
 
@@ -427,6 +441,7 @@ export function TheoryReader({
     setNotesView('page');
     setComposerError('');
     setComposer({scope:'phrase',anchor,tone:selectedTone,text:''});
+    scrollNotesPanelIfStacked();
   }
 
   function startChapterNote(){
@@ -436,6 +451,7 @@ export function TheoryReader({
     setNotesView('page');
     setComposerError('');
     setComposer({scope:'chapter',tone:selectedTone,text:''});
+    scrollNotesPanelIfStacked();
   }
 
   async function markChapterOnly(){
@@ -446,6 +462,7 @@ export function TheoryReader({
       setProblemsOpen(false);
       setNotesOpen(true);
       setNotesView('page');
+      scrollNotesPanelIfStacked();
       return;
     }
     setComposerError('');
@@ -464,6 +481,7 @@ export function TheoryReader({
       setProblemsOpen(false);
       setNotesOpen(true);
       setNotesView('page');
+      scrollNotesPanelIfStacked();
     }catch(err){
       setComposerError((err as Error).message||'Не удалось отметить страницу');
     }
@@ -539,6 +557,7 @@ export function TheoryReader({
     setProblemsOpen(false);
     setNotesOpen(true);
     setNotesView('page');
+    scrollNotesPanelIfStacked();
   }
 
   function matchesNotesFilter(item:TheoryNote){
@@ -625,9 +644,11 @@ export function TheoryReader({
     style={{'--reading-size':fontSize+'px','--prose-measure':'64ch'} as CSSProperties}
   >
     <header className="reader-toolbar" ref={toolbar}>
-      <button className="back-button" onClick={onClose}>← {closeLabel}</button>
-      <div className="reader-actions">
+      <div className="reader-toolbar-nav">
+        <button className="back-button" onClick={onClose}>← {closeLabel}</button>
         {libraryLink?.({chapter:index,laboratory:lab})}
+      </div>
+      <div className="reader-actions">
         {material.id&&material.content_release_id&&(material.section==='core'||material.section==='theory')&&<TheoryPdfButton key={material.id+':'+material.section+':'+material.content_release_id} topicId={material.id} section={material.section} releaseId={material.content_release_id}/>}
         {problemsEnabled&&topicProblems.length>0&&<button
           type="button"
@@ -643,7 +664,7 @@ export function TheoryReader({
           aria-controls="reader-notes-panel"
           onClick={toggleNotesPanel}
         >Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
-        {!contentsInRail&&<button className="outline-toggle" aria-label="Содержание" aria-expanded={contentsOpen} aria-controls="reader-outline" onClick={()=>setContentsOpen(!contentsOpen)}>Содержание</button>}
+        {!contentsInRail&&<button className={'outline-toggle'+(contentsOpen?' selected-control':'')} aria-label="Содержание" aria-expanded={contentsOpen} aria-controls="reader-outline" onClick={()=>setContentsOpen(!contentsOpen)}>Содержание</button>}
         {!lab&&chapters.length>1&&<nav className="reader-turner" aria-label="Перелистывание разделов"><button aria-label="Предыдущий раздел" title="Предыдущий раздел · ← / ↑" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button><span>{String(index+1).padStart(2,'0')} <span>/ {String(chapters.length).padStart(2,'0')}</span></span><button aria-label="Следующий раздел" title="Следующий раздел · → / ↓" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button></nav>}
         {editor&&<button aria-pressed={alongside} className={alongside?'selected-control':''} onClick={toggleAlongside}>{alongside?'Скрыть черновик':'Черновик рядом'}</button>}
         <div className="text-size" aria-label="Размер текста"><button aria-label="Уменьшить текст" disabled={fontSize<=17} onClick={()=>setFontSize(fontSize-1)}>A−</button><button aria-label="Увеличить текст" disabled={fontSize>=23} onClick={()=>setFontSize(fontSize+1)}>A+</button></div>
@@ -670,6 +691,18 @@ export function TheoryReader({
       </aside>
 
       <div className="reader-main-column">
+        {problemPeek&&<div className="reader-peek-bar" data-theory-ui="true">
+          <div className="reader-peek-head">
+            <button type="button" className="text-button" aria-expanded={peekOpen} onClick={()=>setPeekOpen(!peekOpen)}>
+              Условие {problemPeek.id} {peekOpen?'▴':'▾'}
+            </button>
+            {problemPeek.timerNode&&<span className="reader-peek-timer">Теория · {problemPeek.timerNode}</span>}
+          </div>
+          {peekOpen&&<div className="reader-problem-peek">
+            <strong><MathText text={problemPeek.title} inline/></strong>
+            <MathText text={problemPeek.statement}/>
+          </div>}
+        </div>}
         <article className="reading-paper" ref={paper}>
         <header className={'reading-heading'+(index===0?'':' compact-title')}>
           <span className="eyebrow">{material.kind==='help'?'Помощь к задаче':/вероят|Байес|индикатор|ожидани/i.test(title)?'Теория вероятностей · Зал Возможностей':/линей|матриц|вектор/i.test(title)?'Линейная алгебра · Зал Оснований':/дифференциальн/i.test(title)?'Дифференциальные уравнения · Зал Потоков':'Библиотека Белого Атласа'}</span>

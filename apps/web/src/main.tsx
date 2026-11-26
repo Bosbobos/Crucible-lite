@@ -5,9 +5,11 @@ import './study-structure.css';
 import './crucible-ui-v4.css';
 import './theory-notes.css';
 import {MathText} from './MarkdownView';
-import {Workspace} from './Workspace';
+import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
+import {ErrorLog} from './ErrorLog';
+import type {ErrorNote, ErrorSummary} from './ErrorLog';
+import {CommandPalette} from './CommandPalette';
 import {Handwritten} from './Handwritten';
-import {ExtraPractice,PracticeCarousel} from './ExtraPractice';
 import {TheoryReader} from './TheoryReader';
 import {StudyNavigation, parseTheoryReference} from './StudyNavigation';
 import type {TheoryKind} from './StudyNavigation';
@@ -25,11 +27,13 @@ import {atlasDisciplines, findAtlasLocation, materialProblems, nextOrderedMateri
 import {TheoryNotesContext} from './TheoryNotesModel';
 import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
+import {installLatexCopyHandler} from './latexCopy';
 
 
 
 document.documentElement.dataset.ui=import.meta.env.VITE_CRUCIBLE_UI==='0'?'plain':'v4';
 migrateBrowserStorage(localStorage);
+installLatexCopyHandler();
 
 type Obj=Record<string,any>;
 const uid=()=>crypto.randomUUID();
@@ -156,11 +160,46 @@ function App(){
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
  const [theoryNotesList,setTheoryNotesList]=useState<TheoryNote[]>([]),[notesLoading,setNotesLoading]=useState(false),[notesBusy,setNotesBusy]=useState(false),[notesError,setNotesError]=useState('');
- const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[outcomes,setOutcomes]=useState<Obj>({}),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
- const [qualities,setQualities]=useState<Obj>({}),[freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
- const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyCount,setDailyCount]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
- const aRef=useRef<Obj|null>(null),draftAttempt=useRef<string|null>(null),savedDraft=useRef(''),draftRef=useRef(''),chain=useRef(Promise.resolve(true)),seqRef=useRef(0);
- function receive(a:Obj|null,open=false){aRef.current=a;setAttempt(a);if(a){seqRef.current=Math.max(seqRef.current,a.learning_input_seq||0);}if(open&&a){draftAttempt.current=a.id;setDraft(a.draft);draftRef.current=a.draft;savedDraft.current=a.draft;setOutcomes(Object.fromEntries(a.problem.parts.map((p:Obj)=>[p.id,a.part_outcomes?.find((x:Obj)=>x.part_id===p.id)?.outcome||(a.help?.some((h:Obj)=>h.mathematical&&!h.retracted)?'assisted':'independent')])));setQualities(Object.fromEntries(a.problem.parts.map((p:Obj)=>[p.id,100*(a.part_outcomes?.find((x:Obj)=>x.part_id===p.id)?.quality??1)])));setFreshness(a.reward_freshness||{statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});setReflection(a.reflection||'');setSaveState('saved');setRestore(null);const old=localStorage.getItem('crucible-emergency-'+a.id);if(old){const d=JSON.parse(old);if(d.draft!==a.draft)setRestore(d);}}}
+ const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[verdicts,setVerdicts]=useState<Obj>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<string|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<Obj|null>(null),[beforeSummary,setBeforeSummary]=useState<Obj|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
+ const [errorNotesList,setErrorNotesList]=useState<ErrorNote[]>([]),[errorSummary,setErrorSummary]=useState<ErrorSummary|null>(null),[errorNotesLoading,setErrorNotesLoading]=useState(false),[errorNotesLoaded,setErrorNotesLoaded]=useState(false);
+ const [paletteOpen,setPaletteOpen]=useState(false),[showAllSkills,setShowAllSkills]=useState(false);
+ const [freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
+ const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyNewCount,setDailyNewCount]=useState(3),[dailyReviewCap,setDailyReviewCap]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
+ const aRef=useRef<Obj|null>(null),draftAttempt=useRef<string|null>(null),savedDraft=useRef(''),draftRef=useRef(''),chain=useRef(Promise.resolve(true)),seqRef=useRef(0),autoSolutionRef=useRef<string|null>(null);
+ function cacheSolution(attemptId:string,text:string){
+  setSolutionText(text);
+  try{if(text)sessionStorage.setItem('crucible-verify-solution:'+attemptId,text);}catch{}
+ }
+ function receive(a:Obj|null,open=false){
+  const prevId=aRef.current?.id;
+  aRef.current=a;setAttempt(a);
+  if(a){seqRef.current=Math.max(seqRef.current,a.learning_input_seq||0);}
+  if(a?.id!==prevId){
+   let cached='';
+   try{if(a?.id)cached=sessionStorage.getItem('crucible-verify-solution:'+a.id)||'';}catch{}
+   setSolutionText(cached);
+   setNextHarder(null);
+   setBeforeSummary(null);
+  }
+  if(open&&a){
+   draftAttempt.current=a.id;setDraft(a.draft);draftRef.current=a.draft;savedDraft.current=a.draft;
+   const obs=a.observed_support||deriveObservedSupport(a.help);
+   const eff=a.effective_support||obs;
+   setEffectiveSupport(eff);
+   setOverrideReason(a.support_override_reason||'');
+   setAdminPassword('');
+   setErrorTag(a.error_tag||null);
+   setErrorRule(a.error_rule||'');
+   setResolvedErrorIds([]);
+   setVerdicts(Object.fromEntries(a.problem.parts.map((p:Obj)=>{
+    const saved=a.part_outcomes?.find((x:Obj)=>x.part_id===p.id);
+    return [p.id,saved?.verdict||(eff==='saw_solution'?'reviewed':'correct')];
+   })));
+   setFreshness(a.reward_freshness||{statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
+   setReflection(a.reflection||'');setSaveState('saved');setRestore(null);
+   const old=localStorage.getItem('crucible-emergency-'+a.id);if(old){const d=JSON.parse(old);if(d.draft!==a.draft)setRestore(d);}
+  }
+ }
  function enqueue(work:()=>Promise<void>){chain.current=chain.current.then(async()=>{try{await work();return true;}catch(e){setError((e as Error).message);setSaveState('error');setPendingCommand(unknownCommand());return false;}});return chain.current;}
 
  async function load(){
@@ -169,7 +208,7 @@ function App(){
   const results=await Promise.allSettled([api('practice/current'),api('learning/today?at_least_practice_seq='+seqRef.current),api('learning/progress?at_least_practice_seq='+seqRef.current),api('content/catalog'),api('practice/attempts'),api('practice/review-queue')]);
   if(generation!==loadGeneration.current)return;
   if(results[0].status==='fulfilled'){seqRef.current=Math.max(seqRef.current,results[0].value.learning_input_seq);const current=results[0].value.attempt,wanted=routeRef.current;if((wanted.page!=='practice'||!wanted.attemptId||wanted.attemptId===current?.id)&&(!aRef.current||aRef.current.state!=='completed'))receive(current);}
-  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setDailyCount(t.settings.daily_count);setZone(t.settings.timezone);}
+  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setDailyNewCount(t.settings.daily_new_count??t.settings.daily_count??3);setDailyReviewCap(t.settings.daily_review_cap??3);setZone(t.settings.timezone);}
   if(results[2].status==='fulfilled')setProgress(results[2].value);
   if(generation!==loadGeneration.current)return;
   setCatalogError(results[3].status==='rejected');
@@ -194,6 +233,41 @@ function App(){
   }
  }
  useEffect(()=>{if(logged){load();void refreshTheoryNotes();}},[logged]);
+ async function refreshErrorNotes(){
+  setErrorNotesLoading(true);
+  try{
+   const data=await api('practice/error-notes');
+   setErrorNotesList(Array.isArray(data?.notes)?data.notes:[]);
+   setErrorSummary(data?.summary||null);
+   setErrorNotesLoaded(true);
+  }catch(e){
+   setError((e as Error).message||'Не удалось загрузить журнал ошибок');
+  }finally{
+   setErrorNotesLoading(false);
+  }
+ }
+ useEffect(()=>{if(logged&&page==='review'&&(route.reviewTab||'errors')==='errors')void refreshErrorNotes();},[logged,page,route.reviewTab]);
+ useEffect(()=>{
+  if(!logged||!attempt||attempt.state!=='verifying'||solutionText)return;
+  let cached='';
+  try{cached=sessionStorage.getItem('crucible-verify-solution:'+attempt.id)||'';}catch{}
+  if(cached){setSolutionText(cached);return;}
+  if(autoSolutionRef.current===attempt.id)return;
+  autoSolutionRef.current=attempt.id;
+  void loadSolution();
+ },[logged,attempt?.id,attempt?.state,solutionText]);
+ useEffect(()=>{
+  if(!logged)return;
+  function onKey(event:KeyboardEvent){
+   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+    event.preventDefault();
+    setPaletteOpen(prev=>!prev);
+   }
+  }
+  window.addEventListener('keydown',onKey);
+  return ()=>window.removeEventListener('keydown',onKey);
+ },[logged]);
+ useEffect(()=>{if(logged&&paletteOpen&&!errorNotesLoaded)void refreshErrorNotes();},[logged,paletteOpen,errorNotesLoaded]);
  const theoryNotes:TheoryNotesController={
   notes:theoryNotesList,
   loading:notesLoading,
@@ -297,7 +371,7 @@ function App(){
  function problemRelease(p:Obj){return p.content_release_id||today?.plan?.content_release_id||catalog?.content_release_id;}
  function catalogProblem(p:Obj){return {...p,content_release_id:catalog?.content_release_id};}
  function previewProblem(p:Obj){setProblemDialog({kind:'preview',problem:{...p,content_release_id:problemRelease(p)}});}
- async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setProblemDialog({kind:'conflict',problem:p});return;}if(!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const path=p.pool==='extension'?'practice/attempts?pool=extension':'practice/attempts';const a=await send(path,'POST',{problem_id:p.id,content_release_id:problemRelease(p),...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
+ async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused','verifying'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setProblemDialog({kind:'conflict',problem:p});return;}if(aRef.current.state!=='verifying'&&!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const path=p.pool==='extension'?'practice/attempts?pool=extension':'practice/attempts';const a=await send(path,'POST',{problem_id:p.id,content_release_id:problemRelease(p),...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
  function openAttempt(id:string){go({page:'practice',attemptId:id});window.scrollTo({top:0});}
  async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route,theoryReleaseId?:string){
   const origin=routeHref(routeRef.current),context=atlasLeaf?{atlasDiscipline:atlasLeaf.atlasDiscipline,atlasTopic:atlasLeaf.atlasTopic,chapter:atlasLeaf.chapter}:atlasContext(),atlasReturn=page==='library'||route.atlasReturn;
@@ -305,19 +379,39 @@ function App(){
   await run(async()=>{
   if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');
   const a=aRef.current!,result=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind,...(topicId?{topic_id:topicId}:{}),...(theoryReleaseId?{theory_release_id:theoryReleaseId}:{})});receive(result.attempt);
-  if(result.attempt.help?.some((h:Obj)=>h.mathematical&&!h.retracted))setOutcomes(previous=>Object.fromEntries(Object.entries(previous).map(([key,value])=>[key,value==='independent'?'assisted':value])));
+  const obs=result.attempt.observed_support||deriveObservedSupport(result.attempt.help);
+  if(result.attempt.state!=='verifying'&&result.attempt.state!=='completed'){
+   setEffectiveSupport(obs);
+   if(obs==='saw_solution')setVerdicts(previous=>Object.fromEntries(Object.entries(previous).map(([key,value])=>[key,value==='correct'?'reviewed':value])));
+  }
   const next:Route={page:'practice',attemptId:a.id,...context,atlasReturn,material:kind,topicId:topicId||a.problem.topic_id,releaseId:theoryReleaseId||a.problem.content_release_id,anchor};
   const t=result.material,material=kind==='core'||kind==='theory'?{...t,id:t?.id||topicId||a.problem.topic_id,section:t?.section||kind,kind}:t?{kind:'help',text:t.text,title:kind==='solution'?'Разбор решения':'Подсказка '+kind.slice(1)}:{kind:'help',title:'Разбор с внешним агентом',text:'Сохранённый контекст доступен через study-mcp. Откройте внешний агент и вызовите get_study_context. Встроенного чата и вызовов LLM в приложении нет.'};
   const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next,false,!!atlasLeaf);
  });}
- async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;const result=await send('practice/attempts/'+a.id+'/complete','POST',{expected_revision:a.revision,part_outcomes:a.problem.parts.map((p:Obj)=>({part_id:p.id,outcome:outcomes[p.id],quality:(qualities[p.id]??100)/100})),reflection,freshness});receive(result);setSaveState('saved');go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);await load();});}
+ async function submitAttempt(mode:'submit'|'give_up'){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/submit','POST',{expected_revision:a.revision,mode});cacheSolution(a.id,res.solution?.text||'');receive(res.attempt,true);setSaveState('saved');});}
+ async function loadSolution(){await run(async()=>{const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind:'solution'});cacheSolution(a.id,res.material?.text||'');});}
+ function completePayload(a:Obj,extra:Obj={}){
+  return {
+   expected_revision:a.revision,
+   part_outcomes:a.problem.parts.map((p:Obj)=>({part_id:p.id,verdict:verdicts[p.id]||'correct'})),
+   reflection,
+   freshness,
+   effective_support:effectiveSupport,
+   support_override_reason:overrideReason,
+   ...(adminPassword?{admin_password:adminPassword}:{}),
+   ...(errorTag?{error_tag:errorTag}:{}),
+   ...(errorRule.trim()?{error_rule:errorRule.trim()}:{}),
+   ...(resolvedErrorIds.length?{resolved_error_ids:resolvedErrorIds}:{}),
+   ...extra,
+  };
+ }
+ async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/complete','POST',completePayload(a));receive(result);setAdminPassword('');setSaveState('saved');go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);if(result.part_outcomes?.some((p:Obj)=>['correct','minor_gap'].includes(p.verdict)))api('learning/next-harder?problem_id='+encodeURIComponent(a.problem.id)).then(setNextHarder).catch(()=>{});if(errorNotesLoaded)void refreshErrorNotes();await load();});}
  async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load();});}
  const completedIds=new Set(history.filter(h=>h.state==='completed'&&today?.plan&&h.completed_at>=today.plan.generated_at).map(h=>h.problem_id));
  const plan=today?.plan;
- const planComplete=!!plan?.items.length&&plan.items.every((p:Obj)=>completedIds.has(p.id));
- const lastCompleted=history.find(h=>h.state==='completed'&&h.completed_at>=plan?.generated_at);
- async function selectExtra(skipped:string[]){
-  const params=new URLSearchParams({at_least_practice_seq:String(seqRef.current)});
+ async function selectExtra(skipped:string[],kind:'auto'|'review'|'new'='auto',allowDuringPlan=false){
+  const params=new URLSearchParams({at_least_practice_seq:String(seqRef.current),kind});
+  if(allowDuringPlan)params.set('allow_during_plan','true');
   for(const id of skipped)params.append('skip',id);
   const path='learning/extra-practice?'+params;
   let selection=await api(path);
@@ -327,6 +421,7 @@ function App(){
   }
   return selection;
  }
+ async function takeExtra(kind:'review'|'new'){await run(async()=>{const sel=await selectExtra([],kind,true);if(sel.status==='ready'&&sel.problem)await start(sel.problem);else if(sel.status==='exhausted')setError(kind==='review'?'В очереди больше нет доступных повторений.':'Новые задачи по текущей программе закончились.');});}
  const updatedCard=catalog?.problems.find((p:Obj)=>p.id===attempt?.problem.id);
  const updatedTopic=catalog?.topics.find((t:Obj)=>t.id===updatedCard?.topic_id);
  const updatedTopicId=updatedTopic?.id;
@@ -336,11 +431,13 @@ function App(){
   ? {kind:updatedTheoryKind,topicId:updatedTopicId,anchor:updatedReference?.anchor,releaseId:catalog.content_release_id,prefer:!!updatedReference}
   : undefined;
  const currentSkills=(progress?.skills||[]).filter((skill:Obj)=>skill.attempt_count>0&&catalog?.problems.some((problem:Obj)=>problem.primary_skill_id===skill.skill_id));
+ const sortedSkills=[...currentSkills].sort((a:Obj,b:Obj)=>(a.state==='review_due'?0:1)-(b.state==='review_due'?0:1)||(b.weakness-a.weakness));
+ const visibleSkills=showAllSkills?sortedSkills:sortedSkills.slice(0,5);
+ const attemptSkillState=(progress?.skills||[]).find((s:Obj)=>s.skill_id===attempt?.problem?.primary_skill_id)||null;
  const pending=!!progress&&(progress.pending||progress.applied_practice_seq<seqRef.current);
  const active=attempt&&['running','paused'].includes(attempt.state);
- const unfinishedPlan=(plan?.items||[]).filter((p:Obj)=>!completedIds.has(p.id));
- const currentPractice=active?attempt.problem:unfinishedPlan[0];
- const upcomingPractice=unfinishedPlan.find((p:Obj)=>p.id!==currentPractice?.id);
+ const verifying=attempt&&attempt.state==='verifying';
+ const hasOpenAttempt=!!(active||verifying);
 
 
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
@@ -481,6 +578,10 @@ function App(){
    },
  };
  const routePending=attemptLoading||attemptUnavailable&&!attemptError;
+ const practiceReading=page==='practice'&&!inBank&&!!route.material&&!['h1','h2','h3'].includes(route.material);
+ const inPracticeTask=page==='practice'&&!inBank&&!routePending&&!!attempt&&!attemptUnavailable;
+ const practiceEmbeddedNav=inPracticeTask&&!practiceReading;
+ const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану';
  const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
  const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt:attempt as any,panel:visiblePanel as any,catalogTopic:currentCatalogTopic as any});
  useEffect(()=>{document.title=documentTitle;},[documentTitle]);
@@ -493,50 +594,117 @@ function App(){
    {error&&<p role="alert" className="error">{error}</p>}<small>Локальный учебный профиль</small>
  </main>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
- return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library'].includes(page) ? ' shell-reading' : '')}>
+ return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['questions','questions','Вопросы'],['character','character','Персонаж'],['path','path','Путь'],['collection','collection','Коллекция']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={page===id?'selected':''} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='questions'&&questions.length>0&&<small>{questions.length}</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={page===id?'selected':''} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}</button>)}</nav>
    </aside>
-   <div className="body"><header className="topbar"><span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='questions'?'Вопросы и история':['character','path','collection'].includes(page)?'Белый Атлас':'План и повторения'}</span><div className="topbar-actions">{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions"><button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
      {page==='today'&&<>
        <div className="page-heading"><div><span className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Сегодня</h1><p>Твой стол в Белом Атласе</p></div><button className="quiet" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></div>
-       {editSettings&&today&&<section className="card settings"><label>Задач в день<input type="number" min="1" max="10" value={dailyCount} onChange={e=>setDailyCount(+e.target.value)}/></label><label>Учебный часовой пояс<input value={zone} onChange={e=>setZone(e.target.value)}/></label><button onClick={()=>run(async()=>{await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyCount});setEditSettings(false);await load();})}>Сохранить настройки</button><p className="muted">Чтобы изменить сохранённый план, обновите его отдельно.</p><details><summary>Почему эти задачи</summary>{plan?.items?.map((item:Obj)=><p key={item.id}>{item.id} · {item.reason}</p>)}</details>{[['rpg_visible','Показывать карточку героя'],['focus_mode','Фокус']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!character.data.preferences?.preferences[key]} disabled={character.busy} onChange={e=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:e.target.checked});await character.refresh();})}/>{label}</label>)}<button onClick={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);csrf='';})}>Выйти</button></section>}
+       {editSettings&&today&&<section className="card settings">
+         <ChoiceButtons label="Новых задач в день" value={String(dailyNewCount)} onChange={v=>setDailyNewCount(Number(v))} options={[1,2,3,4,5].map(n=>({value:String(n),label:String(n)}))}/>
+         <ChoiceButtons label="Лимит повторений в плане" value={String(dailyReviewCap)} onChange={v=>setDailyReviewCap(Number(v))} options={[0,1,2,3,5,8].map(n=>({value:String(n),label:String(n)}))}/>
+         <label>Учебный часовой пояс<input value={zone} onChange={e=>setZone(e.target.value)}/></label>
+         <button onClick={()=>run(async()=>{await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyNewCount,daily_new_count:dailyNewCount,daily_review_cap:dailyReviewCap});setEditSettings(false);await load();})}>Сохранить настройки</button>
+         <p className="muted">Чтобы изменить сохранённый план, обновите его отдельно.</p>
+         <details><summary>Почему эти задачи</summary>{plan?.items?.map((item:Obj)=><p key={item.id}>{item.id} · {item.reason}</p>)}</details>
+         {[['rpg_visible','Показывать карточку героя'],['focus_mode','Фокус']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!character.data.preferences?.preferences[key]} disabled={character.busy} onChange={e=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:e.target.checked});await character.refresh();})}/>{label}</label>)}
+         <button onClick={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);csrf='';})}>Выйти</button>
+       </section>}
        <div className="dashboard"><section>
-         {planComplete&&!active
-          ? <ExtraPractice key={plan.id+':'+plan.revision} day={plan.date+' '+plan.timezone} completed={plan.items.length} total={plan.items.length} last={lastCompleted?.title} busy={busy} select={selectExtra} start={start}/>
-          : currentPractice&&<PracticeCarousel completed={(plan?.items.length||0)-unfinishedPlan.length} total={plan?.items.length||0} last={lastCompleted?.title} next={upcomingPractice?.title}
-              actions={<button className="primary" disabled={busy} onClick={()=>start(currentPractice)}>{active?'Продолжить задачу':'Начать занятие'} →</button>}>
-              <div className="extra-practice-current" key={currentPractice.id}>
-                <span className="eyebrow">{active&&planComplete?'Сверх плана':active?'Текущая попытка':'План на сегодня'}</span>
-                <h3><MathText text={currentPractice.title} inline/></h3>
-                {active&&<p>{attempt.state==='paused'?'На паузе':'В работе'}</p>}
-              </div>
-            </PracticeCarousel>}
-         <div className="section-heading"><h2>Задачи <span>{plan?.items?.length||0}</span></h2><button className="text-button" disabled={busy||!plan} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});await load();})}>Обновить план</button></div>
+         {hasOpenAttempt&&<section className="card active-attempt-banner">
+           <div>
+             <span className="eyebrow">{attempt.state==='verifying'?'Ожидает самопроверки':attempt.state==='paused'?'На паузе':'Текущая попытка'}</span>
+             <h3>{attempt.problem.id} · <MathText text={attempt.problem.title} inline/></h3>
+           </div>
+           <button className="primary" disabled={busy} onClick={()=>start(attempt.problem)}>{verifying?'Завершить сверку →':'Продолжить задачу →'}</button>
+         </section>}
+         <div className="section-heading"><h2>План дня <span>{plan?.items?.length||0}</span></h2><button className="text-button" disabled={busy||!plan} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});await load();})}>Обновить план</button></div>
+         {plan?.debt_hint&&<p className="debt-hint">В очереди накопилось {plan.deferred_reviews} повторений — можно взять дополнительный повтор или разгрузить новые задачи.</p>}
          {plan&&<Handwritten key={plan.id+':'+plan.revision} plan={plan} transport={handwriting}/>}
          {!plan&&<div className="card empty">{dataLoading?'Загрузка плана…':today?.catalog_available?'План создаётся…':'План недоступен. Задачу можно выбрать в материалах.'}<button onClick={()=>run(load)}>Повторить загрузку</button></div>}
-         <div className="task-list">{plan?.items.map((p:Obj,i:number)=><article className="task-card" key={p.id}><span className="task-number">{String(i+1).padStart(2,'0')}</span><div><div className="task-meta">{sections[p.section]||p.section}<span> · {p.id} · {p.level}</span></div><h3><MathText text={p.title} inline/></h3><p>{displayReason(p.reason)}</p></div><div className="task-end"><small>{p.estimated_minutes?p.estimated_minutes.join('–')+' мин':''}</small>{completedIds.has(p.id)?<span className="done">✓ Выполнено</span>:<button aria-label={'Решать '+p.id} disabled={busy} onClick={()=>start(p)}>→</button>}</div></article>)}</div>
+         {(()=>{
+           const items=plan?.items||[];
+           const previewReviews=plan?.preview_reviews||[];
+           const previewNew=plan?.preview_new||[];
+           const renderCard=(p:Obj,i:number,mode:'mandatory'|'preview'='mandatory',previewIndex=0)=>{
+             const done=completedIds.has(p.id);
+             const style=mode==='preview'?{opacity:Math.max(0.45,0.78-previewIndex*0.18)}:undefined;
+             return <article className={'task-card '+(mode==='preview'?'task-card-preview':'task-card-mandatory')} style={style} key={(mode==='preview'?'prev:':'')+p.id}>
+               <span className="task-number">{mode==='preview'?'·':String(i+1).padStart(2,'0')}</span>
+               <div>
+                 <div className="task-meta">
+                   {sections[p.section]||p.section}<span> · {p.id} · {p.level}</span>
+                   {mode==='mandatory'&&!done&&<span className="mandatory-pill">Обязательно</span>}
+                   {mode==='preview'&&<span className="preview-pill">{p.slot_kind==='review_preview'?'Далее в очереди':'Далее по программе'}</span>}
+                 </div>
+                 <h3><MathText text={p.title} inline/></h3>
+                 <p>{displayReason(p.reason)}</p>
+               </div>
+               <div className="task-end"><small>{p.estimated_minutes?p.estimated_minutes.join('–')+' мин':''}</small>{done?<span className="done">✓ Выполнено</span>:<button aria-label={'Решать '+p.id} disabled={busy} onClick={()=>start(p)}>→</button>}</div>
+             </article>;
+           };
+           const activeItems=items.filter((p:Obj)=>p.slot_kind==='active');
+           const reviewItems=items.filter((p:Obj)=>p.slot_kind==='review');
+           const newItems=items.filter((p:Obj)=>p.slot_kind==='new'||!p.slot_kind);
+           return <>
+             {activeItems.length>0&&<div className="task-list">{activeItems.map((p:Obj,i:number)=>renderCard(p,i,'mandatory'))}</div>}
+             {(reviewItems.length>0||previewReviews.length>0||(plan?.deferred_reviews||0)>0)&&<>
+               <div className="plan-section-heading">
+                 <h3>Повторения на сегодня <span>{reviewItems.length}</span></h3>
+                 {(plan?.deferred_reviews||0)>0&&<span className="muted">В очереди ещё {plan.deferred_reviews}</span>}
+               </div>
+               <div className="task-list">
+                 {reviewItems.map((p:Obj,i:number)=>renderCard(p,i,'mandatory'))}
+                 {previewReviews.map((p:Obj,i:number)=>renderCard(p,i,'preview',i))}
+               </div>
+               {((plan?.deferred_reviews||0)>previewReviews.length)&&!hasOpenAttempt&&(
+                 <div className="endless-list-tail">
+                   <span className="muted">Ещё {plan.deferred_reviews-previewReviews.length} повторений в очереди…</span>
+                   <button className="text-button" disabled={busy} onClick={()=>void takeExtra('review')}>Подобрать ещё повторение →</button>
+                 </div>
+               )}
+             </>}
+             {(newItems.length>0||previewNew.length>0)&&<>
+               <div className="plan-section-heading"><h3>Новые задачи <span>{newItems.length}</span></h3></div>
+               <div className="task-list">
+                 {newItems.map((p:Obj,i:number)=>renderCard(p,reviewItems.length+i,'mandatory'))}
+                 {previewNew.map((p:Obj,i:number)=>renderCard(p,i,'preview',i))}
+               </div>
+               {((plan?.remaining_new_count||0)>0||previewNew.length>0)&&!hasOpenAttempt&&(
+                 <div className="endless-list-tail">
+                   <span className="muted">{plan?.remaining_new_count?`В программе ещё ${plan.remaining_new_count} задач…`:'Лента программы продолжается'}</span>
+                   <button className="text-button" disabled={busy} onClick={()=>void takeExtra('new')}>Подобрать ещё новую →</button>
+                 </div>
+               )}
+             </>}
+           </>;
+         })()}
          {plan?.shortfall_reason&&<p className="muted">{plan.shortfall_reason}</p>}
          <p className="footnote">План на {plan?.date||'сегодня'} · {plan?.timezone||'Europe/Moscow'}. Сохраняется при обновлении страницы.</p>
        </section><aside className="right-column">
-         {!heroPanel.pinned&&<CharacterDashboard character={character} onOpen={heroPanel.launch}/>}<section className="card progress-card"><span className="eyebrow">По завершённым попыткам</span><h2>Результаты</h2><div className="big-stat">{history.filter(h=>h.state==='completed').length}<small>попыток в истории</small></div><div className="divider"/>{currentSkills.map((s:Obj)=><div className="skill" key={s.skill_id}><div><strong><MathText text={s.skill_title||s.skill_id} inline/></strong><span>{skillLabels[s.state]}</span></div><small>{s.distinct_families} сем.</small></div>)}{!progress?<p className="muted">Расчёт временно недоступен.</p>:currentSkills.length===0&&<p className="muted">По текущему банку ещё нет результатов.</p>}<div className={'sync-state '+(pending?'pending':'')}>{pending?'Повторения пересчитываются':progress?'Учтены факты до № '+progress.applied_practice_seq:'Нет связи с планировщиком'}</div></section>
-         <section className="note-card"><h3>Как назначаются повторения</h3><p>Учитываются результат, использованная помощь и разные семейства задач. Повтор одной карточки не подтверждает перенос навыка.</p></section>
+         {!heroPanel.pinned&&<CharacterDashboard character={character} onOpen={heroPanel.launch}/>}<section className="card progress-card"><span className="eyebrow">По завершённым попыткам</span><h2>Результаты</h2><div className="big-stat">{history.filter(h=>h.state==='completed').length}<small>попыток в истории</small></div><div className="divider"/>{visibleSkills.map((s:Obj)=><div className="skill" key={s.skill_id}><div><strong><MathText text={s.skill_title||s.skill_id} inline/></strong><span>{skillLabels[s.state]}</span></div><small>{s.distinct_families} сем.</small></div>)}{sortedSkills.length>5&&<button type="button" className="text-button skills-toggle-btn" onClick={()=>setShowAllSkills(!showAllSkills)}>{showAllSkills?'Свернуть':`Показать все (${sortedSkills.length})`}</button>}{!progress?<p className="muted">Расчёт временно недоступен.</p>:currentSkills.length===0&&<p className="muted">По текущему банку ещё нет результатов.</p>}<div className={'sync-state '+(pending?'pending':'')}>{pending?'Повторения пересчитываются':progress?'Учтены факты до № '+progress.applied_practice_seq:'Нет связи с планировщиком'}</div><details className="scheduler-note-details"><summary>Как назначаются повторения</summary><p>Учитываются опора, вердикт и разные семейства задач. Повтор одной карточки не подтверждает перенос навыка.</p></details></section>
          <button className="export-button" disabled={busy} onClick={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}>Выгрузить историю</button>
          {job&&<div className="card"><p>Экспорт: {job.status==='ready'?'готов':job.status==='queued'?'в очереди':job.status}</p><button onClick={()=>run(async()=>{const j=await api('reports/jobs/'+(job.job_id||job.id));setJob({...j,job_id:job.job_id||job.id});if(j.status==='ready'){const data=await api('reports/jobs/'+(job.job_id||job.id)+'/artifact');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study-export.json';a.click();URL.revokeObjectURL(url);}})}>Проверить и скачать</button></div>}
        </aside></div>
      </>}
      {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
-       returnLabel={route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану'} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} outcomes={outcomes} qualities={qualities} freshness={freshness} reflection={reflection} question={question} restore={restore}
-       updatedTheory={updatedTheory} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onFinish={finish}
+       embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
+       updatedTheory={updatedTheory} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onLoadSolution={loadSolution} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
-       onOutcome={(id:string,value:string)=>setOutcomes({...outcomes,[id]:value})} onQuality={(id:string,value:number)=>setQualities({...qualities,[id]:value})} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}
+       onVerdict={(id:string,value:string)=>setVerdicts({...verdicts,[id]:value})} onEffectiveSupport={setEffectiveSupport} onOverrideReason={setOverrideReason} onAdminPassword={setAdminPassword}
+       onErrorTag={setErrorTag} onErrorRule={setErrorRule}
+       onToggleResolvedError={(id:string)=>setResolvedErrorIds(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}
+       onSetFreshnessAll={setFreshness} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}
        onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load();})}
-       onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',{expected_revision:a.revision,part_outcomes:a.problem.parts.map((p:Obj)=>({part_id:p.id,outcome:outcomes[p.id],quality:(qualities[p.id]??100)/100})),reflection,freshness,reason});receive(result);if(result.character_operation_id)void character.wait(result.character_operation_id);await load();})}
+       onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotesLoaded)void refreshErrorNotes();await load();})}
+       onStartHarder={(problem:Obj)=>void start(problem)}
+       onOpenInventory={(slot?:string)=>{if(slot)character.setSlot(slot);navigateRoute({page:'character',characterTab:'character'});}}
        onApprove={(id:string)=>run(async()=>{receive(await send('practice/proposals/'+id+'/approve','POST',{}));await load();})}
        onRestore={()=>{changeDraft(restore!.draft);setRestore(null);}} onKeepServer={()=>{localStorage.removeItem('crucible-emergency-'+attempt.id);setRestore(null);}}
      />)}
@@ -565,12 +733,86 @@ function App(){
            busy={busy} onPreview={previewProblem} onStart={start}/>}
        </>}
      </>)}
-     {page==='questions'&&<>
-       <div className="page-heading"><div><h1>Вопросы и разбор</h1><p>Вопросы связаны с попытками. После разбора их можно закрыть вручную.</p></div></div>
-       {questions.length===0?<section className="card empty">Открытых вопросов нет.</section>:questions.map(q=><section className="card question" key={q.id}><MathText text={q.text}/><button onClick={()=>openAttempt(q.attempt_id)}>Открыть попытку →</button></section>)}
-       <h2>Завершённые попытки</h2>{history.filter(h=>h.state==='completed').map(h=><button className="history-row" key={h.id} onClick={()=>openAttempt(h.id)}><span>{h.problem_id} · <MathText text={h.title} inline/></span><small>{new Date(h.completed_at).toLocaleDateString('ru-RU')} →</small></button>)}
+     {page==='review'&&(()=>{
+       const tab=route.reviewTab||'errors';
+       const completedHistory=history.filter(h=>h.state==='completed'&&(!route.section||h.section===route.section));
+       return <>
+         <ChoiceButtons
+           label="Раздел разбора"
+           value={tab}
+           onChange={nextTab=>go({page:'review',reviewTab:nextTab as any,section:route.section,status:route.status},true)}
+           options={[
+             {value:'errors',label:`Журнал ошибок${errorNotesList.filter(n=>n.status==='open').length?` (${errorNotesList.filter(n=>n.status==='open').length})`:''}`},
+             {value:'questions',label:`Вопросы${questions.length?` (${questions.length})`:''}`},
+             {value:'history',label:`История попыток (${history.filter(h=>h.state==='completed').length})`},
+           ]}
+         />
+         {tab==='errors'&&<ErrorLog
+           notes={errorNotesList}
+           summary={errorSummary}
+           loading={errorNotesLoading}
+           busy={busy}
+           section={route.section||''}
+           status={route.status||'open'}
+           sections={sections}
+           onSection={section=>go({...route,section},true)}
+           onStatus={status=>go({...route,status},true)}
+           onOpenAttempt={openAttempt}
+           onUpdate={async(note,patch)=>{await run(async()=>{const updated=await send('practice/error-notes/'+encodeURIComponent(note.id),'PATCH',{expected_revision:note.revision,...patch});setErrorNotesList(prev=>prev.map(item=>item.id===updated.id?updated:item));void refreshErrorNotes();});}}
+         />}
+         {tab==='questions'&&<>
+           <div className="page-heading"><div><h1>Вопросы по задачам</h1><p>Вопросы связаны с попытками. После разбора их можно закрыть вручную.</p></div></div>
+           {questions.length===0?<section className="card empty">Открытых вопросов нет.</section>:questions.map(q=><section className="card question" key={q.id}><MathText text={q.text}/><button onClick={()=>openAttempt(q.attempt_id)}>Открыть попытку →</button></section>)}
+         </>}
+         {tab==='history'&&<>
+           <div className="page-heading"><div><h1>История попыток</h1><p>Завершённые попытки с опорой и вердиктом.</p></div></div>
+           <ChoiceButtons
+             label="Раздел"
+             className="section-choices"
+             value={route.section||''}
+             onChange={section=>go({...route,section},true)}
+             options={[{value:'',label:'Все разделы'},...[...new Set<string>(history.map(h=>h.section).filter(Boolean))].map(id=>({value:id,label:sections[id]||id}))]}
+           />
+           {completedHistory.length===0?<section className="card empty">Завершённых попыток по этому фильтру пока нет.</section>:
+             completedHistory.map(h=><button className="history-row history-rich-row" key={h.id} onClick={()=>openAttempt(h.id)}>
+               <div>
+                 <span>{h.problem_id} · <MathText text={h.title} inline/></span>
+                 <small className="history-meta-pills">
+                   {h.level&&<span>Ур. {h.level}</span>}
+                   {h.effective_support&&<span> · {SUPPORT_LABELS[h.effective_support]||h.effective_support}</span>}
+                   {h.verdicts?.length>0&&<span> · {h.verdicts.map((v:string)=>VERDICT_LABELS[v]||v).join(', ')}</span>}
+                 </small>
+               </div>
+               <small>{h.completed_at?new Date(h.completed_at).toLocaleDateString('ru-RU'):''} →</small>
+             </button>)}
+         </>}
+       </>;
+     })()}
+     {page==='character'&&<>
+       <ChoiceButtons
+         label="Атлас героя"
+         value={route.characterTab||'character'}
+         onChange={nextTab=>go({page:'character',characterTab:nextTab as any},true)}
+         options={[
+           {value:'character',label:'Персонаж'},
+           {value:'path',label:'Путь'},
+           {value:'collection',label:'Коллекция'},
+         ]}
+       />
+       <CharacterScreen character={character} page={route.characterTab||'character'}/>
      </>}
-     {['character','path','collection'].includes(page)&&<CharacterScreen character={character} page={page}/>}
+     <CommandPalette
+       open={paletteOpen}
+       onClose={()=>setPaletteOpen(false)}
+       problems={catalog?.problems||[]}
+       topics={catalog?.topics||[]}
+       theoryNotes={theoryNotesList}
+       errorNotes={errorNotesList}
+       onOpenProblem={p=>previewProblem(catalogProblem(p))}
+       onOpenTopic={t=>readMaterial(t.id)}
+       onOpenTheoryNote={n=>go({page:'library',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}
+       onOpenAttempt={openAttempt}
+     />
      <dialog ref={problemDialogRef} className="confirm-dialog" aria-labelledby="problem-dialog-title"
        onCancel={event=>{event.preventDefault();setProblemDialog(null);}}>
        <header className="dialog-heading">
@@ -606,6 +848,6 @@ function App(){
      </div>
      <footer><span>Crucible</span><span>Математика · подготовка к магистратуре</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['library','Библиотека']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button>{[['questions','Вопросы'],['character','Персонаж'],['path','Путь'],['collection','Коллекция']].map(([id,label])=><button key={id} onClick={()=>{setMoreOpen(false);navigate(id as Page);}}>{label}</button>)}</section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

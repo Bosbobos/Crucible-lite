@@ -1,9 +1,14 @@
 import {useCallback, useEffect, useState} from 'react';
 import type {MouseEvent} from 'react';
 
-export type Page = 'today' | 'practice' | 'library' | 'questions' | 'character' | 'path' | 'collection';
+export type Page = 'today' | 'practice' | 'library' | 'review' | 'character';
+export type ReviewTab = 'errors' | 'questions' | 'history';
+export type CharacterTab = 'character' | 'path' | 'collection';
+
 export type Route = {
   page: Page;
+  reviewTab?: ReviewTab;
+  characterTab?: CharacterTab;
   attemptId?: string;
   topicId?: string;
   material?: string;
@@ -13,6 +18,7 @@ export type Route = {
   laboratory?: boolean;
   query?: string;
   section?: string;
+  status?: string;
   atlasDiscipline?: string;
   atlasTopic?: string;
   atlasReturn?: boolean;
@@ -25,11 +31,23 @@ export function readRoute(): Route {
   const url = new URL(window.location.href), params = url.searchParams;
   let parts: string[];
   try {parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);} catch {return {page: 'today'};}
-  const page: Page = parts[0] === 'materials' ? 'library' : parts[0] === 'practice' ? 'practice' : parts[0] === 'questions' ? 'questions'
-    : parts[0] === 'character' ? 'character' : parts[0] === 'path' ? 'path' : parts[0] === 'collection' ? 'collection' : 'today';
+  const head = parts[0];
+  const page: Page = head === 'materials' ? 'library'
+    : head === 'practice' ? 'practice'
+    : (head === 'errors' || head === 'questions' || head === 'history' || head === 'review') ? 'review'
+    : (head === 'character' || head === 'path' || head === 'collection') ? 'character'
+    : 'today';
+  const reviewTab: ReviewTab | undefined = page === 'review'
+    ? (head === 'questions' ? 'questions' : head === 'history' ? 'history' : 'errors')
+    : undefined;
+  const characterTab: CharacterTab | undefined = page === 'character'
+    ? (head === 'path' ? 'path' : head === 'collection' ? 'collection' : 'character')
+    : undefined;
   const chapter = Number(params.get('chapter'));
   return {
     page,
+    ...(reviewTab ? {reviewTab} : {}),
+    ...(characterTab ? {characterTab} : {}),
     ...(page === 'practice' && parts[1] ? {attemptId: parts[1], material: params.get('material') || undefined, topicId: params.get('topic') || undefined} : {}),
     ...(page === 'library' ? {
       topicId: parts[1],
@@ -38,7 +56,8 @@ export function readRoute(): Route {
       section: params.get('section') || '',
       notes: !parts[1] && params.get('notes') === '1',
     } : {}),
-    ...(page === 'practice' && params.get('bank') === '1' && !parts[1] ? {query:params.get('q')||'',section:params.get('section')||''} : {}),
+    ...(page === 'review' ? {section: params.get('section') || '', status: params.get('status') || 'open'} : {}),
+    ...(page === 'practice' && params.get('bank') === '1' && !parts[1] ? {query: params.get('q') || '', section: params.get('section') || ''} : {}),
     releaseId: params.get('release') || undefined,
     anchor: params.get('anchor') || undefined,
     noteId: params.get('note') || undefined,
@@ -46,23 +65,24 @@ export function readRoute(): Route {
     laboratory: params.get('view') === 'lab',
     atlasReturn: params.get('return') === 'atlas',
     bank: page === 'practice' && params.get('bank') === '1',
-    ...(['library','practice'].includes(page) ? {atlasDiscipline: params.get('discipline') || undefined, atlasTopic: params.get('node') || undefined} : {}),
+    ...(['library', 'practice'].includes(page) ? {atlasDiscipline: params.get('discipline') || undefined, atlasTopic: params.get('node') || undefined} : {}),
   };
 }
 
 export function routeHref(route: Route) {
   const path = route.page === 'library' ? '/materials' + (route.topicId ? '/' + encodeURIComponent(route.topicId) : '')
     : route.page === 'practice' ? '/practice' + (route.attemptId ? '/' + encodeURIComponent(route.attemptId) : '')
-    : route.page === 'questions' ? '/questions'
-    : route.page === 'character' ? '/character' : route.page === 'path' ? '/path' : route.page === 'collection' ? '/collection' : '/';
+    : route.page === 'review' ? '/' + (route.reviewTab || 'errors')
+    : route.page === 'character' ? '/' + (route.characterTab || 'character')
+    : '/';
   const params = new URLSearchParams();
-  if (['library','practice'].includes(route.page)) {
+  if (['library', 'practice'].includes(route.page)) {
     if (route.atlasDiscipline) params.set('discipline', route.atlasDiscipline);
     if (route.atlasTopic) params.set('node', route.atlasTopic);
   }
-  if (route.page === 'practice' && route.bank) params.set('bank','1');
+  if (route.page === 'practice' && route.bank) params.set('bank', '1');
   if (route.material) {
-    if (route.atlasReturn) params.set('return','atlas');
+    if (route.atlasReturn) params.set('return', 'atlas');
     params.set(route.page === 'library' ? 'part' : 'material', route.material);
     if (route.page === 'practice' && route.topicId) params.set('topic', route.topicId);
     if (route.releaseId) params.set('release', route.releaseId);
@@ -74,6 +94,9 @@ export function routeHref(route: Route) {
     if (route.page === 'library' && route.notes) params.set('notes', '1');
     if (route.query) params.set('q', route.query);
     if (route.section) params.set('section', route.section);
+  } else if (route.page === 'review') {
+    if (route.section) params.set('section', route.section);
+    if ((route.reviewTab || 'errors') === 'errors' && route.status && route.status !== 'open') params.set('status', route.status);
   }
   return path + (params.size ? '?' + params : '');
 }
@@ -92,7 +115,7 @@ export function useBrowserNavigation() {
   const go = useCallback((next: Route, replace = false, fromAtlas = false) => {
     const href = routeHref(next);
     if (href !== window.location.pathname + window.location.search) {
-      const state = replace ? window.history.state : fromAtlas ? {fromAtlas:true} : null;
+      const state = replace ? window.history.state : fromAtlas ? {fromAtlas: true} : null;
       window.history[replace ? 'replaceState' : 'pushState'](state, '', href);
     }
     setRoute(next);
@@ -100,7 +123,7 @@ export function useBrowserNavigation() {
   return {route, go};
 }
 
-export function activateRoute(event: MouseEvent<HTMLAnchorElement | SVGAElement>, route: Route, go: (next:Route)=>void) {
+export function activateRoute(event: MouseEvent<HTMLAnchorElement | SVGAElement>, route: Route, go: (next: Route) => void) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   go(route);
@@ -109,7 +132,7 @@ export function activateRoute(event: MouseEvent<HTMLAnchorElement | SVGAElement>
 export function rememberAtlasReturn(link?: HTMLAnchorElement) {
   window.history.replaceState({
     ...window.history.state,
-    atlasPosition:{scroll:window.scrollY, focus:link?.id},
+    atlasPosition: {scroll: window.scrollY, focus: link?.id},
   }, '');
 }
 

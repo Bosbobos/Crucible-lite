@@ -307,3 +307,287 @@ test('прогресс догоняет курсор, замедляет опр�
  });
  await expect.poll(() => requests).toBe(3);
 });
+
+test('теория в задаче: тулбар не обрезается, кнопки в границах колонки и панели не сжимают текст', async ({page}) => {
+  await uiFixture(page, 'P-049');
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+  await page.locator('.study-resources').getByRole('button', {name: /^Теория по теме/}).click();
+  await expect(page.locator('.desk-reading .reading-paper')).toBeVisible();
+
+  const expectedButtons = [
+    '.reader-toolbar .back-button',
+    '.reader-toolbar .reader-library-link',
+    '.reader-toolbar .theory-pdf-action button',
+    '.reader-toolbar .problems-toggle',
+    '.reader-toolbar .notes-toggle',
+    '.reader-toolbar .outline-toggle',
+    '.reader-toolbar .reader-turner button',
+    '.reader-toolbar .text-size button',
+  ];
+  for (const selector of expectedButtons) {
+    await expect(page.locator(selector).first()).toBeVisible();
+  }
+
+  for (const size of [
+    {width: 1440, height: 900},
+    {width: 1280, height: 800},
+    {width: 1024, height: 768},
+    {width: 390, height: 844},
+  ]) {
+    await page.setViewportSize(size);
+    await noOverflow(page);
+
+    const metrics = await page.evaluate((selectors: string[]) => {
+      const col = document.querySelector('.problem-column')!.getBoundingClientRect();
+      const items: {selector: string; left: number; right: number; height: number; covered: boolean}[] = [];
+      for (const selector of selectors) {
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>(selector))) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          const cx = Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2));
+          const cy = Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height / 2));
+          const topEl = document.elementFromPoint(cx, cy);
+          const covered = !topEl || (!el.contains(topEl) && !topEl.contains(el));
+          items.push({selector, left: r.left, right: r.right, height: r.height, covered});
+        }
+      }
+      return {colLeft: col.left, colRight: col.right, items};
+    }, expectedButtons);
+
+    for (const item of metrics.items) {
+      expect(item.left, `${size.width} ${item.selector} left`).toBeGreaterThanOrEqual(metrics.colLeft - 1);
+      expect(item.right, `${size.width} ${item.selector} right`).toBeLessThanOrEqual(metrics.colRight + 1);
+      expect(item.covered, `${size.width} ${item.selector} covered`).toBe(false);
+    }
+
+    if (size.width >= 1280) {
+      for (const singleLineSelector of [
+        '.reader-toolbar .back-button',
+        '.reader-toolbar .reader-library-link',
+        '.reader-toolbar .theory-pdf-action button',
+      ]) {
+        const single = metrics.items.find(item => item.selector === singleLineSelector);
+        expect(single?.height, `${size.width} ${singleLineSelector} height`).toBeLessThanOrEqual(48);
+      }
+    }
+
+    if (size.width === 1440 || size.width === 1280 || size.width === 390) {
+      await shot(page, `desk-reading-${size.width}`);
+    }
+  }
+
+  await page.setViewportSize({width: 1440, height: 900});
+
+  await page.locator('.outline-toggle').click();
+  await expect(page.locator('#reader-outline')).toBeVisible();
+  await noOverflow(page);
+  await shot(page, 'desk-reading-outline-1440');
+
+  await page.locator('.notes-toggle:not(.problems-toggle)').click();
+  await expect(page.locator('#reader-notes-panel')).toBeVisible();
+  await noOverflow(page);
+  const notesGeometry = await page.evaluate(() => {
+    const col = document.querySelector('.problem-column')!.getBoundingClientRect();
+    const paper = document.querySelector('.desk-reading .reading-paper')!.getBoundingClientRect();
+    const panel = document.querySelector('#reader-notes-panel')!.getBoundingClientRect();
+    return {colWidth: col.width, paperWidth: paper.width, panelWidth: panel.width};
+  });
+  expect(notesGeometry.paperWidth).toBeGreaterThan(notesGeometry.colWidth * 0.8);
+  expect(notesGeometry.panelWidth).toBeGreaterThan(notesGeometry.colWidth * 0.8);
+  await shot(page, 'desk-reading-notes-1440');
+
+  await page.locator('.problems-toggle').click();
+  await expect(page.locator('#reader-problem-panel')).toBeVisible();
+  await noOverflow(page);
+  const problemsGeometry = await page.evaluate(() => {
+    const col = document.querySelector('.problem-column')!.getBoundingClientRect();
+    const paper = document.querySelector('.desk-reading .reading-paper')!.getBoundingClientRect();
+    const panel = document.querySelector('#reader-problem-panel')!.getBoundingClientRect();
+    return {colWidth: col.width, paperWidth: paper.width, panelWidth: panel.width};
+  });
+  expect(problemsGeometry.paperWidth).toBeGreaterThan(problemsGeometry.colWidth * 0.8);
+  expect(problemsGeometry.panelWidth).toBeGreaterThan(problemsGeometry.colWidth * 0.8);
+  await shot(page, 'desk-reading-problems-1440');
+});
+
+
+test('копирование условия в LaTeX: кнопка и выделение с формулами', async ({page}) => {
+  await page.addInitScript(() => {
+    (window as any).__copiedText = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          (window as any).__copiedText = text;
+        },
+      },
+    });
+  });
+  const {state} = await uiFixture(page, 'P-049');
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+
+  const copyBtn = page.getByRole('button', {name: 'Скопировать условие в LaTeX'});
+  await copyBtn.click();
+  await expect(copyBtn).toContainText('Скопировано');
+  expect(await page.evaluate(() => (window as any).__copiedText)).toBe(state.current.problem.statement);
+
+  const copiedSelection = await page.evaluate(() => {
+    const paper = document.querySelector('.problem-paper .markdown')!;
+    const range = document.createRange();
+    range.selectNodeContents(paper);
+    const sel = window.getSelection()!;
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    const dt = new DataTransfer();
+    const evt = new ClipboardEvent('copy', {bubbles: true, cancelable: true, clipboardData: dt});
+    paper.dispatchEvent(evt);
+    return {text: dt.getData('text/plain') || '', prevented: evt.defaultPrevented};
+  });
+
+  expect(copiedSelection.prevented).toBe(true);
+  expect(copiedSelection.text).toContain('$');
+  expect(copiedSelection.text).not.toContain('katex');
+  expect(copiedSelection.text).toMatch(/\\int|\\Gamma|e\^/);
+});
+
+test('превью формулы и решения: читаемый шрифт, не сжатые дроби и отступы', async ({page}) => {
+  await uiFixture(page, 'P-049');
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+
+  await editor(page).click();
+  await page.keyboard.type('Первый шаг $\\frac{x+1}{y-1}$');
+  await page.keyboard.press('ArrowLeft');
+
+  const peek = page.getByRole('region', {name: 'Предпросмотр формулы'});
+  await expect(peek).toBeVisible();
+  await expect(peek.locator('.formula-signature')).toContainText('\\frac{числитель}{знаменатель}');
+
+  const peekMetrics = await peek.evaluate(el => {
+    const render = el.querySelector('.formula-render')!;
+    const frac = el.querySelector('.mfrac')!;
+    const fontSize = parseFloat(getComputedStyle(render).fontSize);
+    const height = frac.getBoundingClientRect().height;
+    const hasCompressedTopLevel = !!frac.querySelector('.katex-sizing.reset-size6.size3');
+    return {fontSize, height, hasCompressedTopLevel};
+  });
+  expect(peekMetrics.fontSize).toBeGreaterThanOrEqual(18);
+  expect(peekMetrics.height).toBeGreaterThan(28);
+  expect(peekMetrics.hasCompressedTopLevel).toBe(false);
+
+  await page.getByRole('tab', {name: 'Просмотр', exact: true}).click();
+  await expect(page.locator('.draft-preview .mfrac')).toBeVisible();
+  await noOverflow(page);
+});
+
+test('режим Рядом: одновременный редактор и превью, сворачивание условия и сохранение EditorView', async ({page}) => {
+  await uiFixture(page, 'P-049');
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+  const original = await editor(page).elementHandle();
+
+  await page.getByRole('tab', {name: 'Рядом', exact: true}).click();
+  await expect(page.locator('.study-workspace')).toHaveClass(/desk-split/);
+  await expect(editor(page)).toBeVisible();
+  await expect(page.locator('.draft-preview.split-preview')).toBeVisible();
+
+  const splitBoxes = await page.evaluate(() => {
+    const ed = document.querySelector('.editor-writing')!.getBoundingClientRect();
+    const pv = document.querySelector('.draft-preview.split-preview')!.getBoundingClientRect();
+    return {edRight: ed.right, pvLeft: pv.left, edTop: ed.top, pvTop: pv.top};
+  });
+  expect(splitBoxes.pvLeft).toBeGreaterThanOrEqual(splitBoxes.edRight - 2);
+  expect(Math.abs(splitBoxes.edTop - splitBoxes.pvTop)).toBeLessThanOrEqual(2);
+
+  await editor(page).click();
+  await page.keyboard.type('Идея: $x^2 + y^2 = 1$');
+  await expect(page.locator('.draft-preview.split-preview')).toContainText('Идея:');
+  await expect(page.locator('.draft-preview.split-preview .katex')).toHaveCount(1);
+
+  const collapseBtn = page.getByRole('button', {name: 'Свернуть условие'});
+  await collapseBtn.click();
+  await expect(page.locator('.problem-paper .markdown')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Показать условие'}).click();
+  await expect(page.locator('.problem-paper .markdown')).toHaveCount(1);
+
+  for (const size of [{width: 1440, height: 900}, {width: 1280, height: 800}, {width: 1024, height: 768}, {width: 390, height: 844}]) {
+    await page.setViewportSize(size);
+    await noOverflow(page);
+  }
+
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.getByRole('tab', {name: 'Просмотр', exact: true}).click();
+  await page.getByRole('tab', {name: 'Пишу', exact: true}).click();
+  expect(await editor(page).evaluate((el: any, other: any) => el === other, original)).toBe(true);
+});
+
+test('подсветка синтаксиса LaTeX, IntelliSense, макросы @ и шпаргалка LaTeX', async ({page}) => {
+  await uiFixture(page, 'P-049');
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+
+  await editor(page).click();
+  await page.keyboard.type('$\\fr');
+  const tooltip = page.locator('.cm-tooltip-autocomplete');
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText('\\frac');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('1');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('2');
+  expect(await text(page)).toBe('$\\frac{1}{2}$');
+  await expect(editor(page).locator('.cm-tex-delim')).toHaveCount(2);
+  await expect(editor(page).locator('.cm-tex-cmd')).toHaveCount(1);
+
+  await editor(page).fill('');
+  await editor(page).click();
+  await page.keyboard.type('$@a');
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText('@a');
+  await page.keyboard.press('Enter');
+  expect(await text(page)).toBe('$\\alpha$');
+
+  await page.getByRole('button', {name: 'Шпаргалка LaTeX'}).click();
+  const guide = page.locator('#latex-guide-panel');
+  await expect(guide).toBeVisible();
+  await guide.getByRole('tab', {name: 'Дроби и корни'}).click();
+  await guide.locator('.latex-guide-item').first().click();
+  expect(await text(page)).toContain('\\frac');
+  await noOverflow(page);
+});
+
+test('мягкая подсветка ошибок LaTeX не мешает вводу и подсвечивает невалидный код после паузы', async ({page}) => {
+  await uiFixture(page, 'P-049');
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+
+  await editor(page).click();
+  await page.keyboard.type('$\\frac{a');
+  // While still typing inside incomplete formula, no angry red underline is shown
+  await expect(editor(page).locator('.cm-tex-error')).toHaveCount(0);
+
+  await editor(page).fill('$\\unknowncmd$ готово');
+  await editor(page).press('End');
+  await expect(editor(page).locator('.cm-tex-error')).toHaveCount(1, {timeout: 3000});
+  await expect(editor(page).locator('.cm-tex-error')).toContainText('\\unknowncmd');
+});
+
+test('верх карточки задачи виден сразу без лишней прокрутки вниз', async ({page}) => {
+  await uiFixture(page, 'P-049');
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+
+  const geom = await page.evaluate(() => {
+    const topbar = document.querySelector('.topbar')!.getBoundingClientRect();
+    const frame = document.querySelector('.desk-frame')!.getBoundingClientRect();
+    return {scrollY: window.scrollY, topbarBottom: topbar.bottom, frameTop: frame.top};
+  });
+  expect(geom.scrollY).toBe(0);
+  expect(geom.frameTop - geom.topbarBottom).toBeLessThanOrEqual(16);
+  expect(geom.frameTop).toBeGreaterThanOrEqual(geom.topbarBottom);
+});

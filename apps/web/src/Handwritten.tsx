@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {ChoiceButtons} from './Choice';
 import {MathText} from './MarkdownView';
+import {ERROR_TAG_LABELS} from './ErrorLog';
+import {FreshnessBar, SUPPORT_LABELS, VERDICT_OPTIONS, deriveObservedSupport} from './Workspace';
 import './handwritten.css';
 
 type Obj = Record<string,any>;
@@ -19,7 +21,6 @@ const practice = 'practice/worksheets';
 const reports = 'reports/worksheets';
 const url = (path:string) => '/api/v1/'+path;
 const labels:Record<string,string> = {h1:'Подсказка 1',h2:'Подсказка 2',h3:'Подсказка 3',solution:'Готовое решение',core:'Ядро темы',theory:'Теория',tutoring:'Помощь агента'};
-const outcomes:Record<string,string> = {independent:'Самостоятельно',assisted:'С помощью',reviewed:'Разобрал решение',unfinished:'Пропустил'};
 const numerals = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const title = (item:Obj) => <>{numerals[item.ordinal-1]} · {item.problem_id} · <MathText text={item.title} inline/></>;
 const seenQuestions = [
@@ -64,6 +65,7 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Transpor
   const [busy,setBusy]=useState('');
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const [drawerOpen,setDrawerOpen]=useState(false);
   const fileInput=useRef<HTMLInputElement>(null);
 
   useEffect(()=>{
@@ -123,13 +125,19 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Transpor
   const dirty=Object.keys(edits).length>0;
   const attachments=preview?.recognized.filter((i:Obj)=>i.attached)||[];
   const showStatus=!!plan&&!!issued;
+  const expanded=!plan||drawerOpen||showStatus||!!preview||!!busy||!!error;
   function chooseFile(scope:Obj|null=null){
     uploadScope.current=scope;
     if(fileInput.current){fileInput.current.value='';fileInput.current.click();}
   }
 
   return <section className={'handwritten '+(plan?'handwritten-daily':'')} aria-label="Рукописная практика">
-    <div className="handwritten-actions">
+    {plan&&!showStatus&&!preview&&<div className="handwritten-toggle-row">
+      <button type="button" className="quiet" aria-expanded={expanded} onClick={()=>setDrawerOpen(!drawerOpen)}>
+        Планшет / PDF {expanded?'▴':'▾'}
+      </button>
+    </div>}
+    {expanded&&<div className="handwritten-actions">
       {(!plan||plan.items.length>0)&&<button type="button" disabled={!!busy} onClick={()=>void run('Готовим PDF…',async()=>{await download(await getIssue());setNotice('PDF готов');})}>
         {plan ? (issued?'Скачать лист ещё раз':'Решать на планшете · PDF') : 'Скачать PDF'}
       </button>}
@@ -139,7 +147,7 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Transpor
       <input ref={fileInput} type="file" accept=".pdf,application/pdf" hidden onChange={event=>{const file=event.target.files?.[0];if(file)void run('Проверяем страницы…',()=>upload(file));}}/>
       {!!plan?.items.length&&<details><summary>Состав PDF</summary><ol>{plan!.items.map((p:Obj)=><li key={p.id}><MathText text={p.title} inline/></li>)}</ol></details>}
       <details><summary>Экспорт из Goodnotes</summary><p>При экспорте PDF включите фон страницы и аннотации.</p></details>
-    </div>
+    </div>}
     {busy&&<p role="status">{busy}</p>}
     {notice&&<p role="status">{notice}</p>}
     {error&&<p role="alert">{error}</p>}
@@ -205,11 +213,17 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:Transport;onUplo
   const [confirmSolution,setConfirmSolution]=useState(false);
   const [confirmArchive,setConfirmArchive]=useState(false);
   const [selected,setSelected]=useState<Record<string,string>>({});
-  const [quality,setQuality]=useState<Record<string,number>>({});
+  const [effectiveSupport,setEffectiveSupport]=useState<string|null>(null);
+  const [overrideReason,setOverrideReason]=useState('');
+  const [adminPassword,setAdminPassword]=useState('');
+  const [editingSupport,setEditingSupport]=useState(false);
+  const [errorTag,setErrorTag]=useState<string|null>(null);
+  const [errorRule,setErrorRule]=useState('');
   const [reflection,setReflection]=useState('');
   const [extra,setExtra]=useState('');
-  const [seen,setSeen]=useState<Record<string,boolean|null>>({});
+  const [seen,setSeen]=useState<Record<string,boolean|null>>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
   const [evaluating,setEvaluating]=useState(false);
+  const [solutionText,setSolutionText]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   useEffect(()=>{let active=true;api(practice+'/items/'+id).then(data=>{if(active)setEntry(data);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[api,id]);
@@ -224,13 +238,17 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:Transport;onUplo
   if(!entry)return <p role={error?'alert':'status'}>{error||'Загружаем задачу…'}</p>;
   const problem=entry.problem;
   const helped=entry.help.filter((h:Obj)=>h.mathematical&&!h.retracted);
-  const solution=helped.some((h:Obj)=>h.kind==='solution');
-  const defaultOutcome=solution?'reviewed':helped.length||extra==='yes'?'assisted':'independent';
+  const baseObserved=deriveObservedSupport(entry.help);
+  const observedSupport=extra==='yes'&&['closed_book','with_theory'].includes(baseObserved)?'with_hint':baseObserved;
+  const currentSupport=effectiveSupport||observedSupport;
+  const overrideChanged=currentSupport!==observedSupport;
+  const needsAdmin=overrideChanged&&observedSupport==='saw_solution'&&currentSupport!=='saw_solution';
+  const defaultVerdict=observedSupport==='saw_solution'?'reviewed':'correct';
   const choices=problem.parts.map((part:Obj)=>{
-    const value=selected[part.id];
-    const outcome=(value==='independent'&&defaultOutcome!=='independent')||(value==='assisted'&&solution)?defaultOutcome:value||defaultOutcome;
-    return {part_id:part.id,outcome,quality:(quality[part.id]??100)/100};
+    const verdict=selected[part.id]||defaultVerdict;
+    return {part_id:part.id,verdict};
   });
+  const hasErrorVerdict=choices.some((c:Obj)=>['minor_gap','partial','incorrect','reviewed'].includes(c.verdict));
   const openHelp=(kind:string)=>void run(async()=>{
     const result=await send(practice+'/items/'+id+'/help','POST',{expected_revision:entry.revision,kind});
     setEntry(result.item);
@@ -270,30 +288,76 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:Transport;onUplo
       })}>Подтвердить</button>
     </details>}
     {entry.attempt_state==='completed'?<p role="status">Результат сохранён. Самооценку можно исправить в рабочем месте.</p>:
-      entry.attachment&&(!evaluating?<button type="button" onClick={()=>setEvaluating(true)}>Оценить рукопись</button>:<>
+      entry.attachment&&(!evaluating?<button type="button" className="primary" disabled={busy} onClick={()=>void run(async()=>{
+        if(entry.attempt_id)await saveText(entry.attempt_id);
+        const res=await send(practice+'/items/'+id+'/submit','POST',{expected_revision:entry.revision});
+        setEntry(res.item);
+        setSolutionText(res.solution?.text||'');
+        setEvaluating(true);
+      })}>Сдать рукопись на сверку →</button>:<>
+        <div className="verify-split handwritten-verify-split">
+          <section className="verify-pane active-tab">
+            <h3>Моя рукопись ({entry.attachment.pages.length} стр.)</h3>
+            <div className="handwritten-pages">
+              {entry.attachment.pages.map((pageNum:number)=><figure key={pageNum}>
+                <a href={url(practice+'/imports/'+entry.attachment.import_id+'/pages/'+pageNum)} target="_blank" rel="noreferrer">
+                  <img loading="lazy" src={url(practice+'/imports/'+entry.attachment.import_id+'/pages/'+pageNum)} alt={'Рукопись стр. '+pageNum}/>
+                </a>
+                <figcaption>Стр. {pageNum}</figcaption>
+              </figure>)}
+            </div>
+          </section>
+          <section className="verify-pane active-tab">
+            <h3>Эталонное решение</h3>
+            {solutionText?<div className="verify-solution"><MathText text={solutionText}/></div>:<p className="muted">Эталон недоступен.</p>}
+          </section>
+        </div>
         <ChoiceButtons label="Пользовались дополнительной помощью вне Crucible?" value={extra} onChange={setExtra}
           options={[{value:'no',label:'Нет'},{value:'yes',label:'Да'}]}/>
+        <div className="support-bar">
+          <div className="support-summary">
+            <span>Опора: <strong>{SUPPORT_LABELS[observedSupport]}</strong>{overrideChanged&&<> → <strong>{SUPPORT_LABELS[currentSupport]}</strong></>}</span>
+            <button type="button" className="text-button" onClick={()=>setEditingSupport(!editingSupport)}>{editingSupport?'Скрыть':'Изменить'}</button>
+          </div>
+          {(editingSupport||overrideChanged)&&<div className="support-override-editor">
+            <ChoiceButtons label="Итоговая опора" value={currentSupport} onChange={setEffectiveSupport}
+              options={Object.entries(SUPPORT_LABELS).map(([value,label])=>({value,label}))}/>
+            {overrideChanged&&<>
+              <label>Причина изменения опоры<input value={overrideReason} onChange={e=>setOverrideReason(e.target.value)} required/></label>
+              {needsAdmin&&<div className="admin-override-box"><strong>Режим владельца (Admin Mode)</strong><label>Пароль владельца<input type="password" autoComplete="current-password" value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} required/></label></div>}
+            </>}
+          </div>}
+        </div>
         {problem.parts.map((part:Obj,index:number)=><div key={part.id}>
-          <ChoiceButtons label={<><MathText text={part.title} inline/> · вес {part.weight??1}</>} value={choices[index].outcome}
+          <ChoiceButtons label={<><MathText text={part.title} inline/> · вес {part.weight??1}</>} value={choices[index].verdict}
             onChange={value=>setSelected({...selected,[part.id]:value})}
-            options={Object.entries(outcomes).map(([value,label])=>({value,label,disabled:value==='independent'&&defaultOutcome!=='independent'||value==='assisted'&&solution}))}/>
-          {['independent','assisted'].includes(choices[index].outcome)&&<label>Качество, % <input type="number" min="0" max="100" value={quality[part.id]??100}
-            onChange={event=>setQuality({...quality,[part.id]:Math.max(0,Math.min(100,Number(event.target.value)))})}/></label>}
+            options={VERDICT_OPTIONS}/>
         </div>)}
-        <details><summary>Была ли задача новой до выдачи листа?</summary>
-          {seenQuestions.map(([key,label])=><ChoiceButtons key={key} label={label}
-            value={seen[key]==null?'unknown':String(seen[key])}
-            onChange={value=>setSeen({...seen,[key]:value==='unknown'?null:value==='true'})}
-            options={[{value:'unknown',label:'Не знаю'},{value:'false',label:'Нет'},{value:'true',label:'Да'}]}/>)}
-        </details>
+        {hasErrorVerdict&&<div className="error-capture-box">
+          <ChoiceButtons label="Тип ошибки (по желанию)" value={errorTag||''} onChange={v=>setErrorTag(v||null)}
+            options={[{value:'',label:'Без тега'},...Object.entries(ERROR_TAG_LABELS).map(([value,label])=>({value,label}))]}/>
+          <label>Правило на будущее<input value={errorRule} onChange={e=>setErrorRule(e.target.value)} placeholder="Короткое правило на будущее"/></label>
+        </div>}
+        <FreshnessBar
+          freshness={seen}
+          showSealHint={currentSupport==='closed_book'&&choices.some((c:Obj)=>['correct','minor_gap'].includes(c.verdict))}
+          onSetAll={setSeen}
+          onSetKey={(key,value)=>setSeen({...seen,[key]:value})}
+        />
         <label>Что стоит запомнить?<input value={reflection} onChange={e=>setReflection(e.target.value)}/></label>
-        <div className="handwritten-actions"><button type="button" disabled={busy||!extra||choices.some((c:Obj)=>c.outcome==='reviewed')&&!reflection.trim()}
+        <div className="handwritten-actions"><button type="button" disabled={busy||!extra||(overrideChanged&&!overrideReason.trim())||(needsAdmin&&!adminPassword)}
           className="primary" onClick={()=>void run(async()=>{
             if(entry.attempt_id)await saveText(entry.attempt_id);
             const updated=await api(practice+'/items/'+id);
-            const state=await send(practice+'/items/'+id+'/complete','POST',{expected_revision:entry.revision,attempt_revision:updated.attempt_revision,
+            const state=await send(practice+'/items/'+id+'/complete','POST',{
+              expected_revision:entry.revision,attempt_revision:updated.attempt_revision,
               part_outcomes:choices,reflection,outside_help:extra==='yes',
-              ...(Object.keys(seen).length?{freshness:Object.fromEntries(seenQuestions.map(([key])=>[key,seen[key]??null]))}:{})});
+              effective_support:currentSupport,support_override_reason:overrideChanged?overrideReason:'',
+              ...(needsAdmin?{admin_password:adminPassword}:{}),
+              ...(errorTag?{error_tag:errorTag}:{}),
+              ...(errorRule.trim()?{error_rule:errorRule.trim()}:{}),
+              freshness:Object.fromEntries(seenQuestions.map(([key])=>[key,seen[key]??null])),
+            });
             setEntry(await api(practice+'/items/'+id));
             onResult(state);
           })}>Подтвердить результат</button><button type="button" onClick={()=>setEvaluating(false)}>Оценить позже</button></div>

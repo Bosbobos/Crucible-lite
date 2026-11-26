@@ -8,7 +8,7 @@ type API=(path:string,method?:string,body?:Obj)=>Promise<any>;
 const prefix='/api/character/v1/';
 
 export function useCharacter(logged:boolean,api:API){
- const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[recentRewards,setRecentRewards]=useState<Obj[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[recentRewards,setRecentRewards]=useState<Obj[]>([]),[lastOperation,setLastOperation]=useState<{correlation:string;status:string;delta:number;items:string[]}|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const writer=useRef<LoadoutController|null>(null);if(!writer.current)writer.current=new LoadoutController(api,localStorage);
  const [slot,setSlot]=useState('chest');
  const controller=writer.current;useSyncExternalStore(controller.subscribe,controller.snapshot);
@@ -51,6 +51,7 @@ export function useCharacter(logged:boolean,api:API){
    try{const op=await api(prefix+'me/operations/'+correlation);if(op.status!=='pending'){
     notified.current.add(correlation);await refresh();
     const grantedIds:string[]=Array.isArray(op.items)?op.items:[];
+    setLastOperation({correlation,status:op.status,delta:Number(op.delta||0),items:grantedIds});
     if(grantedIds.length){
      const items=catalogRef.current;
      setRecentRewards(grantedIds.map(id=>items.find(i=>i.id===id)||{id,name:id,requirement_text:'Новое достижение'}));
@@ -61,7 +62,7 @@ export function useCharacter(logged:boolean,api:API){
   setMessage('Попытка сохранена. Путь обновится после восстановления связи.');
  }
  function dismissRewards(){setRecentRewards([]);setMessage('');}
- return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,recentRewards,dismissRewards,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
+ return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,recentRewards,lastOperation,dismissRewards,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
 }
 export type CharacterState=ReturnType<typeof useCharacter>;
 

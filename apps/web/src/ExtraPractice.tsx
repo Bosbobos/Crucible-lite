@@ -21,9 +21,10 @@ export function PracticeCarousel({completed, total, last, next, children, action
   </section>;
 }
 
-export function ExtraPractice({day, completed, total, last, busy, select, start}: {
+export function ExtraPractice({day, completed, total, last, busy, deferredReviews, select, start}: {
   day: string; completed: number; total: number; last?: string; busy: boolean;
-  select: (skipped: string[]) => Promise<Selection>;
+  deferredReviews?: number;
+  select: (skipped: string[], kind: 'auto' | 'review' | 'new') => Promise<Selection>;
   start: (offer: Offer) => Promise<void>;
 }) {
   const storageKey = 'crucible-extra-skips';
@@ -35,17 +36,19 @@ export function ExtraPractice({day, completed, total, last, busy, select, start}
       return [];
     }
   });
+  const [kind, setKind] = useState<'auto' | 'review' | 'new'>('auto');
   const [result, setResult] = useState<Selection | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const inFlight = useRef(false);
   const offer = result?.status === 'ready' ? result.problem : undefined;
 
-  async function next(skipCurrent = false) {
+  async function next(nextKind: 'auto' | 'review' | 'new' = kind, skipCurrent = false) {
     if (busy || inFlight.current) return;
     inFlight.current = true;
     setLoading(true);
     setError('');
+    setKind(nextKind);
     const exclusions = skipCurrent && offer ? [...skipped, offer.id] : skipped;
     if (exclusions !== skipped) {
       setSkipped(exclusions);
@@ -55,7 +58,7 @@ export function ExtraPractice({day, completed, total, last, busy, select, start}
       if (exclusions !== skipped) {
         localStorage.setItem(storageKey, JSON.stringify({day, ids: exclusions}));
       }
-      setResult(await select(exclusions));
+      setResult(await select(exclusions, nextKind));
     } catch (failure) {
       setError((failure as Error).message);
     } finally {
@@ -64,18 +67,25 @@ export function ExtraPractice({day, completed, total, last, busy, select, start}
     }
   }
 
-  const message = result?.status === 'exhausted' ? 'Подходящие задачи на сегодня закончились.' :
+  const message = result?.status === 'exhausted' ? 'Подходящие задачи в этой категории на сегодня закончились.' :
     result?.status === 'pending' ? 'Планировщик ещё учитывает последнюю попытку.' :
     result?.status === 'active_attempt' ? 'Сначала заверши текущую попытку.' :
     result?.status === 'plan_incomplete' ? 'Дневной план ещё не завершён.' : '';
 
   return <PracticeCarousel completed={completed} total={total} last={last}
     next={result?.status === 'exhausted' ? undefined : 'Подбор после попытки'}
-    actions={result?.status !== 'exhausted' && <>
-      {offer && <button disabled={busy || loading} onClick={() => void next(true)}>Пропустить →</button>}
-      <button className="primary" disabled={busy || loading} onClick={() => offer ? void start(offer) : void next()}>
-        {offer ? 'Решать задачу' : result || error ? 'Повторить подбор' : 'Решать дальше →'}
-      </button>
+    actions={<>
+      {offer && <button disabled={busy || loading} onClick={() => void next(kind, true)}>Пропустить →</button>}
+      {offer
+        ? <button className="primary" disabled={busy || loading} onClick={() => void start(offer)}>Решать задачу</button>
+        : <>
+            <button disabled={busy || loading} onClick={() => void next('review')}>
+              Ещё повторение{deferredReviews ? ` (${deferredReviews})` : ''}
+            </button>
+            <button className="primary" disabled={busy || loading} onClick={() => void next('new')}>
+              Ещё новую задачу →
+            </button>
+          </>}
     </>}>
       <div className="extra-practice-current" key={offer?.id ?? 'status'} aria-live="polite">
         <span className="eyebrow">{offer ? 'Сверх плана' : 'План выполнен'}</span>

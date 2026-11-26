@@ -79,9 +79,21 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
     data=existing;
    }
    else if(path.endsWith('/help')){
-    const a=state.current; a.help.push({id:body.command_id,kind:body.kind,mathematical:true});a.revision++;
+    const a=state.current;
+    if(a.state!=='verifying'&&a.state!=='completed'){a.help.push({id:body.command_id,kind:body.kind,mathematical:body.kind!=='translation'});a.revision++;}
     data={attempt:a,material:['core','theory'].includes(body.kind)?{...material(body.topic_id||a.problem.topic_id,body.kind),content_release_id:body.theory_release_id||a.problem.content_release_id}:{text:body.kind==='solution'?a.problem.solution:a.problem.hints[Number(body.kind.slice(1))-1]}};
-   }else if(path.endsWith('/complete')){Object.assign(state.current,{state:'completed',part_outcomes:body.part_outcomes,reflection:body.reflection});data=state.current;}
+   }else if(path.endsWith('/submit')){
+    if(path.startsWith('practice/worksheets/items/')){
+     data={item:{},solution:{text:''}};
+    }else{
+     const a=state.current;
+     if(body.mode==='give_up'&&!a.help.some((h:any)=>h.kind==='solution'&&!h.retracted))a.help.push({id:body.command_id,kind:'solution',mathematical:true});
+     const active=a.help.filter((h:any)=>!h.retracted&&h.kind!=='translation');
+     const obs=active.some((h:any)=>h.kind==='solution')?'saw_solution':active.some((h:any)=>['h1','h2','h3','tutoring'].includes(h.kind))?'with_hint':active.some((h:any)=>['core','theory'].includes(h.kind))?'with_theory':'closed_book';
+     Object.assign(a,{state:'verifying',observed_support:obs,effective_support:obs,revision:a.revision+1});
+     data={attempt:a,solution:{text:a.problem.solution},open_skill_errors:[]};
+    }
+   }else if(path.endsWith('/complete')){Object.assign(state.current,{state:'completed',part_outcomes:body.part_outcomes,reflection:body.reflection,effective_support:body.effective_support||state.current.effective_support,support_override_reason:body.support_override_reason||''});data=state.current;}
    else if(method==='PATCH'){Object.assign(state.current,body,{revision:state.current.revision+1});data=state.current;}
    else throw Error('Неожиданная команда '+path);
    const saved=structuredClone(data);if(path.endsWith('/help')&&state.helpDelay)await new Promise(resolve=>setTimeout(resolve,state.helpDelay));receipts.set(body.command_id,saved);await route.fulfill({json:saved});return;
@@ -97,7 +109,9 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
    data={notes:state.theoryNotes.filter((item:any)=>(!tid||item.topic_id===tid)&&(!mk||item.material_kind===mk))};
   }
   else if(path==='practice/review-queue')data={questions:[]};
-  else if(path==='learning/today')data={settings:{daily_count:3,timezone:'Europe/Moscow'},plan:{items:[]},catalog_available:true};
+  else if(path==='practice/error-notes')data={notes:[],summary:{days:30,by_tag:{wrong_method:0,theory_gap:0,missing_step:0,careless:0,misread:0},untagged:0,total:0}};
+  else if(path==='learning/today')data={settings:{daily_count:3,daily_new_count:3,daily_review_cap:3,timezone:'Europe/Moscow'},plan:{items:[]},catalog_available:true};
+  else if(path==='learning/next-harder')data={available:false,problem:null};
   else if(path==='learning/progress')data={applied_practice_seq:0,skills:[],pending:true};
   else if(path==='content/catalog'){
    if(state.catalogDelay)await new Promise(resolve=>setTimeout(resolve,state.catalogDelay));

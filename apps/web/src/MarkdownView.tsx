@@ -40,7 +40,11 @@ export function headingId(text: string) {
   return 'theory-' + text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 }
 
-export function MathText({text, anchors = false, inline = false}: {text: string; anchors?: boolean; inline?:boolean}) {
+export const SPACIOUS_FRAC_MACROS: Record<string, string> = {
+  '\\frac': '\\mathchoice{\\genfrac{}{}{}{0}{#1}{#2}}{\\genfrac{}{}{}{0}{#1}{#2}}{\\genfrac{}{}{}{2}{#1}{#2}}{\\genfrac{}{}{}{3}{#1}{#2}}',
+};
+
+export function MathText({text, anchors = false, inline = false, spaciousMath = false}: {text: string; anchors?: boolean; inline?: boolean; spaciousMath?: boolean}) {
   const navigation=useContext(StudyNavigation);
   const navigationRef=useRef(navigation);
   navigationRef.current=navigation;
@@ -78,12 +82,16 @@ export function MathText({text, anchors = false, inline = false}: {text: string;
       h3: ({children}) => <h3 id={headingId(plainText(children))}>{children}</h3>,
     } : {}),
     }),[anchors,inline]);
+  const katexOptions = useMemo(
+    () => (spaciousMath ? {trust: false, throwOnError: false, macros: SPACIOUS_FRAC_MACROS} : {trust: false, throwOnError: false}),
+    [spaciousMath],
+  );
   const rendered=useMemo(()=><Markdown
     remarkPlugins={[remarkMath,remarkGfm]}
-    rehypePlugins={[[rehypeKatex, {trust: false, throwOnError: false}]]}
+    rehypePlugins={[[rehypeKatex, katexOptions]]}
     skipHtml
     urlTransform={url=>/^study-(material|problem|lab):/.test(url)?url:defaultUrlTransform(url)}
     components={components}
-  >{text}</Markdown>,[text,components]);
+  >{text}</Markdown>,[text,components,katexOptions]);
   return inline?<span className="inline-markdown">{rendered}</span>:<div className="markdown">{rendered}</div>;
 }

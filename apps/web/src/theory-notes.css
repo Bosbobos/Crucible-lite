@@ -1094,6 +1094,28 @@ html[data-ui="plain"] .reader-appendix {
   box-shadow: none;
 }
 
+.desk-reading .theory-with-notes .reader-layout,
+.desk-reading .theory-with-problems .reader-layout,
+.shell-pinned .theory-with-notes .reader-layout,
+.shell-pinned .theory-with-problems .reader-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.desk-reading .reader-notes-panel,
+.desk-reading .reader-problem-panel,
+.shell-pinned .reader-notes-panel,
+.shell-pinned .reader-problem-panel {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+.desk-reading .reader-contents {
+  order: -2;
+}
+.desk-reading .reader-notes-panel,
+.desk-reading .reader-problem-panel {
+  order: -1;
+}
+
 @media (max-width: 1119px) {
   .theory-with-notes .reader-layout,
   .theory-with-problems .reader-layout {

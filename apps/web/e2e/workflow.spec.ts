@@ -65,7 +65,7 @@ test('saved workspace, readable theory, side-by-side editing, lab and completion
   page.on('pageerror', error => errors.push(error.message));
   mkdirSync('../../.private/evidence/screenshots', {recursive: true});
   await login(page);
-  await expect(page).toHaveTitle("Crucible · Математика");
+  await expect(page).toHaveTitle('Сегодня · Crucible');
   await expect(page.locator('body')).not.toContainText(/skoltech|сколтех/i);
   await page.screenshot({path: '../../.private/evidence/screenshots/today.png', fullPage: true});
   await start(page, 'P-004');

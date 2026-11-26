@@ -61,7 +61,7 @@ test.beforeEach(async ({page}) => {
   });
   await page.goto('/');
   await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
-  await page.locator('.atlas-catalog > summary').click();
+  await page.locator('.atlas-catalog > summary').first().click();
   await expect(page.locator('.topic-grid .card')).toHaveCount(3);
   await page.locator('.topic-grid .card').first().getByRole('button').click();
   await expect(page.getByRole('heading', {name: 'Введение', exact: true})).toBeVisible();
@@ -328,7 +328,7 @@ test('прямые ссылки на раздел и лабораторию от
 
 test('список материалов, поиск и экран вопросов сохраняются после обновления', async ({page}) => {
   await page.getByRole('button', {name: 'К материалам', exact: false}).first().click();
-  await page.locator('.atlas-catalog > summary').click();
+  await page.locator('.atlas-catalog > summary').first().click();
   await page.getByLabel('Поиск по задачам').fill('fixed points');
   await page.reload();
   await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
@@ -407,4 +407,206 @@ test('восстановление адреса не заменяет серве
   await page.reload();
   await expect(page.getByRole('textbox',{name:'Черновик решения'})).toHaveText(restoredAttempt.draft);
   await expect(page.getByRole('button',{name:'Восстановить в редактор',exact:true})).toBeVisible();
+});
+
+test('ссылка на задачу открывает встроенную панель в теории, а в конце темы доступны задачи и следующая тема', async ({page}) => {
+  const topicMaterial = {
+    id: 'linalg-systems',
+    title: 'Системы линейных уравнений',
+    section: 'core',
+    content_release_id: 'synthetic',
+    text: '# Системы линейных уравнений\n\n[Задача для начала · P-060 · Solving $Ax=0$](study-problem:P-060)\n\n## Финал темы\n\nИтоги по системам.',
+  };
+  const nextTopicMaterial = {
+    id: 'linalg-spaces',
+    title: 'Векторные пространства',
+    section: 'core',
+    content_release_id: 'synthetic',
+    text: '# Векторные пространства\n\nБазис и размерность.',
+  };
+  const startedAttempts: string[] = [];
+  await page.route('**/api/v1/**', async route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const path = url.pathname.replace('/api/v1/', '');
+    if (path === 'content/catalog') {
+      await route.fulfill({json: {
+        content_release_id: 'synthetic',
+        topics: [
+          {id: 'linalg-systems', title: topicMaterial.title, skill_ids: ['v2.LA.01'], materials: {core: true}},
+          {id: 'linalg-spaces', title: nextTopicMaterial.title, skill_ids: ['v2.LA.02'], materials: {core: true}},
+        ],
+        problems: [
+          {id: 'P-060', title: 'Solving $Ax=0$', section: 'linalg', primary_skill_id: 'v2.LA.01', topic_id: 'linalg-systems', level: 'A', pool: 'train'},
+          {id: 'P-061', title: 'Rank and pivots', section: 'linalg', primary_skill_id: 'v2.LA.01', topic_id: 'linalg-systems', level: 'B', pool: 'train'},
+        ],
+      }});
+      return;
+    }
+    if (path === 'content/topics/linalg-systems/core') {
+      await route.fulfill({json: topicMaterial});
+      return;
+    }
+    if (path === 'content/topics/linalg-spaces/core') {
+      await route.fulfill({json: nextTopicMaterial});
+      return;
+    }
+    if (path === 'content/problems/P-060') {
+      await route.fulfill({json: {statement: 'Find a basis for the nullspace of $A$.'}});
+      return;
+    }
+    if (path === 'practice/attempts' && req.method() === 'POST') {
+      const body = req.postDataJSON();
+      startedAttempts.push(body.problem_id);
+      await route.fulfill({json: {
+        ...restoredAttempt,
+        id: 'attempt-' + body.problem_id,
+        state: 'running',
+        draft: '',
+        problem: {...restoredAttempt.problem, id: body.problem_id, title: 'Solving $Ax=0$', topic_id: 'linalg-systems'},
+      }});
+      return;
+    }
+    await route.fallback();
+  });
+
+  await page.goto('/materials/linalg-systems?part=core&release=synthetic');
+  await expect(page.locator('.reading-paper h1')).toHaveText(topicMaterial.title);
+
+  // 1. Клик по ссылке на задачу остаётся в теории и открывает встроенную панель с условием
+  await page.getByRole('link', {name: /Задача для начала · P-060/}).click();
+  await expect(page).toHaveURL(/\/materials\/linalg-systems/);
+  const panel = page.locator('#reader-problem-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText('Find a basis for the nullspace of')).toBeVisible();
+  await expect(panel.getByRole('button', {name: 'Начать попытку →'})).toBeVisible();
+
+  // Можно вернуться к списку всех задач темы внутри панели
+  await panel.getByRole('button', {name: /Все задачи темы \(2\)/}).click();
+  await expect(panel.locator('.reader-problem-item')).toHaveCount(2);
+  await panel.getByRole('button', {name: 'Закрыть панель задач'}).click();
+  await expect(panel).toBeHidden();
+
+  // 2. В конце темы доступны обе кнопки: практика по теме и переход к следующей теме
+  await next(page);
+  await expect(current(page)).toHaveAttribute('aria-label', 'Финал темы');
+  const completion = page.locator('.reader-topic-completion');
+  await expect(completion).toBeVisible();
+  await completion.getByRole('button', {name: /Порешать задачи по теме/}).click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.reader-problem-item')).toHaveCount(2);
+
+  // Переход к следующей упорядоченной теме в один клик
+  await completion.getByRole('button', {name: /Следующая тема/}).click();
+  await expect(page).toHaveURL(/\/materials\/linalg-spaces/);
+  await expect(page.locator('.reading-paper h1')).toHaveText(nextTopicMaterial.title);
+  await expect(panel).toBeHidden();
+  expect(startedAttempts).toEqual([]);
+});
+
+test('источники убраны из текста в «О материале», а «Предыдущие темы» вынесены в отдельный элемент', async ({page}) => {
+  const sourcedMaterial = {
+    id: 'linalg-projections',
+    kind: 'theory',
+    title: 'Проекции и ортогональность',
+    content_release_id: 'synthetic',
+    section: 'theory',
+    provenance: {kind: 'source_theory', source_id: 'strang-1806'},
+    prerequisites: [
+      {id: 'linalg-systems', title: 'Системы линейных уравнений', kind: 'theory'},
+      {id: 'linalg-spaces', title: 'Подпространства и базис', kind: 'theory'},
+    ],
+    text: [
+      '# Проекции и ортогональность',
+      '## Ортогональные подпространства',
+      'Два вектора ортогональны, когда их скалярное произведение равно нулю.',
+      '*Source: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, PDF pp. 1.* [Original source](https://ocw.mit.edu/strang-1).',
+      '## Метод наименьших квадратов',
+      'Нормальные уравнения $A^T A \\hat{x} = A^T b$ задают проекцию на образ $A$.',
+      '*Источник задания и разбора.* MIT OpenCourseWare 18.06SC, §2.3. [Источник](https://ocw.mit.edu/strang-2)',
+    ].join('\n\n'),
+  };
+
+  await page.route('**/api/v1/content/topics/linalg-projections/theory**', route => route.fulfill({json: sourcedMaterial}));
+
+  await page.goto('/materials/linalg-projections?part=theory&release=synthetic');
+  const paper = page.locator('.reading-paper');
+  await expect(paper.locator('h1')).toHaveText(sourcedMaterial.title);
+
+  // В тексте теории нет строк с источниками
+  await expect(paper).toContainText('Два вектора ортогональны');
+  await expect(paper).not.toContainText('Gilbert Strang');
+  await expect(paper).not.toContainText('Original source');
+
+  // Блок «Предыдущие темы» и всё ниже него находятся в отдельном элементе вне .reading-paper
+  const appendix = page.locator('.reader-appendix');
+  await expect(appendix).toBeVisible();
+  await expect(paper.locator('.reader-appendix')).toHaveCount(0);
+  await expect(paper.getByRole('navigation', {name: 'Предыдущие темы'})).toHaveCount(0);
+  const prerequisites = appendix.getByRole('navigation', {name: 'Предыдущие темы'});
+  await expect(prerequisites).toBeVisible();
+  await expect(prerequisites.getByRole('button', {name: 'Системы линейных уравнений', exact: true})).toBeVisible();
+  await expect(prerequisites.getByRole('button', {name: 'Подпространства и базис', exact: true})).toBeVisible();
+
+  const boxes = await page.evaluate(() => {
+    const p = document.querySelector('.reading-paper')!.getBoundingClientRect();
+    const a = document.querySelector('.reader-appendix')!.getBoundingClientRect();
+    return {paperBottom: p.bottom, appendixTop: a.top};
+  });
+  expect(boxes.appendixTop).toBeGreaterThan(boxes.paperBottom);
+
+  // Источники доступны в диалоге «О материале» с кликабельными ссылками
+  await appendix.getByRole('button', {name: 'О материале', exact: true}).click();
+  const dialog = page.getByRole('dialog', {name: 'О материале'});
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Gilbert Strang, MIT OCW 18.06SC Linear Algebra');
+  await expect(dialog.getByRole('link', {name: 'Original source'})).toHaveAttribute('href', 'https://ocw.mit.edu/strang-1');
+  await expect(dialog).toContainText('MIT OpenCourseWare 18.06SC, §2.3.');
+  await expect(dialog.getByRole('link', {name: 'Источник'})).toHaveAttribute('href', 'https://ocw.mit.edu/strang-2');
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('заголовок и иконка вкладки отражают текущий открытый экран', async ({page}) => {
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', '/favicon.svg');
+  const iconResponse = await page.request.get('/favicon.svg');
+  expect(iconResponse.status()).toBe(200);
+  expect(await iconResponse.text()).toContain('<svg');
+
+  // Открытый материал и лаборатория
+  await expect(page).toHaveTitle('Ожидание и индикаторы · Crucible');
+  await page.getByRole('tab', {name: 'Лаборатория', exact: true}).click();
+  await expect(page).toHaveTitle('Лаборатория · Ожидание и индикаторы · Crucible');
+
+  // Основные разделы навигации
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Сегодня', exact: true}).click();
+  await expect(page).toHaveTitle('Сегодня · Crucible');
+
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Библиотека', exact: true}).click();
+  await expect(page).toHaveTitle('Библиотека · Crucible');
+
+  await page.goto('/materials?discipline=linalg');
+  await expect(page).toHaveTitle('Линейная алгебра · Библиотека · Crucible');
+
+  await page.goto('/materials?notes=1');
+  await expect(page).toHaveTitle('Пометы на полях · Crucible');
+
+  await page.goto('/practice?bank=1&discipline=linalg&node=spaces');
+  await expect(page).toHaveTitle('Пространства и координаты · Банк задач · Crucible');
+
+  await page.goto('/practice/reader-attempt');
+  await expect(page).toHaveTitle('P-READER · Count fixed points · Crucible');
+
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Вопросы', exact: true}).click();
+  await expect(page).toHaveTitle('Вопросы · Crucible');
+
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Персонаж', exact: true}).click();
+  await expect(page).toHaveTitle('Персонаж · Crucible');
+
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Путь', exact: true}).click();
+  await expect(page).toHaveTitle('Путь · Crucible');
+
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Коллекция', exact: true}).click();
+  await expect(page).toHaveTitle('Коллекция · Crucible');
 });

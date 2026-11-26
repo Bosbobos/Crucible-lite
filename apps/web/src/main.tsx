@@ -15,14 +15,16 @@ import {ChoiceButtons} from './Choice';
 import {migrateBrowserStorage} from './BrowserStorage';
 import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
 import type {Page, Route} from './BrowserNavigation';
+import {buildPageTitle} from './PageTitle';
 import {useCharacter,CharacterDashboard,CharacterScreen} from './Character';
 import {Emblem} from './Emblem';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {PaperDollLab} from './PaperDollLab';
 import {LibraryAtlas} from './LibraryAtlas';
-import {atlasDisciplines, sortMaterials, sortProblems, topicProblems, rememberAtlasReading} from './LibraryAtlasModel';
+import {atlasDisciplines, findAtlasLocation, materialProblems, nextOrderedMaterial, sortMaterials, sortProblems, topicProblems, rememberAtlasReading} from './LibraryAtlasModel';
 import {TheoryNotesContext} from './TheoryNotesModel';
 import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
+import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
 
 
 
@@ -39,6 +41,7 @@ async function api(path:string,method='GET',body?:Obj,signal?:AbortSignal):Promi
   if(!response.ok){let data;try{data=await response.json();}catch{data={detail:'Сервис временно недоступен'};}const e=new Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail));Object.assign(e,{status:response.status});throw e;}
   return response.json();
 }
+const fetchProblemStatement=(path:string,signal?:AbortSignal):Promise<{statement:string}>=>api(path,'GET',undefined,signal);
 async function send(path:string,method:string,body:Obj){
   if(localStorage.getItem('crucible-pending-command'))throw new Error('Есть команда с неизвестным исходом. Повторите её через уведомление о неподтверждённой команде.');
   const payload={command_id:uid(),...body};
@@ -408,7 +411,57 @@ function App(){
      return section&&topic?[{...section,title:topic.title}]:[];
     })
   : [];
- const readerLocation={closeLabel:route.atlasReturn?'К Своду':undefined,chapter:route.chapter??(route.anchor?undefined:0),laboratory:route.laboratory,focusNoteId:route.noteId,problemSections,libraryLink,onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);}};
+ const currentMaterialId=route.topicId||((visiblePanel as Obj|null)?.id as string|undefined);
+ const currentCatalogTopic=catalog?.topics?.find((t:Obj)=>t.id===currentMaterialId);
+ const currentTopicProblems=materialProblems(currentCatalogTopic,catalog?.problems||[],catalog?.topics||[]);
+ const nextTopicTarget=page==='library'&&currentMaterialId
+  ? nextOrderedMaterial(currentMaterialId,catalog?.topics||[],route.material==='theory'?'theory':'core')
+  : undefined;
+ const nextTopic=nextTopicTarget?{id:nextTopicTarget.material.id,title:nextTopicTarget.material.title,kind:nextTopicTarget.kind}:undefined;
+ function goToNextTopic(){
+  if(!nextTopicTarget)return;
+  const release=route.releaseId||catalog?.content_release_id;
+  const loc=findAtlasLocation(nextTopicTarget.material.id,catalog?.topics||[],catalog?.problems||[]);
+  go({
+   page:'library',
+   topicId:nextTopicTarget.material.id,
+   material:nextTopicTarget.kind,
+   releaseId:release,
+   atlasDiscipline:loc?.discipline.id??route.atlasDiscipline,
+   atlasTopic:loc?.topic.id??route.atlasTopic,
+  });
+  window.scrollTo({top:0});
+ }
+ function openProblemFromLink(id:string){
+  const found=catalog?.problems?.find((p:Obj)=>p.id===id);
+  previewProblem(found?catalogProblem(found):{id,title:id,content_release_id:route.releaseId||catalog?.content_release_id});
+ }
+ function startEmbeddedProblem(target:EmbeddedProblemTarget){
+  const found=catalog?.problems?.find((p:Obj)=>p.id===target.id);
+  void start(found?catalogProblem(found):{...target,content_release_id:target.content_release_id||catalog?.content_release_id});
+ }
+ function resumeFromReader(attemptId:string){
+  if(page==='practice'&&attempt?.id===attemptId){closeMaterial();return;}
+  openAttempt(attemptId);
+ }
+ const readerLocation={
+  closeLabel:route.atlasReturn?'К Своду':undefined,
+  chapter:route.chapter??(route.anchor?undefined:0),
+  laboratory:route.laboratory,
+  focusNoteId:route.noteId,
+  problemSections,
+  libraryLink,
+  nextTopic,
+  onNextTopic:nextTopic?goToNextTopic:undefined,
+  topicProblems:currentTopicProblems,
+  allProblems:catalog?.problems||[],
+  activeAttempt:attempt as any,
+  busy,
+  fetchProblem:fetchProblemStatement,
+  onStartProblem:startEmbeddedProblem,
+  onResumeAttempt:resumeFromReader,
+  onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);},
+ };
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
  const handwriting={
@@ -428,6 +481,9 @@ function App(){
    },
  };
  const routePending=attemptLoading||attemptUnavailable&&!attemptError;
+ const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
+ const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt:attempt as any,panel:visiblePanel as any,catalogTopic:currentCatalogTopic as any});
+ useEffect(()=>{document.title=documentTitle;},[documentTitle]);
  const materialPlaceholder=<section className="empty card"><p>{materialLoading?'Загрузка материала…':'Не удалось открыть материал.'}</p>{!materialLoading&&<button onClick={()=>setMaterialRetry(value=>value+1)}>Повторить загрузку</button>}<button onClick={closeMaterial}>Вернуться</button></section>;
  if(loading)return <div className="loading">Crucible · загрузка…</div>;
  if(!logged)return <main className="login">
@@ -436,8 +492,8 @@ function App(){
    <form onSubmit={login}><label>Пароль владельца<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required autoFocus/></label><button className="primary" type="submit">Войти</button></form>
    {error&&<p role="alert" className="error">{error}</p>}<small>Локальный учебный профиль</small>
  </main>;
- if(import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&character.data.catalog)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
- return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:(id:string)=>{go({page:'library',query:id});window.scrollTo({top:0});},lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library'].includes(page) ? ' shell-reading' : '')}>
+ if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
+ return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library'].includes(page) ? ' shell-reading' : '')}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
      <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['questions','questions','Вопросы'],['character','character','Персонаж'],['path','path','Путь'],['collection','collection','Коллекция']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={page===id?'selected':''} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='questions'&&questions.length>0&&<small>{questions.length}</small>}</button>)}</nav>
@@ -522,9 +578,16 @@ function App(){
            problemDialog&&<>{problemDialog.problem.id} · <MathText text={problemDialog.problem.title} inline/></>}</h2>
          <button ref={dialogClose} autoFocus className="dialog-close" aria-label="Закрыть окно" onClick={()=>setProblemDialog(null)}>×</button>
        </header>
-       {problemDialog?.kind==='preview'&&<ProblemPreview
-         key={problemDialog.problem.id+':'+problemDialog.problem.content_release_id}
-         problemId={problemDialog.problem.id} releaseId={problemDialog.problem.content_release_id} pool={problemDialog.problem.pool}/>}
+       {problemDialog?.kind==='preview'&&<>
+         <ProblemPreview
+           key={problemDialog.problem.id+':'+problemDialog.problem.content_release_id}
+           problemId={problemDialog.problem.id} releaseId={problemDialog.problem.content_release_id} pool={problemDialog.problem.pool}/>
+         <div className="button-row dialog-actions">
+           <button className="primary" disabled={busy} onClick={()=>{const target=problemDialog.problem;setProblemDialog(null);void start(target);}}>
+             {active&&attempt?.problem.id===problemDialog.problem.id?'Продолжить попытку →':'Начать попытку →'}
+           </button>
+         </div>
+       </>}
        {problemDialog?.kind==='conflict'&&<>
          <p>Чтобы начать {problemDialog.problem.id}, сначала завершите или прервите {attempt?.problem.id} в её рабочем месте.</p>
          <div className="button-row">

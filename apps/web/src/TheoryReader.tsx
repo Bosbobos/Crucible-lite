@@ -25,28 +25,83 @@ import {
 } from './TheoryHighlighter';
 import type {SelectionAnchor} from './TheoryHighlighter';
 import {TheoryNoteCard, TonePicker} from './TheoryNotesComponents';
+import type {AtlasProblem} from './LibraryAtlasModel';
+import {TheoryProblemPanel} from './TheoryProblemPanel';
+import type {ActiveAttemptSummary, EmbeddedProblemTarget} from './TheoryProblemPanel';
 
 type TopicLink={id:string;title:string;kind:TheoryKind};
 type ProblemSection=TheoryReference & {title:string};
 type Material={id?:string;kind?:string;title?:string;text:string;widget?:string;anchor?:string;content_release_id?:string;section?:string;provenance?:Record<string,any>;prerequisites?:TopicLink[]};
-type Chapter={title:string;text:string};
+type Chapter={title:string;text:string;sources:string[]};
 type NotesViewMode='page'|'treatise';
 type NotesKindFilter='all'|'commented'|'highlights';
 type DraftComposer=
   | {scope:'phrase';anchor:SelectionAnchor;tone:NoteTone;text:string}
   | {scope:'chapter';tone:NoteTone;text:string};
 
+const SOURCE_LINE_RE=/^\s*\*(?:Source:|Источник(?:\s+задания\s+и\s+разбора)?[.:]?)\s*/i;
+
+function cleanSourceLine(line:string):string{
+  const trimmed=line.trim();
+  const enMatch=trimmed.match(/^\*Source:\s*(.*?)\*(.*)$/i);
+  if(enMatch){
+    const main=enMatch[1].trim();
+    const tail=enMatch[2].trim();
+    return tail?`${main} ${tail}`:main;
+  }
+  const ruMatch=trimmed.match(/^\*Источник[^*]*\*\s*(.*)$/i);
+  if(ruMatch){
+    return ruMatch[1].trim()||trimmed.replace(/^\*|\*$/g,'').trim();
+  }
+  return trimmed.replace(/^\*|\*$/g,'').trim();
+}
+
+function extractChapterSources(rawText:string):{text:string;sources:string[]}{
+  const kept:string[]=[],sources:string[]=[];
+  let fence='';
+  for(const line of rawText.split('\n')){
+    const marker=line.match(/^\s*(`{3,}|~{3,})/);
+    if(marker){if(!fence)fence=marker[1][0];else if(marker[1][0]===fence)fence='';}
+    if(!fence&&SOURCE_LINE_RE.test(line)){
+      const cleaned=cleanSourceLine(line);
+      if(cleaned)sources.push(cleaned);
+      continue;
+    }
+    kept.push(line);
+  }
+  return {
+    text:kept.join('\n').replace(/\n{3,}/g,'\n\n').trim(),
+    sources,
+  };
+}
+
+function pluralProblems(count:number):string{
+  const mod100=count%100,mod10=count%10;
+  if(mod100>=11&&mod100<=14)return `${count} задач`;
+  if(mod10===1)return `${count} задача`;
+  if(mod10>=2&&mod10<=4)return `${count} задачи`;
+  return `${count} задач`;
+}
+
 function chaptersOf(body:string):Chapter[]{
   const chapters:Chapter[]=[];let title='Введение',lines:string[]=[],fence='';
+  const pushChapter=(chapterTitle:string,raw:string)=>{
+    const extracted=extractChapterSources(raw);
+    if(extracted.text||extracted.sources.length){
+      chapters.push({title:chapterTitle,text:extracted.text,sources:extracted.sources});
+    }
+  };
   for(const line of body.split('\n')){
     const marker=line.match(/^\s*(`{3,}|~{3,})/);
     if(marker){if(!fence)fence=marker[1][0];else if(marker[1][0]===fence)fence='';}
     const heading=!fence&&line.match(/^## (.+)$/);
-    if(heading){if(lines.join('\n').trim())chapters.push({title,text:lines.join('\n').trim()});title=heading[1];lines=[];}
+    if(heading){if(lines.join('\n').trim())pushChapter(title,lines.join('\n').trim());title=heading[1];lines=[];}
     lines.push(line);
   }
-  if(lines.join('\n').trim())chapters.push({title,text:lines.join('\n').trim()});
-  return chapters.length?chapters:[{title:'Материал',text:body}];
+  if(lines.join('\n').trim())pushChapter(title,lines.join('\n').trim());
+  if(chapters.length)return chapters;
+  const fallback=extractChapterSources(body);
+  return [{title:'Материал',text:fallback.text,sources:fallback.sources}];
 }
 
 export function TheoryReader({
@@ -61,6 +116,15 @@ export function TheoryReader({
   onLocationChange,
   libraryLink,
   problemSections=[],
+  nextTopic,
+  onNextTopic,
+  topicProblems=[],
+  allProblems=[],
+  activeAttempt=null,
+  busy=false,
+  fetchProblem,
+  onStartProblem,
+  onResumeAttempt,
 }:{
   material:Material;
   onClose:()=>void;
@@ -73,6 +137,15 @@ export function TheoryReader({
   onLocationChange?:(location:{chapter:number;laboratory:boolean})=>void;
   libraryLink?:(location:{chapter:number;laboratory:boolean})=>ReactNode;
   problemSections?:ProblemSection[];
+  nextTopic?:TopicLink;
+  onNextTopic?:()=>void;
+  topicProblems?:AtlasProblem[];
+  allProblems?:AtlasProblem[];
+  activeAttempt?:ActiveAttemptSummary|null;
+  busy?:boolean;
+  fetchProblem?:(path:string,signal?:AbortSignal)=>Promise<{statement:string}>;
+  onStartProblem?:(problem:EmbeddedProblemTarget)=>void;
+  onResumeAttempt?:(attemptId:string)=>void;
 }){
   const navigation=useContext(StudyNavigation);
   const notesController=useContext(TheoryNotesContext);
@@ -81,6 +154,7 @@ export function TheoryReader({
   const pendingScrollNoteId=useRef<string|null>(null);
   const [fontSize,setFontSize]=useState(19),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
   const [notesOpen,setNotesOpen]=useState(false),[notesView,setNotesView]=useState<NotesViewMode>('page'),[notesFilter,setNotesFilter]=useState<NotesKindFilter>('all');
+  const [problemsOpen,setProblemsOpen]=useState(false),[selectedProblemId,setSelectedProblemId]=useState<string|null>(null);
   const [selectedTone,setSelectedTone]=useState<NoteTone>('gold');
   const [selectionAnchor,setSelectionAnchor]=useState<SelectionAnchor|null>(null);
   const [composer,setComposer]=useState<DraftComposer|null>(null);
@@ -93,7 +167,8 @@ export function TheoryReader({
   const title=material.text.match(/^# (.+)$/m)?.[1]||material.title||'Материал';
   const body=material.text.replace(/^# .+\n?/,'').trim(),chapters=useMemo(()=>chaptersOf(body),[body]);
   const index=Math.max(0,Math.min(chapter??(reading.text===material.text?reading.index:0),chapters.length-1));
-  const seen=[...new Set([...(reading.text===material.text?reading.seen:[]),index])],contentsInRail=wideScreen&&!alongside&&!notesOpen;
+  const problemsEnabled=!!fetchProblem&&!!onStartProblem&&!!onResumeAttempt;
+  const seen=[...new Set([...(reading.text===material.text?reading.seen:[]),index])],contentsInRail=wideScreen&&!alongside&&!notesOpen&&!problemsOpen;
 
   const materialKind:NoteMaterialKind|undefined=material.section==='core'||material.section==='theory'
     ? material.section
@@ -145,6 +220,8 @@ export function TheoryReader({
     setContentsOpen(false);
     setSelectionAnchor(null);
     setComposer(null);
+    setProblemsOpen(false);
+    setSelectedProblemId(null);
     requestAnimationFrame(()=>{
       if(focusNoteId)return;
       const block=anchor&&document.getElementById('theory-block-'+anchor);
@@ -168,6 +245,7 @@ export function TheoryReader({
     setActiveNoteId(focusNoteId);
     setNotesOpen(true);
     setAlongside(false);
+    setProblemsOpen(false);
     setNotesView('page');
     pendingScrollNoteId.current=focusNoteId;
     if(targetChapter!==index||lab){
@@ -270,13 +348,47 @@ export function TheoryReader({
   function toggleNotesPanel(){
     const next=!notesOpen;
     setNotesOpen(next);
-    if(next)setAlongside(false);
+    if(next){setAlongside(false);setProblemsOpen(false);}
   }
 
   function toggleAlongside(){
     const next=!alongside;
     setAlongside(next);
-    if(next)setNotesOpen(false);
+    if(next){setNotesOpen(false);setProblemsOpen(false);}
+  }
+
+  function scrollProblemPanelIfStacked(){
+    if(wideScreen)return;
+    requestAnimationFrame(()=>{
+      document.getElementById('reader-problem-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  }
+
+  function toggleProblemsPanel(){
+    const next=!problemsOpen;
+    setProblemsOpen(next);
+    if(next){
+      setSelectedProblemId(null);
+      setNotesOpen(false);
+      setAlongside(false);
+      scrollProblemPanelIfStacked();
+    }
+  }
+
+  function openEmbeddedProblem(problemId:string){
+    setSelectedProblemId(problemId);
+    setProblemsOpen(true);
+    setNotesOpen(false);
+    setAlongside(false);
+    scrollProblemPanelIfStacked();
+  }
+
+  function openTopicProblemsList(){
+    setSelectedProblemId(null);
+    setProblemsOpen(true);
+    setNotesOpen(false);
+    setAlongside(false);
+    scrollProblemPanelIfStacked();
   }
 
   async function savePhraseHighlightOnly(anchor:SelectionAnchor,tone:NoteTone){
@@ -310,6 +422,7 @@ export function TheoryReader({
     setSelectionAnchor(null);
     window.getSelection()?.removeAllRanges();
     setAlongside(false);
+    setProblemsOpen(false);
     setNotesOpen(true);
     setNotesView('page');
     setComposerError('');
@@ -318,6 +431,7 @@ export function TheoryReader({
 
   function startChapterNote(){
     setAlongside(false);
+    setProblemsOpen(false);
     setNotesOpen(true);
     setNotesView('page');
     setComposerError('');
@@ -329,6 +443,7 @@ export function TheoryReader({
     const existing=currentChapterPageNotes.find(item=>!hasNoteComment(item));
     if(existing){
       setActiveNoteId(existing.id);
+      setProblemsOpen(false);
       setNotesOpen(true);
       setNotesView('page');
       return;
@@ -346,6 +461,7 @@ export function TheoryReader({
         note:'',
       });
       setActiveNoteId(created.id);
+      setProblemsOpen(false);
       setNotesOpen(true);
       setNotesView('page');
     }catch(err){
@@ -420,6 +536,7 @@ export function TheoryReader({
     if('key' in event)event.preventDefault();
     setActiveNoteId(noteId);
     setAlongside(false);
+    setProblemsOpen(false);
     setNotesOpen(true);
     setNotesView('page');
   }
@@ -441,6 +558,50 @@ export function TheoryReader({
       .filter(group=>group.notes.length>0);
   },[chapters,notesByChapter,notesFilter]);
 
+  const chapterSources=useMemo(
+    ()=>chapters
+      .map((ch,chapterIndex)=>({chapterIndex,chapterTitle:ch.title,items:ch.sources}))
+      .filter(group=>group.items.length>0),
+    [chapters],
+  );
+  const totalSourcesCount=useMemo(
+    ()=>chapterSources.reduce((sum,group)=>sum+group.items.length,0),
+    [chapterSources],
+  );
+  const materialMetadata=useMemo<Record<string,unknown>>(()=>{
+    const meta:Record<string,unknown>={
+      Название:title,
+      Тип:material.kind,
+      Публикация:material.content_release_id,
+      Раздел:material.section,
+    };
+    if(chapterSources.length>0){
+      meta['Источники']=(
+        <ul className="material-sources-list">
+          {chapterSources.map(group=>(
+            <li key={group.chapterIndex} className={group.chapterIndex===index?'current-chapter-source':undefined}>
+              <div className="material-source-chapter">
+                <span>{String(group.chapterIndex+1).padStart(2,'0')}</span>
+                <MathText text={group.chapterTitle} inline/>
+              </div>
+              {group.items.map((item,itemIdx)=>(
+                <div key={itemIdx} className="material-source-entry">
+                  <MathText text={item} inline/>
+                </div>
+              ))}
+            </li>
+          ))}
+        </ul>
+      );
+      if(material.provenance&&Object.keys(material.provenance).length>0){
+        meta['Происхождение']=material.provenance;
+      }
+    }else{
+      meta['Источник']=material.provenance;
+    }
+    return meta;
+  },[title,material.kind,material.content_release_id,material.section,material.provenance,chapterSources,index]);
+
   const popoverStyle:CSSProperties|undefined=selectionAnchor?(()=>{
     const popWidth=Math.min(340,window.innerWidth-24);
     const center=selectionAnchor.rect.left+selectionAnchor.rect.width/2;
@@ -450,12 +611,13 @@ export function TheoryReader({
     return {left:`${left}px`,top:`${top}px`};
   })():undefined;
 
-  return <StudyNavigation.Provider value={{...navigation,lab:()=>selectLab(true)}}><section
+  return <StudyNavigation.Provider value={{...navigation,lab:()=>selectLab(true),problem:problemsEnabled?openEmbeddedProblem:navigation.problem}}><section
     ref={reader}
     className={
       'theory-view chapter-reader'
       +(alongside?' theory-with-draft':'')
       +(notesOpen&&notesEnabled?' theory-with-notes':'')
+      +(problemsOpen&&problemsEnabled?' theory-with-problems':'')
       +(!contentsInRail?' theory-compact-contents':'')
     }
     data-palette={/вероят|Байес|индикатор|ожидани/i.test(title)?'probability':/линей|матриц|вектор/i.test(title)?'linalg':/дифференциальн/i.test(title)?'ode':'calculus'}
@@ -467,6 +629,13 @@ export function TheoryReader({
       <div className="reader-actions">
         {libraryLink?.({chapter:index,laboratory:lab})}
         {material.id&&material.content_release_id&&(material.section==='core'||material.section==='theory')&&<TheoryPdfButton key={material.id+':'+material.section+':'+material.content_release_id} topicId={material.id} section={material.section} releaseId={material.content_release_id}/>}
+        {problemsEnabled&&topicProblems.length>0&&<button
+          type="button"
+          className={'notes-toggle problems-toggle'+(problemsOpen?' selected-control':'')}
+          aria-pressed={problemsOpen}
+          aria-controls="reader-problem-panel"
+          onClick={toggleProblemsPanel}
+        >Задачи<span className="notes-count-pill">{topicProblems.length}</span></button>}
         {notesEnabled&&<button
           type="button"
           className={'notes-toggle'+(notesOpen?' selected-control':'')}
@@ -500,7 +669,8 @@ export function TheoryReader({
         </div>
       </aside>
 
-      <article className="reading-paper" ref={paper}>
+      <div className="reader-main-column">
+        <article className="reading-paper" ref={paper}>
         <header className={'reading-heading'+(index===0?'':' compact-title')}>
           <span className="eyebrow">{material.kind==='help'?'Помощь к задаче':/вероят|Байес|индикатор|ожидани/i.test(title)?'Теория вероятностей · Зал Возможностей':/линей|матриц|вектор/i.test(title)?'Линейная алгебра · Зал Оснований':/дифференциальн/i.test(title)?'Дифференциальные уравнения · Зал Потоков':'Библиотека Белого Атласа'}</span>
           <h1><MathText text={title} inline/></h1>
@@ -533,6 +703,22 @@ export function TheoryReader({
         {material.widget==='curriculum-lab'&&material.id&&<div hidden={!lab} className="theory-lab"><CurriculumLab topicId={material.id}/></div>}
 
         {!lab&&<nav className="chapter-navigation" aria-label="Переходы по конспекту"><button disabled={index===0} onClick={()=>visit(index-1)}>← Назад<span>{index>0?<MathText text={chapters[index-1].title} inline/>:'Начало конспекта'}</span></button><span>{index+1} / {chapters.length}</span><button disabled={index===chapters.length-1} onClick={()=>visit(index+1)}>Далее →<span>{index<chapters.length-1?<MathText text={chapters[index+1].title} inline/>:'Конец конспекта'}</span></button></nav>}
+        {!lab&&index===chapters.length-1&&(nextTopic||(problemsEnabled&&topicProblems.length>0))&&<section className="reader-topic-completion" aria-label="Завершение темы">
+          <div className="reader-topic-completion-head">
+            <span className="eyebrow">Конец темы</span>
+            <h2>Что дальше</h2>
+          </div>
+          <div className="reader-topic-completion-actions">
+            {problemsEnabled&&topicProblems.length>0&&<button type="button" className="reader-practice-topic-btn" onClick={openTopicProblemsList}>
+              <span>Порешать задачи по теме</span>
+              <small>{pluralProblems(topicProblems.length)}</small>
+            </button>}
+            {nextTopic&&onNextTopic&&<button type="button" className="primary reader-next-topic-btn" onClick={onNextTopic}>
+              <span>Следующая тема →</span>
+              <small><MathText text={nextTopic.title} inline/></small>
+            </button>}
+          </div>
+        </section>}
         {!!material.id&&problemSections.length>1&&<nav className="reader-topic-links" aria-label="Разделы по задаче">
           <h2>Разделы по задаче</h2>
           <ul>{problemSections.map(({topicId,kind,anchor,title})=>{
@@ -540,13 +726,39 @@ export function TheoryReader({
             return <li key={[topicId,kind,anchor].join('/')}><button aria-current={localChapter===index&&!lab?'location':undefined} onClick={()=>localChapter>=0?visit(localChapter):navigation.material(topicId,anchor,kind)}><MathText text={chapters[localChapter]?.title||title} inline/></button></li>;
           })}</ul>
         </nav>}
-        {!!material.prerequisites?.length&&<nav className="reader-topic-links" aria-label="Предыдущие темы">
-          <h2>Предыдущие темы</h2>
-          <ul>{material.prerequisites.map(({id,title,kind})=><li key={id}><button onClick={()=>navigation.material(id,undefined,kind)}><MathText text={title} inline/></button></li>)}</ul>
-        </nav>}
-        <div className="material-info"><MaterialInfo label="О материале" metadata={{Название:title,Тип:material.kind,Публикация:material.content_release_id,Раздел:material.section,Источник:material.provenance}}/><span>О материале</span></div>
-        <div className="reading-end"><button onClick={onClose}>← {closeLabel}</button></div>
-      </article>
+        </article>
+
+        <aside className="reader-appendix" aria-label="Контекст и сведения о материале">
+          {!!material.prerequisites?.length&&<nav className="reader-prerequisites" aria-label="Предыдущие темы">
+            <header className="reader-appendix-head">
+              <span className="eyebrow">Опора и контекст</span>
+              <h2>Предыдущие темы</h2>
+            </header>
+            <ul className="reader-prerequisites-list">
+              {material.prerequisites.map(({id,title:prereqTitle,kind})=>(
+                <li key={id}>
+                  <button type="button" className="reader-prerequisite-card" onClick={()=>navigation.material(id,undefined,kind)}>
+                    <span className="reader-prerequisite-arrow" aria-hidden="true">←</span>
+                    <span className="reader-prerequisite-title"><MathText text={prereqTitle} inline/></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>}
+          <div className="reader-appendix-bar">
+            <div className="reader-appendix-info">
+              <MaterialInfo
+                label="О материале"
+                buttonText={<>О материале{totalSourcesCount>0&&<span className="material-info-count">{totalSourcesCount}</span>}</>}
+                metadata={materialMetadata}
+              />
+            </div>
+            <div className="reading-end">
+              <button type="button" onClick={onClose}>← {closeLabel}</button>
+            </div>
+          </div>
+        </aside>
+      </div>
 
       {notesEnabled&&notesOpen&&<aside id="reader-notes-panel" className="reader-notes-panel" aria-label="Пометы трактата" data-theory-ui="true">
         <header className="notes-panel-header">
@@ -688,6 +900,20 @@ export function TheoryReader({
           )}
         </div>
       </aside>}
+
+      {problemsEnabled&&problemsOpen&&<TheoryProblemPanel
+        problems={topicProblems}
+        allProblems={allProblems}
+        selectedProblemId={selectedProblemId}
+        releaseId={material.content_release_id}
+        activeAttempt={activeAttempt}
+        busy={busy}
+        fetchProblem={fetchProblem!}
+        onSelectProblem={setSelectedProblemId}
+        onStartProblem={onStartProblem!}
+        onResumeAttempt={onResumeAttempt!}
+        onClose={()=>{setProblemsOpen(false);setSelectedProblemId(null);}}
+      />}
 
       {editor&&alongside&&<aside className="reader-draft" aria-label="Черновик рядом с теорией">{editor}</aside>}
     </div>

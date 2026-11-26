@@ -689,11 +689,418 @@
   gap: 14px;
 }
 
+/* Встроенная панель задач в читалке теории */
+.theory-with-problems .reader-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 410px);
+  gap: 24px;
+  align-items: start;
+}
+.theory-with-problems .reader-contents {
+  grid-column: 1 / -1;
+}
+.reader-problem-panel {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-line);
+  border-top: 2px solid var(--reader-accent, var(--atlas-gold));
+  border-radius: 10px;
+  padding: 18px 18px 20px;
+  box-shadow: 0 8px 24px rgba(73, 62, 37, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.reader-problem-back {
+  align-self: flex-start;
+  padding: 0;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--reader-accent, var(--atlas-gold-ink));
+}
+.reader-problem-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.reader-problem-meta h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.reader-problem-meta small {
+  font-size: 12px;
+  color: var(--atlas-muted);
+}
+.reader-problem-statement {
+  padding: 14px 16px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  background: var(--atlas-stone);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.reader-problem-statement .markdown p:first-child {
+  margin-top: 0;
+}
+.reader-problem-statement .markdown p:last-child {
+  margin-bottom: 0;
+}
+.reader-problem-conflict {
+  padding: 12px 14px;
+  border: 1px solid var(--atlas-gold);
+  border-radius: 8px;
+  background: #fffbf0;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reader-problem-conflict p {
+  margin: 0;
+  line-height: 1.45;
+}
+.reader-problem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.reader-problem-actions > button {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+.reader-problem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reader-problem-item {
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--atlas-stone);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reader-problem-item-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.reader-problem-level {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--reader-accent, var(--atlas-ink));
+}
+.reader-problem-item-info {
+  min-width: 0;
+  flex: 1;
+}
+.reader-problem-item-info small {
+  display: block;
+  font-size: 11px;
+  color: var(--atlas-muted);
+  margin-bottom: 2px;
+}
+.reader-problem-item-info h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.reader-problem-item-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.reader-problem-item-actions button {
+  flex: 1 1 100px;
+  min-height: 36px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* Блок завершения темы: переход к следующей теме и практика по теме */
+.reader-topic-completion {
+  margin-top: 24px;
+  padding: 20px 22px;
+  border: 1px solid var(--atlas-line);
+  border-left: 3px solid var(--reader-accent, var(--atlas-gold));
+  border-radius: 8px;
+  background: var(--atlas-stone);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.reader-topic-completion-head .eyebrow {
+  margin-bottom: 2px;
+}
+.reader-topic-completion-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.reader-topic-completion-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.reader-topic-completion-actions > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 16px;
+  min-height: 58px;
+}
+.reader-topic-completion-actions > button > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.reader-topic-completion-actions > button > small {
+  font-size: 12px;
+  opacity: 0.85;
+  line-height: 1.35;
+}
+.dialog-actions {
+  margin-top: 18px;
+  justify-content: flex-end;
+}
+
+/* Основная колонка читалки: лист трактата + отдельный нижний блок контекста и сведений */
+.reader-main-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reader-appendix {
+  background: linear-gradient(180deg, #faf8f2 0%, #f5f2e9 100%);
+  border: 1px solid var(--atlas-line);
+  border-top: 2px solid var(--reader-accent, var(--atlas-gold));
+  border-radius: 10px;
+  padding: 22px 26px;
+  box-shadow: 0 6px 20px rgba(41, 61, 72, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.reader-appendix-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+.reader-appendix-head .eyebrow {
+  margin-bottom: 0;
+  color: var(--reader-accent, var(--atlas-gold-ink));
+}
+.reader-appendix-head h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--atlas-ink);
+}
+.reader-prerequisites-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.reader-prerequisites-list li {
+  min-width: 0;
+}
+.reader-prerequisite-card {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  text-align: left;
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  color: var(--atlas-ink);
+  font-size: 13px;
+  line-height: 1.45;
+  transition: border-color var(--atlas-hover-time) ease, background-color var(--atlas-hover-time) ease, transform var(--atlas-hover-time) ease;
+}
+.reader-prerequisite-card:hover {
+  background: var(--atlas-white);
+  border-color: var(--reader-accent, var(--atlas-gold));
+  transform: translateY(-1px);
+}
+.reader-prerequisite-arrow {
+  color: var(--reader-accent, var(--atlas-gold-ink));
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.reader-prerequisite-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reader-appendix-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.reader-prerequisites + .reader-appendix-bar {
+  border-top: 1px solid var(--atlas-line);
+  padding-top: 16px;
+}
+.reader-appendix-info {
+  display: flex;
+  align-items: center;
+}
+.reader-appendix .reading-end {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.reader-appendix .reading-end button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  background: var(--atlas-paper);
+  color: var(--atlas-gold-ink);
+  font-size: 13px;
+}
+.reader-appendix .reading-end button:hover {
+  background: var(--atlas-soft);
+  border-color: var(--atlas-control-line);
+}
+
+/* Кнопка и диалог «О материале» с источниками по разделам */
+.material-info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 999px;
+  background: var(--atlas-paper);
+  color: var(--atlas-ink);
+  font-size: 13px;
+}
+.material-info-pill:hover {
+  background: var(--atlas-soft);
+  border-color: var(--atlas-control-line);
+}
+.material-info-pill .material-info-icon {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--atlas-gold-ink);
+}
+.material-info-pill .material-info-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.material-info-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--atlas-soft);
+  color: var(--atlas-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.material-info-dialog {
+  max-width: min(680px, calc(100vw - 32px));
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+.material-sources-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.material-sources-list li {
+  padding: 10px 12px;
+  border: 1px solid var(--atlas-line);
+  border-left: 3px solid var(--atlas-line);
+  border-radius: 8px;
+  background: var(--atlas-stone);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.material-sources-list li.current-chapter-source {
+  border-left-color: var(--reader-accent, var(--atlas-gold));
+  background: #fffdf6;
+}
+.material-source-chapter {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--atlas-ink);
+}
+.material-source-chapter > span:first-child {
+  font-size: 11px;
+  color: var(--atlas-muted);
+  font-variant-numeric: tabular-nums;
+}
+.material-source-entry {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--atlas-muted);
+}
+.material-source-entry a {
+  color: var(--atlas-gold-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+html[data-ui="plain"] .reader-appendix {
+  background: var(--atlas-paper);
+  box-shadow: none;
+}
+
 @media (max-width: 1119px) {
-  .theory-with-notes .reader-layout {
+  .theory-with-notes .reader-layout,
+  .theory-with-problems .reader-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .reader-notes-panel {
+  .reader-notes-panel,
+  .reader-problem-panel {
     position: static;
     max-height: none;
     overflow: visible;
@@ -712,6 +1119,24 @@
   }
   .theory-selection-popover {
     flex-wrap: wrap;
+    justify-content: center;
+  }
+  .reader-topic-completion {
+    padding: 16px;
+  }
+  .reader-appendix {
+    padding: 18px 16px;
+  }
+  .reader-appendix-bar {
+    align-items: stretch;
+  }
+  .reader-appendix-info,
+  .reader-appendix .reading-end {
+    flex: 1 1 auto;
+  }
+  .reader-appendix .reading-end button,
+  .material-info-pill {
+    width: 100%;
     justify-content: center;
   }
 }

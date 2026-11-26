@@ -8,7 +8,7 @@ test('renaming preserves emergency drafts, pending command ids and exercise answ
     localStorage.setItem('unrelated-preference', 'keep');
   });
   await page.goto('/');
-  await expect(page).toHaveTitle('Crucible · Математика');
+  await expect(page).toHaveTitle(/Crucible$/);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('crucible-emergency-attempt')))
     .toBe('{"draft":"Keep this draft","revision":7}');
   const values = await page.evaluate(() => ({...localStorage}));
@@ -24,7 +24,7 @@ test('renaming keeps both values when an existing draft conflicts', async ({page
     localStorage.setItem('crucible-emergency-attempt', 'current draft');
   });
   await page.goto('/');
-  await expect(page).toHaveTitle('Crucible · Математика');
+  await expect(page).toHaveTitle(/Crucible$/);
   expect(await page.evaluate(() => localStorage.getItem('crucible-emergency-attempt'))).toBe('current draft');
   expect(await page.evaluate(() => localStorage.getItem('previous-emergency-attempt'))).toBe('old draft');
 });

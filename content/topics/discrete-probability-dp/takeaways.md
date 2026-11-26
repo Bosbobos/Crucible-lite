@@ -1,0 +1,4 @@
+- **State retaining necessary history.** The current state must supply all information needed to predict the next state; to obtain a Markov chain when tomorrow depends on today and yesterday (e.g., weather), retain the ordered pair of the last two days as states $(R,R), (R,S), (S,R), (S,S)$.
+- **Transition matrix.** With $q_{ij} = P(X_{t+1} = j \mid X_t = i)$, each row of $Q = (q_{ij})$ describes the one-step transition probabilities from its state and sums to $1$.
+- **Layer-by-layer propagation.** Starting from an initial row vector $u_0$ (with all mass on a known initial state), the next distribution is $u_{t+1}(j) = \sum_i u_t(i) q_{ij}$, which sums disjoint cases by previous state and remains a probability distribution.
+- **Matrix form.** One-step propagation writes as $u_{t+1} = u_t Q$, and for a fixed transition matrix $Q$, the distribution at step $t$ is $u_t = u_0 Q^t$.

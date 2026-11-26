@@ -1,0 +1,5 @@
+- **Improper integral at $+\infty$.** $\int_a^\infty f(x)\,dx$ converges if each proper integral $\int_a^b f(x)\,dx$ exists and has a finite limit as $b\to+\infty$.
+- **Finite improper endpoint.** At a finite improper left endpoint $a$, evaluate $\lim_{x\to a^+}\int_x^b f(t)\,dt$.
+- **Multiple improper endpoints.** Split the integral so each piece has only one improper endpoint, and require every piece to converge separately.
+- **Comparison test.** If $0\le f(x)\le g(x)$ and the improper integral of $g$ converges, then the improper integral of $f$ converges.
+- **Benchmark $p$-integrals.** $\int_1^\infty x^{-s}\,dx$ converges for $s>1$, while $\int_{0+}^b x^{-s}\,dx$ ($b>0$) converges for $s<1$.

@@ -1,0 +1,4 @@
+- **First-step setup.** Choose a state that determines the remaining problem, assign a success probability to each starting state, condition on the possible first moves, and combine the resulting state probabilities via the law of total probability.
+- **Boundary values.** States where the outcome has already been decided supply the boundary conditions.
+- **Gambler's ruin recurrence.** With wealth $i$, total wealth $N$, and step probabilities $p$ (to $i+1$) and $q=1-p$ (to $i-1$), the probability $p_i$ of reaching $N$ before $0$ satisfies $p_i=p\,p_{i+1}+q\,p_{i-1}$ for $1\le i<N$, with $p_0=0$ and $p_N=1$.
+- **Characteristic roots and fair case.** For $0<p<1$, the characteristic polynomial has roots $1$ and $q/p$; in the fair case the root $1$ is repeated, so the general solution is affine in $i$ and the boundary values give $p_i=i/N$.

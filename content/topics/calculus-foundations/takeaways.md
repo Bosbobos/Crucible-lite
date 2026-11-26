@@ -1,0 +1,4 @@
+- **Membership and set equality.** $x\in S$ means $x$ belongs to $S$; $A\subseteq B$ means every element of $A$ belongs to $B$, and $A=B$ if and only if $A\subseteq B$ and $B\subseteq A$.
+- **Set-builder notation and empty set.** $\{x\mid x\text{ satisfies }P\}$ is the set of all elements in the underlying set with property $P$; the empty set $\varnothing$ is a subset of every set.
+- **Supremum ($\sup S$).** $B=\sup S$ is the least upper bound of a nonempty set $S$: $B$ is an upper bound and no smaller number is an upper bound. If $S$ has a maximum element, it equals $\sup S$.
+- **Completeness (least-upper-bound axiom).** Every nonempty set of real numbers bounded above has a supremum $\sup S$; applying this to the set of negatives gives a greatest lower bound $\inf S$ for every nonempty set bounded below.

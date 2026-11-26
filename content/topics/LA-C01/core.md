@@ -2,11 +2,11 @@
 
 [Задача для начала · P-060 · Solving $Ax=0$](study-problem:P-060)
 
-<!-- include: linalg-systems/theory#pivots-and-special-solutions -->
+<!-- include: linalg-systems/takeaways -->
 
-<!-- include: linalg-spaces/theory -->
+<!-- include: linalg-spaces/takeaways -->
 
-<!-- include: linalg-maps/theory#matrix-of-a-linear-transformation -->
+<!-- include: linalg-maps/takeaways -->
 
 [Открыть полную теорию](study-material:LA-C01/theory)
 

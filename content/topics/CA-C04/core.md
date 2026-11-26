@@ -2,11 +2,13 @@
 
 [Задача для начала · P-049 · Gamma and Gaussian integrals](study-problem:P-049)
 
-<!-- include: calculus-integration/theory#substitution-and-integration-by-parts -->
+<!-- include: calculus-integration/takeaways -->
 
-<!-- include: calculus-improper/theory -->
+<!-- include: calculus-improper/takeaways -->
 
-<!-- include: calculus-parameter-integrals/theory#differentiating-under-the-integral-sign -->
+<!-- include: calculus-parameter-integrals/takeaways -->
+
+<!-- include: bh-gamma-gaussian-integrals/takeaways -->
 
 [Открыть полную теорию](study-material:CA-C04/theory)
 

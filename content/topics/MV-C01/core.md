@@ -2,9 +2,11 @@
 
 [Задача для начала · P-157 · Hessian classification](study-problem:P-157)
 
-<!-- include: multivariable-chain/theory -->
+<!-- include: multivariable-fields/takeaways -->
 
-<!-- include: multivariable-extrema/theory#hessian-test-for-a-stationary-point -->
+<!-- include: multivariable-chain/takeaways -->
+
+<!-- include: multivariable-extrema/takeaways -->
 
 [Открыть полную теорию](study-material:MV-C01/theory)
 

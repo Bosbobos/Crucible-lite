@@ -1,0 +1,5 @@
+- **Population and sample moments.** The $j$th population moment about the origin is $E_\theta[X^j]$, with sample counterpart $m_j=\frac1n\sum_{i=1}^n X_i^j$.
+- **Method-of-moments procedure.** To estimate $k$ parameters, equate the first $k$ population moments (expressed in terms of the parameters) to the corresponding sample moments and solve for the parameters.
+- **Inverse-function form.** When $E_\theta[U(X)]=f(\theta)$ with $f$ one-to-one and $f^{-1}$ defined at the sample average, the estimator is $\widehat\theta=f^{-1}\!\left(\frac1n\sum_{i=1}^n U(X_i)\right)$.
+- **Consistency via LLN.** If the law of large numbers applies to $U(X_i)$ and $f^{-1}$ is continuous at $f(\theta)$, then the sample average converges in probability to $f(\theta)$ and $\widehat\theta$ converges in probability to $\theta$.
+- **Several parameters.** With multiple parameters, form and solve simultaneous moment equations.

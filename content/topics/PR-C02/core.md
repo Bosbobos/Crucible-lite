@@ -2,9 +2,11 @@
 
 [Задача для начала · P-073 · Distribution of the first Heads](study-problem:P-073)
 
-<!-- include: bh-random-variables/theory#3-6-cumulative-distribution-functions -->
+<!-- include: bh-random-variables/takeaways -->
 
-<!-- include: bh-continuous-distributions/theory#5-1-probability-density-functions -->
+<!-- include: bh-continuous-distributions/takeaways -->
+
+<!-- include: bh-transformations/takeaways -->
 
 [Открыть полную теорию](study-material:PR-C02/theory)
 

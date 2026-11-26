@@ -2,9 +2,11 @@
 
 [Задача для начала · P-188 · Телескопический ряд и частичные суммы](study-problem:P-188)
 
-<!-- include: calculus-sequences/theory#partial-sums-and-telescoping -->
+<!-- include: calculus-sequences/takeaways -->
 
-<!-- include: calculus-integral-estimates/theory -->
+<!-- include: calculus-power-series/takeaways -->
+
+<!-- include: calculus-integral-estimates/takeaways -->
 
 [Открыть полную теорию](study-material:CA-C05/theory)
 

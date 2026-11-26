@@ -2,11 +2,11 @@
 
 [Задача для начала · P-206 · Оценка вероятности успеха](study-problem:P-206)
 
-<!-- include: stat-estimators/theory -->
+<!-- include: stat-estimators/takeaways -->
 
-<!-- include: stat-method-of-moments/theory -->
+<!-- include: stat-method-of-moments/takeaways -->
 
-<!-- include: stat-likelihood/theory -->
+<!-- include: stat-likelihood/takeaways -->
 
 [Открыть полную теорию](study-material:ST-C01/theory)
 

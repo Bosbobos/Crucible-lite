@@ -2,11 +2,9 @@
 
 [Задача для начала · P-100 · Known-variance normal confidence interval](study-problem:P-100)
 
-<!-- include: stat-confidence/theory#normal-mean-with-known-variance -->
+<!-- include: stat-confidence/takeaways -->
 
-<!-- include: stat-testing/theory#rejection-regions-errors-and-power -->
-
-<!-- include: stat-testing/theory#how-to-interpret-a-p-value -->
+<!-- include: stat-testing/takeaways -->
 
 [Открыть полную теорию](study-material:ST-C02/theory)
 

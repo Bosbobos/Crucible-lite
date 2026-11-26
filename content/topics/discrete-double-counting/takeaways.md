@@ -1,0 +1,6 @@
+- **Double counting.** Identify one set of objects, count it in two ways showing each rule counts exactly the required objects, and equate the two counts.
+- **Pascal's identity.** Partitioning size-$k$ subsets of an $n$-element set by whether they contain or omit a fixed distinguished element yields $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$ for $1 \le k < n$.
+- **Separator encoding for type counts.** A selection of $m$ items from $k$ types is encoded by $m$ zeros and $k-1$ ones as separators (with empty runs giving count zero), determined by the separator positions.
+- **Words with prescribed multiplicities.** When distinct objects are assigned to distinct positions by type labels, the number of words is the factorial of the total length divided by the product of the factorials of the multiplicities.
+- **Avoiding two forbidden events.** Subtract the counts having the first and second forbidden events from the unrestricted count and add back the count having both; for a monotone path passing through a point, split at that point and multiply the choices for the pieces.
+- **Unlabeled equal-size partitions.** Starting from all orderings, divide by both the orderings inside the blocks and the orderings of the blocks, since every partition has the same number of representing orderings.

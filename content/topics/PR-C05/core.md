@@ -2,9 +2,9 @@
 
 [Задача для начала · P-194 · Вероятностная рекурсия и начальные значения](study-problem:P-194)
 
-<!-- include: bh-limit-theorems/theory#10-2-law-of-large-numbers -->
+<!-- include: bh-limit-theorems/takeaways -->
 
-<!-- include: probability-first-step-recurrences/theory -->
+<!-- include: probability-first-step-recurrences/takeaways -->
 
 [Открыть полную теорию](study-material:PR-C05/theory)
 

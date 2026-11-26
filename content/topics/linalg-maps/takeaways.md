@@ -1,0 +1,4 @@
+- **Matrix multiplication.** Column $j$ of $AB$ is $A$ times column $j$ of $B$; equivalently, $AB$ is assembled from outer products of columns of $A$ with their corresponding rows of $B$.
+- **Inverse matrix.** An inverse of a square matrix satisfies $A^{-1}A=AA^{-1}=I$ and is found by applying elimination to $[A\mid I]$ to change the left half to $I$.
+- **Linearity and basis determination.** A linear transformation preserves sums and scalar multiples, so its values on a basis determine its value at every vector.
+- **Matrix of a linear transformation.** Given an input basis $v_1,\ldots,v_n$ and an output basis $w_1,\ldots,w_m$, the $j$th column of the representing matrix consists of the coordinates of $T(v_j)$ in the output basis.

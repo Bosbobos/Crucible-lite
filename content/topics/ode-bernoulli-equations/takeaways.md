@@ -1,0 +1,4 @@
+- **Bernoulli form.** $y'+p(x)y=q(x)y^n$ with $n\ne 0,1$, analyzed first on an interval where the powers of $y$ are defined and the change of variable is valid.
+- **Reduction to linear ODE.** Multiplying by $y^{-n}$ and setting $v=y^{1-n}$ yields the linear equation $v'+(1-n)p(x)v=(1-n)q(x)$.
+- **Branch and interval of validity.** Solve for $v$, invert $v=y^{1-n}$ on the branch compatible with the initial value, and check the domain of the inverse when determining the interval of validity.
+- **Excluded zero solution.** Dividing by a power of $y$ restricts to nonzero solutions, so test $y\equiv 0$ in the original equation whenever the right-hand side is defined at zero (as in $y'=y+e^{-2t}y^2$, where $v=1/y$ yields $y=(Ce^{-t}+e^{-2t})^{-1}$ but cannot recover $y\equiv 0$).

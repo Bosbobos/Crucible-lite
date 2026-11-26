@@ -2,9 +2,9 @@
 
 [Задача для начала · P-077 · Projection and residual](study-problem:P-077)
 
-<!-- include: linalg-projections/theory#orthogonal-projection-and-residual -->
+<!-- include: linalg-projections/takeaways -->
 
-<!-- include: linalg-svd/theory -->
+<!-- include: linalg-svd/takeaways -->
 
 [Открыть полную теорию](study-material:LA-C04/theory)
 

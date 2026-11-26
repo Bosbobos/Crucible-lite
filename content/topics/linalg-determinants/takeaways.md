@@ -1,0 +1,6 @@
+- **Row operations and linearity.** A row exchange reverses the sign of $\det A$; adding a multiple of another row leaves $\det A$ fixed; the determinant is linear in each row separately and is zero when two rows coincide.
+- **Triangular, product, and singularity rules.** For a triangular matrix, $\det A$ is the product of the diagonal entries; $\det(AB)=\det A\det B$; and $\det A=0$ exactly when $A$ is singular.
+- **Cofactor expansion.** Removing row $i$ and column $j$ from $A$, taking the determinant of the remaining matrix, and multiplying by $(-1)^{i+j}$ gives the cofactor $C_{ij}$; expanding along the first row yields $\det A=\sum_{j=1}^n a_{1j}C_{1j}$.
+- **Tridiagonal recurrence.** For the tridiagonal matrix of ones, only the first two entries contribute to the first-row expansion, giving $|A_n|=|A_{n-1}|-|A_{n-2}|$.
+- **Sherman–Morrison formula.** For invertible $M$ and rank-one update $\widetilde M=M+uv^T$, when $1+v^TM^{-1}u\ne0$, $\widetilde M^{-1}=\left(I-\frac{M^{-1}uv^T}{1+v^TM^{-1}u}\right)M^{-1}$.
+- **Matrix determinant lemma.** For invertible $A$ and real column vectors $u,v$, $\det(A+uv^{\mathsf T})=\det(A)\bigl(1+v^{\mathsf T}A^{-1}u\bigr)$.

@@ -2,9 +2,9 @@
 
 [Задача для начала · P-135 · Неравенства из теоремы о среднем](study-problem:P-135)
 
-<!-- include: calculus-derivatives/theory#rolle-and-the-mean-value-theorem -->
+<!-- include: calculus-derivatives/takeaways -->
 
-<!-- include: calculus-continuity/theory -->
+<!-- include: calculus-continuity/takeaways -->
 
 [Открыть полную теорию](study-material:CA-C03/theory)
 

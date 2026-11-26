@@ -1,0 +1,7 @@
+- **Integral mean value and bounds.** For $f$ continuous on $[a,b]$ with minimum $m$ and maximum $M$, $m\le(b-a)^{-1}\int_a^b f(x)\,dx=f(c)\le M$ for some $c\in[a,b]$.
+- **Fundamental theorems of calculus.** For continuous $f$, $A(x)=\int_c^x f(t)\,dt$ has derivative $A'(x)=f(x)$, and for any primitive $P$ on the interval, $\int_c^x f(t)\,dt=P(x)-P(c)$.
+- **Substitution.** For an integrand $f[g(x)]g'(x)$, set $u=g(x)$ to transform to $\int f(u)\,du$, find a primitive in $u$, and substitute back $u=g(x)$.
+- **Integration by parts.** $\int_a^b f(x)g'(x)\,dx=f(b)g(b)-f(a)g(a)-\int_a^b f'(x)g(x)\,dx$; may need to be applied more than once.
+- **Partial fractions.** For a rational integrand, divide first if $\deg(\text{num})\ge\deg(\text{den})$, decompose the proper fraction, multiply by the denominator, and solve for coefficients by equating powers or choosing $x$-values.
+- **Weierstrass substitution.** $u=\tan(x/2)$ gives $\sin x=2u/(1+u^2)$, $\cos x=(1-u^2)/(1+u^2)$, and $dx=2\,du/(1+u^2)$, converting rational expressions in $\sin x,\cos x$ into rational functions of $u$.
+- **Tangent substitution for $\sqrt{a^2+u^2}$ ($a>0$).** Complete the square first if needed; set $u=a\tan\theta$, $du=a\sec^2\theta\,d\theta$ with $-\pi/2<\theta<\pi/2$ so $\sqrt{a^2+u^2}=a\sec\theta$, and return to $u$ via $\tan\theta=u/a$.

@@ -2,11 +2,15 @@
 
 [Задача для начала · P-203 · Раскраска при ограниченной ширине порядка вершин](study-problem:P-203)
 
-<!-- include: discrete-graphs/theory#breadth-first-search -->
+<!-- include: discrete-graphs/takeaways -->
 
-<!-- include: discrete-correctness/theory -->
+<!-- include: discrete-correctness/takeaways -->
 
-<!-- include: discrete-sorting/theory#counting-inversions-while-merging -->
+<!-- include: discrete-complexity/takeaways -->
+
+<!-- include: discrete-sorting/takeaways -->
+
+<!-- include: discrete-probabilistic-method/takeaways -->
 
 [Открыть полную теорию](study-material:DS-C03/theory)
 

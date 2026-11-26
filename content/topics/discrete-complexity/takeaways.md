@@ -1,0 +1,5 @@
+- **Asymptotic notation.** For eventually positive $f$ and $g$: $f = o(g)$ if $f(n)/g(n) \to 0$; $f = O(g)$ if $f(n) \le Cg(n)$ for some constant $C$ and all sufficiently large $n$; $f = \Theta(g)$ if $f = O(g)$ and $g = O(f)$.
+- **Growth hierarchy.** For $\epsilon > 0$ and $b > 1$, $\log n = o(n^\epsilon)$, every fixed power of $n$ is $o(b^n)$, and powers of $n$ are ordered by their exponents.
+- **Geometric sums.** For $r \ne 1$, $1 + r + \cdots + r^k = (1 - r^{k+1})/(1 - r)$: if $0 < r < 1$, the sum lies between $1$ and $1/(1-r)$; if $r > 1$ is fixed, the sum is within a constant factor of its largest term; a sum of $k+1$ equal terms is $k+1$ times one term.
+- **Recursion trees.** Expand each recursive call into its node work and subcalls, group calls by depth, and sum level costs including the base cases.
+- **Level-cost regimes.** For $T(n) = 2T(n/2) + cn$ with constant base-case cost, each internal level has work $cn$ over logarithmic depth, giving $\Theta(n \log n)$; with different node costs, the levels can form a geometric sum dominated by the top or bottom levels.

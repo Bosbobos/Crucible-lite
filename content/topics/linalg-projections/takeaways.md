@@ -1,0 +1,5 @@
+- **Orthogonal vectors and fundamental subspaces.** Vectors $x$ and $y$ are perpendicular when $x^Ty=0$; $N(A)$ is perpendicular to the row space $C(A^T)$ (since $Ax=0$), and $N(A^T)$ is perpendicular to $C(A)$.
+- **Normal equations and projection matrix.** Writing the projection of $b$ onto $C(A)$ as $p=A\hat x$ with residual $e=b-p$ satisfying $A^Te=0$, when $A$ has independent columns the normal equations give $A^TA\hat x=A^Tb$ and $P=A(A^TA)^{-1}A^T$.
+- **Properties of $P$.** The orthogonal projection $p=Pb$ satisfies $P^T=P$ and $P^2=P$.
+- **Complementary projection.** The matrix $I-P$ projects onto $N(A^T)$, and $(I-P)b$ is the residual.
+- **Least squares and line fitting.** Least squares minimizes $\|Ax-b\|^2$ with fitted data vector $p=A\hat x$; for a line $C+Dt$, the columns of $A$ are a column of ones and the column of observed times.

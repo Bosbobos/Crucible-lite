@@ -1,0 +1,4 @@
+- **Integrating factor.** For $\dot x+p(t)x=q(t)$, multiply by $u(t)=e^{\int p(t)\,dt}$ (so $\dot u=pu$) to turn the left-hand side into the derivative of $ux$.
+- **General solution and initial value.** Integrating gives $x(t)=\frac1{u(t)}\left(\int u(t)q(t)\,dt+c\right)$, where $c/u$ solves the associated homogeneous equation and $c$ is chosen to meet the initial value.
+- **Well-mixed tank model.** For solute amount $u(t)$, its rate of change is the incoming rate minus the outgoing rate (both in amount per unit time), where each rate is concentration times volume per unit time and tank concentration is amount divided by volume.
+- **Series RC circuit.** From $V=V_R+V_C$ with $V_R=RI$ and $V_C'=I/C$, differentiating gives $RI'+I/C=V'$, where the input voltage $V$ is prescribed and the current $I$ is the response.

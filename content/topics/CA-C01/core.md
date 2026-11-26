@@ -2,9 +2,11 @@
 
 [Задача для начала · P-191 · Оценка ошибки приближения синуса](study-problem:P-191)
 
-<!-- include: calculus-taylor/theory -->
+<!-- include: calculus-exponential/takeaways -->
 
-<!-- include: calculus-sequences/theory#monotonicity-and-convergence -->
+<!-- include: calculus-taylor/takeaways -->
+
+<!-- include: calculus-sequences/takeaways -->
 
 [Открыть полную теорию](study-material:CA-C01/theory)
 

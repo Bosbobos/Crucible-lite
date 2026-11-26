@@ -1,0 +1,6 @@
+- **Monotone convergence.** An increasing sequence ($f(n)\le f(n+1)$) or decreasing sequence ($f(n)\ge f(n+1)$) converges if and only if it is bounded; its limit is $\sup\{f(n):n\ge 1\}$ (increasing) or $\inf\{f(n):n\ge 1\}$ (decreasing).
+- **Telescoping series.** A series is the limit of its partial sums; for $a_k=b_k-b_{k+1}$, $\sum_{k=1}^n(b_k-b_{k+1})=b_1-b_{n+1}$, so the series converges iff $b_n\to L$ finite, with sum $b_1-L$.
+- **Comparison test.** For nonnegative terms with $a_n\le c b_n$ ($c>0$), convergence of $\sum b_n$ implies convergence of $\sum a_n$.
+- **Ratio test.** For positive terms with $a_{n+1}/a_n\to L$, the series converges if $L<1$, diverges if $L>1$, and the test is inconclusive if $L=1$.
+- **Absolute convergence.** Convergence of $\sum |a_n|$ implies convergence of $\sum a_n$.
+- **Second-order linear recurrences.** Substituting $r^n$ into the homogeneous part yields a characteristic quadratic: distinct roots $r_1,r_2$ give modes $r_1^n,r_2^n$; a repeated nonzero root $r$ gives $r^n,nr^n$. For inhomogeneous recurrences, add a particular solution (e.g., try a constant for a constant forcing term) and fit the two coefficients to the two starting values.

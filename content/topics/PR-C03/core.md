@@ -2,9 +2,9 @@
 
 [Задача для начала · P-040 · Distinct faces in ten rolls](study-problem:P-040)
 
-<!-- include: bh-expectation/theory#4-2-linearity-of-expectation -->
+<!-- include: bh-expectation/takeaways -->
 
-<!-- include: bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge -->
+<!-- include: probability-tail-expectation/takeaways -->
 
 [Открыть полную теорию](study-material:PR-C03/theory)
 

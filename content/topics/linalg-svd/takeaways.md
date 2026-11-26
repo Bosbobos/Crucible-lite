@@ -1,0 +1,4 @@
+- **Singular value decomposition.** The factorization $A=U\Sigma V^T$ uses orthonormal bases for input ($V$) and output ($U$) with diagonal factor $\Sigma$.
+- **Action on singular vectors.** The positive entries $\sigma_i$ of $\Sigma$ satisfy $Av_i=\sigma_i u_i$, and the remaining basis vectors can be chosen in the nullspaces.
+- **Finding $V$ and $\sigma_i$ via $A^TA$.** Because $A^TA=V(\Sigma^T\Sigma)V^T$, the columns of $V$ are eigenvectors of $A^TA$ and the singular values are square roots of its eigenvalues.
+- **Finding $U$.** The orthonormal factor $U$ can be found using $AA^T$.

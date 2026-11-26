@@ -2,9 +2,7 @@
 
 [Задача для начала · P-094 · Companion matrix and independent real solutions](study-problem:P-094)
 
-<!-- include: ode-systems/theory#the-companion-matrix -->
-
-<!-- include: ode-systems/theory#phase-portraits-from-trace-and-determinant -->
+<!-- include: ode-systems/takeaways -->
 
 [Открыть полную теорию](study-material:OD-C03/theory)
 

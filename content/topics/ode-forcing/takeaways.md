@@ -1,0 +1,4 @@
+- **Polynomial undetermined coefficients.** For $p(D)y=q(x)$ with polynomial $q$ of degree $n$ and $p(0)\ne 0$, substitute a degree-$n$ trial polynomial with unknown coefficients, compute its derivatives, and equate coefficients of each power.
+- **Exponential response (non-resonant).** For $p(D)x=Be^{at}$ with $p(a)\ne 0$, the particular response is $Be^{at}/p(a)$.
+- **Exponential response (simple resonance).** If $a$ is a simple root ($p(a)=0$ and $p'(a)\ne 0$), the particular response is $Bte^{at}/p'(a)$.
+- **Real cosine forcing.** For a real cosine input, first solve using the complex exponential forcing and then take the real part of the response.

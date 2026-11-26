@@ -1,0 +1,4 @@
+- **Propositions and connectives.** A proposition is a statement with a truth value: $P \land Q$ is true when both $P$ and $Q$ are true; $P \lor Q$ is true when at least one is true; $P \Rightarrow Q$ is false when $P$ is true and $Q$ is false.
+- **Predicates and quantifiers.** A predicate becomes a proposition once its arguments are specified. Over a domain $D$, $\forall x\,P(x)$ asserts that $P(x)$ holds for every $x \in D$, and $\exists x\,P(x)$ asserts that some $x \in D$ makes $P(x)$ true.
+- **Proving validity.** To show an implication between predicate formulas is valid, take an arbitrary domain and interpretation and derive the conclusion under the hypothesis.
+- **Refuting validity by countermodel.** To refute validity, exhibit one domain and interpretation (a countermodel) in which the hypothesis is true and the conclusion is false.

@@ -2,11 +2,13 @@
 
 [Задача для начала · P-046 · Reduction of order](study-problem:P-046)
 
-<!-- include: ode-second-order/theory#basis-and-initial-data -->
+<!-- include: ode-second-order/takeaways -->
 
-<!-- include: ode-forcing/theory -->
+<!-- include: ode-forcing/takeaways -->
 
-<!-- include: ode-initial-value-domains/theory#initial-data-at-a-regular-point -->
+<!-- include: ode-reduction/takeaways -->
+
+<!-- include: ode-initial-value-domains/takeaways -->
 
 [Открыть полную теорию](study-material:OD-C02/theory)
 

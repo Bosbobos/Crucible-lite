@@ -1,0 +1,4 @@
+- **Gamma function definition.** For real $a>0$, $\Gamma(a)=\int_0^\infty x^a e^{-x}\frac{dx}{x}$.
+- **Gamma recurrence and factorials.** Integration by parts yields $\Gamma(a+1)=a\Gamma(a)$; starting from $\Gamma(1)=1$, this gives $\Gamma(n)=(n-1)!$ for positive integers $n$.
+- **Standard Normal density and variance.** $Z\sim\mathcal{N}(0,1)$ has PDF $\varphi(z)=\frac{1}{\sqrt{2\pi}}e^{-z^2/2}$ on $(-\infty,\infty)$, integrating to $1$; symmetry gives $E(Z)=0$, and integration by parts on $\operatorname{Var}(Z)=E(Z^2)=\frac{2}{\sqrt{2\pi}}\int_0^\infty z^2e^{-z^2/2}\,dz$ gives $\operatorname{Var}(Z)=1$.
+- **Standard Normal MGF.** Completing the square in $M_Z(t)=E(e^{tZ})=\int_{-\infty}^\infty e^{tz}\frac{1}{\sqrt{2\pi}}e^{-z^2/2}\,dz$ gives $M_Z(t)=e^{t^2/2}$, because the $\mathcal{N}(t,1)$ PDF integrates to $1$.

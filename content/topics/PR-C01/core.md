@@ -2,9 +2,11 @@
 
 [Задача для начала · P-070 · A five-card poker hand](study-problem:P-070)
 
-<!-- include: bh-probability-counting/theory#1-3-naive-definition-of-probability -->
+<!-- include: bh-probability-counting/takeaways -->
 
-<!-- include: bh-conditional-probability/theory#2-2-definition-and-intuition -->
+<!-- include: bh-conditional-probability/takeaways -->
+
+<!-- include: probability-conditional-independence/takeaways -->
 
 [Открыть полную теорию](study-material:PR-C01/theory)
 

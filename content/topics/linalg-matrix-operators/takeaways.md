@@ -1,0 +1,5 @@
+- **Column stacking and left multiplication.** The vector $\operatorname{vec}(X)$ stacks the columns of $X$; for $n\times m$ matrices, $X\mapsto AX$ applies $A$ independently to each column and has matrix $I_m\otimes A$.
+- **Kronecker product identity.** In general, $\operatorname{vec}(AXB)=(B^{\mathsf T}\otimes A)\operatorname{vec}(X)$.
+- **Kronecker sum and eigenvalues.** For $n\times n$ matrix $A$ and $m\times m$ matrix $B$, $\operatorname{vec}(AX+XB)=\left(I_m\otimes A+B^{\mathsf T}\otimes I_n\right)\operatorname{vec}(X)$, whose eigenvalues with multiplicity are $\lambda_i(A)+\lambda_j(B)$ (since transposing $B$ leaves its eigenvalues unchanged).
+- **Sylvester equation invertibility.** The equation $AX-XB=C$ has a unique solution for every $C$ exactly when $A$ and $B$ share no eigenvalue.
+- **Vectorized Sylvester operator and triangular solves.** In column coordinates $X\mapsto AX-XB$ has coefficient matrix $I_m\otimes A-B^{\mathsf T}\otimes I_n$ with eigenvalues $\lambda_i(A)-\lambda_j(B)$; reducing $A$ and $B$ to triangular form reduces $AX-XB=C$ to triangular solves.

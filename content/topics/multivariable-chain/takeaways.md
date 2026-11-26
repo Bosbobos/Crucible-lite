@@ -1,0 +1,4 @@
+- **Jacobian chain rule.** For $h=f\circ g$ with $g$ differentiable at $a$ and $f$ differentiable at $b=g(a)$, composition corresponds to multiplying Jacobian matrices: $Dh(a)=Df(g(a))\,Dg(a)$.
+- **Scalar field along a curve.** For a scalar field $f$, $Df$ is a single row of partial derivatives, so for a curve $g$, $(f\circ g)'(a)$ is the dot product of that row with the velocity $g'(a)$.
+- **Implicit partial derivatives.** If $F(x,y,z)=0$ defines $z(x,y)$ differentiably, differentiate $F(x,y,z(x,y))=0$ with respect to one independent variable at a time.
+- **Explicit formulas and condition.** Where $F_z\ne 0$, $z_x=-F_x/F_z$ and $z_y=-F_y/F_z$, with all partial derivatives of $F$ evaluated at $(x,y,z(x,y))$.

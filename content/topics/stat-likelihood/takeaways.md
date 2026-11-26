@@ -1,0 +1,5 @@
+- **Maximum likelihood estimate (MLE).** A parameter value at which the likelihood attains its maximum over the parameter space.
+- **Log-likelihood invariance.** Wherever the likelihood is positive, taking its logarithm preserves all maximizers; for independent observations, the log likelihood is a sum of log densities or log masses.
+- **Differentiation caveat.** Differentiating the log likelihood can locate an interior candidate, which must still be verified to maximize the likelihood on the parameter space.
+- **Parameter-dependent support.** For independent observations from $U(a,b)$ on $[a,b]$, the likelihood is $(b-a)^{-n}$ if every observation lies in $[a,b]$ and $0$ otherwise.
+- **Boundary maximizer for $U(a,b)$.** Over feasible intervals $[a,b]$, $(b-a)^{-n}$ increases as $b-a$ decreases, so for a sample with distinct minimum and maximum the maximizing endpoints are $\min_i x_i$ and $\max_i x_i$.

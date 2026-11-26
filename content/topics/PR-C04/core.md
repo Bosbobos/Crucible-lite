@@ -2,9 +2,11 @@
 
 [Задача для начала · P-036 · A random number of coins](study-problem:P-036)
 
-<!-- include: bh-conditional-expectation/theory#9-1-first-step-analysis-for-waiting-times -->
+<!-- include: bh-conditional-expectation/takeaways -->
 
-<!-- include: bh-conditional-expectation/theory#9-2-conditional-expectation-given-a-random-variable -->
+<!-- include: bh-joint-distributions/takeaways -->
+
+<!-- include: probability-tail-expectation/takeaways -->
 
 [Открыть полную теорию](study-material:PR-C04/theory)
 

@@ -1,0 +1,5 @@
+- **Directional and partial derivatives.** For a scalar field on $\mathbb R^n$, the derivative at $a$ along $y$ is $\frac{d}{dt}f(a+ty)\big|_{t=0}$; taking $y=e_k$ gives the $k$th partial derivative $D_k f(a)$.
+- **Gradient formula.** When $f$ is differentiable at $a$, $\nabla f(a)=(D_1 f(a),\dots,D_n f(a))$ and $f'(a;y)=\nabla f(a)\cdot y$.
+- **Total derivative and linearization.** Differentiability at $a$ means $f(a+v)=f(a)+T_a(v)+\|v\|E(a,v)$ with a linear map $T_a$ and $E(a,v)\to 0$ as $\|v\|\to 0$; for a scalar field, $T_a(v)=\nabla f(a)\cdot v$ approximates the change in $f$.
+- **Level sets and orthogonality.** For any differentiable curve $r(t)$ on a level set $f(x)=c$, $\nabla f(r(t))\cdot r'(t)=0$.
+- **Normal vector and tangent plane.** Where $\nabla f(a)\ne 0$, $\nabla f(a)$ is normal to the level surface $f(x)=c$, and the tangent plane at $a$ is $\nabla f(a)\cdot(x-a)=0$.

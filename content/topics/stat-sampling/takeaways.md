@@ -1,0 +1,5 @@
+- **Descriptive vs. inferential statistics.** Descriptive statistics summarize observed data, whereas statistical inference starts with a model for the random process generating the data and uses observations to learn about it.
+- **Statistic.** Any quantity computable from the observations, such as the sample mean $\bar x=(x_1+\cdots+x_n)/n$.
+- **Statistical model and parameters.** A model specifies a family of distributions for the observations, with parameters indexing the members of that family.
+- **Joint density for independent samples.** For independent observations from a density $f(x\mid\theta)$, the joint density is $\prod_{i=1}^n f(x_i\mid\theta)$; for discrete observations, use probability masses in the product.
+- **Likelihood function.** Holding the observed $x_i$ fixed, the same product $\prod_{i=1}^n f(x_i\mid\theta)$ viewed as a function of $\theta$ is the likelihood of the data.

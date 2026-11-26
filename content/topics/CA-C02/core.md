@@ -2,9 +2,11 @@
 
 [Задача для начала · P-130 · Неявное дифференцирование и горизонтальные касательные](study-problem:P-130)
 
-<!-- include: calculus-continuity/theory -->
+<!-- include: calculus-continuity/takeaways -->
 
-<!-- include: calculus-exponential/theory -->
+<!-- include: calculus-exponential/takeaways -->
+
+<!-- include: calculus-derivatives/takeaways -->
 
 [Открыть полную теорию](study-material:CA-C02/theory)
 

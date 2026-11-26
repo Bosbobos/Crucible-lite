@@ -1,0 +1,4 @@
+- **Definition.** For an event $E$ with $P(E)>0$, events $A$ and $B$ are conditionally independent given $E$ when $P(A\cap B\mid E)=P(A\mid E)P(B\mid E)$.
+- **Conditional independence does not imply unconditional independence.** In a coin mixture (one coin selected and tossed repeatedly), tosses are conditionally independent given the coin's identity, yet observing Heads updates the coin probabilities and therefore the prediction for the next toss.
+- **Unconditional independence does not imply conditional independence.** If Alice and Bob decide independently whether to call, conditioning on the phone ringing can destroy independence (given the phone rang and Alice did not call, Bob must have called).
+- **Conditioning-event dependence.** Independence can be created or destroyed by conditioning on an event $E$ ($P(E)>0$), so always track what is conditioned on.

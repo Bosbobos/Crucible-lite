@@ -2,9 +2,11 @@
 
 [Задача для начала · P-200 · Вероятность последовательности без двух орлов подряд](study-problem:P-200)
 
-<!-- include: discrete-dynamic-programming/theory -->
+<!-- include: discrete-dynamic-programming/takeaways -->
 
-<!-- include: discrete-probability-dp/theory -->
+<!-- include: discrete-probability-dp/takeaways -->
+
+<!-- include: discrete-complexity/takeaways -->
 
 [Открыть полную теорию](study-material:DS-C02/theory)
 

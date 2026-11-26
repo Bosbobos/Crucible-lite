@@ -1,0 +1,4 @@
+- **General Gaussian integral formula.** For a real symmetric positive definite $n\times n$ matrix $A$ and real vector $b$, $\int_{\mathbb R^n} e^{-x^{\mathsf T}Ax+b^{\mathsf T}x}\,dx=\frac{\pi^{n/2}}{\sqrt{\det A}}\exp\!\left(\frac{1}{4}b^{\mathsf T}A^{-1}b\right)$.
+- **Orthogonal diagonalization.** Choose orthogonal $R$ with $R^{\mathsf T}AR=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$; the substitution $x=Ry$ has absolute Jacobian $1$ and decouples the integral into 1D Gaussian integrals.
+- **Centered case ($b=0$).** Decoupling yields $\prod_{i=1}^n\sqrt{\pi/\lambda_i}=\pi^{n/2}/\sqrt{\det A}$.
+- **Divergence criterion.** For the centered real integral over $\mathbb R^n$, any zero eigenvalue gives a constant factor along a coordinate and any negative eigenvalue gives an exponentially growing factor; either causes divergence.

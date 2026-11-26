@@ -2,11 +2,11 @@
 
 [Задача для начала · P-202 · Матричное уравнение с единицей в правой части](study-problem:P-202)
 
-<!-- include: linalg-spectrum/theory#eigenvalues-and-eigenspaces -->
+<!-- include: linalg-spectrum/takeaways -->
 
-<!-- include: linalg-invariant-subspaces/theory -->
+<!-- include: linalg-invariant-subspaces/takeaways -->
 
-<!-- include: linalg-matrix-operators/theory -->
+<!-- include: linalg-matrix-operators/takeaways -->
 
 [Открыть полную теорию](study-material:LA-C03/theory)
 

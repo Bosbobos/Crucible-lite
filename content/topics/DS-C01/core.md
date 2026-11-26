@@ -2,7 +2,9 @@
 
 [Задача для начала · P-197 · Маршруты с двумя запретными точками](study-problem:P-197)
 
-<!-- include: discrete-double-counting/theory -->
+<!-- include: discrete-double-counting/takeaways -->
+
+<!-- include: bh-probability-counting/takeaways -->
 
 [Открыть полную теорию](study-material:DS-C01/theory)
 

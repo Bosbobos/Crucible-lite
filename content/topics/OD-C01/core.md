@@ -2,9 +2,9 @@
 
 [Задача для начала · P-089 · RC circuit and characteristic time](study-problem:P-089)
 
-<!-- include: ode-linear-first-order/theory#integrating-factors-and-initial-values -->
+<!-- include: ode-linear-first-order/takeaways -->
 
-<!-- include: ode-bernoulli-equations/theory -->
+<!-- include: ode-bernoulli-equations/takeaways -->
 
 [Открыть полную теорию](study-material:OD-C01/theory)
 

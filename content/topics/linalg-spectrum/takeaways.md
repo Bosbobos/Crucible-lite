@@ -1,0 +1,5 @@
+- **Eigenvalues and eigenspaces.** For an eigenvalue $\lambda$, $Ax=\lambda x$ has a nonzero solution; find eigenvalues as roots of $\det(A-\lambda I)=0$ and the eigenspace for each root as the nullspace of $A-\lambda I$.
+- **Trace and determinant.** The trace equals the sum of the eigenvalues counted with multiplicity, and the determinant equals their product.
+- **Diagonalization and powers.** If $A$ has $n$ independent eigenvectors as the columns of $S$, then $AS=S\Lambda$, $A=S\Lambda S^{-1}$, and $A^k=S\Lambda^kS^{-1}$; directly from $Ax=\lambda x$, every eigenvector satisfies $A^kx=\lambda^kx$.
+- **Symmetric matrices and quadratic forms.** For real symmetric $A$, the sign of $x^TAx$ is tested by its eigenvalues: positive definiteness means $x^TAx>0$ for all $x\ne0$ (for $\begin{pmatrix}a&b\\ b&c\end{pmatrix}$, equivalently $a>0$ and $ac-b^2>0$), and positive semidefiniteness allows zero eigenvalues with all eigenvalues nonnegative.
+- **Spectral theorem.** A real symmetric matrix has real eigenvalues and an orthonormal basis of eigenvectors, giving $A=Q\Lambda Q^T$ with $Q^TQ=I$.

@@ -2,9 +2,9 @@
 
 [Задача для начала · P-167 · Linear change of variables](study-problem:P-167)
 
-<!-- include: multivariable-integration/theory -->
+<!-- include: multivariable-integration/takeaways -->
 
-<!-- include: multivariable-gaussian-forms/theory -->
+<!-- include: multivariable-gaussian-forms/takeaways -->
 
 [Открыть полную теорию](study-material:MV-C02/theory)
 

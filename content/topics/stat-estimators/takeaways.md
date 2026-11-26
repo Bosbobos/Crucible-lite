@@ -1,0 +1,5 @@
+- **Estimator.** An estimator $\widehat\Theta$ is a function of the sample and therefore a random variable.
+- **Bias.** The bias of $\widehat\Theta$ at $\theta$ is $E[\widehat\Theta]-\theta$; an unbiased estimator has zero bias.
+- **MSE decomposition.** $E[(\widehat\Theta-\theta)^2]=\operatorname{Var}(\widehat\Theta)+(E[\widehat\Theta]-\theta)^2$; for an unbiased estimator, the mean squared error reduces to $\operatorname{Var}(\widehat\Theta)$.
+- **Consistency.** A sequence of estimators $\widehat\Theta_n$ is consistent if $P(|\widehat\Theta_n-\theta|\ge\epsilon)\to 0$ for every $\epsilon>0$.
+- **Sample mean benchmark.** For an independent sample with mean $\mu$ and finite variance $\sigma^2$, the sample mean is unbiased for $\mu$, has variance $\sigma^2/n$, and is consistent by Chebyshev's inequality.

@@ -1,0 +1,5 @@
+- **Invariant subspace.** A subspace $V$ is invariant under $A$ if $AV\subseteq V$.
+- **Restriction matrix.** For a matrix $X$ whose columns form a basis of $V$, invariance $AV\subseteq V$ is equivalent to $AX=XB$ for some square matrix $B$, which represents the restriction of $A$ to $V$.
+- **Eigenvalues from the restriction.** If $By=\lambda y$ with $y\ne0$, then $Xy\ne0$ and $A(Xy)=\lambda(Xy)$.
+- **Block triangular form.** Extending a basis of $V$ to a basis of the whole space puts the matrix in block form $\begin{pmatrix}B&E\\0&D\end{pmatrix}$, whose characteristic polynomial factors as the product of the characteristic polynomials of $B$ and $D$.
+- **Invariant complement.** If the added basis vectors span an invariant complement, then $E=0$ and the two restrictions can be treated separately.

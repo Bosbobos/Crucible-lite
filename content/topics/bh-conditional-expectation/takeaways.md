@@ -1,0 +1,6 @@
+- **Conditional expectation given an event.** For $P(A)>0$, $E(Y\mid A)=\sum_y yP(Y=y\mid A)$ (discrete) or $\int_{-\infty}^{\infty}yf(y\mid A)\,dy$ (continuous) when it exists; $E(Y\mid A)$ is a number.
+- **Law of total expectation (LOTE).** If $A_1,\ldots,A_n$ partition the sample space with $P(A_i)>0$ for each $i$, then $E(Y)=\sum_{i=1}^{n}E(Y\mid A_i)P(A_i)$; this drives first-step analysis for waiting times.
+- **Conditional expectation given a random variable.** Compute $g(x)=E(Y\mid X=x)$ and set $E(Y\mid X)=g(X)$; unlike $E(Y\mid A)$, $E(Y\mid X)$ is a random variable (a function of $X$).
+- **Key properties.** Assuming expectations exist: if $X,Y$ are independent, $E(Y\mid X)=E(Y)$ (the converse is false); taking out what's known gives $E(h(X)Y\mid X)=h(X)E(Y\mid X)$ and $E(h(X)\mid X)=h(X)$; linearity holds on the left of the bar, $E(Y_1+Y_2\mid X)=E(Y_1\mid X)+E(Y_2\mid X)$ (not on the conditioning side).
+- **Adam's law (tower property).** $E(E(Y\mid X))=E(Y)$, and with extra conditioning, $E(E(Y\mid X,Z)\mid Z)=E(Y\mid Z)$.
+- **Conditional variance and Eve's law.** $\operatorname{Var}(Y\mid X)=E((Y-E(Y\mid X))^2\mid X)=E(Y^2\mid X)-(E(Y\mid X))^2$ is a random variable; when $E(Y^2)<\infty$, $\operatorname{Var}(Y)=E(\operatorname{Var}(Y\mid X))+\operatorname{Var}(E(Y\mid X))$.

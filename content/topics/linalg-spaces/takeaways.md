@@ -1,0 +1,5 @@
+- **Span and linear independence.** Vectors span a space if every vector in the space is a linear combination of them; they are independent if the only linear combination yielding zero uses all zero coefficients.
+- **Basis and dimension.** A basis spans the space and is independent; the dimension is the number of vectors in a basis.
+- **Four fundamental subspaces.** An $m\times n$ matrix $A$ has column space $C(A)$ in $\mathbb R^m$, nullspace $N(A)$ in $\mathbb R^n$, row space $C(A^T)$ in $\mathbb R^n$, and left nullspace $N(A^T)$ in $\mathbb R^m$.
+- **Bases from elimination.** The pivot columns of the original matrix $A$ form a basis of $C(A)$, and the nonzero rows of its echelon form form a basis of the row space $C(A^T)$.
+- **Dimensions via rank $r$.** Both $C(A)$ and $C(A^T)$ have dimension $r$ (the rank), $N(A)$ has dimension $n-r$, and $N(A^T)$ has dimension $m-r$.

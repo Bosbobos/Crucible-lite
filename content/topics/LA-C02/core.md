@@ -2,11 +2,7 @@
 
 [Задача для начала · P-054 · A tridiagonal determinant](study-problem:P-054)
 
-<!-- include: linalg-determinants/theory#row-operations-and-determinants -->
-
-<!-- include: linalg-determinants/theory#cofactors-and-tridiagonal-matrices -->
-
-<!-- include: linalg-determinants/theory#matrix-determinant-lemma -->
+<!-- include: linalg-determinants/takeaways -->
 
 [Открыть полную теорию](study-material:LA-C02/theory)
 

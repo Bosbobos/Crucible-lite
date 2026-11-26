@@ -1,0 +1,5 @@
+- **Taylor polynomial.** The order-$n$ Taylor polynomial of $f$ at $a$ is $T_n f(x)=\sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(x-a)^k$, which agrees with $f$ and its first $n$ derivatives at $a$.
+- **Integral remainder.** If $f^{(n+1)}$ is continuous on the interval between $a$ and $x$, then $f(x)-T_n f(x)=\frac{1}{n!}\int_a^x(x-t)^n f^{(n+1)}(t)\,dt$.
+- **Remainder bound.** If $-M\le f^{(n+1)}(t)\le M$ between $a$ and $x$, then $|f(x)-T_n f(x)|\le M|x-a|^{n+1}/(n+1)!$.
+- **Parity at $a=0$.** The Taylor polynomial at $0$ for $\sin x$ contains only odd powers, and for $\cos x$ contains only even powers.
+- **L’Hôpital’s rule ($0/0$).** If $f,g$ are differentiable on $(a,b)$ with $g'(x)\ne 0$, $f(x)\to 0$ and $g(x)\to 0$ as $x\to a^+$, and $f'(x)/g'(x)\to L$ (finite), then $f(x)/g(x)\to L$; the same holds for $x\to a^-$ and together gives the two-sided rule.

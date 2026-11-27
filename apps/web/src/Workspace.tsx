@@ -196,7 +196,7 @@ export function Workspace({
   attempt, draft, saveState, active, verifying, visible, busy, panel, materialPending,
   returnLabel, readerLocation, pending, skillState, verdicts, effectiveSupport, overrideReason, adminPassword,
   errorTag, errorRule, resolvedErrorIds, solutionText, nextHarder,
-  beforeSummary, afterSummary, opResult, catalogItems, rpgVisible,
+  beforeSummary, afterSummary, opResult, loadout, catalogItems, rpgVisible, nextDaily, onStartNext,
   freshness, reflection, question, restore, updatedTheory, handwriting,
   onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onLoadSolution,
   onFinish, onAbandon, onToday, onVerdict, onEffectiveSupport, onOverrideReason, onAdminPassword,
@@ -232,14 +232,33 @@ export function Workspace({
     combinatorics: 'Комбинаторика',
   };
   const completion = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const prevStateRef = useRef<string>(attempt.state);
   const resources = useRef<HTMLElement>(null);
   const discussion = useRef<HTMLDetailsElement>(null);
   const solutionDialog = useRef<HTMLDialogElement>(null);
   const giveUpDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    setEditorMode(attempt.state === 'verifying' ? 'preview' : preferredEditorMode());
+    setEditorMode(attempt.state === 'verifying' || attempt.state === 'completed' ? 'preview' : preferredEditorMode());
     setEditingSupport(false);
+    prevStateRef.current = attempt.state;
+  }, [attempt.id]);
+  useEffect(() => {
+    const prev = prevStateRef.current;
+    prevStateRef.current = attempt.state;
+    if (attempt.state !== prev) {
+      setEditingSupport(false);
+    }
+    if (attempt.state === 'verifying' && (prev === 'running' || prev === 'paused')) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        completion.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }));
+    } else if (attempt.state === 'completed' && prev === 'verifying') {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        summaryRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }));
+    }
   }, [attempt.id, attempt.state]);
   useEffect(() => { setCorrecting(false); }, [attempt.revision]);
   useEffect(() => {
@@ -341,7 +360,7 @@ export function Workspace({
       <div className="solution-column">
         <div className="mobile-resource-shortcuts" hidden={reading}>{theoryKind && <button disabled={busy} onClick={openTheory}>Теория по теме ↗</button>}<button onClick={() => resources.current?.scrollIntoView({behavior: 'smooth', block: 'start'})}>Подсказки ↓</button></div>
         {editor}
-        <div hidden={reading}>{handwriting}</div>
+        {handwriting && <div className="workspace-handwriting" hidden={reading}>{handwriting}</div>}
       </div>
     </div>
 
@@ -351,7 +370,7 @@ export function Workspace({
         <button className="quiet" disabled={busy} onClick={() => setConfirmGiveUp(true)}>Не смог решить…</button>
       </div>
       <span className="desk-motto">Свет не заменяет доказательства.</span>
-      <button className="primary" disabled={busy} onClick={() => { onSubmit('submit'); requestAnimationFrame(() => completion.current?.scrollIntoView({behavior: 'smooth', block: 'start'})); }}>Сдать на проверку <span aria-hidden="true">→</span></button>
+      <button className="primary" disabled={busy} onClick={() => onSubmit('submit')}>Сдать на проверку <span aria-hidden="true">→</span></button>
     </div>}
 
     {(verifying || correcting) && <div ref={completion} className="card completion verify-panel">
@@ -490,22 +509,27 @@ export function Workspace({
     </div>}
 
     {attempt.state === 'completed' && !correcting && (
-      <AttemptSummaryCard
-        attempt={attempt}
-        skillState={skillState}
-        pending={pending}
-        beforeSummary={beforeSummary}
-        afterSummary={afterSummary}
-        opResult={opResult}
-        catalogItems={catalogItems || []}
-        rpgVisible={rpgVisible !== false}
-        nextHarder={nextHarder}
-        busy={busy}
-        onToday={onToday}
-        onCorrect={() => { setCorrecting(true); if (!solutionText) onLoadSolution(); }}
-        onStartHarder={onStartHarder}
-        onOpenInventory={onOpenInventory}
-      />
+      <div ref={summaryRef} className="summary-stage">
+        <AttemptSummaryCard
+          attempt={attempt}
+          skillState={skillState}
+          pending={pending}
+          beforeSummary={beforeSummary}
+          afterSummary={afterSummary}
+          opResult={opResult}
+          loadout={loadout}
+          catalogItems={catalogItems || []}
+          rpgVisible={rpgVisible !== false}
+          nextHarder={nextHarder}
+          nextDaily={nextDaily}
+          busy={busy}
+          onToday={onToday}
+          onCorrect={() => { setCorrecting(true); if (!solutionText) onLoadSolution(); }}
+          onStartHarder={onStartHarder}
+          onStartNext={onStartNext}
+          onOpenInventory={onOpenInventory}
+        />
+      </div>
     )}
     </div>
     {active && <details className="abandon"><summary>Прервать попытку</summary><p>Черновик сохранится. Результат не попадёт в оценку навыка.</p><button disabled={busy} onClick={onAbandon}>Прервать без оценки</button></details>}
@@ -514,6 +538,6 @@ export function Workspace({
       <div className="discussion-history">{attempt.questions?.map((item: Obj) => <div key={item.id} className="question"><MathText text={item.text}/><small>{item.status === 'resolved' ? 'Закрыт' : 'Открыт'}</small>{item.status !== 'resolved' && <button onClick={() => onResolve(item)}>Понял, закрыть вопрос</button>}</div>)}{attempt.reviews?.map((review: Obj) => <article className="review" key={review.id}><small>{review.actor} · редакция {review.attempt_revision}{review.stale ? ' · относится к прошлой редакции' : ''}</small><MathText text={review.text}/></article>)}{attempt.proposals?.filter((proposal: Obj) => proposal.status === 'pending').map((proposal: Obj) => <div className="proposal" key={proposal.id}><strong>Предложение: {VERDICT_LABELS[proposal.outcome] || proposal.outcome}</strong><MathText text={proposal.reason}/><button disabled={busy} onClick={() => onApprove(proposal.id)}>Подтвердить исправление</button></div>)}</div>
     </div></details>
     <dialog ref={solutionDialog} aria-labelledby="solution-title" className="confirm-dialog" onCancel={() => setConfirmSolution(false)} onClick={event => { if (event.target === event.currentTarget) setConfirmSolution(false); }}><h2 id="solution-title">Открыть готовое решение?</h2><p>Для активной попытки это будет отмечено как просмотр готового решения. Если вы хотите свериться со своим решением, лучше нажмите «Сдать на проверку».</p><div className="button-row"><button autoFocus onClick={() => setConfirmSolution(false)}>Вернуться к задаче</button><button className="primary" onClick={() => { setConfirmSolution(false); openHelp('solution'); }}>Открыть</button></div></dialog>
-    <dialog ref={giveUpDialog} aria-labelledby="give-up-title" className="confirm-dialog" onCancel={() => setConfirmGiveUp(false)} onClick={event => { if (event.target === event.currentTarget) setConfirmGiveUp(false); }}><h2 id="give-up-title">Завершить попытку и открыть разбор?</h2><p>Черновик будет заморожен, а попытка отметится как просмотр готового решения.</p><div className="button-row"><button autoFocus onClick={() => setConfirmGiveUp(false)}>Вернуться к задаче</button><button className="primary" onClick={() => { setConfirmGiveUp(false); onSubmit('give_up'); requestAnimationFrame(() => completion.current?.scrollIntoView({behavior: 'smooth', block: 'start'})); }}>Открыть разбор</button></div></dialog>
+    <dialog ref={giveUpDialog} aria-labelledby="give-up-title" className="confirm-dialog" onCancel={() => setConfirmGiveUp(false)} onClick={event => { if (event.target === event.currentTarget) setConfirmGiveUp(false); }}><h2 id="give-up-title">Завершить попытку и открыть разбор?</h2><p>Черновик будет заморожен, а попытка отметится как просмотр готового решения.</p><div className="button-row"><button autoFocus onClick={() => setConfirmGiveUp(false)}>Вернуться к задаче</button><button className="primary" onClick={() => { setConfirmGiveUp(false); onSubmit('give_up'); }}>Открыть разбор</button></div></dialog>
   </div>;
 }

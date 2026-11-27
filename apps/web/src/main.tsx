@@ -19,6 +19,7 @@ import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedM
 import type {Page, Route} from './BrowserNavigation';
 import {buildPageTitle} from './PageTitle';
 import {useCharacter,CharacterDashboard,CharacterScreen} from './Character';
+import {TodayStats} from './TodayStats';
 import {Emblem} from './Emblem';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {PaperDollLab} from './PaperDollLab';
@@ -405,10 +406,20 @@ function App(){
    ...extra,
   };
  }
- async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/complete','POST',completePayload(a));receive(result);setAdminPassword('');setSaveState('saved');go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);if(result.part_outcomes?.some((p:Obj)=>['correct','minor_gap'].includes(p.verdict)))api('learning/next-harder?problem_id='+encodeURIComponent(a.problem.id)).then(setNextHarder).catch(()=>{});if(errorNotesLoaded)void refreshErrorNotes();await load();});}
+ async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/complete','POST',completePayload(a));receive(result);setAdminPassword('');setSaveState('saved');if(routeRef.current.attemptId!==result.id)go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);if(result.part_outcomes?.some((p:Obj)=>['correct','minor_gap'].includes(p.verdict)))api('learning/next-harder?problem_id='+encodeURIComponent(a.problem.id)).then(setNextHarder).catch(()=>{});if(errorNotesLoaded)void refreshErrorNotes();await load();});}
  async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load();});}
  const completedIds=new Set(history.filter(h=>h.state==='completed'&&today?.plan&&h.completed_at>=today.plan.generated_at).map(h=>h.problem_id));
  const plan=today?.plan;
+ const completedTodayCount=plan?.items?.filter((p:Obj)=>completedIds.has(p.id)).length||0;
+ const nextDaily=(()=>{
+  const currentPid=attempt?.problem?.id;
+  const reviewCandidates=[...(plan?.items||[]).filter((p:Obj)=>p.slot_kind==='review'),...(plan?.preview_reviews||[])].filter((p:Obj)=>p.id!==currentPid&&!completedIds.has(p.id));
+  if(reviewCandidates[0])return {problem:reviewCandidates[0],label:'Следующее повторение'};
+  const newCandidates=[...(plan?.items||[]).filter((p:Obj)=>p.slot_kind==='new'||!p.slot_kind),...(plan?.preview_new||[])].filter((p:Obj)=>p.id!==currentPid&&!completedIds.has(p.id));
+  if(newCandidates[0])return {problem:newCandidates[0],label:'Следующая задача плана'};
+  return {problem:null,label:'Следующая задача из ленты'};
+ })();
+ async function startNextDaily(){if(nextDaily.problem){await start(nextDaily.problem);return;}await takeExtra('new');}
  async function selectExtra(skipped:string[],kind:'auto'|'review'|'new'='auto',allowDuringPlan=false){
   const params=new URLSearchParams({at_least_practice_seq:String(seqRef.current),kind});
   if(allowDuringPlan)params.set('allow_during_plan','true');
@@ -623,18 +634,27 @@ function App(){
            </div>
            <button className="primary" disabled={busy} onClick={()=>start(attempt.problem)}>{verifying?'Завершить сверку →':'Продолжить задачу →'}</button>
          </section>}
+         <TodayStats
+           history={history}
+           progress={progress}
+           plan={plan}
+           completedTodayCount={completedTodayCount}
+           summary={character.data.summary}
+           timezone={plan?.timezone||zone||'Europe/Moscow'}
+           dailyCheckinBanner={character.dailyCheckinBanner}
+           onDismissCheckin={character.dismissDailyCheckin}
+         />
          <div className="section-heading"><h2>План дня <span>{plan?.items?.length||0}</span></h2><button className="text-button" disabled={busy||!plan} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});await load();})}>Обновить план</button></div>
          {plan?.debt_hint&&<p className="debt-hint">В очереди накопилось {plan.deferred_reviews} повторений — можно взять дополнительный повтор или разгрузить новые задачи.</p>}
          {plan&&<Handwritten key={plan.id+':'+plan.revision} plan={plan} transport={handwriting}/>}
          {!plan&&<div className="card empty">{dataLoading?'Загрузка плана…':today?.catalog_available?'План создаётся…':'План недоступен. Задачу можно выбрать в материалах.'}<button onClick={()=>run(load)}>Повторить загрузку</button></div>}
          {(()=>{
            const items=plan?.items||[];
-           const previewReviews=plan?.preview_reviews||[];
-           const previewNew=plan?.preview_new||[];
-           const renderCard=(p:Obj,i:number,mode:'mandatory'|'preview'='mandatory',previewIndex=0)=>{
+           const previewReviews=(plan?.preview_reviews||[]).slice(0,1);
+           const previewNew=(plan?.preview_new||[]).slice(0,1);
+           const renderCard=(p:Obj,i:number,mode:'mandatory'|'preview'='mandatory')=>{
              const done=completedIds.has(p.id);
-             const style=mode==='preview'?{opacity:Math.max(0.45,0.78-previewIndex*0.18)}:undefined;
-             return <article className={'task-card '+(mode==='preview'?'task-card-preview':'task-card-mandatory')} style={style} key={(mode==='preview'?'prev:':'')+p.id}>
+             return <article className={'task-card '+(mode==='preview'?'task-card-preview':'task-card-mandatory')} key={(mode==='preview'?'prev:':'')+p.id}>
                <span className="task-number">{mode==='preview'?'·':String(i+1).padStart(2,'0')}</span>
                <div>
                  <div className="task-meta">
@@ -651,33 +671,41 @@ function App(){
            const activeItems=items.filter((p:Obj)=>p.slot_kind==='active');
            const reviewItems=items.filter((p:Obj)=>p.slot_kind==='review');
            const newItems=items.filter((p:Obj)=>p.slot_kind==='new'||!p.slot_kind);
+           const hiddenReviews=Math.max(0,(plan?.deferred_reviews||0)-previewReviews.length);
+           const hiddenNew=Math.max(0,plan?.remaining_new_count||0);
            return <>
-             {activeItems.length>0&&<div className="task-list">{activeItems.map((p:Obj,i:number)=>renderCard(p,i,'mandatory'))}</div>}
+             {activeItems.length>0&&<div className="task-list plan-task-list">{activeItems.map((p:Obj,i:number)=>renderCard(p,i,'mandatory'))}</div>}
              {(reviewItems.length>0||previewReviews.length>0||(plan?.deferred_reviews||0)>0)&&<>
                <div className="plan-section-heading">
                  <h3>Повторения на сегодня <span>{reviewItems.length}</span></h3>
                  {(plan?.deferred_reviews||0)>0&&<span className="muted">В очереди ещё {plan.deferred_reviews}</span>}
                </div>
-               <div className="task-list">
+               <div className="task-list plan-task-list">
                  {reviewItems.map((p:Obj,i:number)=>renderCard(p,i,'mandatory'))}
-                 {previewReviews.map((p:Obj,i:number)=>renderCard(p,i,'preview',i))}
+                 {previewReviews.map((p:Obj,i:number)=>renderCard(p,i,'preview'))}
                </div>
-               {((plan?.deferred_reviews||0)>previewReviews.length)&&!hasOpenAttempt&&(
+               {(hiddenReviews>0||previewReviews.length>0)&&!hasOpenAttempt&&(
                  <div className="endless-list-tail">
-                   <span className="muted">Ещё {plan.deferred_reviews-previewReviews.length} повторений в очереди…</span>
+                   <div className="endless-tail-meta">
+                     <span className="endless-dots" aria-hidden="true"><i/><i/><i/></span>
+                     <span className="muted">{hiddenReviews>0?`Ещё ${hiddenReviews} повторений в очереди`:'Очередь повторений продолжается'}</span>
+                   </div>
                    <button className="text-button" disabled={busy} onClick={()=>void takeExtra('review')}>Подобрать ещё повторение →</button>
                  </div>
                )}
              </>}
              {(newItems.length>0||previewNew.length>0)&&<>
                <div className="plan-section-heading"><h3>Новые задачи <span>{newItems.length}</span></h3></div>
-               <div className="task-list">
+               <div className="task-list plan-task-list">
                  {newItems.map((p:Obj,i:number)=>renderCard(p,reviewItems.length+i,'mandatory'))}
-                 {previewNew.map((p:Obj,i:number)=>renderCard(p,i,'preview',i))}
+                 {previewNew.map((p:Obj,i:number)=>renderCard(p,i,'preview'))}
                </div>
-               {((plan?.remaining_new_count||0)>0||previewNew.length>0)&&!hasOpenAttempt&&(
+               {(hiddenNew>0||previewNew.length>0)&&!hasOpenAttempt&&(
                  <div className="endless-list-tail">
-                   <span className="muted">{plan?.remaining_new_count?`В программе ещё ${plan.remaining_new_count} задач…`:'Лента программы продолжается'}</span>
+                   <div className="endless-tail-meta">
+                     <span className="endless-dots" aria-hidden="true"><i/><i/><i/></span>
+                     <span className="muted">{hiddenNew>0?`В программе ещё ${hiddenNew} задач`:'Лента программы продолжается'}</span>
+                   </div>
                    <button className="text-button" disabled={busy} onClick={()=>void takeExtra('new')}>Подобрать ещё новую →</button>
                  </div>
                )}
@@ -685,7 +713,6 @@ function App(){
            </>;
          })()}
          {plan?.shortfall_reason&&<p className="muted">{plan.shortfall_reason}</p>}
-         <p className="footnote">План на {plan?.date||'сегодня'} · {plan?.timezone||'Europe/Moscow'}. Сохраняется при обновлении страницы.</p>
        </section><aside className="right-column">
          {!heroPanel.pinned&&<CharacterDashboard character={character} onOpen={heroPanel.launch}/>}<section className="card progress-card"><span className="eyebrow">По завершённым попыткам</span><h2>Результаты</h2><div className="big-stat">{history.filter(h=>h.state==='completed').length}<small>попыток в истории</small></div><div className="divider"/>{visibleSkills.map((s:Obj)=><div className="skill" key={s.skill_id}><div><strong><MathText text={s.skill_title||s.skill_id} inline/></strong><span>{skillLabels[s.state]}</span></div><small>{s.distinct_families} сем.</small></div>)}{sortedSkills.length>5&&<button type="button" className="text-button skills-toggle-btn" onClick={()=>setShowAllSkills(!showAllSkills)}>{showAllSkills?'Свернуть':`Показать все (${sortedSkills.length})`}</button>}{!progress?<p className="muted">Расчёт временно недоступен.</p>:currentSkills.length===0&&<p className="muted">По текущему банку ещё нет результатов.</p>}<div className={'sync-state '+(pending?'pending':'')}>{pending?'Повторения пересчитываются':progress?'Учтены факты до № '+progress.applied_practice_seq:'Нет связи с планировщиком'}</div><details className="scheduler-note-details"><summary>Как назначаются повторения</summary><p>Учитываются опора, вердикт и разные семейства задач. Повтор одной карточки не подтверждает перенос навыка.</p></details></section>
          <button className="export-button" disabled={busy} onClick={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}>Выгрузить историю</button>
@@ -693,7 +720,7 @@ function App(){
        </aside></div>
      </>}
      {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
-       embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
+       embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
        updatedTheory={updatedTheory} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onLoadSolution={loadSolution} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
@@ -704,6 +731,7 @@ function App(){
        onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load();})}
        onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotesLoaded)void refreshErrorNotes();await load();})}
        onStartHarder={(problem:Obj)=>void start(problem)}
+       onStartNext={()=>void startNextDaily()}
        onOpenInventory={(slot?:string)=>{if(slot)character.setSlot(slot);navigateRoute({page:'character',characterTab:'character'});}}
        onApprove={(id:string)=>run(async()=>{receive(await send('practice/proposals/'+id+'/approve','POST',{}));await load();})}
        onRestore={()=>{changeDraft(restore!.draft);setRestore(null);}} onKeepServer={()=>{localStorage.removeItem('crucible-emergency-'+attempt.id);setRestore(null);}}
@@ -764,28 +792,60 @@ function App(){
            <div className="page-heading"><div><h1>Вопросы по задачам</h1><p>Вопросы связаны с попытками. После разбора их можно закрыть вручную.</p></div></div>
            {questions.length===0?<section className="card empty">Открытых вопросов нет.</section>:questions.map(q=><section className="card question" key={q.id}><MathText text={q.text}/><button onClick={()=>openAttempt(q.attempt_id)}>Открыть попытку →</button></section>)}
          </>}
-         {tab==='history'&&<>
-           <div className="page-heading"><div><h1>История попыток</h1><p>Завершённые попытки с опорой и вердиктом.</p></div></div>
-           <ChoiceButtons
-             label="Раздел"
-             className="section-choices"
-             value={route.section||''}
-             onChange={section=>go({...route,section},true)}
-             options={[{value:'',label:'Все разделы'},...[...new Set<string>(history.map(h=>h.section).filter(Boolean))].map(id=>({value:id,label:sections[id]||id}))]}
-           />
-           {completedHistory.length===0?<section className="card empty">Завершённых попыток по этому фильтру пока нет.</section>:
-             completedHistory.map(h=><button className="history-row history-rich-row" key={h.id} onClick={()=>openAttempt(h.id)}>
-               <div>
-                 <span>{h.problem_id} · <MathText text={h.title} inline/></span>
-                 <small className="history-meta-pills">
-                   {h.level&&<span>Ур. {h.level}</span>}
-                   {h.effective_support&&<span> · {SUPPORT_LABELS[h.effective_support]||h.effective_support}</span>}
-                   {h.verdicts?.length>0&&<span> · {h.verdicts.map((v:string)=>VERDICT_LABELS[v]||v).join(', ')}</span>}
-                 </small>
+         {tab==='history'&&(()=>{
+           const classifyMatch=(h:Obj)=>{
+             const vs:string[]=Array.isArray(h.verdicts)?h.verdicts:[];
+             const supp=h.effective_support||'closed_book';
+             const allClean=vs.length>0&&vs.every(v=>v==='correct'||v==='independent');
+             const allGood=vs.length>0&&vs.every(v=>['correct','minor_gap','independent','assisted'].includes(v));
+             const anyPositive=vs.some(v=>['correct','minor_gap','partial','independent','assisted'].includes(v));
+             if(allClean&&supp!=='saw_solution')return {kind:'win',badge:'Верно',glyph:'✓'};
+             if(allGood&&supp!=='saw_solution')return {kind:'solid',badge:'Мелкий пробел',glyph:'✓'};
+             if(anyPositive)return {kind:'partial',badge:'Частично',glyph:'◐'};
+             return {kind:'loss',badge:vs.includes('reviewed')||supp==='saw_solution'?'Разбор':'Неверно',glyph:'✕'};
+           };
+           const recent10=completedHistory.slice(0,10);
+           return <>
+             <div className="page-heading"><div><h1>История попыток</h1><p>Завершённые попытки в формате ленты результатов.</p></div></div>
+             <ChoiceButtons
+               label="Раздел"
+               className="section-choices"
+               value={route.section||''}
+               onChange={section=>go({...route,section},true)}
+               options={[{value:'',label:'Все разделы'},...[...new Set<string>(history.map(h=>h.section).filter(Boolean))].map(id=>({value:id,label:sections[id]||id}))]}
+             />
+             {recent10.length>0&&<div className="match-form-strip" aria-label="Последние результаты">
+               <span className="muted">Последние {recent10.length}:</span>
+               <div className="match-form-dots">
+                 {recent10.map(h=>{const m=classifyMatch(h);return <span key={h.id} className={'match-dot match-dot-'+m.kind} title={`${h.problem_id} · ${m.badge}`}>{m.glyph}</span>;})}
                </div>
-               <small>{h.completed_at?new Date(h.completed_at).toLocaleDateString('ru-RU'):''} →</small>
-             </button>)}
-         </>}
+             </div>}
+             {completedHistory.length===0?<section className="card empty">Завершённых попыток по этому фильтру пока нет.</section>:
+               <div className="match-history-list">
+                 {completedHistory.map(h=>{
+                   const m=classifyMatch(h);
+                   const mins=h.active_seconds>=60?`${Math.round(h.active_seconds/60)} мин`:h.active_seconds>0?`${h.active_seconds} с`:'';
+                   return <button className={'match-row match-'+m.kind} key={h.id} onClick={()=>openAttempt(h.id)}>
+                     <span className="match-status-mark" aria-hidden="true">{m.glyph}</span>
+                     <div className="match-main">
+                       <div className="match-title-line">
+                         <span className={'match-badge match-badge-'+m.kind}>{m.badge}</span>
+                         <strong>{h.problem_id}</strong>
+                         <span className="match-title"><MathText text={h.title} inline/></span>
+                       </div>
+                       <small className="history-meta-pills">
+                         {h.level&&<span>Ур. {h.level}</span>}
+                         {h.effective_support&&<span> · {SUPPORT_LABELS[h.effective_support]||h.effective_support}</span>}
+                         {h.verdicts?.length>0&&<span> · {h.verdicts.map((v:string)=>VERDICT_LABELS[v]||v).join(', ')}</span>}
+                         {mins&&<span> · {mins}</span>}
+                       </small>
+                     </div>
+                     <small className="match-date">{h.completed_at?new Date(h.completed_at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):''} →</small>
+                   </button>;
+                 })}
+               </div>}
+           </>;
+         })()}
        </>;
      })()}
      {page==='character'&&<>

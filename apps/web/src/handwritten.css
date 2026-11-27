@@ -1,6 +1,8 @@
 .handwritten { margin-block: 1rem; display: grid; gap: .65rem; min-width: 0; }
 .handwritten p, .handwritten figure { margin: 0; }
 .handwritten-actions, .handwritten-history { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .9rem; }
+.handwritten-actions details { margin-top: 0; }
+.handwritten-actions summary { padding: 6px 4px; min-height: 44px; display: inline-flex; align-items: center; }
 .handwritten-actions h2 { margin: 0; }
 .handwritten-daily { padding: .85rem 0; border-block: 1px solid var(--line, #d7d0bf); }
 .handwritten-preview, .handwritten-item { display: grid; gap: .8rem; padding: .9rem; min-width: 0; }

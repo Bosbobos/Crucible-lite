@@ -8,11 +8,11 @@ type API=(path:string,method?:string,body?:Obj)=>Promise<any>;
 const prefix='/api/character/v1/';
 
 export function useCharacter(logged:boolean,api:API){
- const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[recentRewards,setRecentRewards]=useState<Obj[]>([]),[lastOperation,setLastOperation]=useState<{correlation:string;status:string;delta:number;items:string[]}|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[recentRewards,setRecentRewards]=useState<Obj[]>([]),[lastOperation,setLastOperation]=useState<{correlation:string;status:string;delta:number;items:string[];breakdown?:Obj|null}|null>(null),[dailyCheckinBanner,setDailyCheckinBanner]=useState<{delta:number;streak:number;date:string}|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const writer=useRef<LoadoutController|null>(null);if(!writer.current)writer.current=new LoadoutController(api,localStorage);
  const [slot,setSlot]=useState('chest');
  const controller=writer.current;useSyncExternalStore(controller.subscribe,controller.snapshot);
- const generation=useRef(0),notified=useRef(new Set<string>()),catalogRef=useRef<Obj[]>([]);
+ const generation=useRef(0),notified=useRef(new Set<string>()),catalogRef=useRef<Obj[]>([]),checkinClaimedRef=useRef<string|null>(null);
  catalogRef.current=data.inventory?.items||data.catalog?.items||[];
  async function inventory(){
   let offset=0,items:Obj[]=[];let total=0;
@@ -30,7 +30,22 @@ export function useCharacter(logged:boolean,api:API){
   setData(previous=>({...previous,...nextEntries}));
   setStatus(results.some(r=>r.status==='rejected')?'stale':'current');
  }
- useEffect(()=>{if(logged){void controller.initialize();void refresh();}else{generation.current++;controller.reset();setData({});setRecentRewards([]);setStatus('loading');}return()=>{generation.current++;controller.reset();};},[logged]);
+ useEffect(()=>{if(logged){void controller.initialize();void refresh();}else{generation.current++;controller.reset();setData({});setRecentRewards([]);setLastOperation(null);setDailyCheckinBanner(null);checkinClaimedRef.current=null;setStatus('loading');}return()=>{generation.current++;controller.reset();};},[logged]);
+ useEffect(()=>{
+  const dc=data.summary?.daily_checkin;
+  if(!logged||!dc||dc.claimed_today)return;
+  if(checkinClaimedRef.current===dc.date)return;
+  checkinClaimedRef.current=dc.date;
+  let cancelled=false;
+  api(prefix+'me/daily-checkin','POST',{command_id:crypto.randomUUID()}).then(res=>{
+   if(cancelled)return;
+   if(res?.claimed){
+    setDailyCheckinBanner({delta:Number(res.delta||0),streak:Number(res.streak||1),date:String(res.date||dc.date)});
+   }
+   void refresh();
+  }).catch(()=>{checkinClaimedRef.current=null;});
+  return()=>{cancelled=true;};
+ },[logged,data.summary?.daily_checkin?.date,data.summary?.daily_checkin?.claimed_today]);
  async function mutate(path:string,method:string,body:Obj){
   if(localStorage.getItem('crucible-character-command'))throw new Error('Проверьте неподтверждённую команду образа.');
   const request={path:prefix+path,method,body:{command_id:crypto.randomUUID(),...body}};
@@ -51,7 +66,7 @@ export function useCharacter(logged:boolean,api:API){
    try{const op=await api(prefix+'me/operations/'+correlation);if(op.status!=='pending'){
     notified.current.add(correlation);await refresh();
     const grantedIds:string[]=Array.isArray(op.items)?op.items:[];
-    setLastOperation({correlation,status:op.status,delta:Number(op.delta||0),items:grantedIds});
+    setLastOperation({correlation,status:op.status,delta:Number(op.delta||0),items:grantedIds,breakdown:op.breakdown||null});
     if(grantedIds.length){
      const items=catalogRef.current;
      setRecentRewards(grantedIds.map(id=>items.find(i=>i.id===id)||{id,name:id,requirement_text:'Новое достижение'}));
@@ -62,7 +77,8 @@ export function useCharacter(logged:boolean,api:API){
   setMessage('Попытка сохранена. Путь обновится после восстановления связи.');
  }
  function dismissRewards(){setRecentRewards([]);setMessage('');}
- return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,recentRewards,lastOperation,dismissRewards,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
+ function dismissDailyCheckin(){setDailyCheckinBanner(null);}
+ return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,recentRewards,lastOperation,dailyCheckinBanner,dismissDailyCheckin,dismissRewards,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
 }
 export type CharacterState=ReturnType<typeof useCharacter>;
 

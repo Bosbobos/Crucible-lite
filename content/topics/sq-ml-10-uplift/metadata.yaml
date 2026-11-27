@@ -1,0 +1,22 @@
+id: sq-ml-10-uplift
+title: Аплифт-моделирование — A/B-дизайн, метрики и мета-модели
+widget: null
+skill_ids:
+- SQ.ML.10
+prerequisites:
+- sq-ml-08-rf-gbdt-1
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 10
+  content_language: ru
+  sources:
+  - file: Неделя 10_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+    pages: 34
+  - file: Неделя 10_Машинное обучение_Лекция.pdf
+    role: slides
+    sha256: 15a767ea2244af65088059e4d709fae394d9fe9000337364874654b3b8242d4b
+    pages: 41

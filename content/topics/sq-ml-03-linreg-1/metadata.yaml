@@ -1,0 +1,23 @@
+id: sq-ml-03-linreg-1
+title: Линейная регрессия (ч. 1) — МНК, аналитическое решение и регуляризация
+widget: null
+skill_ids:
+- SQ.ML.03
+prerequisites:
+- sq-ml-01-metrics
+- sq-ml-02-validation
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 3
+  content_language: ru
+  sources:
+  - file: Неделя 3_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+    pages: 50
+  - file: Неделя 3_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 1d4955db7b6aba7ecade18880e76baaf8259c450985209e228dd1196d356b719
+    pages: 54

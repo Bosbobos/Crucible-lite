@@ -1,0 +1,25 @@
+id: sq-ml-01-intro
+title: Основные задачи ML и жизненный цикл
+widget: null
+skill_ids:
+- SQ.ML.01
+prerequisites: []
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 1
+  content_language: ru
+  sources:
+  - file: Неделя 1_Машинное обучение_Лонгрид_Введение.pdf
+    role: longread_intro
+    sha256: 02d2408be2a0a2581943837b75ca11eb84936464481386ec0c6d84cacf8a5521
+    pages: 19
+  - file: Неделя 1_Машинное обучение_Лонгрид.pdf
+    role: longread_main_ch1_2
+    sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+    pages: 60
+  - file: Машинное обучение_Презентация_Онбординг.pdf
+    role: slides_onboarding
+    sha256: 8f6f365fd61494cb983e3da6f7ae3ebf1d485bd2699977e5a10ff547c265c1d9
+    pages: 24

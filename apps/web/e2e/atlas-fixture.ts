@@ -4,7 +4,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 const root=new URL('../../../content/',import.meta.url);
 function field(text:string,name:string){return text.match(new RegExp('^'+name+': (.+)$','m'))?.[1]||'';}
 function list(text:string,name:string){return text.match(new RegExp('^'+name+':\\n((?:- .+\\n)+)','m'))?.[1].trim().split('\n').map(s=>s.slice(2))||[];}
-export const topics=readdirSync(new URL('topics/',root)).map(id=>{
+export const topics=readdirSync(new URL('topics/',root)).filter(id=>!id.startsWith('.')).map(id=>{
   const metadata=readFileSync(new URL(`topics/${id}/metadata.yaml`,root),'utf8');
   const files=readdirSync(new URL(`topics/${id}/`,root));
   return {id,title:field(metadata,'title'),skill_ids:list(metadata,'skill_ids'),prerequisites:list(metadata,'prerequisites'),materials:{core:files.includes('core.md'),theory:files.includes('theory.md')}};

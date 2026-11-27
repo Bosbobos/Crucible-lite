@@ -1,0 +1,22 @@
+id: sq-ml-11-unsupervised
+title: Обучение без учителя — понижение размерности и кластеризация
+widget: null
+skill_ids:
+- SQ.ML.11
+prerequisites:
+- sq-ml-02-metric-algos
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 11
+  content_language: ru
+  sources:
+  - file: Неделя_11_Машинное_обучение_Лонгрид.pdf
+    role: longread
+    sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8
+    pages: 49
+  - file: Неделя 11_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 2271a2993f08578feee234faec66204373ded34a12c3c43c610c5c9ff822e5e9
+    pages: 69

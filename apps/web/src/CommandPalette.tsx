@@ -2,12 +2,13 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {MathText} from './MarkdownView';
 import type {ErrorNote} from './ErrorLog';
 import type {TheoryNote} from './TheoryNotesModel';
+import {isSideQuestTopic} from './SideQuestsModel';
 
 type Obj = Record<string, any>;
 
 type PaletteItem = {
   id: string;
-  group: 'Задача' | 'Теория' | 'Помета' | 'Ошибка';
+  group: 'Задача' | 'Теория' | 'Сайд-квест' | 'Помета' | 'Ошибка';
   title: string;
   subtitle: string;
   run: () => void;
@@ -77,7 +78,7 @@ export function CommandPalette({
       if (!q || hay.includes(q)) {
         out.push({
           id: 'topic:' + t.id,
-          group: 'Теория',
+          group: isSideQuestTopic(t) ? 'Сайд-квест' : 'Теория',
           title: t.title || t.id,
           subtitle: t.id,
           run: () => { onClose(); onOpenTopic(t); },

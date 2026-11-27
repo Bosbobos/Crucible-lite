@@ -1,0 +1,22 @@
+id: sq-ml-08-rf-gbdt-1
+title: Случайные леса и градиентный бустинг (ч. 1)
+widget: null
+skill_ids:
+- SQ.ML.08
+prerequisites:
+- sq-ml-07-complexity-ensembles
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 8
+  content_language: ru
+  sources:
+  - file: Неделя 8_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: b71ae274bd64bffe743e6a443b7c860176efda2dfbed5ae917059d273f8397a4
+    pages: 62
+  - file: Неделя 8_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 6f309490e873a6452f0631e573dc608aebae945df606c225855ff4ec127bfa76
+    pages: 76

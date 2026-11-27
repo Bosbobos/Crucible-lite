@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import type {MouseEvent} from 'react';
 
-export type Page = 'today' | 'practice' | 'library' | 'review' | 'character';
+export type Page = 'today' | 'practice' | 'library' | 'side-quests' | 'review' | 'character';
 export type ReviewTab = 'errors' | 'questions' | 'history';
 export type CharacterTab = 'character' | 'path' | 'collection';
 
@@ -25,6 +25,8 @@ export type Route = {
   bank?: boolean;
   notes?: boolean;
   noteId?: string;
+  sideQuest?: string;
+  sideQuestBlock?: string;
 };
 
 export function readRoute(): Route {
@@ -33,6 +35,7 @@ export function readRoute(): Route {
   try {parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);} catch {return {page: 'today'};}
   const head = parts[0];
   const page: Page = head === 'materials' ? 'library'
+    : head === 'side-quests' ? 'side-quests'
     : head === 'practice' ? 'practice'
     : (head === 'errors' || head === 'questions' || head === 'history' || head === 'review') ? 'review'
     : (head === 'character' || head === 'path' || head === 'collection') ? 'character'
@@ -56,6 +59,13 @@ export function readRoute(): Route {
       section: params.get('section') || '',
       notes: !parts[1] && params.get('notes') === '1',
     } : {}),
+    ...(page === 'side-quests' ? {
+      topicId: parts[1],
+      material: parts[1] ? (params.get('part') === 'core' ? 'core' : 'theory') : undefined,
+      query: params.get('q') || '',
+      sideQuest: params.get('quest') || undefined,
+      sideQuestBlock: params.get('block') || undefined,
+    } : {}),
     ...(page === 'review' ? {section: params.get('section') || '', status: params.get('status') || 'open'} : {}),
     ...(page === 'practice' && params.get('bank') === '1' && !parts[1] ? {query: params.get('q') || '', section: params.get('section') || ''} : {}),
     releaseId: params.get('release') || undefined,
@@ -71,6 +81,7 @@ export function readRoute(): Route {
 
 export function routeHref(route: Route) {
   const path = route.page === 'library' ? '/materials' + (route.topicId ? '/' + encodeURIComponent(route.topicId) : '')
+    : route.page === 'side-quests' ? '/side-quests' + (route.topicId ? '/' + encodeURIComponent(route.topicId) : '')
     : route.page === 'practice' ? '/practice' + (route.attemptId ? '/' + encodeURIComponent(route.attemptId) : '')
     : route.page === 'review' ? '/' + (route.reviewTab || 'errors')
     : route.page === 'character' ? '/' + (route.characterTab || 'character')
@@ -80,17 +91,21 @@ export function routeHref(route: Route) {
     if (route.atlasDiscipline) params.set('discipline', route.atlasDiscipline);
     if (route.atlasTopic) params.set('node', route.atlasTopic);
   }
+  if (route.page === 'side-quests') {
+    if (route.sideQuest) params.set('quest', route.sideQuest);
+    if (route.sideQuestBlock) params.set('block', route.sideQuestBlock);
+  }
   if (route.page === 'practice' && route.bank) params.set('bank', '1');
   if (route.material) {
     if (route.atlasReturn) params.set('return', 'atlas');
-    params.set(route.page === 'library' ? 'part' : 'material', route.material);
+    params.set(route.page === 'library' || route.page === 'side-quests' ? 'part' : 'material', route.material);
     if (route.page === 'practice' && route.topicId) params.set('topic', route.topicId);
     if (route.releaseId) params.set('release', route.releaseId);
     if (route.anchor) params.set('anchor', route.anchor);
     if (route.noteId) params.set('note', route.noteId);
     if (route.chapter !== undefined) params.set('chapter', String(route.chapter + 1));
     if (route.laboratory) params.set('view', 'lab');
-  } else if (route.page === 'library' || route.bank && !route.attemptId) {
+  } else if (route.page === 'library' || route.page === 'side-quests' || route.bank && !route.attemptId) {
     if (route.page === 'library' && route.notes) params.set('notes', '1');
     if (route.query) params.set('q', route.query);
     if (route.section) params.set('section', route.section);

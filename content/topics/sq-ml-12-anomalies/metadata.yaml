@@ -1,0 +1,22 @@
+id: sq-ml-12-anomalies
+title: Обнаружение аномалий — табличные данные, временные ряды и CPD
+widget: null
+skill_ids:
+- SQ.ML.12
+prerequisites:
+- sq-ml-11-unsupervised
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 12
+  content_language: ru
+  sources:
+  - file: Неделя 12_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+    pages: 57
+  - file: Неделя 12_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 4b0f10e3b4a2a0a56c4a676ee10d3a7a5f4f194bf3031f944e7c33be0cad97db
+    pages: 58

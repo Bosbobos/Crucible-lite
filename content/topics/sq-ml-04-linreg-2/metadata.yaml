@@ -1,0 +1,18 @@
+id: sq-ml-04-linreg-2
+title: Линейная регрессия (ч. 2) — GD, SGD, предобработка и интерпретация
+widget: null
+skill_ids:
+- SQ.ML.04
+prerequisites:
+- sq-ml-03-linreg-1
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 4
+  content_language: ru
+  sources:
+  - file: Неделя 4_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 49a74a0bd048fdad682c9f85ecf6dd47494d99c01dd06e149f7fcedd3fba3392
+    pages: 55

@@ -1,5 +1,6 @@
 import type {Route} from './BrowserNavigation';
 import {atlasDisciplines} from './LibraryAtlasModel';
+import {SIDE_QUESTS, sideQuestTopicMeta} from './SideQuestsModel';
 
 const BRAND = 'Crucible';
 
@@ -106,6 +107,19 @@ export function buildPageTitle({
       if (atlasTopic && discipline) return joinTitle(atlasTopic.title, discipline.title, BRAND);
       if (discipline) return joinTitle(discipline.title, 'Библиотека', BRAND);
       return joinTitle('Библиотека', BRAND);
+    }
+    case 'side-quests': {
+      if (route.material) {
+        const meta = route.topicId ? sideQuestTopicMeta(route.topicId) : undefined;
+        const materialTitle = cleanTitleText(panel?.title || catalogTopic?.title || meta?.title || route.topicId);
+        if (materialTitle) return joinTitle(materialTitle, 'Сайд-квесты', BRAND);
+        return joinTitle('Сайд-квесты', BRAND);
+      }
+      if (route.sideQuest) {
+        const quest = SIDE_QUESTS.find(q => q.id === route.sideQuest);
+        if (quest) return joinTitle(quest.title, 'Сайд-квесты', BRAND);
+      }
+      return joinTitle('Сайд-квесты', BRAND);
     }
   }
 }

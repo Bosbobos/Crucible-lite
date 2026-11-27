@@ -1,0 +1,22 @@
+id: sq-ml-09-gbdt-2
+title: Градиентный бустинг (ч. 2) — XGBoost, LightGBM, CatBoost и SketchBoost
+widget: null
+skill_ids:
+- SQ.ML.09
+prerequisites:
+- sq-ml-08-rf-gbdt-1
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 9
+  content_language: ru
+  sources:
+  - file: Неделя 9_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+    pages: 81
+  - file: Неделя 9_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 14657417d6f959ff7ef05297567abe722b11d142a01c786a17c055894e6eb3f9
+    pages: 81

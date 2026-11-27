@@ -25,6 +25,8 @@ import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {PaperDollLab} from './PaperDollLab';
 import {LibraryAtlas} from './LibraryAtlas';
 import {atlasDisciplines, findAtlasLocation, materialProblems, nextOrderedMaterial, sortMaterials, sortProblems, topicProblems, rememberAtlasReading} from './LibraryAtlasModel';
+import {SideQuests} from './SideQuests';
+import {isSideQuestTopic, nextSideQuestMaterial} from './SideQuestsModel';
 import {TheoryNotesContext} from './TheoryNotesModel';
 import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
@@ -339,7 +341,7 @@ function App(){
   api('content/topics/'+encodeURIComponent(topic)+'/'+current.material+'?release_id='+encodeURIComponent(release)).then(result=>{
    if(cancelled)return;
    setPanel({...result,id:result.id||topic,section:result.section||current.material,kind:current.material,locationKey});
-   if(current.page==='library')rememberAtlasReading(release,topic,current.material!,current.chapter);
+   if(current.page==='library'||current.page==='side-quests')rememberAtlasReading(release,topic,current.material!,current.chapter);
    if(!current.releaseId)go({...routeRef.current,releaseId:release},true);
   }).catch(e=>{if(!cancelled)setError(e.message);}).finally(()=>{if(!cancelled)setMaterialLoading(false);});
   return()=>{cancelled=true;};
@@ -463,6 +465,11 @@ function App(){
   rememberAtlasPosition();
   const release=readingRelease||catalog?.content_release_id;
   if(isAttemptMaterial(id)&&attempt){void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release);return;}
+  if(isSideQuestTopic(topic)||id.startsWith('sq-')){
+   go({page:'side-quests',topicId:id,material,releaseId:release,anchor,sideQuest:routeRef.current.sideQuest,sideQuestBlock:routeRef.current.sideQuestBlock});
+   window.scrollTo(0,0);
+   return;
+  }
   go({page:'library',topicId:id,material,releaseId:release,anchor,...atlasContext()});
   window.scrollTo(0,0);
  }
@@ -493,6 +500,7 @@ function App(){
  function changeDraft(text:string){setDraft(text);draftRef.current=text;const a=aRef.current;if(a)localStorage.setItem('crucible-emergency-'+a.id,JSON.stringify({draft:text,revision:a.revision}));}
  function closeMaterial(){
   if(window.history.state?.fromAtlas)window.history.back();
+  else if(page==='side-quests')go({page:'side-quests',sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock,query:route.query});
   else go({page:route.atlasReturn?'library':page,attemptId:route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
   if(page==='practice'&&active)enqueue(()=>persist({timer_mode:'solving'}));
  }
@@ -524,11 +532,25 @@ function App(){
  const currentTopicProblems=materialProblems(currentCatalogTopic,catalog?.problems||[],catalog?.topics||[]);
  const nextTopicTarget=page==='library'&&currentMaterialId
   ? nextOrderedMaterial(currentMaterialId,catalog?.topics||[],route.material==='theory'?'theory':'core')
-  : undefined;
+  : page==='side-quests'&&currentMaterialId
+   ? nextSideQuestMaterial(currentMaterialId,catalog?.topics||[],route.material==='core'?'core':'theory')
+   : undefined;
  const nextTopic=nextTopicTarget?{id:nextTopicTarget.material.id,title:nextTopicTarget.material.title,kind:nextTopicTarget.kind}:undefined;
  function goToNextTopic(){
   if(!nextTopicTarget)return;
   const release=route.releaseId||catalog?.content_release_id;
+  if(page==='side-quests'){
+   go({
+    page:'side-quests',
+    topicId:nextTopicTarget.material.id,
+    material:nextTopicTarget.kind,
+    releaseId:release,
+    sideQuest:route.sideQuest,
+    sideQuestBlock:route.sideQuestBlock,
+   });
+   window.scrollTo({top:0});
+   return;
+  }
   const loc=findAtlasLocation(nextTopicTarget.material.id,catalog?.topics||[],catalog?.problems||[]);
   go({
    page:'library',
@@ -568,7 +590,7 @@ function App(){
   fetchProblem:fetchProblemStatement,
   onStartProblem:startEmbeddedProblem,
   onResumeAttempt:resumeFromReader,
-  onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if(page==='library'&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);},
+  onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if((page==='library'||page==='side-quests')&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);},
  };
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
@@ -605,12 +627,12 @@ function App(){
    {error&&<p role="alert" className="error">{error}</p>}<small>Локальный учебный профиль</small>
  </main>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
- return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')}>
+ return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={page===id?'selected':''} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}</button>)}</nav>
    </aside>
-   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions"><button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions"><button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -753,7 +775,7 @@ function App(){
          <details className="atlas-catalog" ref={searchDetails}><summary>Поиск по всем материалам и задачам</summary>
          <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}>
-           <div className="topic-grid">{sortMaterials(catalog?.topics||[]).filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
+           <div className="topic-grid">{sortMaterials((catalog?.topics||[]).filter((t:Obj)=>!isSideQuestTopic(t))).filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
            <h2>Задачи</h2>
          </ProblemBank>
          </details>
@@ -761,6 +783,7 @@ function App(){
            busy={busy} onPreview={previewProblem} onStart={start}/>}
        </>}
      </>)}
+     {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={go} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
      {page==='review'&&(()=>{
        const tab=route.reviewTab||'errors';
        const completedHistory=history.filter(h=>h.state==='completed'&&(!route.section||h.section===route.section));
@@ -870,7 +893,7 @@ function App(){
        errorNotes={errorNotesList}
        onOpenProblem={p=>previewProblem(catalogProblem(p))}
        onOpenTopic={t=>readMaterial(t.id)}
-       onOpenTheoryNote={n=>go({page:'library',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}
+       onOpenTheoryNote={n=>go({page:n.topic_id.startsWith('sq-')?'side-quests':'library',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}
        onOpenAttempt={openAttempt}
      />
      <dialog ref={problemDialogRef} className="confirm-dialog" aria-labelledby="problem-dialog-title"
@@ -908,6 +931,6 @@ function App(){
      </div>
      <footer><span>Crucible</span><span>Математика · подготовка к магистратуре</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

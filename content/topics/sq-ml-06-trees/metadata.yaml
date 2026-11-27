@@ -1,0 +1,23 @@
+id: sq-ml-06-trees
+title: Решающие деревья — критерии разбиения и обучение
+widget: null
+skill_ids:
+- SQ.ML.06
+prerequisites:
+- sq-ml-01-metrics
+- sq-ml-02-validation
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 6
+  content_language: ru
+  sources:
+  - file: Неделя 6_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+    pages: 48
+  - file: Неделя 6_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 91071f66d55432a6515fc15303d556498700982cb5b67c030f01ddc29961492d
+    pages: 48

@@ -1,0 +1,22 @@
+id: sq-ml-02-validation
+title: Контроль качества, кросс-валидация и выбор модели
+widget: null
+skill_ids:
+- SQ.ML.02
+prerequisites:
+- sq-ml-01-metrics
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 2
+  content_language: ru
+  sources:
+  - file: Неделя 2_Машинное обучение_Лонгрид 1.pdf
+    role: longread
+    sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+    pages: 36
+  - file: Неделя 2_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 3d53765238ecc6fae9275cf51eb975daafbea4095b08ebada4bbadf285067bf8
+    pages: 68

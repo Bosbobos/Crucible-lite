@@ -1,0 +1,22 @@
+id: sq-ml-02-metric-algos
+title: Метрические алгоритмы — расстояния, kNN и Надарая–Ватсона
+widget: null
+skill_ids:
+- SQ.ML.02
+prerequisites:
+- sq-ml-02-validation
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 2
+  content_language: ru
+  sources:
+  - file: Неделя 2_Машинное обучение_Лонгрид 2.pdf
+    role: longread
+    sha256: 8a7f7eb46653a2c685692e57691a4d5deb3412922f362b3a49099659d6d698c7
+    pages: 26
+  - file: Неделя 2_Машинное обучение_Презентация 2.pdf
+    role: slides
+    sha256: d44a0b1e21864e2746284f17e2358e7f320e384b537da17ab43478446064617c
+    pages: 36

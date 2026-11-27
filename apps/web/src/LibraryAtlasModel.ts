@@ -187,6 +187,13 @@ const TOPIC_ORDER: Record<string, number> = {
   'ode-reduction': 1170, 'ode-systems': 1180, 'OD-C03': 1185, 'ode-initial-value-domains': 1190, 'OD-C02': 1200,
   // Междисциплинарные мосты и сводные материалы
   'X-C01': 1300, 'X-C02': 1310, 'vault-methods': 1320,
+  // Сайд-квесты · Машинное обучение (Курс ЦУ)
+  'sq-ml-01-intro': 2000, 'sq-ml-01-metrics': 2010,
+  'sq-ml-02-validation': 2020, 'sq-ml-02-metric-algos': 2030,
+  'sq-ml-03-linreg-1': 2040, 'sq-ml-04-linreg-2': 2050, 'sq-ml-05-logreg-svm': 2060,
+  'sq-ml-06-trees': 2070, 'sq-ml-07-complexity-ensembles': 2080,
+  'sq-ml-08-rf-gbdt-1': 2090, 'sq-ml-09-gbdt-2': 2100,
+  'sq-ml-10-uplift': 2110, 'sq-ml-11-unsupervised': 2120, 'sq-ml-12-anomalies': 2130,
 };
 
 export function sortMaterials<T extends AtlasMaterial>(items: T[], universe: AtlasMaterial[] = items): T[] {
@@ -284,8 +291,9 @@ export function nextOrderedMaterial(
   materials: AtlasMaterial[],
   currentKind?: 'core' | 'theory',
 ): {material: AtlasMaterial; kind: 'core' | 'theory'} | undefined {
+  const isSideQuest = currentId.startsWith('sq-');
   const published = sortMaterials(
-    materials.filter(m => m.materials?.core || m.materials?.theory),
+    materials.filter(m => (m.id.startsWith('sq-') === isSideQuest) && (m.materials?.core || m.materials?.theory)),
     materials,
   );
   const idx = published.findIndex(m => m.id === currentId);

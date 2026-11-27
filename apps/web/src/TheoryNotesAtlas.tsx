@@ -7,6 +7,7 @@ import {activateRoute, routeHref} from './BrowserNavigation';
 import type {Route} from './BrowserNavigation';
 import {TheoryNoteCard} from './TheoryNotesComponents';
 import {
+  SIDE_QUEST_VIRTUAL_DISCIPLINE,
   hasNoteComment,
   locateTopicInAtlas,
   noteTones,
@@ -137,6 +138,16 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
   const totalTreatises = new Set(controller.notes.map(n => `${n.topic_id}:${n.material_kind}`)).size;
 
   function noteTargetRoute(note: TheoryNote, disciplineId?: string, atlasTopicId?: string): Route {
+    if (disciplineId === 'side-quests' || note.topic_id.startsWith('sq-')) {
+      return {
+        page: 'side-quests',
+        topicId: note.topic_id,
+        material: note.material_kind,
+        releaseId: catalog?.content_release_id || note.content_release_id || undefined,
+        chapter: note.chapter_index,
+        noteId: note.id,
+      };
+    }
     return {
       page: 'library',
       topicId: note.topic_id,
@@ -150,6 +161,14 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
   }
 
   function treatiseRoute(topicId: string, materialKind: 'core' | 'theory', disciplineId?: string, atlasTopicId?: string): Route {
+    if (disciplineId === 'side-quests' || topicId.startsWith('sq-')) {
+      return {
+        page: 'side-quests',
+        topicId,
+        material: materialKind,
+        releaseId: catalog?.content_release_id || undefined,
+      };
+    }
     return {
       page: 'library',
       topicId,
@@ -209,7 +228,7 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
             >
               Весь Атлас <span>{controller.notes.length}</span>
             </button>
-            {atlasDisciplines.map(d => (
+            {[...atlasDisciplines, ...(countsByDiscipline[SIDE_QUEST_VIRTUAL_DISCIPLINE.id] ? [SIDE_QUEST_VIRTUAL_DISCIPLINE] : [])].map(d => (
               <button
                 key={d.id}
                 type="button"

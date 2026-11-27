@@ -1,0 +1,22 @@
+id: sq-ml-01-metrics
+title: Метрики и функционалы потерь в регрессии и классификации
+widget: null
+skill_ids:
+- SQ.ML.01
+prerequisites:
+- sq-ml-01-intro
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 1
+  content_language: ru
+  sources:
+  - file: Неделя 1_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+    pages: 60
+  - file: Неделя 1_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: 613e8cc93c5815a335b20e0e3734a49913449c820b46c8808259aa13bad61a89
+    pages: 87

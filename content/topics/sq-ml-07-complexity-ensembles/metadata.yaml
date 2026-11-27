@@ -1,0 +1,22 @@
+id: sq-ml-07-complexity-ensembles
+title: Сложность моделей, Bias–Variance и ансамбли
+widget: null
+skill_ids:
+- SQ.ML.07
+prerequisites:
+- sq-ml-06-trees
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 7
+  content_language: ru
+  sources:
+  - file: Неделя 7_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+    pages: 61
+  - file: Неделя 7_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: caae29366a4e38c3fc9269f258af93150237c8f02590e75bea5f3c94e17fce1b
+    pages: 111

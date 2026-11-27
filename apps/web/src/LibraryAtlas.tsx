@@ -179,6 +179,12 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         </a>;
       })}</nav>
     </div>}
-    <a className="atlas-bank-link" href={routeHref({page:'practice',bank:true})} onClick={e=>activateRoute(e,{page:'practice',bank:true},onNavigate)}>Банк задач ↗</a>
+    <div className="atlas-footer-rooms">
+      <a className="atlas-bank-link" href={routeHref({page:'practice',bank:true})} onClick={e=>activateRoute(e,{page:'practice',bank:true},onNavigate)}>Банк задач ↗</a>
+      <a className="atlas-sidequest-room" href={routeHref({page:'side-quests'})} onClick={e=>activateRoute(e,{page:'side-quests'},onNavigate)}>
+        <span className="atlas-sidequest-mark" aria-hidden="true">⌒</span>
+        <span>Боковой флигель · Сайд-квесты →</span>
+      </a>
+    </div>
   </section>;
 }

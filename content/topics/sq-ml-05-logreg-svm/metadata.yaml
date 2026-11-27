@@ -1,0 +1,22 @@
+id: sq-ml-05-logreg-svm
+title: Логистическая регрессия, SVM и калибровка вероятностей
+widget: null
+skill_ids:
+- SQ.ML.05
+prerequisites:
+- sq-ml-04-linreg-2
+provenance:
+  kind: side_quest_source
+  side_quest: ml-interview
+  shelf: ml-cu-2026
+  week: 5
+  content_language: ru
+  sources:
+  - file: Неделя 5_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+    pages: 43
+  - file: Неделя 5_Машинное обучение_Презентация.pdf
+    role: slides
+    sha256: b6957f13fb9d67a34ed9d7d84da10746d4ca9b359a2e0fed41afc540d0582ff6
+    pages: 81

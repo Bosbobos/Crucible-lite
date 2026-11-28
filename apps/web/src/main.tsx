@@ -32,6 +32,7 @@ import {TheoryNotesContext} from './TheoryNotesModel';
 import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {installLatexCopyHandler} from './latexCopy';
+import {PRACTICE_WIDTH, THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
 
 
 
@@ -616,6 +617,8 @@ function App(){
  const inPracticeTask=page==='practice'&&!inBank&&!routePending&&!!attempt&&!attemptUnavailable;
  const practiceEmbeddedNav=inPracticeTask&&!practiceReading;
  const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану';
+ const theoryWidth=useLayoutWidth(THEORY_WIDTH);
+ const practiceWidth=useLayoutWidth(PRACTICE_WIDTH);
  const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
  const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt:attempt as any,panel:visiblePanel as any,catalogTopic:currentCatalogTopic as any});
  useEffect(()=>{document.title=documentTitle;},[documentTitle]);
@@ -628,12 +631,12 @@ function App(){
    {error&&<p role="alert" className="error">{error}</p>}<small>Локальный учебный профиль</small>
  </main>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
- return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')}>
+ return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
      <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}</button>)}</nav>
    </aside>
-   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions"><button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}

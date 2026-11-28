@@ -28,6 +28,7 @@ import {TheoryNoteCard, TonePicker} from './TheoryNotesComponents';
 import type {AtlasProblem} from './LibraryAtlasModel';
 import {TheoryProblemPanel} from './TheoryProblemPanel';
 import type {ActiveAttemptSummary, EmbeddedProblemTarget} from './TheoryProblemPanel';
+import {THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
 
 type TopicLink={id:string;title:string;kind:TheoryKind};
 type ProblemSection=TheoryReference & {title:string};
@@ -126,6 +127,7 @@ export function TheoryReader({
   onStartProblem,
   onResumeAttempt,
   problemPeek,
+  showWidthControl=true,
 }:{
   material:Material;
   onClose:()=>void;
@@ -148,9 +150,11 @@ export function TheoryReader({
   onStartProblem?:(problem:EmbeddedProblemTarget)=>void;
   onResumeAttempt?:(attemptId:string)=>void;
   problemPeek?:{id:string;title:string;statement:string;timerNode?:ReactNode};
+  showWidthControl?:boolean;
 }){
   const navigation=useContext(StudyNavigation);
   const notesController=useContext(TheoryNotesContext);
+  const theoryWidth=useLayoutWidth(THEORY_WIDTH);
   const toolbar=useRef<HTMLElement>(null),reader=useRef<HTMLElement>(null),paper=useRef<HTMLElement>(null),text=useRef<HTMLDivElement>(null),textPosition=useRef(0),turnDirection=useRef(1);
   const composerInputRef=useRef<HTMLTextAreaElement>(null);
   const pendingScrollNoteId=useRef<string|null>(null);
@@ -641,7 +645,7 @@ export function TheoryReader({
     }
     data-palette={/вероят|Байес|индикатор|ожидани/i.test(title)?'probability':/линей|матриц|вектор/i.test(title)?'linalg':/дифференциальн/i.test(title)?'ode':'calculus'}
     aria-label="Чтение материала"
-    style={{'--reading-size':fontSize+'px','--prose-measure':'64ch'} as CSSProperties}
+    style={{'--reading-size':fontSize+'px','--prose-measure':'64ch','--theory-width':theoryWidth.value+'px'} as CSSProperties}
   >
     <header className="reader-toolbar" ref={toolbar}>
       <div className="reader-toolbar-nav">
@@ -667,6 +671,7 @@ export function TheoryReader({
         {!contentsInRail&&<button className={'outline-toggle'+(contentsOpen?' selected-control':'')} aria-label="Содержание" aria-expanded={contentsOpen} aria-controls="reader-outline" onClick={()=>setContentsOpen(!contentsOpen)}>Содержание</button>}
         {!lab&&chapters.length>1&&<nav className="reader-turner" aria-label="Перелистывание разделов"><button aria-label="Предыдущий раздел" title="Предыдущий раздел · ← / ↑" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button><span>{String(index+1).padStart(2,'0')} <span>/ {String(chapters.length).padStart(2,'0')}</span></span><button aria-label="Следующий раздел" title="Следующий раздел · → / ↓" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button></nav>}
         {editor&&<button aria-pressed={alongside} className={alongside?'selected-control':''} onClick={toggleAlongside}>{alongside?'Скрыть черновик':'Черновик рядом'}</button>}
+        {showWidthControl&&<WidthSlider className="reader-width-control" label="Ширина текста теории" value={theoryWidth.value} min={THEORY_WIDTH.min} max={THEORY_WIDTH.max} step={THEORY_WIDTH.step} defaultValue={THEORY_WIDTH.defaultValue} isCustom={theoryWidth.isCustom} onChange={theoryWidth.setValue} onReset={theoryWidth.reset}/>}
         <div className="text-size" aria-label="Размер текста"><button aria-label="Уменьшить текст" disabled={fontSize<=17} onClick={()=>setFontSize(fontSize-1)}>A−</button><button aria-label="Увеличить текст" disabled={fontSize>=23} onClick={()=>setFontSize(fontSize+1)}>A+</button></div>
       </div>
     </header>

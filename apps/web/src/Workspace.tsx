@@ -1,4 +1,5 @@
 import {useDeferredValue, useEffect, useRef, useState} from 'react';
+import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
 import {TheoryReader} from './TheoryReader';
 import {parseTheoryReference} from './StudyNavigation';
@@ -12,6 +13,7 @@ import type {ErrorTagId} from './ErrorLog';
 import {copyPlainText} from './latexCopy';
 import {LatexGuidePanel} from './LatexGuidePanel';
 import {AttemptSummaryCard} from './AttemptSummaryCard';
+import {PRACTICE_WIDTH, useLayoutWidth} from './WidthControl';
 
 type Obj = Record<string, any>;
 
@@ -215,6 +217,7 @@ export function Workspace({
   const [statementCollapsed, setStatementCollapsed] = useState(false);
   const copyTimer = useRef<number | null>(null);
   const returnScroll = useRef(0);
+  const practiceWidth = useLayoutWidth(PRACTICE_WIDTH);
   const observedSupport = attempt.observed_support || deriveObservedSupport(attempt.help);
   const helped = observedSupport !== 'closed_book';
   const materials = attempt.problem.materials || {core: !!attempt.problem.topic_id, theory: !!attempt.problem.topic_id};
@@ -313,7 +316,11 @@ export function Workspace({
     || (needsAdmin && !adminPassword)
     || (correcting && !correctionReason.trim());
 
-  return <div className={'study-workspace' + (reading ? ' desk-reading' : '') + (splitActive ? ' desk-split' : '')}>
+  return <div
+    className={'study-workspace' + (reading ? ' desk-reading' : '') + (splitActive ? ' desk-split' : '')}
+    data-custom-width={practiceWidth.isCustom ? 'true' : undefined}
+    style={practiceWidth.isCustom ? ({'--practice-width': practiceWidth.value + 'px'} as CSSProperties) : undefined}
+  >
     {!embeddedNavigation && <nav className="workspace-navigation" aria-label="Выход из задачи" hidden={reading}>
       <button className="back-button" onClick={onToday}>{returnLabel || '← К плану'}</button>
       <span>Рабочее место</span>
@@ -338,6 +345,7 @@ export function Workspace({
           material={panel}
           {...readerLocation}
           onClose={closeMaterial}
+          showWidthControl={false}
           assistance={active && helped}
           problemPeek={{
             id: attempt.problem.id,

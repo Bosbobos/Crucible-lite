@@ -234,6 +234,7 @@
 /* Боковая панель помет внутри читалки */
 .theory-with-notes .reader-layout {
   grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 370px);
+  justify-content: stretch;
   gap: 24px;
   align-items: start;
 }
@@ -692,6 +693,7 @@
 /* Встроенная панель задач в читалке теории */
 .theory-with-problems .reader-layout {
   grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 410px);
+  justify-content: stretch;
   gap: 24px;
   align-items: start;
 }

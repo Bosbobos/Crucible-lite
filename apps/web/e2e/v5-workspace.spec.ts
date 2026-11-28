@@ -591,3 +591,61 @@ test('верх карточки задачи виден сразу без лиш
   expect(geom.frameTop - geom.topbarBottom).toBeLessThanOrEqual(16);
   expect(geom.frameTop).toBeGreaterThanOrEqual(geom.topbarBottom);
 });
+
+test('слайдер ширины практики расширяет и сужает стол, сохраняется и сбрасывается', async ({page}) => {
+  await uiFixture(page, 'P-049');
+  await page.setViewportSize({width: 1680, height: 900});
+  await page.goto('/practice/v5-P-049');
+  await expect(editor(page)).toBeVisible();
+
+  const slider = page.locator('.practice-width-control input[type="range"]');
+  await expect(slider).toBeVisible();
+
+  const defaultWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
+  expect(defaultWidth).toBeLessThanOrEqual(1248);
+
+  await slider.fill('1536');
+  const wideWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
+  expect(wideWidth).toBeGreaterThan(1400);
+  await noOverflow(page);
+
+  const wideGeom = await page.evaluate(() => {
+    const topbar = document.querySelector('.topbar')!.getBoundingClientRect();
+    const frame = document.querySelector('.desk-frame')!.getBoundingClientRect();
+    return {topbarBottom: topbar.bottom, frameTop: frame.top};
+  });
+  expect(wideGeom.frameTop - wideGeom.topbarBottom).toBeLessThanOrEqual(16);
+  expect(wideGeom.frameTop).toBeGreaterThanOrEqual(wideGeom.topbarBottom);
+
+  await page.locator('.study-resources').getByRole('button', {name: /^Теория по теме/}).click();
+  await expect(page.locator('.desk-reading .reading-paper')).toBeVisible();
+  await expect(page.locator('.desk-reading .reader-width-control')).toHaveCount(0);
+  const readingWideWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
+  expect(readingWideWidth).toBeGreaterThan(1400);
+  await noOverflow(page);
+
+  await page.locator('.reader-toolbar .back-button').click();
+  await expect(editor(page)).toBeVisible();
+
+  await slider.fill('992');
+  const narrowMetrics = await page.evaluate(() => {
+    const ws = document.querySelector('.study-workspace')!.getBoundingClientRect();
+    const p = document.querySelector('.problem-column')!.getBoundingClientRect();
+    const s = document.querySelector('.solution-column')!.getBoundingClientRect();
+    return {wsWidth: ws.width, problemRight: p.right, solutionLeft: s.left};
+  });
+  expect(narrowMetrics.wsWidth).toBeLessThanOrEqual(996);
+  expect(narrowMetrics.problemRight).toBeLessThanOrEqual(narrowMetrics.solutionLeft + 2);
+  await noOverflow(page);
+
+  await page.reload();
+  await expect(editor(page)).toBeVisible();
+  const persistedWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
+  expect(persistedWidth).toBeLessThanOrEqual(996);
+
+  await page.locator('.practice-width-control button.is-resettable').click();
+  const resetWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
+  expect(resetWidth).toBeGreaterThan(1200);
+  expect(resetWidth).toBeLessThanOrEqual(1248);
+  await noOverflow(page);
+});

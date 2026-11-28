@@ -610,3 +610,84 @@ test('заголовок и иконка вкладки отражают тек�
   await page.locator('.sidebar nav').getByRole('button', {name: 'Коллекция', exact: true}).click();
   await expect(page).toHaveTitle('Коллекция · Crucible');
 });
+
+test('слайдер ширины теории сохраняется и сбрасывается, а таблицы не сжимают текстовые колонки', async ({page}) => {
+  const tableMaterial = {
+    id: 'reader-0',
+    kind: 'core',
+    section: 'core',
+    title: 'Классический ML под антифрод',
+    text: [
+      '# Классический ML под антифрод',
+      '### Какие метрики использовать и защищать на собеседовании',
+      [
+        '| Метрика | Формула / смысл | Когда выбирать в антифроде | Опорная глава |',
+        '|---|---|---|---|',
+        '| **PR-AUC** | Площадь под кривой $\\text{Precision}(\\text{Recall})$ | Основная интегральная метрика при сильном дисбалансе; чувствительна к росту $\\text{FP}$ | [Пороги, PR-кривая и ROC-AUC](study-material:reader-1/core) |',
+        '| **Recall@FPR** | Доля пойманного фрода при жёсткой квоте | Стандартный KPI для автоматических жёстких правил блокировки | [Матрица ошибок и метрики](study-material:reader-2/core) |',
+      ].join('\n'),
+    ].join('\n\n'),
+  };
+  await page.route('**/api/v1/content/topics/reader-0/core**', route => route.fulfill({json: tableMaterial}));
+
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.goto('/materials/reader-0?part=core&release=synthetic');
+  await expect(page.locator('.reading-paper h1')).toHaveText('Классический ML под антифрод');
+
+  const theoryText = page.locator('.theory-text');
+  const defaultProseWidth = await theoryText.evaluate(el => el.getBoundingClientRect().width);
+  expect(defaultProseWidth).toBeLessThanOrEqual(720);
+  expect(defaultProseWidth).toBeGreaterThan(580);
+
+  const tableMetricsBefore = await page.evaluate(() => {
+    const table = document.querySelector('.markdown .table-scroll table') as HTMLTableElement;
+    const cells = Array.from(table.querySelectorAll('tbody tr:first-child td'));
+    const link = cells[3].querySelector('a')!;
+    const cellStyle = getComputedStyle(cells[2]);
+    const linkStyle = getComputedStyle(link);
+    return {
+      tableWidth: table.getBoundingClientRect().width,
+      colWidths: cells.map(c => c.getBoundingClientRect().width),
+      overflowWrap: cellStyle.overflowWrap,
+      wordBreak: cellStyle.wordBreak,
+      linkWhiteSpace: linkStyle.whiteSpace,
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    };
+  });
+  expect(tableMetricsBefore.overflowWrap).toBe('break-word');
+  expect(tableMetricsBefore.wordBreak).toBe('normal');
+  expect(tableMetricsBefore.linkWhiteSpace).not.toBe('nowrap');
+  expect(tableMetricsBefore.colWidths[0]).toBeLessThan(tableMetricsBefore.tableWidth * 0.30);
+  expect(tableMetricsBefore.colWidths[2]).toBeGreaterThan(180);
+  expect(tableMetricsBefore.scrollWidth).toBeLessThanOrEqual(tableMetricsBefore.innerWidth);
+
+  const slider = page.locator('.reader-width-control input[type="range"]');
+  await expect(slider).toBeVisible();
+  await slider.fill('1060');
+
+  await page.setViewportSize({width: 1920, height: 1000});
+  const widerProseWidth = await theoryText.evaluate(el => el.getBoundingClientRect().width);
+  expect(widerProseWidth).toBeGreaterThan(980);
+  expect(widerProseWidth).toBeLessThanOrEqual(1062);
+
+  const thirdColWider = await page.evaluate(() => {
+    const cells = document.querySelectorAll('.markdown .table-scroll table tbody tr:first-child td');
+    return cells[2].getBoundingClientRect().width;
+  });
+  expect(thirdColWider).toBeGreaterThan(tableMetricsBefore.colWidths[2] + 60);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.reload();
+  await expect(page.locator('.reading-paper h1')).toHaveText('Классический ML под антифрод');
+  const persistedWidth = await theoryText.evaluate(el => el.getBoundingClientRect().width);
+  expect(persistedWidth).toBeGreaterThan(980);
+
+  await page.locator('.reader-width-control button.is-resettable').click();
+  const resetWidth = await theoryText.evaluate(el => el.getBoundingClientRect().width);
+  expect(resetWidth).toBeLessThanOrEqual(720);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.setViewportSize({width: 390, height: 844});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

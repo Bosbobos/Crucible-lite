@@ -59,11 +59,11 @@
 .vault-exercise{overflow:visible}
 
 /* Tables retain their rows and math, with horizontal scrolling contained inside the sheet. */
-.table-scroll{width:100%;max-width:none!important;overflow:auto;margin:24px 0;scrollbar-width:thin}
-.markdown .table-scroll table{display:table;width:100%;min-width:520px;max-width:none;overflow:visible}
-.markdown .table-scroll th,.markdown .table-scroll td{padding:15px 18px;vertical-align:top;text-align:left}
-.markdown .table-scroll td:first-child{width:35%}
-.markdown .table-scroll td:last-child a{white-space:nowrap}
+.table-scroll{width:100%;max-width:none!important;overflow-x:auto;overflow-y:hidden;margin:24px 0;scrollbar-width:thin}
+.markdown .table-scroll table{display:table;width:100%;min-width:0;max-width:none;overflow:visible;border-collapse:collapse;table-layout:auto}
+.markdown .table-scroll th,.markdown .table-scroll td{padding:11px 14px;vertical-align:top;text-align:left;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.markdown .table-scroll th{font-weight:600;color:var(--atlas-ink)}
+.markdown .table-scroll a{white-space:normal;overflow-wrap:break-word}
 
 /* The editor keeps the current equation visible without leaving the writing surface. */
 .cm-host{min-width:0}
@@ -88,7 +88,7 @@
   color:var(--reader-accent);
 }
 @media(max-width:760px){.library-filters>.section-choices{margin-top:18px}}
-@media(max-width:520px){.math-editor .cm-content{padding:18px 16px}.math-editor .cm-editor{height:310px}.formula-peek{padding:12px 16px}.scenario-choices [role=radio]{flex-basis:100%;min-height:48px}.markdown .table-scroll table{min-width:500px}.markdown .table-scroll td,.markdown .table-scroll th{padding:12px 14px}}
+@media(max-width:520px){.math-editor .cm-content{padding:18px 16px}.math-editor .cm-editor{height:310px}.formula-peek{padding:12px 16px}.scenario-choices [role=radio]{flex-basis:100%;min-height:48px}.markdown .table-scroll table{min-width:0}.markdown .table-scroll td,.markdown .table-scroll th{padding:10px 12px}}
 .dialog-heading{
   display:flex;
   align-items:flex-start;

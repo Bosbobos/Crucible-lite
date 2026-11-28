@@ -1,5 +1,34 @@
-- **Column stacking and left multiplication.** The vector $\operatorname{vec}(X)$ stacks the columns of $X$; for $n\times m$ matrices, $X\mapsto AX$ applies $A$ independently to each column and has matrix $I_m\otimes A$.
-- **Kronecker product identity.** In general, $\operatorname{vec}(AXB)=(B^{\mathsf T}\otimes A)\operatorname{vec}(X)$.
-- **Kronecker sum and eigenvalues.** For $n\times n$ matrix $A$ and $m\times m$ matrix $B$, $\operatorname{vec}(AX+XB)=\left(I_m\otimes A+B^{\mathsf T}\otimes I_n\right)\operatorname{vec}(X)$, whose eigenvalues with multiplicity are $\lambda_i(A)+\lambda_j(B)$ (since transposing $B$ leaves its eigenvalues unchanged).
-- **Sylvester equation invertibility.** The equation $AX-XB=C$ has a unique solution for every $C$ exactly when $A$ and $B$ share no eigenvalue.
-- **Vectorized Sylvester operator and triangular solves.** In column coordinates $X\mapsto AX-XB$ has coefficient matrix $I_m\otimes A-B^{\mathsf T}\otimes I_n$ with eigenvalues $\lambda_i(A)-\lambda_j(B)$; reducing $A$ and $B$ to triangular form reduces $AX-XB=C$ to triangular solves.
+> [!definition] Column stacking & Kronecker product identity
+> The vector $\operatorname{vec}(X)$ stacks the columns of $X$. Left multiplication $X \mapsto AX$ applies $A$ independently to each column; for $n \times m$ matrices $X$:
+> $$
+> \begin{gathered}
+> \operatorname{vec}(AX) = (I_m \otimes A)\operatorname{vec}(X) \\[4pt]
+> \operatorname{vec}(AXB) = (B^{\mathsf T} \otimes A)\operatorname{vec}(X)
+> \end{gathered}
+> $$
+
+> [!formula] Kronecker sum & vectorized Sylvester operator
+> For an $n \times n$ matrix $A$ and an $m \times m$ matrix $B$:
+> $$
+> \begin{gathered}
+> \operatorname{vec}(AX + XB) = \bigl(I_m \otimes A + B^{\mathsf T} \otimes I_n\bigr)\operatorname{vec}(X) \\[4pt]
+> \operatorname{vec}(AX - XB) = \bigl(I_m \otimes A - B^{\mathsf T} \otimes I_n\bigr)\operatorname{vec}(X)
+> \end{gathered}
+> $$
+
+> [!theorem] Eigenvalues & Sylvester invertibility
+> Since transposing $B$ leaves its eigenvalues unchanged:
+>
+> | Operator | Vectorized matrix | Eigenvalues (with multiplicity) |
+> |---|---|---|
+> | $X \mapsto AX + XB$ | $I_m \otimes A + B^{\mathsf T} \otimes I_n$ | $\lambda_i(A) + \lambda_j(B)$ |
+> | $X \mapsto AX - XB$ | $I_m \otimes A - B^{\mathsf T} \otimes I_n$ | $\lambda_i(A) - \lambda_j(B)$ |
+>
+> - The Sylvester equation $AX - XB = C$ has a **unique solution for every $C$** exactly when $A$ and $B$ share no eigenvalue (all differences $\lambda_i(A) - \lambda_j(B)$ are nonzero).
+
+> [!tip] Triangular reduction
+> - Reducing $A$ and $B$ to triangular form reduces $AX - XB = C$ to triangular solves.
+
+> [!trap] Order of factors & shared eigenvalues
+> - In $\operatorname{vec}(AXB) = (B^{\mathsf T} \otimes A)\operatorname{vec}(X)$, the right factor $B$ appears **first and transposed**.
+> - Invertibility of $AX - XB = C$ requires $A$ and $B$ to have **no eigenvalue in common**.

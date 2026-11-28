@@ -1,6 +1,33 @@
-- **Monotone convergence.** An increasing sequence ($f(n)\le f(n+1)$) or decreasing sequence ($f(n)\ge f(n+1)$) converges if and only if it is bounded; its limit is $\sup\{f(n):n\ge 1\}$ (increasing) or $\inf\{f(n):n\ge 1\}$ (decreasing).
-- **Telescoping series.** A series is the limit of its partial sums; for $a_k=b_k-b_{k+1}$, $\sum_{k=1}^n(b_k-b_{k+1})=b_1-b_{n+1}$, so the series converges iff $b_n\to L$ finite, with sum $b_1-L$.
-- **Comparison test.** For nonnegative terms with $a_n\le c b_n$ ($c>0$), convergence of $\sum b_n$ implies convergence of $\sum a_n$.
-- **Ratio test.** For positive terms with $a_{n+1}/a_n\to L$, the series converges if $L<1$, diverges if $L>1$, and the test is inconclusive if $L=1$.
-- **Absolute convergence.** Convergence of $\sum |a_n|$ implies convergence of $\sum a_n$.
-- **Second-order linear recurrences.** Substituting $r^n$ into the homogeneous part yields a characteristic quadratic: distinct roots $r_1,r_2$ give modes $r_1^n,r_2^n$; a repeated nonzero root $r$ gives $r^n,nr^n$. For inhomogeneous recurrences, add a particular solution (e.g., try a constant for a constant forcing term) and fit the two coefficients to the two starting values.
+> [!theorem] Monotone convergence
+> A monotonic sequence converges **if and only if** it is bounded:
+> $$
+> \begin{gathered}
+> \text{Increasing } \bigl(f(n) \le f(n+1)\bigr) \implies \lim_{n \to \infty} f(n) = \sup\{f(n) : n \ge 1\} \\[4pt]
+> \text{Decreasing } \bigl(f(n) \ge f(n+1)\bigr) \implies \lim_{n \to \infty} f(n) = \inf\{f(n) : n \ge 1\}
+> \end{gathered}
+> $$
+
+> [!formula] Partial sums & telescoping series
+> A series is evaluated as the limit of its partial sums. When $a_k = b_k - b_{k+1}$:
+> $$
+> \sum_{k=1}^{n} (b_k - b_{k+1}) = b_1 - b_{n+1}
+> $$
+> The series converges iff $b_n \to L$ (finite), with sum $b_1 - L$.
+
+> [!theorem] Convergence tests for series
+> | Test | Hypotheses | Conclusion |
+> |---|---|---|
+> | **Comparison** | $0 \le a_n \le c\,b_n$ ($c > 0$) | $\sum b_n$ converges $\implies \sum a_n$ converges |
+> | **Ratio** | $a_n > 0$ and $a_{n+1}/a_n \to L$ | Converges if $L < 1$; diverges if $L > 1$; inconclusive if $L = 1$ |
+> | **Absolute convergence** | $\sum |a_n|$ converges | $\sum a_n$ converges |
+
+> [!trap] Sign & boundary conditions
+> - The **ratio test** requires positive terms and gives **no conclusion** when $L = 1$.
+> - The **comparison test** requires nonnegative terms ($0 \le a_n \le c\,b_n$, $c > 0$).
+
+> [!steps] Second-order linear recurrences
+> 1. **Homogeneous part:** substitute $r^n$ to get the characteristic quadratic.
+>    - Distinct roots $r_1, r_2 \implies$ combine $r_1^n$ and $r_2^n$.
+>    - Repeated nonzero root $r \implies$ combine $r^n$ and $n r^n$.
+> 2. **Inhomogeneous part:** add one particular solution (for a constant forcing term, try a constant and check the equation).
+> 3. **Coefficients:** use the two starting values in the complete expression to determine its two coefficients.

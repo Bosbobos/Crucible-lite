@@ -1,4 +1,16 @@
-- **Ordinary induction.** To prove $P(n)$ for every nonnegative integer $n$, establish both the base case and the inductive step.
-- **Base case.** Establish that $P(0)$ holds.
-- **Inductive step.** Fix $n \ge 0$, assume $P(n)$ as the induction hypothesis, and prove $P(n) \Rightarrow P(n+1)$.
-- **Shifted starting index.** For an assertion starting at a different integer, shift the index so that its first value corresponds to $0$.
+> [!theorem] Principle of ordinary induction
+> To prove $P(n)$ for every nonnegative integer $n$, establish two parts:
+> $$
+> \begin{gathered}
+> \text{Base case: } P(0) \\[4pt]
+> \text{Inductive step: } P(n) \Rightarrow P(n+1) \quad (n \ge 0)
+> \end{gathered}
+> $$
+
+> [!steps] Executing the inductive step
+> 1. Fix an arbitrary integer $n \ge 0$.
+> 2. Assume $P(n)$ as the **induction hypothesis**.
+> 3. Prove $P(n+1)$ from $P(n)$.
+
+> [!tip] Shifted starting index
+> For an assertion starting at an integer other than $0$, shift the index so that its first value corresponds to $0$.

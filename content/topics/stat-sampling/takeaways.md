@@ -1,5 +1,16 @@
-- **Descriptive vs. inferential statistics.** Descriptive statistics summarize observed data, whereas statistical inference starts with a model for the random process generating the data and uses observations to learn about it.
-- **Statistic.** Any quantity computable from the observations, such as the sample mean $\bar x=(x_1+\cdots+x_n)/n$.
-- **Statistical model and parameters.** A model specifies a family of distributions for the observations, with parameters indexing the members of that family.
-- **Joint density for independent samples.** For independent observations from a density $f(x\mid\theta)$, the joint density is $\prod_{i=1}^n f(x_i\mid\theta)$; for discrete observations, use probability masses in the product.
-- **Likelihood function.** Holding the observed $x_i$ fixed, the same product $\prod_{i=1}^n f(x_i\mid\theta)$ viewed as a function of $\theta$ is the likelihood of the data.
+> [!definition] Data, statistics & statistical models
+> - **Descriptive vs. inferential:** descriptive statistics summarize observed data; statistical inference starts with a model for the random process and uses observations to learn about it.
+> - **Statistic:** any quantity computable from the observations, such as the sample mean $\bar x = (x_1 + \cdots + x_n)/n$.
+> - **Model & parameters:** a model specifies a family of distributions for the observations, with parameters indexing the members of that family.
+
+> [!formula] Joint density & likelihood (independent sample)
+> For independent observations $x_1, \ldots, x_n$ drawn from a density $f(x \mid \theta)$:
+> $$
+> \prod_{i=1}^{n} f(x_i \mid \theta)
+> $$
+> - Viewed as a function of the observations (fixed $\theta$): **joint density**.
+> - Viewed as a function of $\theta$ (observed $x_i$ held fixed): **likelihood** of the data.
+
+> [!tip] Continuous vs. discrete observations
+> - **Continuous data:** form the product from densities $f(x_i \mid \theta)$.
+> - **Discrete data:** use probability masses in the product.

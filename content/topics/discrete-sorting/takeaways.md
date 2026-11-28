@@ -1,6 +1,28 @@
-- **Inversions and adjacent exchanges.** An inversion is a pair where the larger key precedes the smaller key; swapping an inverted adjacent pair removes one inversion without changing the relative order of any other pair.
-- **Exchange-sort lower bound.** Any sort using comparisons and adjacent exchanges (where each exchange requires a comparison) makes at least as many comparisons as the initial number of inversions.
-- **Divide-and-conquer inversion counting.** Splitting an array into halves separates inversions into left-half, right-half, and cross inversions; returning sorted halves alongside counts keeps total work at $O(n \log n)$.
-- **Cross-inversion merge step.** Comparing the first unprocessed entries $P[i]$ and $Q[j]$ of sorted halves $P[1:p]$ and $Q[1:q]$, if $P[i] > Q[j]$ then every remaining entry of $P$ forms a cross inversion with $Q[j]$, so add $p - i + 1$ and advance $j$; otherwise advance $i$.
-- **Sweep-line for orthogonal segments.** Assuming no two horizontal segments intersect and no two vertical segments intersect, sweep a vertical line in increasing $x$ order, coordinate-compress heights, and maintain active horizontal segment counts in a segment tree (insert at left endpoint, remove at right endpoint, add closed-interval range sum for each vertical segment) in $O(n \log n)$ total time.
-- **Endpoint tie-breaking.** To count endpoint intersections, process horizontal left endpoints before vertical queries at the same $x$, and process horizontal right endpoints afterward.
+> [!definition] Inversions & adjacent exchanges
+> - An **inversion** is a pair in which the larger key precedes the smaller key.
+> - Swapping an inverted adjacent pair removes **one** inversion without changing the relative order of any other pair.
+
+> [!theorem] Exchange-sort lower bound
+> Any sort based on comparisons and adjacent exchanges (where each exchange requires a comparison) makes at least as many comparisons as the initial number of inversions.
+
+> [!steps] Divide-and-conquer inversion counting
+> Split into halves, recursively count and sort each half, and count cross inversions during the merge ($O(n \log n)$ total time). For sorted halves $P[1:p]$ and $Q[1:q]$, compare first unprocessed entries $P[i]$ and $Q[j]$:
+> $$
+> \begin{gathered}
+> P[i] > Q[j] \implies \text{add } p - i + 1 \text{ and advance } j \\[4pt]
+> P[i] \le Q[j] \implies \text{advance } i
+> \end{gathered}
+> $$
+
+> [!steps] Sweep-line for orthogonal segments
+> Sweep a vertical line in increasing $x$ order, coordinate-compress relevant heights, and maintain active horizontal segment counts in a segment tree ($O(n \log n)$ total time):
+>
+> | Event | Segment-tree action |
+> |---|---|
+> | Horizontal left endpoint | Insert segment's height |
+> | Vertical segment | Add closed-interval range sum of heights to answer |
+> | Horizontal right endpoint | Remove segment's height |
+
+> [!trap] Sweep-line assumptions & tie-breaking
+> - **Disjointness assumption:** no two horizontal segments intersect and no two vertical segments intersect.
+> - **Endpoint tie-breaking at the same $x$:** to count endpoint intersections, process **left endpoints** before **vertical queries**, and **right endpoints** afterward.

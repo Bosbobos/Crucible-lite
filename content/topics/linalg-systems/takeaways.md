@@ -1,5 +1,23 @@
-- **Row and column pictures.** In $Ax=b$, the row picture places a solution on all lines or planes given by the equations, while the column picture seeks coefficients of a linear combination of the columns of $A$ yielding $b$.
-- **Elimination, pivots, and rank.** Elimination modifies rows without changing the solution set; in echelon form, leading entries mark the pivot columns, the remaining columns correspond to free variables, and the number of pivots is the rank.
-- **Special solutions of $Ax=0$.** Set one free variable to $1$ and all other free variables to $0$, then solve for the pivot variables; doing this for each free variable gives the special solutions, and every solution of $Ax=0$ is a linear combination of them.
-- **Solvability condition.** Apply the same row operations to $b$: whenever an entire row of the reduced coefficient matrix is zero, the corresponding entry on the right-hand side must be zero for $Ax=b$ to be solvable.
-- **Complete solution.** Obtain a particular solution by setting all free variables to $0$ and solving for the pivot variables; the complete solution is this particular solution plus all solutions of $Ax=0$.
+> [!definition] Row & column pictures of $Ax = b$
+> $$
+> Ax = b
+> $$
+> - $A$ contains the coefficients, $x$ the unknowns, and $b$ the right-hand sides.
+> - **Row picture:** a solution lies on all lines or planes described by the equations.
+> - **Column picture:** $x$ gives the coefficients of a linear combination of the columns of $A$ yielding $b$.
+
+> [!definition] Elimination, pivots & rank
+> - Row elimination modifies rows without changing the solution set.
+> - In echelon form, leading entries mark the **pivot columns**; the remaining columns correspond to **free variables**.
+> - The **rank** is the number of pivots.
+
+> [!steps] Special solutions & complete solution
+> - **Special solutions of $Ax = 0$:** for each free variable, set it to $1$ and all other free variables to $0$, then solve for the pivot variables. Every solution of $Ax = 0$ is a linear combination of these vectors.
+> - **Particular solution of $Ax = b$:** set all free variables to $0$ and solve for the pivot variables.
+> $$
+> \text{complete solution} = \text{particular solution} + \text{solutions of } Ax = 0
+> $$
+
+> [!trap] Solvability condition
+> - Apply the **same row operations** to the right-hand side $b$.
+> - Whenever an entire row of the reduced coefficient matrix is zero, the corresponding entry on the right-hand side **must also be zero** for $Ax = b$ to be solvable.

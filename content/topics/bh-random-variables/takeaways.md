@@ -1,7 +1,37 @@
-- **Random variable and discrete PMF.** A random variable is a function $X:S\to\mathbb R$; $X$ is discrete if it lies in a finite or countably infinite list with probability $1$, with PMF $p_X(x)=P(X=x)$ and support $\{x:P(X=x)>0\}$ (never write "$P(X)$").
-- **Cumulative distribution function (CDF).** Defined for every r.v. by $F_X(x)=P(X\le x)$; a valid CDF is increasing (allowing flat regions), right-continuous, with $\lim_{x\to-\infty}F_X(x)=0$ and $\lim_{x\to\infty}F_X(x)=1$, and for discrete $X$ its jump height at $x$ is $P(X=x)$.
-- **Independence of random variables.** $X_1,\ldots,X_n$ are independent iff $P(X_1\le x_1,\ldots,X_n\le x_n)=\prod_{j=1}^{n}P(X_j\le x_j)$ for all real $x_1,\ldots,x_n$; for discrete $X,Y$, equivalently $P(X=x,Y=y)=P(X=x)P(Y=y)$ for all $x,y$ in their supports.
-- **Bernoulli and Binomial.** $X\sim\operatorname{Bern}(p)$ ($0<p<1$) has $P(X=1)=p$, $P(X=0)=1-p$; the number of successes in $n$ independent $\operatorname{Bern}(p)$ trials is $\operatorname{Bin}(n,p)$ with $P(X=k)=\binom nk p^k(1-p)^{n-k}$ ($k=0,1,\ldots,n$).
-- **Hypergeometric.** Drawing $n$ balls without replacement from $w$ white and $b$ black balls gives $X\sim\operatorname{HGeom}(w,b,n)$ with $P(X=k)=\frac{\binom wk\binom b{n-k}}{\binom{w+b}n}$ for integers $0\le k\le w$ and $0\le n-k\le b$.
-- **Geometric, First Success, and Negative Binomial.** With $p\in(0,1)$ and $q=1-p$, failures before the first success $X\sim\operatorname{Geom}(p)$ has $P(X=k)=q^kp$ ($k=0,1,\ldots$) and $E(X)=q/p$; total trials including the first success $Y\sim\operatorname{FS}(p)$ satisfies $Y-1\sim\operatorname{Geom}(p)$ and $E(Y)=1/p$; failures before the $r$th success $X\sim\operatorname{NBin}(r,p)$ has $P(X=n)=\binom{n+r-1}{r-1}p^rq^n$ ($n=0,1,\ldots$).
-- **Poisson.** $X\sim\operatorname{Pois}(\lambda)$ ($\lambda>0$) has PMF $P(X=k)=\frac{e^{-\lambda}\lambda^k}{k!}$ ($k=0,1,2,\ldots$), with $E(X)=\lambda$ and $\operatorname{Var}(X)=\lambda$.
+> [!definition] Random variables, PMF & CDF
+> A **random variable** is a function $X:S\to\mathbb R$; $X$ is **discrete** if it lies in a finite or countably infinite list with probability $1$, with **support** $\{x:P(X=x)>0\}$.
+> $$
+> \begin{gathered}
+> p_X(x) = P(X=x) \qquad \text{(discrete PMF)} \\[4pt]
+> F_X(x) = P(X\le x) \qquad \text{(CDF, all r.v.s)}
+> \end{gathered}
+> $$
+> A valid CDF is increasing (allowing flat regions), right-continuous, with $\lim_{x\to-\infty}F_X(x)=0$ and $\lim_{x\to\infty}F_X(x)=1$; for discrete $X$, its jump height at $x$ is $P(X=x)$.
+
+> [!definition] Independence of random variables
+> $X_1,\ldots,X_n$ are **independent** iff for all real $x_1,\ldots,x_n$:
+> $$
+> P(X_1\le x_1,\ldots,X_n\le x_n) = \prod_{j=1}^{n} P(X_j\le x_j)
+> $$
+> - For discrete $X,Y$, equivalently $P(X=x,Y=y)=P(X=x)P(Y=y)$ for all $x,y$ in their supports.
+> - Infinitely many r.v.s are independent when every finite subset is independent.
+
+> [!formula] Named discrete distributions
+> With $p\in(0,1)$ and $q=1-p$ where applicable:
+>
+> | Distribution | PMF / relation | Support & moments |
+> |---|---|---|
+> | $\operatorname{Bern}(p)$ | $P(X=1)=p,\; P(X=0)=1-p$ | $\{0,1\}$; single trial |
+> | $\operatorname{Bin}(n,p)$ | $\displaystyle\binom{n}{k}p^k(1-p)^{n-k}$ | $k=0,\ldots,n$; successes in $n$ indep. trials |
+> | $\operatorname{HGeom}(w,b,n)$ | $\displaystyle\frac{\binom{w}{k}\binom{b}{n-k}}{\binom{w+b}{n}}$ | $0\le k\le w$, $0\le n-k\le b$; without replacement |
+> | $\operatorname{Geom}(p)$ | $q^k p$ | $k=0,1,\ldots$; failures before 1st success; $E(X)=q/p$ |
+> | $\operatorname{FS}(p)$ | $Y-1\sim\operatorname{Geom}(p)$ | total trials incl. 1st success; $E(Y)=1/p$ |
+> | $\operatorname{NBin}(r,p)$ | $\displaystyle\binom{n+r-1}{r-1}p^r q^n$ | $n=0,1,\ldots$; failures before $r$th success |
+> | $\operatorname{Pois}(\lambda)$ ($\lambda>0$) | $\displaystyle\frac{e^{-\lambda}\lambda^k}{k!}$ | $k=0,1,\ldots$; $E(X)=\lambda$, $\operatorname{Var}(X)=\lambda$ |
+
+> [!trap] Notation & convention pitfalls
+> - **Never write "$P(X)$":** probabilities apply to events such as $\{X=x\}$, not random variables.
+> - **Same distribution $\ne$ same r.v.:** identically distributed r.v.s need not take the same value.
+> - **Geometric convention:** $\operatorname{Geom}(p)$ excludes the first success; $\operatorname{FS}(p)$ includes it.
+> - **Stopping rules:** Binomial counts successes in a fixed number of trials; Negative Binomial counts failures until a fixed number of successes.
+> - **Check all values for independence:** factorization must hold for every choice of values, not just one pair.

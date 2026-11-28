@@ -1,5 +1,20 @@
-- **Limit definition.** $\lim_{x\to p}f(x)=A$ means every neighborhood of $A$ corresponds to a neighborhood of $p$ where $x\ne p$ implies $f(x)$ lies in the first neighborhood; the value $f(p)$ itself plays no part.
-- **One-sided limits.** The left-hand limit restricts to $x<p$ and the right-hand limit restricts to $x>p$; if the two one-sided limits are unequal, the limit at $p$ does not exist.
-- **Continuity at a point.** $f$ is continuous at $p$ if $f(p)$ is defined and $\lim_{x\to p}f(x)=f(p)$.
-- **Intermediate-value theorem.** A continuous function on a closed interval takes every value between $f(x_1)$ and $f(x_2)$ somewhere between $x_1$ and $x_2$.
-- **Extreme-value attainment.** A continuous function on a closed interval attains its absolute maximum and absolute minimum.
+> [!definition] Limits & one-sided limits
+> $$
+> \lim_{x \to p} f(x) = A
+> $$
+> - For every neighborhood of $A$, there is a neighborhood of $p$ such that $f(x)$ lies in the first whenever $x$ lies in the second and $x \ne p$.
+> - **Left-hand limit:** restrict to $x < p$. **Right-hand limit:** restrict to $x > p$.
+
+> [!trap] Value at $p$ & one-sided mismatch
+> - The value $f(p)$ itself plays **no part** in the limit definition ($x \ne p$).
+> - If the left-hand and right-hand limits are unequal, $\lim_{x \to p} f(x)$ does not exist.
+
+> [!definition] Continuity at a point
+> A function $f$ is **continuous at $p$** if $f(p)$ is defined and
+> $$
+> \lim_{x \to p} f(x) = f(p)
+> $$
+
+> [!theorem] Continuous functions on a closed interval
+> - **Intermediate-value theorem:** a continuous function on a closed interval takes every value between $f(x_1)$ and $f(x_2)$ somewhere between $x_1$ and $x_2$.
+> - **Extreme-value attainment:** a continuous function on a closed interval attains its absolute maximum and absolute minimum.

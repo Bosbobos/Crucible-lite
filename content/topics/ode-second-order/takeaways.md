@@ -1,6 +1,28 @@
-- **Characteristic polynomial.** Substituting $x=e^{rt}$ into a homogeneous constant-coefficient ODE and dividing by $e^{rt}$ gives the characteristic polynomial; for $m\ddot x+b\dot x+kx=0$, it is $mr^2+br+k$.
-- **Distinct and repeated real roots.** Distinct real roots $r_1,r_2$ give modes $e^{r_1t}$ and $e^{r_2t}$; a repeated root $r$ gives $e^{rt}$ and $te^{rt}$.
-- **Complex conjugate roots.** A complex pair $a\pm bi$ yields real modes $e^{at}\cos(bt)$ and $e^{at}\sin(bt)$ from the real and imaginary parts of $e^{(a+bi)t}$.
-- **General solution.** The general solution of a second-order constant-coefficient homogeneous equation is a linear combination of two independent real modes.
-- **Undamped harmonic oscillator.** $\ddot x+\omega^2 x=0$ has solutions spanned by $\cos(\omega t)$ and $\sin(\omega t)$ (equivalently a cosine with an amplitude and a phase), with coefficients fixed by initial displacement and velocity.
-- **Order-$n$ basis and initial data.** For an $n$th-order homogeneous linear equation in normal form with continuous coefficients, $n$ independent solutions form a basis, and prescribing $y(t_0),y'(t_0),\ldots,y^{(n-1)}(t_0)$ determines the coefficients in their linear combination.
+> [!definition] Characteristic polynomial
+> Substitute $x = e^{rt}$ into a homogeneous constant-coefficient ODE and divide by $e^{rt}$. For $m\ddot x + b\dot x + kx = 0$:
+> $$
+> m\ddot x + b\dot x + kx = 0 \;\longrightarrow\; mr^2 + br + k
+> $$
+
+> [!formula] Real modes by characteristic roots
+> The general solution of a second-order constant-coefficient homogeneous equation is a linear combination of two independent real modes:
+>
+> | Characteristic roots | Independent real modes |
+> |---|---|
+> | Distinct real $r_1, r_2$ | $e^{r_1 t},\quad e^{r_2 t}$ |
+> | Repeated real $r$ | $e^{rt},\quad t e^{rt}$ |
+> | Complex pair $a \pm bi$ | $e^{at}\cos(bt),\quad e^{at}\sin(bt)$ |
+>
+> - In the complex case, the two real modes are the real and imaginary parts of $e^{(a+bi)t}$.
+
+> [!formula] Undamped harmonic oscillator
+> $$
+> \ddot x + \omega^2 x = 0
+> $$
+> - Solutions are spanned by $\cos(\omega t)$ and $\sin(\omega t)$ (equivalently, a cosine with an amplitude and a phase).
+> - Coefficients are determined from initial displacement and velocity.
+
+> [!theorem] Order-$n$ basis & initial data
+> For an $n$th-order homogeneous linear equation in normal form with continuous coefficients:
+> - Any $n$ independent solutions form a **basis**.
+> - Prescribing $y(t_0), y'(t_0), \ldots, y^{(n-1)}(t_0)$ determines the coefficients in their linear combination.

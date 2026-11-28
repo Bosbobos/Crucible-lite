@@ -1,5 +1,23 @@
-- **Existence by expectation.** For a distribution over a finite set of objects with a score, expectation is a weighted average of the possible scores, so some object has score at least the expectation.
-- **Linearity via indicators.** For a score counting how many properties an object has, write it as a sum of indicators and compute its expectation by linearity.
-- **Integer threshold.** An expectation exceeding an integer threshold ensures that some object has score exceeding that threshold.
-- **Union bound.** For events $E_i$, $P\bigl(\bigcup_i E_i\bigr) \le \sum_i P(E_i)$.
-- **Avoiding all failures.** When the $E_i$ represent failures and $\sum_i P(E_i) < 1$, there is positive probability that no failure occurs, guaranteeing an outcome avoiding all failures.
+> [!theorem] Existence by expectation
+> For a distribution over a finite set of objects with a score, the expectation is a weighted average of the possible scores:
+> - Some object has score **at least** the expectation.
+> - An expectation exceeding an **integer threshold** ensures some object has score exceeding that threshold.
+
+> [!steps] Linearity via indicators
+> For a score counting how many properties an object has:
+> 1. Express the score as a sum of indicators.
+> 2. Compute its expectation by linearity.
+> 3. Conclude an object achieves at least that expectation.
+
+> [!formula] Union bound
+> For any events $E_i$:
+> $$
+> P\!\left(\bigcup_i E_i\right) \le \sum_i P(E_i)
+> $$
+
+> [!tip] Avoiding all failures
+> When the events $E_i$ represent failures:
+> $$
+> \sum_i P(E_i) < 1 \implies P(\text{no failure occurs}) > 0
+> $$
+> Hence there exists an outcome avoiding all failures.

@@ -1,4 +1,32 @@
-- **Chain rule.** For $f(x)=u[v(x)]$, when both derivatives exist at the relevant points, $f'(x)=u'[v(x)]v'(x)$, or in Leibniz notation $dz/dx=(dz/dy)(dy/dx)$ for $z=u(y)$, $y=v(x)$.
-- **Implicit differentiation.** Differentiate an implicit relation directly along a differentiable branch; e.g., $x^2+y^2=r^2$ gives $2x+2y\,dy/dx=0$, so $dy/dx=-x/y$ where $y\ne 0$.
-- **Natural logarithm and exponential.** $L(x)=\int_1^x dt/t$ ($x>0$) satisfies $L(1)=0$, $L'(x)=1/x$, and $L(ab)=L(a)+L(b)$ for $a,b>0$; the exponential is its inverse, and real powers are defined by $a^x=e^{x\log a}$ for $a>0$.
-- **Logarithmic differentiation.** For differentiable $f$ with $f(x)\ne 0$, $(\log|f(x)|)'=f'(x)/f(x)$; differentiate $\log|f(x)|$ first and multiply by $f(x)$ when the logarithm simplifies the expression.
+> [!formula] Chain rule
+> For $f(x) = u[v(x)]$ (or $z = u(y)$, $y = v(x)$), when both derivatives exist at the relevant points:
+> $$
+> \begin{gathered}
+> f'(x) = u'[v(x)]\,v'(x) \\[6pt]
+> \frac{dz}{dx} = \frac{dz}{dy}\,\frac{dy}{dx}
+> \end{gathered}
+> $$
+
+> [!steps] Implicit differentiation
+> - Differentiate an implicit relation directly along a differentiable branch.
+> - Example: along a differentiable branch of $x^2 + y^2 = r^2$,
+> $$
+> 2x + 2y\,\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = -\frac{x}{y} \qquad (y \ne 0)
+> $$
+
+> [!definition] Natural logarithm, exponential & real powers
+> For $x > 0$ and positive $a, b$:
+> $$
+> \begin{gathered}
+> L(x) = \int_1^x \frac{dt}{t}, \qquad L(1) = 0, \qquad L'(x) = \frac{1}{x} \\[6pt]
+> L(ab) = L(a) + L(b), \qquad a^x = e^{x \log a}
+> \end{gathered}
+> $$
+> The exponential function is the inverse of the natural logarithm.
+
+> [!formula] Logarithmic differentiation
+> For differentiable $f$ with $f(x) \ne 0$:
+> $$
+> (\log|f(x)|)' = \frac{f'(x)}{f(x)}
+> $$
+> When $\log|f(x)|$ has a simpler form, differentiate it first and multiply by $f(x)$ to obtain $f'(x)$.

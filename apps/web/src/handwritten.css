@@ -1,4 +1,7 @@
 .handwritten { margin-block: 1rem; display: grid; gap: .65rem; min-width: 0; }
+.handwritten-panels { margin-top: .75rem; }
+.handwritten-drawer { display: grid; gap: .65rem; padding: 14px 18px; }
+.handwritten-issued-list { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; }
 .handwritten p, .handwritten figure { margin: 0; }
 .handwritten-actions, .handwritten-history { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .9rem; }
 .handwritten-actions details { margin-top: 0; }

@@ -1,0 +1,279 @@
+import {MathText} from './MarkdownView';
+import {DailyWorksheetPanels, useDailyWorksheet, type HandwrittenTransport} from './Handwritten';
+
+type Obj = Record<string, any>;
+
+const SECTION_COLORS: Record<string, string> = {
+  linalg: 'var(--atlas-la)',
+  calculus: 'var(--atlas-ca)',
+  multivariable: 'var(--atlas-ca)',
+  probability: 'var(--atlas-pr)',
+  statistics: 'var(--atlas-pr)',
+  combinatorics: 'var(--atlas-ds)',
+  ode: 'var(--atlas-od)',
+};
+
+export function TodayPlan({
+  plan,
+  dataLoading,
+  catalogAvailable,
+  completedIds,
+  completedTodayCount,
+  hasOpenAttempt,
+  busy,
+  sections,
+  displayReason,
+  onRefreshPlan,
+  onReload,
+  onStart,
+  onTakeExtra,
+  handwriting,
+}: {
+  plan?: Obj | null;
+  dataLoading: boolean;
+  catalogAvailable?: boolean;
+  completedIds: Set<string>;
+  completedTodayCount: number;
+  hasOpenAttempt: boolean;
+  busy: boolean;
+  sections: Obj;
+  displayReason: (reason: string) => string;
+  onRefreshPlan: () => void;
+  onReload: () => void;
+  onStart: (problem: Obj) => void;
+  onTakeExtra: (kind: 'review' | 'new') => void;
+  handwriting: HandwrittenTransport;
+}) {
+  const ws = useDailyWorksheet(plan || undefined, handwriting);
+  const items: Obj[] = plan?.items || [];
+  const planTotal = items.length;
+  const allDone = planTotal > 0 && completedTodayCount >= planTotal;
+
+  const activeItems = items.filter((p: Obj) => p.slot_kind === 'active');
+  const reviewItems = items.filter((p: Obj) => p.slot_kind === 'review');
+  const newItems = items.filter((p: Obj) => p.slot_kind === 'new' || !p.slot_kind);
+  const previewReviews: Obj[] = (plan?.preview_reviews || []).slice(0, 1);
+  const previewNew: Obj[] = (plan?.preview_new || []).slice(0, 1);
+  const hiddenReviews = Math.max(0, (plan?.deferred_reviews || 0) - previewReviews.length);
+  const hiddenNew = Math.max(0, plan?.remaining_new_count || 0);
+
+  const renderRow = (p: Obj, index: number, mode: 'mandatory' | 'upcoming') => {
+    const done = mode === 'mandatory' && completedIds.has(p.id);
+    const dotColor = SECTION_COLORS[p.section] || 'var(--atlas-gold)';
+    const num = String(index + 1).padStart(2, '0');
+
+    return (
+      <article
+        className={`quest-row ${mode === 'upcoming' ? 'quest-row-upcoming' : 'quest-row-mandatory'}${done ? ' is-done' : ''}`}
+        key={(mode === 'upcoming' ? 'upcoming:' : '') + p.id}
+      >
+        <span className="quest-num" aria-hidden="true">
+          {done ? '✓' : mode === 'upcoming' ? '◇' : num}
+        </span>
+        <div className="quest-body">
+          <div className="quest-meta">
+            <i className="quest-section-dot" style={{background: dotColor}} aria-hidden="true"/>
+            <span>{sections[p.section] || p.section}</span>
+            <span className="quest-meta-id"> · {p.id} · {p.level}</span>
+            {mode === 'upcoming' && (
+              <span className="quest-upcoming-label">
+                {p.slot_kind === 'review_preview' ? '· Далее в очереди' : '· Далее по программе'}
+              </span>
+            )}
+          </div>
+          <h3><MathText text={p.title} inline/></h3>
+          <p>{displayReason(p.reason)}</p>
+        </div>
+        <div className="quest-end">
+          {p.estimated_minutes && <small>{p.estimated_minutes.join('–')} мин</small>}
+          {done ? (
+            <span className="done">✓ Выполнено</span>
+          ) : (
+            <button
+              type="button"
+              className="quest-go-btn"
+              aria-label={'Решать ' + p.id}
+              disabled={busy}
+              onClick={() => onStart(p)}
+            >
+              →
+            </button>
+          )}
+        </div>
+      </article>
+    );
+  };
+
+  const renderEllipsisRow = (kind: 'review' | 'new', text: string) => (
+    <div className="quest-row-ellipsis" key={'ellipsis-' + kind}>
+      <div className="quest-ellipsis-left">
+        <span className="quest-ellipsis-dots" aria-hidden="true">⋯</span>
+        <span>{text}</span>
+      </div>
+      {!hasOpenAttempt && (
+        <button
+          type="button"
+          className="text-button quest-more-btn"
+          disabled={busy}
+          onClick={() => onTakeExtra(kind)}
+        >
+          Подобрать ещё →
+        </button>
+      )}
+    </div>
+  );
+
+  const historyCount = ws.sheets.filter((s: Obj) => s.id !== ws.issued?.id).length + ws.imports.length;
+
+  return (
+    <div className="today-plan-wrap">
+      <input
+        ref={ws.fileInput}
+        type="file"
+        accept=".pdf,application/pdf"
+        hidden
+        onChange={ws.onFileInputChange}
+      />
+
+      <section className="quest-scroll" aria-label="План дня">
+        <header className="quest-scroll-head">
+          <div className="quest-scroll-title">
+            <h2>План дня</h2>
+            <span className={`quest-count${allDone ? ' is-complete' : ''}`}>
+              {planTotal > 0 ? `${completedTodayCount} / ${planTotal}` : '0'}
+            </span>
+          </div>
+
+          <div className="quest-scroll-tools">
+            {(!plan || planTotal > 0) && (
+              <button
+                type="button"
+                className="quest-tool-btn quest-tool-pdf"
+                disabled={busy || !!ws.busy || !plan}
+                aria-label="Скачать PDF листа дня"
+                title={ws.issued ? 'Скачать лист дня ещё раз' : 'Скачать лист дня в PDF'}
+                onClick={ws.downloadDaily}
+              >
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M3 12.8h10"/>
+                </svg>
+                <span>PDF</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="quest-tool-btn quest-tool-quiet"
+              disabled={busy || !!ws.busy || !plan}
+              aria-label="Загрузить решения PDF"
+              title="Загрузить скан или PDF с планшета"
+              onClick={() => ws.chooseFile()}
+            >
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M8 10V2.5m0 0L5.2 5.3M8 2.5l2.8 2.8M3 12.8h10"/>
+              </svg>
+              <span>Загрузить</span>
+            </button>
+            <button
+              type="button"
+              className="quest-tool-btn quest-tool-quiet"
+              disabled={busy || !plan}
+              onClick={onRefreshPlan}
+            >
+              Обновить план
+            </button>
+          </div>
+        </header>
+
+        {plan?.debt_hint && (
+          <p className="quest-debt-ribbon">
+            В очереди накопилось {plan.deferred_reviews} повторений — можно взять дополнительный повтор.
+          </p>
+        )}
+
+        {!plan && (
+          <div className="quest-empty">
+            <p>{dataLoading ? 'Загрузка плана…' : catalogAvailable ? 'План создаётся…' : 'План недоступен. Задачу можно выбрать в материалах.'}</p>
+            <button type="button" onClick={onReload}>Повторить загрузку</button>
+          </div>
+        )}
+
+        {plan && (
+          <>
+            {activeItems.length > 0 && (
+              <div className="task-list quest-list">
+                {activeItems.map((p: Obj, i: number) => renderRow(p, i, 'mandatory'))}
+              </div>
+            )}
+
+            {(reviewItems.length > 0 || previewReviews.length > 0 || (plan.deferred_reviews || 0) > 0) && (
+              <div className="quest-group">
+                <div className="quest-group-head">
+                  <span>Повторения на сегодня · {reviewItems.length}</span>
+                  {(plan.deferred_reviews || 0) > 0 && (
+                    <span className="quest-group-queue">в очереди ещё {plan.deferred_reviews}</span>
+                  )}
+                </div>
+                <div className="task-list quest-list">
+                  {reviewItems.map((p: Obj, i: number) => renderRow(p, i, 'mandatory'))}
+                  {previewReviews.map((p: Obj, i: number) => renderRow(p, i, 'upcoming'))}
+                  {(hiddenReviews > 0 || previewReviews.length > 0) &&
+                    renderEllipsisRow(
+                      'review',
+                      hiddenReviews > 0 ? `Ещё ${hiddenReviews} повторений в очереди` : 'Очередь повторений продолжается',
+                    )}
+                </div>
+              </div>
+            )}
+
+            {(newItems.length > 0 || previewNew.length > 0) && (
+              <div className="quest-group">
+                <div className="quest-group-head">
+                  <span>Новые задачи · {newItems.length}</span>
+                  {hiddenNew > 0 && <span className="quest-group-queue">в программе ещё {hiddenNew}</span>}
+                </div>
+                <div className="task-list quest-list">
+                  {newItems.map((p: Obj, i: number) => renderRow(p, reviewItems.length + i, 'mandatory'))}
+                  {previewNew.map((p: Obj, i: number) => renderRow(p, i, 'upcoming'))}
+                  {(hiddenNew > 0 || previewNew.length > 0) &&
+                    renderEllipsisRow(
+                      'new',
+                      hiddenNew > 0 ? `И ещё ${hiddenNew} задач в программе` : 'Лента программы продолжается',
+                    )}
+                </div>
+              </div>
+            )}
+
+            {plan.shortfall_reason && <p className="quest-shortfall">{plan.shortfall_reason}</p>}
+          </>
+        )}
+      </section>
+
+      {plan && (ws.issued || ws.sheets.length > 0 || ws.imports.length > 0) && (
+        <div className="quest-marginalia">
+          {ws.issued && (
+            <button
+              type="button"
+              className="quest-micro-link"
+              aria-expanded={ws.issuedOpen}
+              onClick={() => ws.setIssuedOpen(!ws.issuedOpen)}
+            >
+              Лист выдан ({ws.issued.items.length}) {ws.issuedOpen ? '▴' : '▾'}
+            </button>
+          )}
+          {(ws.sheets.length > 0 || ws.imports.length > 0) && (
+            <button
+              type="button"
+              className="quest-micro-link"
+              aria-expanded={ws.historyOpen}
+              onClick={() => ws.setHistoryOpen(!ws.historyOpen)}
+            >
+              История листов и загрузок{historyCount > 0 ? ` (${historyCount})` : ''} {ws.historyOpen ? '▴' : '▾'}
+            </button>
+          )}
+        </div>
+      )}
+
+      {plan && <DailyWorksheetPanels state={ws} plan={plan} transport={handwriting}/>}
+    </div>
+  );
+}

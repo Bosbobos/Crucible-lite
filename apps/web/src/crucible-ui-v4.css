@@ -460,7 +460,7 @@ html[data-ui=plain] .study-workspace{--desk-condition:var(--atlas-paper);--desk-
   .theory-text .source-callout:is(.definition,.formula,.theorem,.trap,.steps,.tip,.pros,.cons,.example,.summary)>strong{margin:0 -13px 10px -13px;padding:8px 15px 7px 13px;font-size:18px}
   .theory-text .source-callout:is(.definition,.formula,.theorem,.trap,.steps,.tip,.pros,.cons,.example,.summary) .katex-display{padding:9px 10px}
 }
-.theory-text .markdown img{max-width:100%;height:auto;border:1px solid var(--atlas-line);border-radius:4px}
+.theory-text .markdown img{display:block;max-width:100%;height:auto;margin:14px auto;background:#fff;border:1px solid var(--atlas-line);border-radius:4px}
 .set-controls{margin:0 0 14px;display:flex;flex-direction:column;gap:8px}
 .set-chips{display:flex;flex-wrap:wrap;gap:6px}
 .set-chip{min-height:32px;padding:4px 10px;font-size:12px;border-radius:999px;border:1px solid var(--atlas-line);background:var(--atlas-paper);color:var(--atlas-muted)}

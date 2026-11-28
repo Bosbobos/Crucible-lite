@@ -13,6 +13,9 @@ const SECTION_COLORS: Record<string, string> = {
   ode: 'var(--atlas-od)',
 };
 
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const toRoman = (n: number) => ROMAN_NUMERALS[n - 1] || String(n);
+
 export function TodayPlan({
   plan,
   dataLoading,
@@ -57,29 +60,24 @@ export function TodayPlan({
   const hiddenReviews = Math.max(0, (plan?.deferred_reviews || 0) - previewReviews.length);
   const hiddenNew = Math.max(0, plan?.remaining_new_count || 0);
 
-  const renderRow = (p: Obj, index: number, mode: 'mandatory' | 'upcoming') => {
-    const done = mode === 'mandatory' && completedIds.has(p.id);
+  const renderMandatoryRow = (p: Obj, index: number) => {
+    const done = completedIds.has(p.id);
     const dotColor = SECTION_COLORS[p.section] || 'var(--atlas-gold)';
-    const num = String(index + 1).padStart(2, '0');
+    const roman = toRoman(index + 1);
 
     return (
       <article
-        className={`quest-row ${mode === 'upcoming' ? 'quest-row-upcoming' : 'quest-row-mandatory'}${done ? ' is-done' : ''}`}
-        key={(mode === 'upcoming' ? 'upcoming:' : '') + p.id}
+        className={`quest-row quest-row-mandatory${done ? ' is-done' : ' is-active-bright'}`}
+        key={p.id}
       >
-        <span className="quest-num" aria-hidden="true">
-          {done ? '✓' : mode === 'upcoming' ? '◇' : num}
+        <span className="quest-num roman-num" aria-hidden="true">
+          {done ? '✓' : roman}
         </span>
         <div className="quest-body">
           <div className="quest-meta">
             <i className="quest-section-dot" style={{background: dotColor}} aria-hidden="true"/>
             <span>{sections[p.section] || p.section}</span>
             <span className="quest-meta-id"> · {p.id} · {p.level}</span>
-            {mode === 'upcoming' && (
-              <span className="quest-upcoming-label">
-                {p.slot_kind === 'review_preview' ? '· Далее в очереди' : '· Далее по программе'}
-              </span>
-            )}
           </div>
           <h3><MathText text={p.title} inline/></h3>
           <p>{displayReason(p.reason)}</p>
@@ -104,24 +102,57 @@ export function TodayPlan({
     );
   };
 
-  const renderEllipsisRow = (kind: 'review' | 'new', text: string) => (
-    <div className="quest-row-ellipsis" key={'ellipsis-' + kind}>
-      <div className="quest-ellipsis-left">
-        <span className="quest-ellipsis-dots" aria-hidden="true">⋯</span>
-        <span>{text}</span>
+  const renderShadowZone = (kind: 'review' | 'new', previews: Obj[], hiddenCount: number) => {
+    if (!previews.length && hiddenCount <= 0) return null;
+    const horizonText = kind === 'review'
+      ? (hiddenCount > 0 ? `Ещё ${hiddenCount} повторений скрыты в очереди` : 'Очередь повторений продолжается')
+      : (hiddenCount > 0 ? `И ещё ${hiddenCount} задач в программе` : 'Лента программы продолжается');
+
+    return (
+      <div className="quest-shadow-zone">
+        {previews.map((p: Obj) => {
+          const dotColor = SECTION_COLORS[p.section] || 'var(--atlas-gold)';
+          return (
+            <article className="quest-row-upcoming quest-shadow-row" key={'upcoming:' + p.id}>
+              <span className="quest-shadow-mark" aria-hidden="true">◇</span>
+              <div className="quest-shadow-main">
+                <h3 className="quest-shadow-title"><MathText text={p.title} inline/></h3>
+                <span className="quest-shadow-meta">
+                  <i style={{background: dotColor}} aria-hidden="true"/>
+                  {sections[p.section] || p.section} · {p.id} · {p.level} · {kind === 'review' ? 'следующая в очереди' : 'следующая по программе'}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="quest-shadow-action"
+                aria-label={'Решать ' + p.id}
+                disabled={busy}
+                onClick={() => onStart(p)}
+              >
+                Взять досрочно →
+              </button>
+            </article>
+          );
+        })}
+        <div className="quest-row-ellipsis quest-shadow-horizon">
+          <div className="quest-shadow-horizon-left">
+            <span className="quest-horizon-dots" aria-hidden="true">⋯</span>
+            <span>{horizonText}</span>
+          </div>
+          {!hasOpenAttempt && (
+            <button
+              type="button"
+              className="text-button quest-more-btn"
+              disabled={busy}
+              onClick={() => onTakeExtra(kind)}
+            >
+              Подобрать ещё →
+            </button>
+          )}
+        </div>
       </div>
-      {!hasOpenAttempt && (
-        <button
-          type="button"
-          className="text-button quest-more-btn"
-          disabled={busy}
-          onClick={() => onTakeExtra(kind)}
-        >
-          Подобрать ещё →
-        </button>
-      )}
-    </div>
-  );
+    );
+  };
 
   const historyCount = ws.sheets.filter((s: Obj) => s.id !== ws.issued?.id).length + ws.imports.length;
 
@@ -135,7 +166,7 @@ export function TodayPlan({
         onChange={ws.onFileInputChange}
       />
 
-      <section className="quest-scroll" aria-label="План дня">
+      <section className="quest-scroll c-scroll" aria-label="План дня">
         <header className="quest-scroll-head">
           <div className="quest-scroll-title">
             <h2>План дня</h2>
@@ -201,7 +232,7 @@ export function TodayPlan({
           <>
             {activeItems.length > 0 && (
               <div className="task-list quest-list">
-                {activeItems.map((p: Obj, i: number) => renderRow(p, i, 'mandatory'))}
+                {activeItems.map((p: Obj, i: number) => renderMandatoryRow(p, i))}
               </div>
             )}
 
@@ -214,13 +245,8 @@ export function TodayPlan({
                   )}
                 </div>
                 <div className="task-list quest-list">
-                  {reviewItems.map((p: Obj, i: number) => renderRow(p, i, 'mandatory'))}
-                  {previewReviews.map((p: Obj, i: number) => renderRow(p, i, 'upcoming'))}
-                  {(hiddenReviews > 0 || previewReviews.length > 0) &&
-                    renderEllipsisRow(
-                      'review',
-                      hiddenReviews > 0 ? `Ещё ${hiddenReviews} повторений в очереди` : 'Очередь повторений продолжается',
-                    )}
+                  {reviewItems.map((p: Obj, i: number) => renderMandatoryRow(p, i))}
+                  {renderShadowZone('review', previewReviews, hiddenReviews)}
                 </div>
               </div>
             )}
@@ -232,13 +258,8 @@ export function TodayPlan({
                   {hiddenNew > 0 && <span className="quest-group-queue">в программе ещё {hiddenNew}</span>}
                 </div>
                 <div className="task-list quest-list">
-                  {newItems.map((p: Obj, i: number) => renderRow(p, reviewItems.length + i, 'mandatory'))}
-                  {previewNew.map((p: Obj, i: number) => renderRow(p, i, 'upcoming'))}
-                  {(hiddenNew > 0 || previewNew.length > 0) &&
-                    renderEllipsisRow(
-                      'new',
-                      hiddenNew > 0 ? `И ещё ${hiddenNew} задач в программе` : 'Лента программы продолжается',
-                    )}
+                  {newItems.map((p: Obj, i: number) => renderMandatoryRow(p, reviewItems.length + i))}
+                  {renderShadowZone('new', previewNew, hiddenNew)}
                 </div>
               </div>
             )}

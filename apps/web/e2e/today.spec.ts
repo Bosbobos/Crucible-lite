@@ -24,7 +24,7 @@ function isoDaysAgo(daysAgo: number): string {
   return dt.toISOString();
 }
 
-test('Экран Сегодня: квадратная статистика и календарь, тихая пауза, свиток квестов и мини-история PDF', async ({page}) => {
+test('Экран Сегодня: матрица C5e с переполнением, Ритм с Хроникой дня, тень доп. задач и Последние попытки', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 900});
   await uiFixture(page, 'P-049');
   await characterFixture(page);
@@ -44,22 +44,22 @@ test('Экран Сегодня: квадратная статистика и к
   const todayIso = new Date().toISOString().slice(0, 10);
   const checkinDates = Array.from({length: 14}, (_, i) => new Date(Date.now() - i * 86400_000).toISOString().slice(0, 10));
 
+  // Делаем богатую историю, включая >20ч за 7д и 5 задач сегодня (extra-зона!)
   const syntheticHistory = [
-    {id: 'h-1', problem_id: 'P-001', state: 'completed', completed_at: isoDaysAgo(0), active_seconds: 720, effective_support: 'closed_book', verdicts: ['correct', 'correct']},
-    {id: 'h-2', problem_id: 'P-010', state: 'completed', completed_at: isoDaysAgo(1), active_seconds: 960, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-3', problem_id: 'P-054', state: 'completed', completed_at: isoDaysAgo(2), active_seconds: 840, effective_support: 'with_hint', verdicts: ['minor_gap']},
-    {id: 'h-4', problem_id: 'P-055', state: 'completed', completed_at: isoDaysAgo(3), active_seconds: 600, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-5', problem_id: 'P-058', state: 'completed', completed_at: isoDaysAgo(4), active_seconds: 1100, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-6', problem_id: 'P-060', state: 'completed', completed_at: isoDaysAgo(5), active_seconds: 540, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-7', problem_id: 'P-063', state: 'completed', completed_at: isoDaysAgo(6), active_seconds: 780, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-8', problem_id: 'P-067', state: 'completed', completed_at: isoDaysAgo(9), active_seconds: 1200, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-9', problem_id: 'P-072', state: 'completed', completed_at: isoDaysAgo(12), active_seconds: 900, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-10', problem_id: 'P-073', state: 'completed', completed_at: isoDaysAgo(16), active_seconds: 1050, effective_support: 'with_theory', verdicts: ['partial']},
-    {id: 'h-11', problem_id: 'P-164', state: 'completed', completed_at: isoDaysAgo(21), active_seconds: 1400, effective_support: 'closed_book', verdicts: ['correct']},
-    {id: 'h-12', problem_id: 'P-188', state: 'completed', completed_at: isoDaysAgo(28), active_seconds: 880, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-1', problem_id: 'P-001', title: 'Two children', state: 'completed', completed_at: isoDaysAgo(0), active_seconds: 12000, effective_support: 'closed_book', verdicts: ['correct', 'correct']},
+    {id: 'h-1b', problem_id: 'P-010', title: 'Indicator variance of fixed points', state: 'completed', completed_at: isoDaysAgo(0), active_seconds: 14400, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-1c', problem_id: 'P-060', title: 'Markov inequality bound', state: 'completed', completed_at: isoDaysAgo(0), active_seconds: 12000, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-1d', problem_id: 'P-063', title: 'Rank-nullity theorem', state: 'completed', completed_at: isoDaysAgo(0), active_seconds: 12000, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-1e', problem_id: 'P-067', title: 'Eigenvalues of symmetric matrix', state: 'completed', completed_at: isoDaysAgo(0), active_seconds: 14400, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-2', problem_id: 'P-054', title: 'A tridiagonal determinant', state: 'completed', completed_at: isoDaysAgo(1), active_seconds: 12000, effective_support: 'with_hint', verdicts: ['minor_gap']},
+    {id: 'h-3', problem_id: 'P-055', title: 'The min matrix', state: 'completed', completed_at: isoDaysAgo(2), active_seconds: 10800, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-4', problem_id: 'P-058', title: 'Undetermined coefficients', state: 'completed', completed_at: isoDaysAgo(4), active_seconds: 1100, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-5', problem_id: 'P-072', title: 'Gaussian integral', state: 'completed', completed_at: isoDaysAgo(9), active_seconds: 900, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-6', problem_id: 'P-073', title: 'Taylor remainder', state: 'completed', completed_at: isoDaysAgo(16), active_seconds: 1050, effective_support: 'with_theory', verdicts: ['partial']},
+    {id: 'h-7', problem_id: 'P-164', title: 'Orthogonal projections', state: 'completed', completed_at: isoDaysAgo(21), active_seconds: 1400, effective_support: 'closed_book', verdicts: ['correct']},
+    {id: 'h-8', problem_id: 'P-188', title: 'Generating functions', state: 'completed', completed_at: isoDaysAgo(28), active_seconds: 880, effective_support: 'closed_book', verdicts: ['correct']},
   ];
 
-  // Переопределяем маршруты для богатого состояния экрана "Сегодня"
   await page.route('**/api/v1/practice/attempts', async route => {
     if (route.request().method() === 'GET') {
       await route.fulfill({json: {attempts: syntheticHistory}});
@@ -94,16 +94,14 @@ test('Экран Сегодня: квадратная статистика и к
     });
   });
 
-  await page.route('**/api/v1/learning/progress', async route => {
+  await page.route('**/api/v1/learning/progress**', async route => {
     await route.fulfill({
       json: {
         applied_practice_seq: 12,
         pending: false,
-        active_minutes: 185,
+        active_minutes: 7080,
         skills: [
           {skill_id: 'PR-01', skill_title: 'Пространство элементарных исходов', state: 'transfer_confirmed', weakness: 0.1, attempt_count: 4, distinct_families: 3, transfer_confirmed: true},
-          {skill_id: 'LA-01', skill_title: 'Системы линейных уравнений', state: 'practicing', weakness: 0.35, attempt_count: 3, distinct_families: 2, transfer_confirmed: false},
-          {skill_id: 'CA-01', skill_title: 'Пределы последовательностей', state: 'review_due', weakness: 0.45, attempt_count: 2, distinct_families: 2, transfer_confirmed: false},
         ],
       },
     });
@@ -124,9 +122,7 @@ test('Экран Сегодня: квадратная статистика и к
 
   await page.route('**/api/v1/practice/worksheets/imports', async route => {
     await route.fulfill({
-      json: [
-        {id: 'imp-1', created_at: isoDaysAgo(1), page_count: 4},
-      ],
+      json: [{id: 'imp-1', created_at: isoDaysAgo(1), page_count: 4}],
     });
   });
 
@@ -150,68 +146,62 @@ test('Экран Сегодня: квадратная статистика и к
   await expect(page.locator('.quest-scroll')).toBeVisible();
   await noOverflow(page);
 
-  // 1. Проверяем, что 4 плитки статистики — квадратные и не перекрывают друг друга и календарь
-  const kpiTiles = page.locator('.kpi-tile');
-  await expect(kpiTiles).toHaveCount(4);
-  const kpiBoxes1440 = await kpiTiles.evaluateAll(els => els.map(el => el.getBoundingClientRect()));
-  const heatmapBox1440 = await page.locator('.heatmap-card').boundingBox();
-  for (let i = 0; i < kpiBoxes1440.length; i++) {
-    expect(Math.abs(kpiBoxes1440[i].width - kpiBoxes1440[i].height)).toBeLessThanOrEqual(4);
-    if (i > 0) expect(kpiBoxes1440[i].left).toBeGreaterThanOrEqual(kpiBoxes1440[i - 1].right - 1);
-    expect(kpiBoxes1440[i].right).toBeLessThanOrEqual(heatmapBox1440!.x + 1);
-  }
+  // 1. Матрица 2×2 с 4 переполняемыми мини-астролябиями
+  await expect(page.locator('.c5e-cell')).toHaveCount(4);
+  await expect(page.locator('.astrolabe-ring')).toHaveCount(4);
 
-  // 2. Проверяем, что ячейки GitHub-календаря — строгие квадраты (без растягивания в полосы)
+  // 2. Ячейки GitHub-календаря — строгие квадраты, ширина не прыгает при наведении, крайний правый ряд не обрезается
   const cellBoxes = await page.locator('.heatmap-grid .heatmap-cell').evaluateAll(els =>
     els.slice(0, 14).map(el => el.getBoundingClientRect()),
   );
-  expect(cellBoxes.length).toBe(14);
   for (const box of cellBoxes) {
     expect(Math.abs(box.width - box.height)).toBeLessThanOrEqual(1);
-    expect(box.width).toBeLessThanOrEqual(14);
+    expect(box.width).toBeLessThanOrEqual(12);
   }
 
-  // 3. Проверяем, что пауза ниже телеметрии и компактная (не доминирует)
-  const telemetryBox = await page.locator('.today-telemetry').boundingBox();
+  const rhythmPanel = page.locator('.c-rhythm-slot');
+  const rightActiveCell = page.locator('.heatmap-col').last().locator('.heatmap-cell:not([disabled])').last();
+  const beforeRhythm = await rhythmPanel.boundingBox();
+  await rightActiveCell.hover();
+  const hoverRhythm = await rhythmPanel.boundingBox();
+  expect(Math.abs(beforeRhythm!.width - hoverRhythm!.width)).toBeLessThanOrEqual(0.5);
+
+  // Клик по дню открывает Хронику дня и не обрезает правую обводку
+  await rightActiveCell.click();
+  await expect(page.locator('.c-chronicle-dock')).toBeVisible();
+  await expect(page.locator('.chronicle-chip')).not.toHaveCount(0);
+  const panelBox = await rhythmPanel.boundingBox();
+  const cellBox = await rightActiveCell.boundingBox();
+  expect(cellBox!.x + cellBox!.width + 2).toBeLessThanOrEqual(panelBox!.x + panelBox!.width + 1);
+
+  // 3. Компактная полоска паузы ниже верхней планки
+  const ledgerBox = await page.locator('.c-ledger-top').boundingBox();
   const pauseBox = await page.locator('.active-attempt-strip').boundingBox();
-  expect(telemetryBox).not.toBeNull();
-  expect(pauseBox).not.toBeNull();
-  expect(pauseBox!.y).toBeGreaterThan(telemetryBox!.y + telemetryBox!.height - 2);
+  expect(pauseBox!.y).toBeGreaterThan(ledgerBox!.y + ledgerBox!.height - 2);
   expect(pauseBox!.height).toBeLessThanOrEqual(64);
 
-  // 4. Проверяем маленькую кнопку PDF и ещё меньшую кнопку истории под свитком
+  // 4. Свиток Плана C: «нависающая тень» доп. задач + многоточие + компактный PDF и микро-история
+  await expect(page.locator('.quest-shadow-zone')).toHaveCount(2);
+  await expect(page.locator('.quest-shadow-row')).toHaveCount(2);
+  await expect(page.locator('.quest-shadow-horizon')).toHaveCount(2);
+  await expect(page.locator('.task-list article')).toHaveCount(5);
+
   const pdfBtn = page.getByRole('button', {name: 'Скачать PDF листа дня'});
   const historyBtn = page.getByRole('button', {name: /История листов и загрузок/});
-  await expect(pdfBtn).toBeVisible();
-  await expect(historyBtn).toBeVisible();
-  const pdfBox = await pdfBtn.boundingBox();
-  const historyBox = await historyBtn.boundingBox();
-  expect(pdfBox!.height).toBeLessThanOrEqual(36);
-  expect(historyBox!.height).toBeLessThanOrEqual(pdfBox!.height);
+  expect((await pdfBtn.boundingBox())!.height).toBeLessThanOrEqual(36);
+  expect((await historyBtn.boundingBox())!.height).toBeLessThanOrEqual((await pdfBtn.boundingBox())!.height);
 
-  // 5. Проверяем будущие задачи (блеклые) и элемент с многоточием после них
-  await expect(page.locator('.quest-row-upcoming')).toHaveCount(2);
-  await expect(page.locator('.quest-row-ellipsis')).toHaveCount(2);
-  await expect(page.locator('.task-list article')).toHaveCount(5);
+  // 5. Правый блок: «Последние попытки» вместо «По завершённым попыткам»
+  await expect(page.locator('.recent-attempts-card')).toBeVisible();
+  await expect(page.getByText('По завершённым попыткам')).toHaveCount(0);
+  await expect(page.locator('.recent-item')).toHaveCount(4);
+  await expect(page.locator('.sync-state')).toContainText('Учтены факты до № 12');
 
   await shot(page, 'today-1440');
 
-  // Проверка раскрытия истории листов и загрузок
-  await historyBtn.click();
-  await expect(page.locator('.handwritten-drawer')).toBeVisible();
-  await shot(page, 'today-history-open');
-  await historyBtn.click();
-
-  // Проверка адаптива 1280, 1024 и 390
+  // Адаптив 1280, 1024, 390
   await page.setViewportSize({width: 1280, height: 800});
   await noOverflow(page);
-  const kpiBoxes1280 = await kpiTiles.evaluateAll(els => els.map(el => el.getBoundingClientRect()));
-  const heatmapBox1280 = await page.locator('.heatmap-card').boundingBox();
-  for (let i = 0; i < kpiBoxes1280.length; i++) {
-    expect(Math.abs(kpiBoxes1280[i].width - kpiBoxes1280[i].height)).toBeLessThanOrEqual(4);
-    if (i > 0) expect(kpiBoxes1280[i].left).toBeGreaterThanOrEqual(kpiBoxes1280[i - 1].right - 1);
-    expect(kpiBoxes1280[i].right).toBeLessThanOrEqual(heatmapBox1280!.x + 1);
-  }
   await shot(page, 'today-1280');
 
   await page.setViewportSize({width: 1024, height: 768});

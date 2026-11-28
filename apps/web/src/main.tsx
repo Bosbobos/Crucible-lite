@@ -659,6 +659,7 @@ function App(){
            timezone={plan?.timezone||zone||'Europe/Moscow'}
            dailyCheckinBanner={character.dailyCheckinBanner}
            onDismissCheckin={character.dismissDailyCheckin}
+           onOpenAttempt={openAttempt}
          />
          {hasOpenAttempt&&<section className={`active-attempt-strip${attempt.state==='verifying'?' is-verifying':attempt.state==='paused'?' is-paused':' is-running'}`} aria-label="Текущая попытка">
            <div className="active-attempt-info">
@@ -684,8 +685,54 @@ function App(){
            handwriting={handwriting}
          />
        </section><aside className="right-column">
-         {!heroPanel.pinned&&<CharacterDashboard character={character} onOpen={heroPanel.launch}/>}<section className="card progress-card"><span className="eyebrow">По завершённым попыткам</span><h2>Результаты</h2><div className="big-stat">{history.filter(h=>h.state==='completed').length}<small>попыток в истории</small></div><div className="divider"/>{visibleSkills.map((s:Obj)=><div className="skill" key={s.skill_id}><div><strong><MathText text={s.skill_title||s.skill_id} inline/></strong><span>{skillLabels[s.state]}</span></div><small>{s.distinct_families} сем.</small></div>)}{sortedSkills.length>5&&<button type="button" className="text-button skills-toggle-btn" onClick={()=>setShowAllSkills(!showAllSkills)}>{showAllSkills?'Свернуть':`Показать все (${sortedSkills.length})`}</button>}{!progress?<p className="muted">Расчёт временно недоступен.</p>:currentSkills.length===0&&<p className="muted">По текущему банку ещё нет результатов.</p>}<div className={'sync-state '+(pending?'pending':'')}>{pending?'Повторения пересчитываются':progress?'Учтены факты до № '+progress.applied_practice_seq:'Нет связи с планировщиком'}</div><details className="scheduler-note-details"><summary>Как назначаются повторения</summary><p>Учитываются опора, вердикт и разные семейства задач. Повтор одной карточки не подтверждает перенос навыка.</p></details></section>
-         <button className="export-button" disabled={busy} onClick={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}>Выгрузить историю</button>
+         {!heroPanel.pinned&&<CharacterDashboard character={character} onOpen={heroPanel.launch}/>}
+         {(()=>{
+           const completedRecent=history.filter(h=>h.state==='completed');
+           const classify=(h:Obj)=>{
+             const vs:string[]=Array.isArray(h.verdicts)?h.verdicts:[];
+             const supp=h.effective_support||'closed_book';
+             const allClean=vs.length>0&&vs.every(v=>v==='correct'||v==='independent');
+             const allGood=vs.length>0&&vs.every(v=>['correct','minor_gap','independent','assisted'].includes(v));
+             const anyPos=vs.some(v=>['correct','minor_gap','partial','independent','assisted'].includes(v));
+             if(allClean&&supp!=='saw_solution')return {kind:'win',label:'чисто',glyph:'✓'};
+             if(allGood&&supp!=='saw_solution')return {kind:'solid',label:supp==='with_hint'?'с подсказкой':'мелкий недочёт',glyph:'✓'};
+             if(anyPos)return {kind:'partial',label:'частично',glyph:'~'};
+             return {kind:'loss',label:vs.includes('reviewed')||supp==='saw_solution'?'разбор':'неверно',glyph:'✕'};
+           };
+           const form7=completedRecent.slice(0,7);
+           const recent4=completedRecent.slice(0,4);
+           return <section className="card recent-attempts-card" aria-label="Последние попытки">
+             <div className="recent-card-head">
+               <div><span className="eyebrow">Лента практики</span><h2>Последние попытки</h2></div>
+               <button type="button" className="text-button recent-all-btn" onClick={()=>navigateRoute({page:'review',reviewTab:'history'})}>Все →</button>
+             </div>
+             {form7.length>0&&<div className="recent-form-strip" aria-label="Форма последних попыток">
+               <small>Форма ({form7.length})</small>
+               <div className="recent-form-dots">
+                 {form7.map(h=>{const m=classify(h);return <span key={h.id} className={'fdot fdot-'+m.kind} title={`${h.problem_id} · ${m.label}`}>{m.glyph}</span>;})}
+               </div>
+             </div>}
+             {recent4.length===0?<p className="muted recent-empty">Завершённых попыток пока нет — начните первую задачу из плана дня.</p>:
+               <div className="recent-list">
+                 {recent4.map(h=>{
+                   const m=classify(h);
+                   const mins=h.active_seconds>=60?` · ${Math.round(h.active_seconds/60)} мин`:'';
+                   const dateStr=h.completed_at?new Date(h.completed_at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.',''):'';
+                   return <button type="button" key={h.id} className="recent-item" onClick={()=>openAttempt(h.id)}>
+                     <span className={'recent-mark fdot fdot-'+m.kind} aria-hidden="true">{m.glyph}</span>
+                     <span className="recent-text">
+                       <strong>{h.problem_id} · <MathText text={h.title||h.problem_id} inline/></strong>
+                       <span>{dateStr ? `${dateStr} · ` : ''}{m.label}{mins}</span>
+                     </span>
+                   </button>;
+                 })}
+               </div>}
+             <div className="recent-foot">
+               <span className={'sync-state '+(pending?'pending':'')}>{pending?'Повторения пересчитываются':progress?'Учтены факты до № '+progress.applied_practice_seq:'Нет связи с планировщиком'}</span>
+               <button type="button" className="text-button recent-export-link" disabled={busy} onClick={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}>JSON</button>
+             </div>
+           </section>;
+         })()}
          {job&&<div className="card"><p>Экспорт: {job.status==='ready'?'готов':job.status==='queued'?'в очереди':job.status}</p><button onClick={()=>run(async()=>{const j=await api('reports/jobs/'+(job.job_id||job.id));setJob({...j,job_id:job.job_id||job.id});if(j.status==='ready'){const data=await api('reports/jobs/'+(job.job_id||job.id)+'/artifact');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study-export.json';a.click();URL.revokeObjectURL(url);}})}>Проверить и скачать</button></div>}
        </aside></div>
      </>}

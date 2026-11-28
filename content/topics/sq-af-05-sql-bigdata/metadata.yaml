@@ -1,0 +1,13 @@
+id: sq-af-05-sql-bigdata
+title: SQL, Python (Pandas/Polars) и Big Data (PySpark, Hadoop, Hive)
+widget: null
+skill_ids:
+- SQ.AF.05
+prerequisites:
+- sq-af-04-antifraud-domain
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 5
+  estimated_hours: 2.5
+  content_language: ru

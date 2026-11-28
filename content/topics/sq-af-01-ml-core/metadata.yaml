@@ -1,0 +1,12 @@
+id: sq-af-01-ml-core
+title: Классический ML под антифрод — метрики, валидация, GBDT и аномалии
+widget: null
+skill_ids:
+- SQ.AF.01
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 1
+  estimated_hours: 3.0
+  content_language: ru

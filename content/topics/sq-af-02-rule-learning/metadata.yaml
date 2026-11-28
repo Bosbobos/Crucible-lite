@@ -1,0 +1,13 @@
+id: sq-af-02-rule-learning
+title: Rule Learning, Set Cover и извлечение правил из ансамблей
+widget: null
+skill_ids:
+- SQ.AF.02
+prerequisites:
+- sq-af-01-ml-core
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 2
+  estimated_hours: 3.5
+  content_language: ru

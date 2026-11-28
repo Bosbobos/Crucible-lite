@@ -10,16 +10,33 @@ export type SideQuestStep = {
   detail: string;
 };
 
+export type SideQuestTrackModule = {
+  id: string;
+  questId: string;
+  order: number;
+  stageId: string;
+  stageRoman: string;
+  stageTitle: string;
+  hours: string;
+  title: string;
+  summary: string;
+  tags: string[];
+  badgeLabel: string;
+};
+
 export type SideQuestDef = {
   id: string;
+  eyebrow: string;
   title: string;
   subtitle: string;
-  status: 'stub';
+  status: 'active' | 'stub';
   statusLabel: string;
   shelfId: string;
+  timeBudget?: string;
   summary: string;
   coverageNote: string;
   steps: SideQuestStep[];
+  modules?: SideQuestTrackModule[];
 };
 
 export type SideQuestTopicMeta = {
@@ -43,21 +60,173 @@ export type SideQuestBlock = {
 
 export function isSideQuestTopic(topic?: {id?: string; provenance?: {kind?: string}} | null): boolean {
   if (!topic) return false;
-  return topic.provenance?.kind === 'side_quest_source' || Boolean(topic.id?.startsWith('sq-'));
+  const kind = topic.provenance?.kind;
+  return kind === 'side_quest_source' || kind === 'side_quest_track' || Boolean(topic.id?.startsWith('sq-'));
 }
+
+export const AUTOML_ANTIFRAUD_MODULES: SideQuestTrackModule[] = [
+  {
+    id: 'sq-af-01-ml-core',
+    questId: 'automl-antifraud',
+    order: 1,
+    stageId: 'stage-ml',
+    stageRoman: 'I',
+    stageTitle: 'База ML под антифрод',
+    hours: '1,5–3 ч',
+    title: 'Классический ML под антифрод — метрики, валидация, GBDT и аномалии',
+    summary:
+      'Сжатая выжимка из 12-недельного курса со ссылками на опорные главы: PR-AUC, Recall@FPR, OOT+GroupCV, LASSO, калибровка вероятностей, XGBoost/LightGBM/CatBoost ODT и HDBSCAN.',
+    tags: ['PR-AUC', 'Recall@FPR', 'OOT + GroupCV', 'L1 LASSO', 'CatBoost ODT', 'HDBSCAN'],
+    badgeLabel: 'Сжатая база ML',
+  },
+  {
+    id: 'sq-af-02-rule-learning',
+    questId: 'automl-antifraud',
+    order: 2,
+    stageId: 'stage-rd',
+    stageRoman: 'II',
+    stageTitle: 'R&D ядро — Rule Learning и AutoML',
+    hours: '2–3,5 ч',
+    title: 'Rule Learning, Set Cover и извлечение правил из ансамблей',
+    summary:
+      'DNF и маржинальный прирост, IREP/RIPPER (FOIL + MDL), IDS/CORELS, RuleFit (L1), Skope-Rules, Weighted Set Cover, субмодулярность (1 − 1/e), MILP/Column Generation и сжатие легаси-базы.',
+    tags: ['RIPPER', 'RuleFit', 'Skope-Rules', 'Set Cover', 'Submodularity', 'MILP'],
+    badgeLabel: 'R&D алгоритмы',
+  },
+  {
+    id: 'sq-af-03-automl-opt',
+    questId: 'automl-antifraud',
+    order: 3,
+    stageId: 'stage-rd',
+    stageRoman: 'II',
+    stageTitle: 'R&D ядро — Rule Learning и AutoML',
+    hours: '1–2 ч',
+    title: 'AutoML-архитектура и оптимизация пайплайнов правил',
+    summary:
+      '5-слойный пайплайн, ускорение через uint64 bitsets, Optuna (TPE/MOTPE) и Парето-фронт, защита от data snooping (min_support, FDR, 3 временных окна, PSI) и AST-компиляция в прод.',
+    tags: ['Bitsets', 'Optuna MOTPE', 'Парето-фронт', 'FDR', 'Data Snooping', 'PSI'],
+    badgeLabel: 'AutoML и HPO',
+  },
+  {
+    id: 'sq-af-04-antifraud-domain',
+    questId: 'automl-antifraud',
+    order: 4,
+    stageId: 'stage-domain',
+    stageRoman: 'III',
+    stageTitle: 'Домен, SQL и Big Data',
+    hours: '1,5–2,5 ч',
+    title: 'Домен антифрода и ML System Design системы правил',
+    summary:
+      'Схемы (Card Testing, CNP, ATO, APP, мулы, SIM-swap), velocity/ratio/graph признаки, Selection Bias и Delayed Feedback, Shadow Mode, Exploration и полный разбор System Design.',
+    tags: ['ATO / CNP / APP', 'Velocity фичи', 'Selection Bias', 'Shadow Mode', 'System Design'],
+    badgeLabel: 'Домен + Design',
+  },
+  {
+    id: 'sq-af-05-sql-bigdata',
+    questId: 'automl-antifraud',
+    order: 5,
+    stageId: 'stage-domain',
+    stageRoman: 'III',
+    stageTitle: 'Домен, SQL и Big Data',
+    hours: '1,5–2,5 ч',
+    title: 'SQL, Python (Pandas/Polars) и Big Data (PySpark, Hadoop, Hive)',
+    summary:
+      '6 разборных SQL-задач на оконные функции и Point-in-Time без утечек, Polars LazyFrame vs Pandas, HDFS/Parquet/Partition/Bucket, Shuffle, Broadcast Join и Data Skew (Salting + AQE).',
+    tags: ['SQL Window', 'Polars', 'PySpark', 'Hive / Parquet', 'Broadcast Join', 'Data Skew'],
+    badgeLabel: 'Инженерия данных',
+  },
+  {
+    id: 'sq-af-06-resume-defense',
+    questId: 'automl-antifraud',
+    order: 6,
+    stageId: 'stage-interview',
+    stageRoman: 'IV',
+    stageTitle: 'Бэкграунд и пробный собес',
+    hours: '1,5–2,5 ч',
+    title: 'Защита опыта — Tactile-JEPA, PatchSuccessResearch и МИЭМ/VK',
+    summary:
+      'Мост от резюме к антифроду, точные цифры и детали PatchSuccessResearch (729 тыс. строк, 8 групп, ρ=0,87, правило q95/q99, LAT-loc) и Tactile-JEPA, плюс 8 каверзных вопросов.',
+    tags: ['PatchSuccessResearch', 'Tactile-JEPA', '729k + GroupCV', 'Калибровка q95/q99', 'R&D питч'],
+    badgeLabel: 'Защита резюме',
+  },
+  {
+    id: 'sq-af-07-mock-interview',
+    questId: 'automl-antifraud',
+    order: 7,
+    stageId: 'stage-interview',
+    stageRoman: 'IV',
+    stageTitle: 'Бэкграунд и пробный собес',
+    hours: '1–2 ч',
+    title: 'Пробное собеседование — блиц, кейсы и план на 10–20 часов',
+    summary:
+      'Экспресс- и полный таймлайн (10 ч / 20 ч) + симуляция 4 раундов собеседования: технический блиц, live-coding SQL/PySpark, R&D System Design кейсы и вопросы команде.',
+    tags: ['План 10–20 ч', 'Блиц', 'Live-coding', 'Мини-кейсы', 'Вопросы команде'],
+    badgeLabel: 'Пробный собес',
+  },
+];
 
 export const SIDE_QUESTS: SideQuestDef[] = [
   {
+    id: 'automl-antifraud',
+    eyebrow: 'Активный трек · Вакансия Middle DS / ML',
+    title: 'AutoML и Антифрод-правила — Middle DS',
+    subtitle: 'R&D-трек подготовки на 10–20 часов · Rule Learning, Set Cover, домен, Big Data и защита резюме',
+    status: 'active',
+    statusLabel: 'Готово · 7 модулей (10–20 ч)',
+    shelfId: 'automl-antifraud',
+    timeBudget: '10–20 часов (7 модулей)',
+    summary:
+      'Прицельная программа подготовки к Middle-собеседованию в R&D-проект по автоматической оптимизации и генерации антифрод-правил: сжатый классический ML, Rule Learning + Set Cover + MILP, архитектура AutoML, домен антифрода, SQL/Polars/PySpark и детальная защита проектов из резюме.',
+    coverageNote:
+      'Структура: 4 этапа, 7 модулей с интерактивными проверками, SQL-задачами, R&D-кейсами и прямыми ссылками в опорную библиотеку ML только там, где нужно углубить базу.',
+    steps: [
+      {
+        id: 'stage-ml',
+        roman: 'I',
+        title: 'База ML под антифрод',
+        status: 'ready',
+        statusLabel: 'Модуль 1',
+        detail: 'PR-AUC, Recall@FPR, OOT+GroupCV, L1, калибровка, GBDT и кластеризация фрода.',
+      },
+      {
+        id: 'stage-rd',
+        roman: 'II',
+        title: 'R&D ядро — Rule Learning и AutoML',
+        status: 'ready',
+        statusLabel: 'Модули 2–3',
+        detail: 'RIPPER, RuleFit, Skope-Rules, Set Cover, субмодулярность, MILP, Bitsets и MOTPE.',
+      },
+      {
+        id: 'stage-domain',
+        roman: 'III',
+        title: 'Домен, SQL и Big Data',
+        status: 'ready',
+        statusLabel: 'Модули 4–5',
+        detail: 'Схемы фрода, Selection Bias, System Design, оконный SQL, Polars и PySpark/Hive.',
+      },
+      {
+        id: 'stage-interview',
+        roman: 'IV',
+        title: 'Бэкграунд и пробный собес',
+        status: 'ready',
+        statusLabel: 'Модули 6–7',
+        detail: 'Разбор PatchSuccessResearch и Tactile-JEPA под антифрод + 4 раунда mock-собеседования.',
+      },
+    ],
+    modules: AUTOML_ANTIFRAUD_MODULES,
+  },
+  {
     id: 'ml-interview',
+    eyebrow: 'Базовый курс · Опорная библиотека',
     title: 'Подготовка к ML-собеседованию',
-    subtitle: 'Классическое машинное обучение · ML Engineer / Data Scientist',
+    subtitle: 'Классическое машинное обучение · 12 недель курса ЦУ',
     status: 'stub',
-    statusLabel: 'Готовится · база ML собрана',
+    statusLabel: 'База ML собрана (14 трактатов)',
     shelfId: 'ml-cu-2026',
     summary:
-      'Прикладной квест для подготовки к техническим секциям по классическому ML. Первоисточник из 12 недель курса уже перенесён в библиотеку ниже как единая опора для будущих вопросов, разборов и кейсов.',
+      'Полная опорная библиотека по классическому ML из 12 недель курса: от метрик, валидации и линейных моделей до бустинга, uplift, кластеризации и детекции аномалий. Используйте как справочник при прохождении прикладных треков.',
     coverageNote:
-      'Покрытие: 12 недель классического ML (от метрик, валидации и линейных моделей до бустинга, uplift, кластеризации и детекции аномалий). Глубокое обучение, NLP, CV и RecSys не входят в этот курс и будут подключаться отдельно.',
+      'Покрытие: 12 недель классического ML. Глубокое обучение, NLP, CV и RecSys не входят в этот курс и подключаются в прикладных треках отдельно.',
     steps: [
       {
         id: 'base',
@@ -72,16 +241,16 @@ export const SIDE_QUESTS: SideQuestDef[] = [
         roman: 'II',
         title: 'Типовые вопросы, ловушки и блиц-проверки',
         status: 'soon',
-        statusLabel: 'Скоро',
-        detail: 'Прикладные карточки вопросов со ссылками на точные разделы библиотеки сайд-квестов.',
+        statusLabel: 'В треках',
+        detail: 'Прикладные вопросы и разборы собираются в специализированных треках (первый — AutoML и Антифрод).',
       },
       {
         id: 'mock',
         roman: 'III',
         title: 'Разбор кейсов и пробные раунды',
         status: 'planned',
-        statusLabel: 'В планах',
-        detail: 'Сценарии системного ML-дизайна, выбор метрик и валидации под бизнес-ограничения.',
+        statusLabel: 'В треках',
+        detail: 'Сценарии системного ML-дизайна под конкретные вакансии и домены.',
       },
     ],
   },
@@ -263,13 +432,19 @@ export const ML_COURSE_BLOCKS: SideQuestBlock[] = [
 ];
 
 export const ALL_ML_TOPICS: SideQuestTopicMeta[] = ML_COURSE_BLOCKS.flatMap(b => b.topics);
+export const ALL_TRACK_MODULES: SideQuestTrackModule[] = SIDE_QUESTS.flatMap(q => q.modules || []);
 
-export function sideQuestTopicMeta(topicId: string): SideQuestTopicMeta | undefined {
-  return ALL_ML_TOPICS.find(t => t.id === topicId);
+export function sideQuestTopicMeta(topicId: string): SideQuestTopicMeta | SideQuestTrackModule | undefined {
+  return ALL_ML_TOPICS.find(t => t.id === topicId) || ALL_TRACK_MODULES.find(m => m.id === topicId);
 }
 
 export function sideQuestBlockForTopic(topicId: string): SideQuestBlock | undefined {
   return ML_COURSE_BLOCKS.find(b => b.topics.some(t => t.id === topicId));
+}
+
+function sideQuestTrackPrefix(id: string): string {
+  const match = id.match(/^(sq-[a-z0-9]+-)/);
+  return match ? match[1] : 'sq-';
 }
 
 export function nextSideQuestMaterial(
@@ -277,8 +452,11 @@ export function nextSideQuestMaterial(
   materials: AtlasMaterial[],
   currentKind?: 'core' | 'theory',
 ): {material: AtlasMaterial; kind: 'core' | 'theory'} | undefined {
+  const prefix = sideQuestTrackPrefix(currentId);
   const published = sortMaterials(
-    materials.filter(m => isSideQuestTopic(m) && (m.materials?.core || m.materials?.theory)),
+    materials.filter(
+      m => isSideQuestTopic(m) && m.id.startsWith(prefix) && (m.materials?.core || m.materials?.theory),
+    ),
     materials,
   );
   const idx = published.findIndex(m => m.id === currentId);

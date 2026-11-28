@@ -8,7 +8,7 @@ import type {Route} from './BrowserNavigation';
 import {pluralNotes} from './TheoryNotesModel';
 import type {TheoryNotesController} from './TheoryNotesModel';
 import {ML_COURSE_BLOCKS, SIDE_QUESTS, isSideQuestTopic} from './SideQuestsModel';
-import type {SideQuestBlock, SideQuestTopicMeta} from './SideQuestsModel';
+import type {SideQuestBlock, SideQuestDef, SideQuestTopicMeta, SideQuestTrackModule} from './SideQuestsModel';
 import './side-quests.css';
 
 type Props = {
@@ -60,8 +60,9 @@ export function SideQuests({
 
   const filteredBlocks = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const isLibraryBlock = ML_COURSE_BLOCKS.some(block => block.id === selectedBlock);
     return ML_COURSE_BLOCKS
-      .filter(block => !selectedBlock || block.id === selectedBlock)
+      .filter(block => !isLibraryBlock || block.id === selectedBlock)
       .map(block => ({
         ...block,
         topics: block.topics.filter(topic => {
@@ -87,21 +88,84 @@ export function SideQuests({
     [catalogById],
   );
 
-  function topicRoute(meta: SideQuestTopicMeta): Route {
-    const mat = catalogById.get(meta.id);
-    const mark = marks[meta.id];
+  function topicRoute(id: string, questId?: string): Route {
+    const mat = catalogById.get(id);
+    const mark = marks[id];
     const part = mark && mat?.materials?.[mark.material as 'core' | 'theory']
       ? mark.material
       : mat?.materials?.theory ? 'theory' : 'core';
     return {
       page: 'side-quests',
-      topicId: meta.id,
+      topicId: id,
       material: part,
       releaseId: catalog?.content_release_id,
       chapter: mark?.material === part ? mark.chapter : undefined,
-      sideQuest: route.sideQuest,
+      sideQuest: questId ?? route.sideQuest,
       sideQuestBlock: route.sideQuestBlock,
     };
+  }
+
+  function questProgress(quest: SideQuestDef) {
+    const modules = quest.modules || [];
+    if (!modules.length) return {started: 0, total: 0, resumeModule: undefined as SideQuestTrackModule | undefined};
+    const startedList = modules.filter(m => Boolean(marks[m.id]));
+    const firstUnstarted = modules.find(m => !marks[m.id]);
+    const resumeModule = firstUnstarted || modules[modules.length - 1];
+    return {started: startedList.length, total: modules.length, resumeModule};
+  }
+
+  function renderTrackModuleCard(mod: SideQuestTrackModule) {
+    const mat = catalogById.get(mod.id);
+    const available = Boolean(mat?.materials?.theory || mat?.materials?.core);
+    const mark = marks[mod.id];
+    const noteCount = notesCountByTopic.get(mod.id) || 0;
+    const body = (
+      <>
+        <div className="sq-topic-meta">
+          <span className="sq-week-pill">Модуль {mod.order} · Этап {mod.stageRoman}</span>
+          <span className="sq-hours-pill">{mod.hours} · {mod.badgeLabel}</span>
+        </div>
+        <h3><MathText text={mat?.title || mod.title} inline /></h3>
+        <p className="sq-topic-summary">{mod.summary}</p>
+        <div className="sq-tags" aria-label="Ключевые темы модуля">
+          {mod.tags.map(tag => <span key={tag} className="sq-tag">{tag}</span>)}
+        </div>
+        <div className="sq-topic-foot">
+          <span className="sq-topic-status">
+            {loading
+              ? 'Загрузка…'
+              : available
+                ? (mark ? 'Чтение начато' : 'Открыть модуль')
+                : 'Материал готовится'}
+          </span>
+          <span className="sq-topic-right">
+            {noteCount > 0 && <span className="atlas-leaf-notes" title={pluralNotes(noteCount)}>{noteCount}</span>}
+            {available && <span aria-hidden="true">→</span>}
+          </span>
+        </div>
+      </>
+    );
+
+    if (!available) {
+      return (
+        <article key={mod.id} className="sq-topic-card sq-module-card sq-topic-card-disabled" id={'sq-module-' + mod.id}>
+          {body}
+        </article>
+      );
+    }
+
+    const next = topicRoute(mod.id, mod.questId);
+    return (
+      <a
+        key={mod.id}
+        id={'sq-module-' + mod.id}
+        className="sq-topic-card sq-module-card"
+        href={routeHref(next)}
+        onClick={event => activateRoute(event, next, target => onNavigate(target))}
+      >
+        {body}
+      </a>
+    );
   }
 
   function renderTopicCard(meta: SideQuestTopicMeta) {
@@ -144,7 +208,7 @@ export function SideQuests({
       );
     }
 
-    const next = topicRoute(meta);
+    const next = topicRoute(meta.id);
     return (
       <a
         key={meta.id}
@@ -176,6 +240,20 @@ export function SideQuests({
     );
   }
 
+  const activeQuestModules = useMemo(() => {
+    if (!activeQuest?.modules?.length) return [];
+    if (!selectedBlock) return activeQuest.modules;
+    return activeQuest.modules.filter(m => m.stageId === selectedBlock);
+  }, [activeQuest, selectedBlock]);
+
+  const activeQuestPublishedCount = useMemo(() => {
+    if (!activeQuest?.modules?.length) return 0;
+    return activeQuest.modules.filter(m => {
+      const mat = catalogById.get(m.id);
+      return Boolean(mat?.materials?.theory || mat?.materials?.core);
+    }).length;
+  }, [activeQuest, catalogById]);
+
   return (
     <section className="side-quests-page" aria-label="Сайд-квесты">
       {activeQuest && (
@@ -195,7 +273,7 @@ export function SideQuests({
           <p>
             {activeQuest
               ? activeQuest.subtitle
-              : 'Прикладные цели и отдельные библиотеки знаний вне основной математической программы.'}
+              : 'Прикладные цели и отдельные программы самоподготовки вне основной математической траектории.'}
           </p>
         </div>
         <div className="atlas-heading-actions">
@@ -213,43 +291,107 @@ export function SideQuests({
       </header>
 
       {activeQuest ? (
-        <section className="atlas-folio sq-quest-detail" aria-label="Дорожная карта сайд-квеста">
-          <div className="sq-quest-banner">
-            <div className="sq-quest-banner-top">
-              <span className="sq-status-badge">{activeQuest.statusLabel}</span>
-              <span className="muted">Опорных трактатов в каталоге: {publishedCount} / 14</span>
+        <>
+          <section className="atlas-folio sq-quest-detail" aria-label="Дорожная карта сайд-квеста">
+            <div className="sq-quest-banner">
+              <div className="sq-quest-banner-top">
+                <span className={'sq-status-badge' + (activeQuest.status === 'active' ? ' sq-status-badge-active' : '')}>
+                  {activeQuest.statusLabel}
+                </span>
+                <span className="muted">
+                  {activeQuest.modules?.length
+                    ? `Модулей в каталоге: ${activeQuestPublishedCount} / ${activeQuest.modules.length}${activeQuest.timeBudget ? ' · ' + activeQuest.timeBudget : ''}`
+                    : `Опорных трактатов в каталоге: ${publishedCount} / 14`}
+                </span>
+              </div>
+              <p className="sq-quest-summary">{activeQuest.summary}</p>
+              <p className="sq-coverage-note">{activeQuest.coverageNote}</p>
             </div>
-            <p className="sq-quest-summary">{activeQuest.summary}</p>
-            <p className="sq-coverage-note">{activeQuest.coverageNote}</p>
-          </div>
 
-          <div className="sq-roadmap">
-            {activeQuest.steps.map(step => (
-              <article key={step.id} className={'sq-step sq-step-' + step.status}>
-                <div className="sq-step-head">
-                  <span className="sq-step-roman">{step.roman}</span>
-                  <span className={'sq-step-pill sq-step-pill-' + step.status}>{step.statusLabel}</span>
+            <div className={'sq-roadmap' + (activeQuest.steps.length === 4 ? ' sq-roadmap-4' : '')}>
+              {activeQuest.steps.map(step => (
+                <article key={step.id} className={'sq-step sq-step-' + step.status}>
+                  <div className="sq-step-head">
+                    <span className="sq-step-roman">{step.roman}</span>
+                    <span className={'sq-step-pill sq-step-pill-' + step.status}>{step.statusLabel}</span>
+                  </div>
+                  <h2>{step.title}</h2>
+                  <p>{step.detail}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {activeQuest.modules && activeQuest.modules.length > 0 && (
+            <section className="sq-modules-section" aria-label="Модули программы">
+              <header className="sq-library-head">
+                <div>
+                  <span className="eyebrow">Программа трека · {activeQuest.timeBudget || 'Прицельная подготовка'}</span>
+                  <h2>Модули программы ({activeQuest.modules.length})</h2>
+                  <p>
+                    Проходите модули по порядку. Ссылки на базовый 12-недельный курс ML встроены внутрь глав только там, где нужно освежить теорию.
+                  </p>
                 </div>
-                <h2>{step.title}</h2>
-                <p>{step.detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+              </header>
+
+              <div className="atlas-folio sq-library-folio">
+                <div className="sq-filters">
+                  <ChoiceButtons
+                    label="Этап подготовки"
+                    className="sq-block-choices"
+                    value={selectedBlock}
+                    onChange={stage => onNavigate({...route, sideQuestBlock: stage || undefined}, true)}
+                    options={[
+                      {value: '', label: `Все этапы (${activeQuest.modules.length})`},
+                      ...activeQuest.steps.map(step => ({
+                        value: step.id,
+                        label: `${step.roman}. ${step.title}`,
+                      })),
+                    ]}
+                  />
+                </div>
+                <div className="sq-modules-grid">
+                  {activeQuestModules.map(renderTrackModuleCard)}
+                </div>
+              </div>
+            </section>
+          )}
+        </>
       ) : (
         <section className="sq-quests-section" aria-label="Направления сайд-квестов">
           <div className="sq-quests-grid">
             {SIDE_QUESTS.map(quest => {
               const questRoute: Route = {page: 'side-quests', sideQuest: quest.id};
+              const isTrack = quest.status === 'active' && Boolean(quest.modules?.length);
+              const progress = questProgress(quest);
+              const resumeAvailable = progress.resumeModule
+                ? Boolean(catalogById.get(progress.resumeModule.id)?.materials?.theory || catalogById.get(progress.resumeModule.id)?.materials?.core)
+                : false;
+              const resumeRoute = progress.resumeModule && resumeAvailable
+                ? topicRoute(progress.resumeModule.id, quest.id)
+                : undefined;
+
               return (
-                <article key={quest.id} className="atlas-folio sq-quest-card">
+                <article
+                  key={quest.id}
+                  className={'atlas-folio sq-quest-card' + (isTrack ? ' sq-quest-card-active' : '')}
+                >
                   <div className="sq-quest-card-head">
-                    <span className="eyebrow">Первый сайд-квест</span>
-                    <span className="sq-status-badge">{quest.statusLabel}</span>
+                    <span className="eyebrow">{quest.eyebrow}</span>
+                    <span className={'sq-status-badge' + (isTrack ? ' sq-status-badge-active' : '')}>
+                      {quest.statusLabel}
+                    </span>
                   </div>
                   <h2>{quest.title}</h2>
                   <p className="sq-quest-subtitle">{quest.subtitle}</p>
                   <p className="sq-quest-summary">{quest.summary}</p>
+
+                  {isTrack && (
+                    <div className="sq-progress-line">
+                      <span>Начато модулей: <strong>{progress.started} / {progress.total}</strong></span>
+                      {quest.timeBudget && <span className="muted">{quest.timeBudget}</span>}
+                    </div>
+                  )}
 
                   <ol className="sq-mini-steps">
                     {quest.steps.map(step => (
@@ -267,24 +409,25 @@ export function SideQuests({
                       href={routeHref(questRoute)}
                       onClick={event => activateRoute(event, questRoute, target => onNavigate(target))}
                     >
-                      Дорожная карта квеста →
+                      {isTrack ? `Открыть программу (${quest.modules!.length} модулей) →` : 'Дорожная карта квеста →'}
                     </a>
-                    <a className="sq-action-link" href="#sq-ml-library">
-                      К библиотеке ML ({publishedCount}/14) ↓
-                    </a>
+                    {resumeRoute && progress.resumeModule ? (
+                      <a
+                        className="sq-action-link"
+                        href={routeHref(resumeRoute)}
+                        onClick={event => activateRoute(event, resumeRoute, target => onNavigate(target))}
+                      >
+                        {progress.started > 0 ? `Продолжить: модуль ${progress.resumeModule.order} →` : 'Начать с модуля 1 →'}
+                      </a>
+                    ) : (
+                      <a className="sq-action-link" href="#sq-ml-library">
+                        К библиотеке ML ({publishedCount}/14) ↓
+                      </a>
+                    )}
                   </div>
                 </article>
               );
             })}
-
-            <aside className="sq-quest-slot" aria-label="Будущие сайд-квесты">
-              <span className="eyebrow">Следующие направления</span>
-              <h2>Резервный стол флигеля</h2>
-              <p>
-                Новые сайд-квесты — разбор типовых вопросов, системный ML-дизайн и соседние треки —
-                будут появляться здесь по мере наполнения базы.
-              </p>
-            </aside>
           </div>
         </section>
       )}
@@ -292,11 +435,10 @@ export function SideQuests({
       <section id="sq-ml-library" className="sq-library-section" aria-label="Библиотека сайд-квестов">
         <header className="sq-library-head">
           <div>
-            <span className="eyebrow">Первоисточник · Курс ML ЦУ (12 недель)</span>
-            <h2>Библиотека сайд-квестов</h2>
+            <span className="eyebrow">Опорная библиотека · Курс ML ЦУ (12 недель)</span>
+            <h2>Библиотека классического ML</h2>
             <p>
-              Чистый перенос курса машинного обучения: структура и примеры презентаций объединены с
-              выводами, деталями и предостережениями из лонгридов.
+              Полный перенос базового курса машинного обучения: используйте как справочник при подготовке или открывайте по точечным ссылкам из прикладных модулей.
             </p>
           </div>
         </header>

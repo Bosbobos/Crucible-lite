@@ -1,0 +1,13 @@
+id: sq-af-03-automl-opt
+title: AutoML-архитектура и оптимизация пайплайнов правил
+widget: null
+skill_ids:
+- SQ.AF.03
+prerequisites:
+- sq-af-02-rule-learning
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 3
+  estimated_hours: 2.0
+  content_language: ru

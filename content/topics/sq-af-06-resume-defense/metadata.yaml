@@ -1,0 +1,13 @@
+id: sq-af-06-resume-defense
+title: Защита опыта — Tactile-JEPA, PatchSuccessResearch и МИЭМ/VK
+widget: null
+skill_ids:
+- SQ.AF.06
+prerequisites:
+- sq-af-05-sql-bigdata
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 6
+  estimated_hours: 2.5
+  content_language: ru

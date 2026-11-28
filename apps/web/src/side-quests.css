@@ -25,7 +25,7 @@
 
 .sq-quests-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   align-items: stretch;
 }
@@ -36,6 +36,29 @@
   border-top: 3px solid var(--atlas-sq);
   display: flex;
   flex-direction: column;
+}
+
+.sq-quest-card-active {
+  border-top-color: var(--atlas-ok);
+}
+
+.sq-status-badge-active {
+  border-color: #b7d5c6;
+  background: #eef6f1;
+  color: var(--atlas-ok);
+}
+
+.sq-progress-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  border: 1px solid var(--atlas-line);
+  background: #fcfaf4;
+  font-size: 13px;
 }
 
 .sq-quest-card-head {
@@ -192,6 +215,31 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+.sq-roadmap-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sq-modules-section {
+  margin-bottom: 34px;
+}
+
+.sq-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 20px;
+}
+
+.sq-module-card {
+  border-left-color: var(--atlas-ok);
+}
+
+.sq-hours-pill {
+  font-size: 11px;
+  color: var(--atlas-ok);
+  font-weight: 500;
 }
 
 .sq-step {
@@ -456,7 +504,9 @@
 @container (width < 920px) {
   .sq-quests-grid,
   .sq-roadmap,
-  .sq-topics-grid {
+  .sq-roadmap-4,
+  .sq-topics-grid,
+  .sq-modules-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

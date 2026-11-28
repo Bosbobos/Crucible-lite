@@ -1,0 +1,13 @@
+id: sq-af-04-antifraud-domain
+title: Домен антифрода и ML System Design системы правил
+widget: null
+skill_ids:
+- SQ.AF.04
+prerequisites:
+- sq-af-03-automl-opt
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 4
+  estimated_hours: 2.5
+  content_language: ru

@@ -194,6 +194,10 @@ const TOPIC_ORDER: Record<string, number> = {
   'sq-ml-06-trees': 2070, 'sq-ml-07-complexity-ensembles': 2080,
   'sq-ml-08-rf-gbdt-1': 2090, 'sq-ml-09-gbdt-2': 2100,
   'sq-ml-10-uplift': 2110, 'sq-ml-11-unsupervised': 2120, 'sq-ml-12-anomalies': 2130,
+  // Сайд-квесты · Подготовка к Middle DS (AutoML и Антифрод-правила)
+  'sq-af-01-ml-core': 2200, 'sq-af-02-rule-learning': 2210, 'sq-af-03-automl-opt': 2220,
+  'sq-af-04-antifraud-domain': 2230, 'sq-af-05-sql-bigdata': 2240,
+  'sq-af-06-resume-defense': 2250, 'sq-af-07-mock-interview': 2260,
 };
 
 export function sortMaterials<T extends AtlasMaterial>(items: T[], universe: AtlasMaterial[] = items): T[] {

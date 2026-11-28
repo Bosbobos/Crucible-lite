@@ -1,0 +1,13 @@
+id: sq-af-07-mock-interview
+title: Пробное собеседование — блиц, кейсы и план на 10–20 часов
+widget: null
+skill_ids:
+- SQ.AF.07
+prerequisites:
+- sq-af-06-resume-defense
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 7
+  estimated_hours: 2.0
+  content_language: ru

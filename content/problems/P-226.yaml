@@ -1,0 +1,65 @@
+schema_version: 1
+id: P-226
+title: Теорема о королевской курице
+primary_skill_id: v2.LG.04
+skill_title: Олимпиадные графы, турниры и комбинаторные игры
+secondary_skill_ids: []
+problem_family_id: tournament-king-maximum-out-degree
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Доказательство от противного с выбором вершины максимальной полустепени исхода
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.04
+  title: Доказательство
+provenance:
+  kind: source_abridgement
+  source_title: DM-text-0 (Mathematics for Computer Science, Lehman–Leighton–Meyer)
+  source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+  section: Chapter 10, Problem 10.13(c)
+  source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+  pdf_pages: '463-464'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Прямая проверка неравенства полустепеней исхода в полном ориентированном графе без циклов длины 2.
+  reviewed_at: '2026-12-01'
+answer_format: proof
+statement: >-
+  A *tournament digraph* is a directed graph with exactly one directed edge between each pair of distinct vertices
+  (if $u \to v$, we say $u$ pecks $v$). A vertex $u$ *virtually pecks* $v$ if either $u \to v$, or there is a third
+  vertex $w$ such that $u \to w$ and $w \to v$. A vertex is a *king* if it virtually pecks every other vertex in the
+  tournament. Prove the **King Chicken Theorem**: any vertex with maximum out-degree in a finite tournament is a king.
+hints:
+- Pick a vertex $u$ of maximum out-degree and suppose for contradiction that some vertex $x$ is not virtually pecked by $u$.
+- Notice that $x$ must peck $u$ AND $x$ must peck every vertex in $N^+(u)$ (the set of vertices pecked by $u$). Compare the out-degree of $x$ to that of $u$.
+solution: >-
+  Let $u$ be a vertex of maximum out-degree $\text{outdeg}(u)$ in a finite tournament digraph $T$, and define
+  $W = \{w \in V(T) \mid u \to w\}$, so $|W| = \text{outdeg}(u)$. Suppose toward a contradiction that some vertex
+  $x \neq u$ is not virtually pecked by $u$.
+  First, because $u$ does not virtually peck $x$, there is no edge $u \to x$; since $T$ is a tournament, the edge
+  between $u$ and $x$ must go $x \to u$, and in particular $x \notin W$.
+  Second, for every $w \in W$, we cannot have $w \to x$ (otherwise $u \to w \to x$, making $u$ virtually peck $x$).
+  Again because $T$ is a tournament and $x \notin W$, we must have $x \to w$ for every $w \in W$.
+  Therefore $x$ has a directed edge to $u$ and to every vertex in $W$, giving
+  $$\text{outdeg}(x) \ge |W| + 1 = \text{outdeg}(u) + 1 > \text{outdeg}(u),$$
+  contradicting the choice of $u$ as having maximum out-degree. Hence $u$ virtually pecks every other vertex and is a king.
+remember: >-
+  Choosing an extremal vertex ($u$ of maximum out-degree) forces any counterexample $x$ to beat both $u$ and all of
+  $u$'s victims, giving $x$ strictly greater out-degree.
+completion_criteria: Prove by contradiction that no vertex can escape being reached in at most $2$ directed steps from a maximum-out-degree vertex.
+typical_errors:
+- Assuming the maximum-out-degree vertex must be unique or must defeat every other vertex directly in $1$ step.
+theory_sections:
+- discrete-olympiad-logic/theory#tournaments-and-extremal-degree

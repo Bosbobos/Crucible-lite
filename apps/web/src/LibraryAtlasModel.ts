@@ -204,6 +204,7 @@ const TOPIC_ORDER: Record<string, number> = {
   'discrete-correctness': 940, 'discrete-complexity': 950, 'discrete-graphs': 960,
   'discrete-probabilistic-method': 970, 'discrete-sorting': 980, 'DS-C03': 990,
   'discrete-dynamic-programming': 1000, 'discrete-probability-dp': 1010, 'DS-C02': 1020,
+  'discrete-olympiad-logic': 1030, 'cu-logic-digest': 1035,
   // Дифференциальные уравнения (MIT 18.03SC + Apostol Vol. 2)
   'vault-first-order': 1100, 'ode-linear-first-order': 1110, 'ode-bernoulli-equations': 1120, 'OD-C01': 1130,
   'ode-complex-numbers': 1140, 'ode-second-order': 1150, 'ode-forcing': 1160,

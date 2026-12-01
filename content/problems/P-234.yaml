@@ -1,0 +1,63 @@
+schema_version: 1
+id: P-234
+title: Два числа с отношением вида степень двойки
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: odd-part-factorization-pigeonhole-quotient
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Конструирование множества клеток по нечётной части числа в факторизации $2^k \cdot m$
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 9
+- 16
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.03
+  title: Доказательство
+provenance:
+  kind: source_abridgement
+  source_title: DM-text-0 (Mathematics for Computer Science, Lehman–Leighton–Meyer)
+  source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+  section: Problem 15.47
+  source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+  pdf_pages: '723'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка разложения $x = 2^k m$, подсчёта $n$ нечётных остатков в $\{1, \dots, 2n\}$ и равенства $\max(a,b)/\min(a,b) = 2^{|i-j|}$.
+  reviewed_at: '2026-12-01'
+answer_format: proof
+statement: >-
+  Suppose $n + 1$ distinct numbers are selected from $\{1, 2, 3, \dots, 2n\}$. Using the Pigeonhole Principle, prove
+  that there must be two selected numbers whose quotient is a power of $2$. Explicitly identify the pigeons, the
+  pigeonholes, and the rule assigning each pigeon to a pigeonhole.
+hints:
+- Factor every selected integer uniquely as $2^k \cdot m$, where $k \ge 0$ is an integer and $m$ is odd.
+- How many odd positive integers $m$ exist in $\{1, 2, \dots, 2n\}$? Use those odd parts as the pigeonholes.
+solution: >-
+  - **Pigeons ($A$):** The $n + 1$ distinct selected numbers, so $|A| = n + 1$.
+  - **Pigeonholes ($B$):** The $n$ odd integers in $\{1, 2, \dots, 2n\}$, namely $B = \{1, 3, 5, \dots, 2n - 1\}$, so $|B| = n$.
+  - **Assignment rule ($f: A \to B$):** Every integer $x \in \{1, \dots, 2n\}$ factors uniquely as $x = 2^k \cdot m$ with
+    $k \ge 0$ an integer and $m$ odd; since $1 \le m \le x \le 2n$, we have $m \in B$. Define $f(x) = m$.
+
+  Because $|A| = n + 1 > n = |B|$, by the Pigeonhole Principle there exist two distinct chosen numbers $a \neq b$ with
+  $f(a) = f(b) = m$. Writing $a = 2^i m$ and $b = 2^j m$ (with $i \neq j$), assume without loss of generality that
+  $i > j$. Then their quotient is
+  $$\frac{a}{b} = \frac{2^i m}{2^j m} = 2^{i - j},$$
+  which is a power of $2$.
+remember: >-
+  When a problem asks about divisibility or ratios by powers of a prime $p$, partition integers by their $p$-free part as the pigeonholes.
+completion_criteria: State pigeons ($n+1$ chosen numbers), pigeonholes ($n$ odd integers), the factorization map, and conclude the quotient is $2^{|i-j|}$.
+typical_errors:
+- Failing to specify all three Pigeonhole ingredients or forgetting that $a/b$ (or $b/a$) requires taking the larger over the smaller if positive exponent is desired.
+theory_sections:
+- discrete-olympiad-logic/theory#pigeonhole-principle-and-generalized-pigeonholes

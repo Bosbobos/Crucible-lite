@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-232
+title: Кувшины 9 и 3 литра и ловушка отрицания инварианта
+primary_skill_id: v2.LG.02
+skill_title: Инварианты и полуинварианты
+secondary_skill_ids: []
+problem_family_id: jug-divisibility-invariant-and-negation-pitfall
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Сочетание инварианта делимости на 3 с проверкой контрпримера для отрицания инварианта
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.02
+  title: Выбор утверждения
+provenance:
+  kind: source_abridgement
+  source_title: DM-text-0 (Mathematics for Computer Science, Lehman–Leighton–Meyer)
+  source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+  section: Section 6.2.3 (Die Hard Once and For All)
+  source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+  pdf_pages: '189-190'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Сверка с примечанием об отрицании сохраняемого инварианта на с. 182 (PDF p. 190) учебника DM-text-0.
+  reviewed_at: '2026-12-01'
+answer_format: single_choice
+choice_options:
+- id: a
+  text: $P((b,l))$ ($b, l \in 3\mathbb{Z}_{\ge 0}$) is a preserved invariant proving $(4, l)$ is unreachable, and $\text{NOT}(P)$ is NOT a preserved invariant (e.g., $(1,0) \to (0,0)$).
+- id: b
+  text: $P((b,l))$ ($b, l \in 3\mathbb{Z}_{\ge 0}$) is a preserved invariant, and therefore $\text{NOT}(P)$ must also be a preserved invariant.
+- id: c
+  text: $b - l \in 3\mathbb{Z}$ is preserved and $(4, 3)$ cannot be reached, though $(4, 1)$ satisfies $b - l = 3$.
+- id: d
+  text: $b + l \le 12$ is the preserved invariant that rules out $(4, l)$.
+choice_correct_id: a
+statement: >-
+  In the *Die Hard Once and For All* state machine ($9$-gallon big jug $b$, $3$-gallon little jug $l$, starting at
+  $(0, 0)$, with fill, empty, and full/partial pour moves), consider the predicate
+  $P((b, l)) ::= \bigl(b, l \in 3\mathbb{Z}_{\ge 0}\bigr)$ (both $b$ and $l$ are nonnegative integer multiples of $3$).
+  Which statement is true about $P$ and its negation $\text{NOT}(P)$?
+hints:
+- Check whether every move from a state with both volumes divisible by $3$ keeps both volumes divisible by $3$.
+- 'Test the transition from $(1, 0)$ obtained by emptying the big jug: does $\text{NOT}(P)$ remain true at the resulting state?'
+solution: >-
+  At $(0, 0)$, both $0$ and $0$ are nonnegative integer multiples of $3$. Every fill ($3$ or $9$), empty ($0$), or pour
+  ($b + l$, $b - (3 - l)$, or $l - (9 - b)$) keeps both volumes nonnegative integer multiples of $3$, so $P$ is a preserved
+  invariant and no state $(4, l)$ is reachable. However, $\text{NOT}(P)$ is **not** a preserved invariant: state $(1, 0)$
+  satisfies $\text{NOT}(P)$, yet emptying the big jug gives $(1, 0) \to (0, 0)$, which satisfies $P$.
+remember: >-
+  Even when $P$ is a preserved invariant, $\text{NOT}(P)$ can transition directly into $P$ (such as emptying a non-multiple jug to $0$).
+completion_criteria: Choose the option capturing both the divisibility-by-$3$ preserved invariant and the $(1, 0) \to (0, 0)$ negation counterexample.
+typical_errors:
+- Assuming the logical negation of a preserved invariant is automatically preserved by transitions.
+theory_sections:
+- discrete-olympiad-logic/theory#state-machines-and-the-invariant-principle

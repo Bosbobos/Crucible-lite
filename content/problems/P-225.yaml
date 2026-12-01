@@ -1,0 +1,63 @@
+schema_version: 1
+id: P-225
+title: Минимум времени на поиск быстрейшей машины
+primary_skill_id: v2.LG.01
+skill_title: Логические рассуждения, кванторы и принцип наименьшего
+secondary_skill_ids: []
+problem_family_id: elimination-tournament-minimum-heats
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Прямая оценка числа выбывающих участников в каждом заезде без тонких переборов
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: CU ML/Analytics Demo Exam (math-exam-directions-ml-dev-analytics.pdf)
+  source_url: https://centraluniversity.ru
+  section: Logic Problem 1
+  pdf_pages: '1'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Подсчёт выбывших претендентов ($25 - 1 = 24$ при не более $4$ выбывших за заезд) и явное предъявление турнира из $6$ заездов.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 90
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: minutes
+statement: >-
+  There are $25$ race cars, all with distinct constant speeds. You have a track with $5$ lanes and no stopwatch:
+  in each $15$-minute heat of up to $5$ cars, you only observe the relative finishing order of the cars in that heat.
+  What is the minimum total time (in minutes) required to guarantee finding the single fastest car?
+hints:
+- In every heat of at most $5$ cars, all cars except the winner are eliminated from being the overall fastest.
+- How many cars must be eliminated in total before only $1$ candidate remains, and can $6$ heats achieve this?
+solution: >-
+  Since only the fastest car overall must survive elimination and each $5$-car heat reveals $1$ winner and eliminates
+  at most $4$ cars, eliminating $25 - 1 = 24$ cars requires at least $\lceil 24 / 4 \rceil = 6$ heats.
+  Conversely, $6$ heats suffice: partition the $25$ cars into $5$ groups of $5$ cars ($5$ heats), then race the
+  $5$ group winners in a $6$th final heat. The winner of the $6$th heat is strictly faster than the other $4$ group
+  winners and therefore faster than all $25$ cars. Thus the minimum total time is $6 \times 15 = 90$ minutes.
+remember: >-
+  When each comparison eliminates at most $k - 1$ contenders, identifying the top $1$ element among $N$ requires at least
+  $\lceil (N - 1)/(k - 1) \rceil$ rounds—and that bound is tight when groups divide cleanly.
+completion_criteria: Compute the minimum number of heats and multiply by $15$ minutes, justifying both lower bound and construction.
+typical_errors:
+- Confusing finding the fastest car ($6$ heats) with finding the top $3$ cars ($7$ heats).
+theory_sections:
+- discrete-olympiad-logic/theory#well-ordering-principle-and-minimal-counterexample

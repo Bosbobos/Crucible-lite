@@ -1,0 +1,36 @@
+id: discrete-olympiad-logic
+title: 'Олимпиадная логика: принцип наименьшего, инварианты, Дирихле и турниры'
+role: canonical
+track_ids:
+  - cu-ml-2026
+skill_ids:
+  - v2.LG.01
+  - v2.LG.02
+  - v2.LG.03
+  - v2.LG.04
+prerequisites:
+  - discrete-foundations
+provenance:
+  kind: source_theory
+  reviewed_at: '2026-12-01'
+  sections:
+    - anchor: well-ordering-principle-and-minimal-counterexample
+      reference: 'DM-text-0, §§2.1–2.2 (pp. 29–31; PDF pp. 37–39)'
+      source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+      source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+      pdf_pages: '37-39'
+    - anchor: state-machines-and-the-invariant-principle
+      reference: 'DM-text-0, §6.2, §§6.2.1–6.2.3 (pp. 174–182; PDF pp. 182–190); MIT 6.042J Recitation 3 Solution, §3 (PDF pp. 4–7)'
+      source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+      source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+      pdf_pages: '182-190'
+    - anchor: pigeonhole-principle-and-generalized-pigeonholes
+      reference: 'DM-text-0, §15.8, §§15.8.1–15.8.2, Problems 15.38 & 15.47 (pp. 676–680, 713, 715; PDF pp. 684–688, 721, 723)'
+      source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+      source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+      pdf_pages: '684-688'
+    - anchor: tournaments-and-extremal-degree
+      reference: 'DM-text-0, Chapter 10, Problem 10.13 (pp. 455–456; PDF pp. 463–464)'
+      source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+      source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+      pdf_pages: '463-464'

@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-229
+title: Комиссия букмекера и соотношение ставок
+primary_skill_id: v2.LG.01
+skill_title: Логические рассуждения, кванторы и принцип наименьшего
+secondary_skill_ids: []
+problem_family_id: linear-balance-odds-commission-ratio
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Прямое составление линейных уравнений баланса выплат и комиссии
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: CU ML/Analytics Demo Exam (math-exam-directions-ml-dev-analytics.pdf)
+  source_url: https://centraluniversity.ru
+  section: Logic Problem 2
+  pdf_pages: '1'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Алгебраическая проверка тождества выплат $3 S_A = \frac{3}{4} S_B$ и расчёта комиссии $C = \frac{1}{2} S_B$.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 2
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: ratio
+statement: >-
+  Before a match between team A and team B (with no draws allowed), the bookmaker guarantees identical total payouts
+  to winning bettors in both outcomes, and takes the remaining pool as commission $C$. Bets placed on team A (totaling
+  $S_A$) pay out at odds $k_A = 3$, and bets placed on team B (totaling $S_B$) pay out at odds $k_B = 3/4$ (where payout
+  for a winning side equals total stakes on that side multiplied by its odds). Find the ratio $S_B / C$.
+hints:
+- Set the two outcome payouts equal to each other to express $S_A$ in terms of $S_B$.
+- Subtract the common payout from the total bet pool $S_A + S_B$ to obtain $C$ in terms of $S_B$.
+solution: >-
+  Because both outcomes produce the same total payout $P$, we have
+  $$P = 3 S_A = \frac{3}{4} S_B \implies S_A = \frac{1}{4} S_B.$$
+  The total bet pool is $S_A + S_B = \frac{1}{4} S_B + S_B = \frac{5}{4} S_B$.
+  Therefore the bookmaker's commission is
+  $$C = (S_A + S_B) - P = \frac{5}{4} S_B - \frac{3}{4} S_B = \frac{1}{2} S_B,$$
+  so the required ratio is $S_B / C = 2$.
+remember: >-
+  Equal guaranteed payouts lock the ratio between opposing stake pools before calculating the bookmaker's margin.
+completion_criteria: Express $S_A$ and $C$ in terms of $S_B$ from payout balance and compute $S_B / C$.
+typical_errors:
+- Computing commission only against $S_A$ or confusing net profit odds with total-return odds.
+theory_sections:
+- discrete-olympiad-logic/theory#well-ordering-principle-and-minimal-counterexample

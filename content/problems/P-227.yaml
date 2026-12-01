@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-227
+title: Магнитные цифры для любых четырёх номеров задач
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: worst-case-digit-magnet-inventory
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Поцифровой разбор экстремальных наборов среди четырёх различных чисел от 1 до 300
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.03
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: CU ML/Analytics Demo Exam (math-exam-directions-ml-dev-analytics.pdf)
+  source_url: https://centraluniversity.ru
+  section: Logic Problem 3
+  pdf_pages: '1'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Независимый программный перебор максимального числа вхождений каждой цифры по четвёркам различных чисел из $1..300$ ($9+9+7\cdot 8 = 74$).
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 74
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: magnets
+statement: >-
+  A problem book has $300$ problems numbered $1, 2, \dots, 300$. A teacher wants to display any $4$ distinct problem
+  numbers from $1$ to $300$ simultaneously on a magnetic board using single-digit magnets ($0$ through $9$).
+  What is the minimum total number of digit magnets the teacher must buy?
+hints:
+- Maximize the required supply of each digit $d \in \{0, 1, \dots, 9\}$ independently over all $4$-element subsets of $\{1, 2, \dots, 300\}$.
+- Check how many times $1$ and $2$ can appear across $4$ distinct numbers up to $300$, compared to digits $0$ and $3$–$9$.
+solution: >-
+  Since different digits cannot substitute for one another, the minimum supply of digit $d$ equals the maximum total
+  count of digit $d$ across any $4$ distinct numbers in $\{1, \dots, 300\}$:
+  - For $d = 1$: one number has three $1$s ($111$), and others have at most two $1$s (e.g., $11, 112, 113$), giving at most $3 + 2 + 2 + 2 = 9$ copies of $1$.
+  - For $d = 2$: similarly, $222, 22, 202, 212$ require $3 + 2 + 2 + 2 = 9$ copies of $2$.
+  - For $d = 0$: only three numbers have two $0$s ($100, 200, 300$), plus e.g. $10$, giving $2 + 2 + 2 + 1 = 7$ copies of $0$.
+  - For each $d \in \{3, \dots, 9\}$: at most three numbers have two copies of $d$ ($dd, 1dd, 2dd$; note $300$ only has one $3$), plus a single-$d$ number, giving $2 + 2 + 2 + 1 = 7$ copies each.
+  Summing over all $10$ digits yields $9 + 9 + 8 \times 7 = 18 + 56 = 74$ magnets.
+remember: >-
+  For worst-case symbol inventory across $k$ distinct items, sum the per-symbol top-$k$ multiplicities—not the worst single item times $k$.
+completion_criteria: Compute the tight worst-case multiplicity for every digit $0$–$9$ across $4$ distinct integers in $[1, 300]$ and sum them.
+typical_errors:
+- Taking $3 \times 4 = 12$ for digits $1$ or $2$ (forgetting that $111$ and $222$ are unique in $[1, 300]$).
+theory_sections:
+- discrete-olympiad-logic/theory#pigeonhole-principle-and-generalized-pigeonholes

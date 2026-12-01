@@ -1,0 +1,63 @@
+schema_version: 1
+id: P-231
+title: Урна «Храм Вечности» и инвариант по модулю 5
+primary_skill_id: v2.LG.02
+skill_title: Инварианты и полуинварианты
+secondary_skill_ids: []
+problem_family_id: modulo-five-swap-urn-invariant
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Несимметричный инвариант множества остатков по модулю 5 при перестановке компонент
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 9
+- 16
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.02
+  title: Доказательство недостижимости
+provenance:
+  kind: source_abridgement
+  source_title: MIT 6.042J Recitation 3 Solution (Fall 2010)
+  source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/53de72598d04039f51069ac2e1ac812e_MIT6_042JF10_rec03_sol.pdf
+  section: Section 3 (The Temple of Forever)
+  source_sha256: b8b16bc3fee4e66309ccaf65c28ab0f3e55bf0a88b0be3dcfbdb265c017e8fc7
+  pdf_pages: '4-7'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Сверка базового состояния $(15, 12)$ и сохранения $(r - g) \bmod 5 \in \{2, 3\}$ при обеих операциях.
+  reviewed_at: '2026-12-01'
+answer_format: proof
+statement: >-
+  An urn initially contains $15$ red beads and $12$ green beads, represented by the state $(r, g) = (15, 12)$.
+  Two operations are allowed:
+  1. **Exchange:** $(r, g) \to (r - 3, g + 2)$ whenever $r \ge 3$;
+  2. **Swap:** $(r, g) \to (g, r)$.
+  Using a preserved invariant and the Invariant Principle, prove that the state $(5, 5)$ can never be reached.
+hints:
+- Track $(r - g) \bmod 5$. Notice how Exchange changes $r - g$ by $-5$.
+- How does Swap affect $(r - g) \bmod 5$? Combine the two opposite residues into a disjunctive invariant.
+solution: >-
+  Define the predicate $P(r, g) ::= \bigl((r - g) \equiv 2 \pmod 5 \;\text{ or }\; (r - g) \equiv 3 \pmod 5\bigr)$.
+  **Base case:** At the start state $(15, 12)$, $r - g = 3 \equiv 3 \pmod 5$, so $P(15, 12)$ holds.
+  **Inductive / preservation check:** Suppose $P(r, g)$ holds.
+  - Under **Exchange**, $(r', g') = (r - 3, g + 2)$, so $r' - g' = (r - g) - 5 \equiv r - g \pmod 5$. Thus the residue modulo $5$ is unchanged and $P(r', g')$ still holds.
+  - Under **Swap**, $(r', g') = (g, r)$, so $r' - g' = -(r - g)$. If $r - g \equiv 2 \pmod 5$, then $-(r - g) \equiv -2 \equiv 3 \pmod 5$; if $r - g \equiv 3 \pmod 5$, then $-(r - g) \equiv -3 \equiv 2 \pmod 5$. In both subcases $P(r', g')$ holds.
+  By the Invariant Principle, $P(r, g)$ holds in every reachable state. For $(5, 5)$, however, $5 - 5 = 0 \equiv 0 \pmod 5$,
+  violating $P$, so $(5, 5)$ is unreachable.
+remember: >-
+  When a swap reverses the sign of a tracked difference, check whether pairing complementary residues $\{k \bmod m, -k \bmod m\}$
+  yields a preserved invariant.
+completion_criteria: State the invariant clearly, verify it at $(15, 12)$ and across both transitions, and apply it to $(5, 5)$.
+typical_errors:
+- Claiming $(r - g) \equiv 3 \pmod 5$ alone is invariant (it breaks under Swap).
+theory_sections:
+- discrete-olympiad-logic/theory#state-machines-and-the-invariant-principle

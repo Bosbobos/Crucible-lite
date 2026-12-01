@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-233
+title: Дни рождения в одном месяце (обобщённый принцип Дирихле)
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: generalized-pigeonhole-birth-month-threshold
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Прямое применение обобщённого принципа Дирихле к $12$ месяцам и кратности $3$
+pool: train
+status: published
+section: logic
+topic_id: discrete-olympiad-logic
+estimated_minutes:
+- 3
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.03
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: DM-text-0 (Mathematics for Computer Science, Lehman–Leighton–Meyer)
+  source_url: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+  section: Problem 15.38(d)
+  source_sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
+  pdf_pages: '721'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка порога $k |B| + 1 = 3 \cdot 12 + 1 = 37$ по правилу Rule 15.8.2 в DM-text-0.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 37
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: people
+statement: >-
+  What is the minimum number of people that must be in a group to ensure that at least $4$ people were born in the same
+  month of the year?
+hints:
+- There are $12$ months (pigeonholes). What is the maximum number of people you can distribute among $12$ months with at most $3$ per month?
+- Apply the Generalized Pigeonhole Principle with $|B| = 12$ and $k = 3$.
+solution: >-
+  Let the people be pigeons $A$, the $12$ calendar months be pigeonholes $B$ ($|B| = 12$), and map each person to their
+  birth month. With $3 \times 12 = 36$ people, one could place exactly $3$ people in every month, violating the property.
+  By the Generalized Pigeonhole Principle (Rule 15.8.2), once $|A| > 3 \cdot 12 = 36$, at least one month contains at least
+  $3 + 1 = 4$ people. Hence the minimum number of people is $37$.
+remember: >-
+  To force at least $k + 1$ pigeons into one of $m$ holes, you need at least $k m + 1$ pigeons—and $k m$ can always avoid it.
+completion_criteria: Compute $3 \cdot 12 + 1$ and verify tightness via the $3$-per-month counterexample of size $36$.
+typical_errors:
+- Answering $4 \times 12 = 48$ or forgetting the $+1$ beyond the balanced threshold $36$.
+theory_sections:
+- discrete-olympiad-logic/theory#pigeonhole-principle-and-generalized-pigeonholes

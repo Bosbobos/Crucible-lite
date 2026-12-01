@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-238
+title: Число ничьих в десятиматчевом первенстве
+primary_skill_id: v2.LG.01
+skill_title: Логические рассуждения, кванторы и принцип наименьшего
+secondary_skill_ids: []
+problem_family_id: two-team-scoring-total-draw-count
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Составление линейного уравнения для суммарного числа очков за матч
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 3
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 1, «Задачник первого года», §4, Задача 67
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '80'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка баланса очков $5(10 - d) + 4d = 46 \implies d = 4$.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 4
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: draws
+statement: >-
+  Two school teams competed against each other across $10$ events. In each event, a win earns a team $4$ points,
+  a draw earns $2$ points, and a loss earns $1$ point. Altogether, the two teams scored a combined total of $46$ points.
+  How many events ended in a draw?
+hints:
+- Compute the combined points awarded to both teams in a single decisive event ($4 + 1$) versus a draw ($2 + 2$).
+- Let $d$ be the number of draws among the $10$ events and solve for $d$.
+solution: >-
+  In each decisive event (one winner, one loser), the two teams earn $4 + 1 = 5$ combined points. In each drawn event,
+  they earn $2 + 2 = 4$ combined points.
+  Let $d$ be the number of draws; then there are $10 - d$ decisive events, giving
+  $$5(10 - d) + 4d = 46 \implies 50 - d = 46 \implies d = 4.$$
+remember: >-
+  Summing total points across all participants immediately eliminates who won individual rounds and isolates the draw count.
+completion_criteria: Compute per-event total points ($5$ vs $4$) and find $d = 4$.
+typical_errors:
+- Treating $46$ as one team's score instead of the combined sum of both teams.
+theory_sections:
+- logic-leningrad-circles/theory#четность-чередование-разбиение-на-пары-и-четность-суммы

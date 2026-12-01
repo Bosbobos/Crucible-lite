@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-248
+title: Оплата семидневного постоя золотой цепочкой из 7 звеньев
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: golden-chain-minimum-link-cuts-binary
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Двоичное разбиение цепочки на куски $1, 2, 4$ через размен (сдача звеньями)
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.03
+  title: Минимум распилов
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, «Задачник второго года», §4, Задача 43
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '214'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка распила 3-го звена (отдельное звено $1$ и отрезки $2$ и $4$, размен по дням $1..7$) и невозможности $0$ распилов.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 1
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: cuts
+statement: >-
+  A traveler arrives at an inn with an open linear gold chain of $7$ linked rings ($1\text{–}2\text{–}3\text{–}4\text{–}5\text{–}6\text{–}7$).
+  The innkeeper demands a payment of $1$ gold link per day for $7$ consecutive days (so after $k$ days the innkeeper
+  must hold $k$ links total, using links already paid on earlier days as change if needed). What is the minimum number
+  of links the traveler must cut open?
+hints:
+- Cutting one link open separates that single link ($1$) and splits the remaining $6$ links into two connected segments!
+- Which link should you cut so the two remaining segments have lengths $2$ and $4$?
+solution: >-
+  Notice that with $0$ cuts, the chain is a single $7$-link piece, so on Day $1$ the traveler cannot hand over $1$ link
+  (since the innkeeper has $0$ links for change). Thus at least $1$ cut is necessary.
+  One cut suffices! Cut link #3 from one end of the $7$-link chain: this produces a single cut link (size $1$) and two
+  intact segments of lengths $2$ (links $1\text{–}2$) and $4$ (links $4\text{–}7$), giving pieces of sizes $1, 2, 4$.
+  Payment schedule using change:
+  - Day 1: give piece $1$ (innkeeper has $1$).
+  - Day 2: give piece $2$, take back $1$ (innkeeper has $2$).
+  - Day 3: give $1$ (innkeeper has $1 + 2 = 3$).
+  - Day 4: give piece $4$, take back $1$ and $2$ (innkeeper has $4$).
+  - Days 5–7: give $1$, then exchange $1$ for $2$, then give $1$ (totals $5, 6, 7$).
+remember: >-
+  Cutting a single link at position $3$ creates both the detached $1$-link unit and the remaining binary powers $2$ and $4$.
+completion_criteria: Show $0$ cuts fails on Day $1$ and cut link #3 to generate pieces $(1, 2, 4)$.
+typical_errors:
+- Answering $2$ cuts because one expects to break the chain into $1, 2, 4$ without realizing cutting one link removes it as the $1$-piece AND splits the rest into $2 + 4 = 6$.
+theory_sections:
+- logic-leningrad-circles/theory#принцип-дирихле-и-следствие-о-среднем-значении

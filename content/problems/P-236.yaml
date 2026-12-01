@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-236
+title: Проверка импликации на четырёх карточках
+primary_skill_id: v2.LG.01
+skill_title: Логические рассуждения, кванторы и принцип наименьшего
+secondary_skill_ids: []
+problem_family_id: wason-selection-card-implication-test
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Прямое применение определения импликации и закона контрапозиции
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 3
+- 7
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.01
+  title: Выбор карточек
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 1, «Задачник первого года», §1, Задача 2
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '72'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка таблицы истинности импликации «чётное => гласная» на всех 4 карточках `A, B, 4, 5`.
+  reviewed_at: '2026-12-01'
+answer_format: single_choice
+choice_options:
+- id: a
+  text: Turn over $2$ cards—`A` and `4`.
+- id: b
+  text: Turn over $2$ cards—`B` and `4`.
+- id: c
+  text: Turn over only $1$ card—`4`.
+- id: d
+  text: Turn over $3$ cards—`A`, `4`, and `5`.
+choice_correct_id: b
+statement: >-
+  Four cards lie on a table showing `A`, `B`, `4`, and `5` on their top faces. Each card has a letter on one side and
+  an integer on the other. What is the minimum number of cards—and which exact cards—must you turn over to test the
+  claim: "If a card has an even number on one side, then it has a vowel on the other side"?
+hints:
+- Remember that $P \implies Q$ is only falsified when $P$ is true and $Q$ is false.
+- Which cards might hide both an even number AND a consonant?
+solution: >-
+  An implication "even $\implies$ vowel" fails only if a card carries both an even number and a non-vowel (consonant):
+  - Card `4` shows an even number ($P$ is true), so we **must** check that its back is a vowel.
+  - Card `B` shows a consonant ($\neg Q$ is true), so we **must** check that its back is NOT an even number.
+  - Card `A` already satisfies the consequent ($Q$ is true), so any integer on its back leaves the rule true; card `5`
+    is odd ($P$ is false), so any letter on its back satisfies the rule.
+  Hence the minimum required set consists of the $2$ cards `B` and `4`.
+remember: >-
+  To falsify $P \implies Q$, check only cases where $P$ holds (`4`) or $Q$ fails (`B`)—never check where $Q$ already holds.
+completion_criteria: Identify both `B` and `4` as necessary and sufficient to test the implication.
+typical_errors:
+- Turning over `A` and `4` (affirming the consequent instead of checking the contrapositive `B`).
+theory_sections:
+- logic-leningrad-circles/theory#четность-чередование-разбиение-на-пары-и-четность-суммы

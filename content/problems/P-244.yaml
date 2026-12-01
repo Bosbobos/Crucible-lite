@@ -1,0 +1,62 @@
+schema_version: 1
+id: P-244
+title: Потерянная плитка 2×2 при замощении дна коробки
+primary_skill_id: v2.LG.02
+skill_title: Инварианты и полуинварианты
+secondary_skill_ids: []
+problem_family_id: four-color-parity-tiling-invariance
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Конструирование 4-цветной раскраски (рис. 125) с чётным числом клеток цвета 1 в плитках $1\times 4$ и нечётным в $2\times 2$
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 9
+- 16
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.02
+  title: Доказательство невозможности
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, Глава «Инвариант», §2, Задача 14
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '147, 255-256'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Сверка раскраски по рис. 125 на с. 256 (столбцы $1,2,1,2\dots$ и $4,3,4,3\dots$) — проверка числа клеток цвета 1 для всех ориентаций $1\times 4$ и $2\times 2$.
+  reviewed_at: '2026-12-01'
+answer_format: proof
+statement: >-
+  The rectangular floor of a box was completely tiled with $1 \times 4$ rectangles and $2 \times 2$ squares (covering a grid
+  of unit cells). All tiles were dumped out, one $2 \times 2$ square was lost, and it was replaced with one extra
+  $1 \times 4$ rectangle. Prove that it is impossible to re-tile the box using the new set of tiles.
+hints:
+- Color the grid cells using $4$ colors so that every $2 \times 2$ tile covers an odd number of cells of Color $1$, while every $1 \times 4$ tile (horizontal or vertical) covers an even number of cells of Color $1$.
+- Try alternating columns of $(1, 2, 1, 2, \dots)$ and $(4, 3, 4, 3, \dots)$ (so Color $1$ occupies all cells whose row and column indices are both odd).
+solution: >-
+  Index the grid rows and columns starting from $1$, and color cell $(r, c)$ with Color $1$ whenever both $r$ and $c$ are
+  odd (equivalently, fill odd columns cyclically with $1, 2, 1, 2, \dots$ and even columns with $4, 3, 4, 3, \dots$).
+  Consider how many cells of Color $1$ any tile covers:
+  - Every $2 \times 2$ square intersects one odd row and one odd column, so it covers **exactly $1$** cell of Color $1$.
+  - Every horizontal $1 \times 4$ tile spans $1$ row and $4$ consecutive columns ($2$ of which are odd): if the row is odd it covers $2$ cells of Color $1$, and if even it covers $0$.
+  - Every vertical $1 \times 4$ tile spans $1$ column and $4$ consecutive rows ($2$ of which are odd): if the column is odd it covers $2$ cells of Color $1$, and if even it covers $0$.
+  Let $N_1$ be the fixed total number of Color-$1$ cells on the rectangular floor. In any valid tiling with $k$ squares of
+  size $2 \times 2$, $N_1 \equiv k \cdot 1 + (\text{sum of even numbers}) \equiv k \pmod 2$.
+  Replacing one $2 \times 2$ tile with a $1 \times 4$ tile changes $k$ to $k - 1$, flipping the parity of $k$ while $N_1$
+  remains unchanged—contradiction! Hence the new tile set cannot cover the box.
+remember: >-
+  Coloring odd-row/odd-column cells creates a parity invariant separating $2 \times 2$ blocks ($1$ marked cell) from $1 \times 4$ bars ($0$ or $2$ marked cells).
+completion_criteria: Construct a valid coloring giving odd Color-1 parity for $2 \times 2$ and even parity for $1 \times 4$ in both orientations, and deduce a parity contradiction.
+typical_errors:
+- Using a $2$-color chessboard coloring (where BOTH $2 \times 2$ and $1 \times 4$ cover $2$ black cells and fail to distinguish the shapes).
+theory_sections:
+- logic-leningrad-circles/theory#инварианты-раскраска-остатки-и-выделение-части

@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-254
+title: Дороги с односторонним движением в столице
+primary_skill_id: v2.LG.04
+skill_title: Олимпиадные графы, турниры и комбинаторные игры
+secondary_skill_ids: []
+problem_family_id: directed-graph-in-out-degree-balance
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Глобальный баланс $\sum \deg^+ = \sum \deg^-$ и оценка числа выходящих дорог из столицы ($100 - a$)
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 8
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.04
+  title: Доказательство
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, Глава «Графы-2», §5, Задача 42
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '167-168, 258-259'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка неравенства $21 \cdot 100 + a \le 20 \cdot 100 + (100 - a) \implies 2a \le 0 \implies a = 0$.
+  reviewed_at: '2026-12-01'
+answer_format: proof
+statement: >-
+  A country has a capital city and $100$ other cities. Some pairs of cities (including pairs involving the capital) are
+  connected by at most one one-way road. Every non-capital city has $20$ outgoing roads and $21$ incoming roads.
+  Prove that no road leads directly into the capital, and in fact one cannot drive into the capital from any other city.
+hints:
+- Let $a \ge 0$ be the number of roads entering the capital directly. Bound the number of roads leaving the capital using the fact that there is at most one road between any two cities!
+- Equate the total number of incoming road-ends across all $101$ cities to the total number of outgoing road-ends.
+solution: >-
+  Let $a \ge 0$ be the number of roads directly entering the capital, and let $b$ be the number of roads directly leaving
+  the capital.
+  In any directed graph, the total in-degree over all vertices equals the total out-degree (both equal the total number
+  of directed edges):
+  $$\sum \deg^- = 21 \cdot 100 + a = \sum \deg^+ = 20 \cdot 100 + b.$$
+  Because there is at most one road between the capital and each of the $100$ non-capital cities, a non-capital city
+  cannot have both a road entering the capital and a road leaving the capital; therefore $a + b \le 100$, so $b \le 100 - a$.
+  Substituting $b \le 100 - a$ yields
+  $$2100 + a = 2000 + b \le 2000 + (100 - a) = 2100 - a \implies 2a \le 0.$$
+  Since $a \ge 0$, we conclude $a = 0$ (and $b = 100$). Because no road enters the capital directly ($a = 0$), no route
+  from any other city can ever end in the capital.
+remember: >-
+  Matching $\sum \deg^- = \sum \deg^+$ against the simple-digraph cap $a + b \le V - 1$ on an unknown vertex immediately
+  pins down its degree split.
+completion_criteria: Use the global in/out degree balance and $b \le 100 - a$ to deduce $2a \le 0 \implies a = 0$.
+typical_errors:
+- Bounding $b \le 100$ independently of $a$ (which gives $a \le 0$ ONLY after subtracting $a$—actually even $b \le 100$ already gives $2100 + a \le 2100 \implies a = 0$ cleanly!). Note both work when stated explicitly.
+theory_sections:
+- logic-leningrad-circles/theory#графы-степени-деревья-формула-эйлера-и-турниры

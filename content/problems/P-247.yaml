@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-247
+title: Минимальный набор гирь (на обе чаши весов)
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: ternary-weights-two-pans-minimum-count
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Сбалансированное троичное представление $1, 3, 9, 27, 81$ и оценка $(3^k - 1)/2$
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 7
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.03
+  title: Минимум гирь
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, Глава «Системы счисления», §3, Задача 9
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '192-193'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка границы $(3^4 - 1)/2 = 40 < 100$ (даже $3^4 - 1 = 80 < 100$) и представления в базе $3$ гирями $1, 3, 9, 27, 81$ (сумма $121 \ge 100$).
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 5
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: weights
+statement: >-
+  What is the minimum number of standard weights needed to weigh any integer number of grams from $1$ to $100$ on a
+  two-pan balance scale if weights may be placed on BOTH pans (both with the object and opposite it)?
+hints:
+- Each weight now has $3$ states (left pan, right pan, or unused), giving coefficients $-1, 0, +1$.
+- 'Look at powers of $3$: what range of positive integers can $\{1, 3, 9, 27, 81\}$ measure via base-$3$ digits $-1, 0, 1$?'
+solution: >-
+  With $k$ weights, each weight is assigned coefficient $c_i \in \{-1, 0, +1\}$ (object side, unused, opposite side).
+  Since all $c_i = 0$ gives $0$ and negating all $c_i$ flips the sign of the net mass, at most $(3^k - 1)/2$ distinct
+  positive integer masses can be measured (even without dividing by $2$, $3^4 - 1 = 80 < 100$).
+  For $k = 4$, $(3^4 - 1)/2 = 40 < 100$, so $4$ weights cannot measure $100$ distinct weights.
+  With $k = 5$ weights $\{1, 3, 9, 27, 81\}$, any integer $m \in [1, 121]$ can be written uniquely in balanced ternary
+  $\sum_{i=0}^4 c_i 3^i$ with $c_i \in \{-1, 0, +1\}$ (by converting ternary digits $2 \mapsto -1$ with carry $+1$):
+  putting weights with $c_i = +1$ opposite the object and those with $c_i = -1$ with the object measures every
+  integer gram from $1$ to $100$ (up to $121$). Hence the minimum is $5$.
+remember: >-
+  Three states per weight (left, right, off) match balanced ternary and reach $(3^k - 1)/2$ positive integer masses.
+completion_criteria: Prove $k = 4$ measures at most $40$ positive values and verify $\{1, 3, 9, 27, 81\}$ covers $1..100$.
+typical_errors:
+- Missing balanced ternary carry conversion and claiming a $243$-gram weight is needed for digits $>1$, or answering $4$ after misreading $3^4 = 81$.
+theory_sections:
+- logic-leningrad-circles/theory#принцип-дирихле-и-следствие-о-среднем-значении

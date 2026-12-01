@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-237
+title: Рыцарь, лжец и нормальный человек
+primary_skill_id: v2.LG.01
+skill_title: Логические рассуждения, кванторы и принцип наименьшего
+secondary_skill_ids: []
+problem_family_id: knight-knave-normal-three-way-deduction
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Перебор ролей с учётом того, что нормальный человек вправе солгать
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.01
+  title: Идентификация ролей
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 1, «Задачник первого года», §1, Задача 16
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '74'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Полный разбор всех $3! = 6$ перестановок ролей $(A, B, C)$ по трём высказываниям.
+  reviewed_at: '2026-12-01'
+answer_format: single_choice
+choice_options:
+- id: a
+  text: $A$ is normal, $B$ is a knight, $C$ is a knave.
+- id: b
+  text: $A$ is a knave, $B$ is a knight, $C$ is normal.
+- id: c
+  text: $A$ is a knave, $B$ is normal, $C$ is a knight.
+- id: d
+  text: $A$ is a knight, $B$ is normal, $C$ is a knave.
+choice_correct_id: c
+statement: >-
+  Among three people $A$, $B$, and $C$, one is a knight (who always tells the truth), one is a knave (who always lies),
+  and one is a visitor—a normal person (who may sometimes tell the truth and sometimes lie). They make the following
+  statements:
+  - $A$ says: "I am the normal person."
+  - $B$ says: "$A$ and $C$ sometimes tell the truth."
+  - $C$ says: "$B$ is the normal person."
+  Determine who is who.
+hints:
+- A knight can never claim to be the normal person, so $A$ is either the knave or normal.
+- 'Check who can be the knight between $B$ and $C$: notice that if $B$ were the knight, neither $A$ nor $C$ could be the knave!'
+solution: >-
+  First, $A$ cannot be the knight because a knight cannot lie and claim "I am the normal person."
+  Second, $B$ cannot be the knight: if $B$ were the knight, $B$'s statement ("$A$ and $C$ sometimes tell the truth")
+  would be true, meaning neither $A$ nor $C$ could be the knave (since a knave never tells the truth), contradicting
+  that one of $A, B, C$ is a knave.
+  Therefore $C$ must be the knight! Since $C$ always tells the truth, $C$'s statement "$B$ is the normal person" is true,
+  forcing $B$ to be normal and leaving $A$ as the knave. (Checking consistency: $A$ lied, $B$ as the normal person lied
+  about $A$ telling the truth, and $C$ told the truth.)
+remember: >-
+  In knight–knave–normal puzzles, a normal person is completely allowed to make a false statement just as well as a true one.
+completion_criteria: Eliminate $A$ and $B$ as knights and check consistency for $(A=\text{knave}, B=\text{normal}, C=\text{knight})$.
+typical_errors:
+- Assuming the normal person must tell the truth when speaking, or thinking $B$'s claim is compatible with $A$ being normal and $C$ a knave without checking $B$ as knight.
+theory_sections:
+- logic-leningrad-circles/theory#четность-чередование-разбиение-на-пары-и-четность-суммы

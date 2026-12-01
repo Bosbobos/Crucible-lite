@@ -1,0 +1,63 @@
+schema_version: 1
+id: P-242
+title: Цепочка всех костяшек домино
+primary_skill_id: v2.LG.02
+skill_title: Инварианты и полуинварианты
+secondary_skill_ids: []
+problem_family_id: full-domino-set-chain-endpoint-parity
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Чётность вхождений каждой цифры в полный набор домино и разбиение на пары внутри цепи
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 3
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.02
+  title: Число очков на другом конце
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 1, Глава 2 «Чётность», §2, Задача 10
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '13, 242'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Подсчёт половинок с пятёркой в стандартном наборе домино ($8$ штук) и парных стыков внутри цепи.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 5
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: pips
+statement: >-
+  All $28$ tiles of a standard double-six domino set ($0\text{–}6$) are arranged in a single valid chain so that touching
+  halves of adjacent tiles match. One open end of the chain shows $5$ pips. How many pips must appear on the other open end?
+hints:
+- Count how many domino halves in the entire set carry the number $5$ (remember the double tile $[5|5]$ has two halves!).
+- Every appearance of $5$ strictly inside the chain occurs in matching pairs between touching tiles.
+solution: >-
+  In a standard $0\text{–}6$ domino set, each number $d \in \{0, \dots, 6\}$ appears on six non-double tiles $[d|x]$
+  ($x \neq d$) plus twice on $[d|d]$, making $8$ halves in total—an even number.
+  In any valid chain, all interior halves pair off by equal touching values, so every number $d$ appearing inside the chain
+  accounts for an even number of halves there.
+  Because one open end shows $5$ and there are $8$ fives in total, an odd number ($7$) of fives remain among interior joins
+  and the other open end—forcing the other open end to show $5$ as well.
+remember: >-
+  Pairing off interior matches in an Eulerian trail forces odd-total endpoint labels (or even-total matched endpoints)
+  to balance across the two ends.
+completion_criteria: Count $8$ halves with $5$ pips and deduce the opposite end must also be $5$.
+typical_errors:
+- Counting only $7$ tiles with a $5$ instead of $8$ half-squares, or thinking any non-$5$ end is possible.
+theory_sections:
+- logic-leningrad-circles/theory#четность-чередование-разбиение-на-пары-и-четность-суммы

@@ -10,11 +10,13 @@ skill_ids:
   - v2.LG.04
 prerequisites:
   - discrete-olympiad-logic
+  - logic-leningrad-circles
 provenance:
   kind: track_digest
   reviewed_at: '2026-12-01'
   canonical_topics:
     - discrete-olympiad-logic
+    - logic-leningrad-circles
   sources:
     - id: DM-text-0
       sha256: ea4ced500d4a4bae7beb7a72ae9784abb96ed656ad905976f54c828cf6337dc1
@@ -22,5 +24,8 @@ provenance:
     - id: MIT-6.042J-rec03
       sha256: b8b16bc3fee4e66309ccaf65c28ab0f3e55bf0a88b0be3dcfbdb265c017e8fc7
       sections: ['§3']
+    - id: genkin-itenberg-fomin-1994
+      sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+      sections: ['Гл. 2 Чётность', 'Гл. 5 Принцип Дирихле', 'Гл. 6/Графы-2', 'Гл. 8 Игры', 'Инвариант', 'Системы счисления §4', 'Задачник-2 §§7–8']
     - id: cu-demo-2025
       note: 'Официальный демо-вариант ЦУ (4 задания на логику)'

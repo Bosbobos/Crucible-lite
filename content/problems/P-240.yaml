@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-240
+title: Замена пары чисел на сумму без единицы
+primary_skill_id: v2.LG.02
+skill_title: Инварианты и полуинварианты
+secondary_skill_ids: []
+problem_family_id: sum-minus-count-pair-replacement-invariant
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Прямое применение аддитивного инварианта $\sum x_i - n$ за $19$ операций
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.02
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, Глава «Инвариант», §1, Задача 3
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '142'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка инварианта $X = \sum x_i - n = 210 - 20 = 190 \implies p - 1 = 190$.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 191
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: final integer
+statement: >-
+  The numbers $1, 2, 3, \dots, 19, 20$ are written on a blackboard. In one move, you erase any two numbers $a$ and $b$
+  on the board and write the single number $a + b - 1$ in their place. What single number remains on the board after
+  $19$ such moves?
+hints:
+- Track how the sum of all numbers on the board changes when $a$ and $b$ are replaced by $a + b - 1$ (or track $X = \text{sum} - n$, where $n$ is the count of numbers).
+- Compute the initial sum $1 + 2 + \dots + 20 = 210$ and apply the constant change over $19$ moves.
+solution: >-
+  For any board state with $n$ numbers, consider $X = \sum x_i - n$. When two numbers $a, b$ are erased (decreasing count
+  $n$ by $1$) and replaced by $a + b - 1$ (decreasing sum by $1$), both the sum and $n$ drop by $1$, so $X$ is invariant!
+  Initially $n = 20$ and $\sum_{i=1}^{20} i = 20 \cdot 21 / 2 = 210$, giving $X = 210 - 20 = 190$.
+  After $19$ moves, $n = 1$ number $p$ remains, so $p - 1 = X = 190$, yielding $p = 191$.
+remember: >-
+  Every move $(a, b) \mapsto a + b - c$ decreases the total sum by $c$ regardless of which pair is chosen.
+completion_criteria: Verify invariance of $\text{sum} - n$ and compute $210 - 19 = 191$.
+typical_errors:
+- Subtracting $20$ instead of $19$ operations, or miscomputing $\sum_{i=1}^{20} i$.
+theory_sections:
+- logic-leningrad-circles/theory#инварианты-раскраска-остатки-и-выделение-части

@@ -1,0 +1,63 @@
+schema_version: 1
+id: P-253
+title: Максимум закрываемых дорог в полной дорожной сети из 30 городов
+primary_skill_id: v2.LG.04
+skill_title: Олимпиадные графы, турниры и комбинаторные игры
+secondary_skill_ids: []
+problem_family_id: spanning-tree-maximum-edges-removed
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Перевод в задачу о числе рёбер остовного дерева $V - 1$ в полном графе $K_{30}$
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.04
+  title: Максимум закрытых дорог
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, Глава «Графы-2», §2, Задача 14
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '160, 257'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка $\binom{30}{2} - (30 - 1) = 435 - 29 = 406$.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 406
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: roads
+statement: >-
+  In a country with $30$ cities, every pair of cities is directly connected by a two-way road. What is the maximum number
+  of roads that can be closed for repair so that it still remains possible to travel from any city to any other city
+  using the remaining open roads?
+hints:
+- Keeping all $30$ cities mutually reachable requires the remaining open graph to be connected.
+- What is the minimum number of edges in a connected graph on $30$ vertices (a spanning tree)? Subtract that from $\binom{30}{2}$.
+solution: >-
+  Initially the road network is a complete graph $K_{30}$ with $E_{\text{total}} = \frac{30 \cdot 29}{2} = 435$ roads.
+  To keep all $30$ cities connected, we can remove edges belonging to cycles until no cycles remain—stopping precisely
+  at a spanning tree.
+  Every tree on $V = 30$ vertices has exactly $V - 1 = 29$ edges, and removing any edge from a tree disconnects the graph.
+  Thus at least $29$ roads must remain open, and keeping any spanning tree of $29$ roads (for instance, a star from one
+  city) keeps all cities connected, allowing $435 - 29 = 406$ roads to be closed.
+remember: >-
+  A connected graph on $V$ vertices always contains a spanning tree of $V - 1$ edges, so at most $E - (V - 1)$ edges can be removed.
+completion_criteria: Compute $K_{30}$ edge count ($435$), subtract spanning tree size ($29$), and obtain $406$.
+typical_errors:
+- Subtracting $30$ instead of $29$ edges for the spanning tree.
+theory_sections:
+- logic-leningrad-circles/theory#графы-степени-деревья-формула-эйлера-и-турниры

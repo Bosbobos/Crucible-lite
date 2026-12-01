@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-249
+title: Тройка рабочих с суммой возрастов не меньше 142
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: pigeonhole-average-value-subset-sum-bound
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Следствие о среднем значении суммы по всем $\binom{7}{3} = 35$ тройкам
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 7
+- 13
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.03
+  title: Доказательство
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 1, Глава 5 «Принцип Дирихле», Задача 17
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '44'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка двойного подсчёта $\binom{6}{2} = 15$ вхождений каждого человека в $\binom{7}{3} = 35$ троек и неравенства $15 \cdot 332 / 35 = 996/7 > 142$.
+  reviewed_at: '2026-12-01'
+answer_format: proof
+statement: >-
+  A team has $7$ members whose ages sum to $332$ years. Prove that one can choose $3$ members of this team whose ages
+  sum to at least $142$ years.
+hints:
+- List all $\binom{7}{3} = 35$ possible $3$-person subsets and compute the sum of all $35$ triple sums.
+- 'How many triples does each individual worker belong to ($\binom{6}{2} = 15$)? Apply the averaging / Pigeonhole corollary: if the sum of $35$ numbers is $S$, at least one number is $\ge S / 35$.'
+solution: >-
+  There are $\binom{7}{3} = \frac{7 \cdot 6 \cdot 5}{6} = 35$ distinct $3$-person triples in the team.
+  Each of the $7$ members appears in $\binom{6}{2} = \frac{6 \cdot 5}{2} = 15$ of these triples (obtained by choosing any
+  $2$ of the remaining $6$ members).
+  Therefore, summing the total age across all $35$ triples counts every member's age exactly $15$ times:
+  $$S_{\text{all triples}} = 15 \times 332 = 4980.$$
+  By the Pigeonhole / averaging principle, if $35$ numbers have sum $4980$, at least one of them must be at least their average:
+  $$\frac{15 \times 332}{35} = \frac{3 \times 332}{7} = \frac{996}{7} = 142\frac{2}{7} > 142.$$
+  Hence there exists a triple of team members whose ages sum to at least $142$ years.
+remember: >-
+  Double counting the sum over all $k$-subsets turns a global sum into an averaging bound $\ge \frac{k}{n} S$ without touching individual elements.
+completion_criteria: Compute both the number of triples ($35$) and each person's multiplicity ($15$), then show the average exceeds $142$.
+typical_errors:
+- Trying to pick the top $3$ elements without a formal guarantee via averaging, or miscomputing $\binom{6}{2}$ as $20$.
+theory_sections:
+- logic-leningrad-circles/theory#принцип-дирихле-и-следствие-о-среднем-значении

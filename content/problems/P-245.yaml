@@ -1,0 +1,62 @@
+schema_version: 1
+id: P-245
+title: Максимум чёрных клеток без уголков на доске 8 × 8
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: chessboard-tromino-avoidance-pigeonhole
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Разбиение доски $8 \times 8$ на $16$ блоков $2 \times 2$ по принципу Дирихле плюс полосатая конструкция
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.03
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 1, Глава 5 «Принцип Дирихле», Задача 10(а)
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '42'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка оценки $\le 16 \cdot 2 = 32$ по $2\times 2$ клеткам Дирихле и достижимости раскраской чётных/нечётных строк.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 32
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: black cells
+statement: >-
+  What is the maximum number of cells on an $8 \times 8$ chessboard that can be painted black so that every L-tromino
+  (any $3$-cell L-shaped corner inside a $2 \times 2$ square) contains at least one unpainted (white) cell?
+hints:
+- Partition the $8 \times 8$ board into $16$ disjoint $2 \times 2$ blocks (the pigeonholes).
+- At most how many black cells can sit inside a single $2 \times 2$ block without forming an all-black L-tromino, and can you achieve that bound with alternating rows?
+solution: >-
+  Partition the $8 \times 8$ board into $16$ disjoint $2 \times 2$ subsquares. Notice that any $3$ cells chosen inside
+  a single $2 \times 2$ subsquare form an L-tromino! Therefore each $2 \times 2$ subsquare can contain at most $2$ black
+  cells (by the Pigeonhole Principle, $33 = 2 \cdot 16 + 1$ black cells would place at least $3$ black cells into some
+  $2 \times 2$ subsquare). Hence at most $16 \times 2 = 32$ black cells are possible.
+  To achieve $32$, color rows $1, 3, 5, 7$ completely black and rows $2, 4, 6, 8$ completely white: every L-tromino
+  spans two consecutive rows, so it always hits a white row.
+remember: >-
+  Disjoint $2 \times 2$ blocks cap L-tromino density at $2/4 = 50\%$, and alternating full rows realize that bound everywhere.
+completion_criteria: Prove $\le 32$ via $16$ disjoint $2 \times 2$ blocks and exhibit a $32$-cell construction.
+typical_errors:
+- Using a standard checkerboard ($32$ cells), which ALSO works! The tricky error is assuming some staircase pattern beats $32$.
+theory_sections:
+- logic-leningrad-circles/theory#принцип-дирихле-и-следствие-о-среднем-значении

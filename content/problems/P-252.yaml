@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-252
+title: Выигрышный ход в игре «Ним» (101, 30, 47)
+primary_skill_id: v2.LG.04
+skill_title: Олимпиадные графы, турниры и комбинаторные игры
+secondary_skill_ids: []
+problem_family_id: three-pile-nim-binary-xor-move
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Двоичная запись кучек, выравнивание чётности единиц в каждом разряде и нахождение единственного хода
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.04
+  title: Число снимаемых камней
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, Глава «Системы счисления», §4 «Игра Ним»
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '193-194'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка двоичных разложений $101 = 1100101_2, 30 = 11110_2, 47 = 101111_2$, XOR $= 1010100_2$, $101 \oplus 84 = 49$, снятие $101 - 49 = 52$.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 52
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: stones
+statement: >-
+  In a game of Nim with three piles of $101$, $30$, and $47$ stones, players alternate removing any positive number of
+  stones from a single chosen pile, and the player who takes the last stone wins. How many stones must the first player
+  remove (from the appropriate pile) on the first move to force a win?
+hints:
+- Write $101$, $30$, and $47$ in binary stacked vertically and find which bit columns have an odd number of $1$s.
+- Only one pile has a $1$ in the leftmost odd column ($64$'s place). Flip its bits in every odd column to find its new size.
+solution: >-
+  Convert each pile size to $7$-bit binary:
+  - $101 = 64 + 32 + 4 + 1 = 1100101_2$,
+  - $30 = 16 + 8 + 4 + 2 = 0011110_2$,
+  - $47 = 32 + 8 + 4 + 2 + 1 = 0101111_2$.
+  Checking column parities (bitwise XOR): $1100101_2 \oplus 0011110_2 \oplus 0101111_2 = 1010100_2 = 84$.
+  The columns with an odd number of $1$s are the $64$'s, $16$'s, and $4$'s places. Only pile $1$ ($101$) has a $1$ in the
+  highest odd column ($64$'s place). Flipping those three bits of $1100101_2$ leaves
+  $$1100101_2 \oplus 1010100_2 = 0110001_2 = 32 + 16 + 1 = 49.$$
+  Check $(49, 30, 47)$: $0110001_2 \oplus 0011110_2 \oplus 0101111_2 = 0$.
+  Hence the unique winning first move is to take $101 - 49 = 52$ stones from the pile of $101$.
+remember: >-
+  Always identify the leftmost binary column with an odd count of $1$s and pick a pile that has a $1$ in that column so
+  flipping all odd-column bits strictly shrinks that pile.
+completion_criteria: Convert $(101, 30, 47)$ to binary, zero all column parities to get $(49, 30, 47)$, and compute $101 - 49 = 52$.
+typical_errors:
+- Trying to change piles $30$ or $47$ (whose binary XOR with $84$ increases them to $74$ or $123$).
+theory_sections:
+- logic-leningrad-circles/theory#комбинаторные-игры-шутки-симметрия-выигрышные-позиции-и-ним

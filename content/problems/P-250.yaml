@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-250
+title: Симметрия в игре со слонами на шахматной доске
+primary_skill_id: v2.LG.04
+skill_title: Олимпиадные графы, турниры и комбинаторные игры
+secondary_skill_ids: []
+problem_family_id: axial-symmetry-chessboard-bishop-game
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Проверка помехи последнего хода в центральной симметрии и выбор осевой симметрии со сменой цвета полей
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.04
+  title: Выигрывающая стратегия
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 1, Глава 8 «Игры», §2, Задача 9
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '64'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка невозможности центральной симметрии ($a1$ бьёт $h8$) и корректности осевой симметрии (смена цвета клетки).
+  reviewed_at: '2026-12-01'
+answer_format: single_choice
+choice_options:
+- id: a
+  text: The second player wins using axial symmetry across the midline between rows $4$ and $5$.
+- id: b
+  text: The second player wins using central symmetry about the center of the chessboard.
+- id: c
+  text: The first player wins by placing the first bishop on $d4$ and mirroring centrally.
+- id: d
+  text: The first player wins by taking the entire main diagonal $a1\text{–}h8$ first.
+choice_correct_id: a
+statement: >-
+  Two players take turns placing bishops on an $8 \times 8$ chessboard so that no two bishops attack one another
+  (bishops' colors do not matter). The player who cannot make a legal move loses. Who wins under optimal play, and by
+  what strategy?
+hints:
+- Try central symmetry first—what happens if the first player puts a bishop on $a1$ (or $d4$)? Both centrally symmetric cells lie on the same diagonal!
+- Now test horizontal or vertical axial symmetry across the midline of the $8 \times 8$ board. What happens to the color of the square?
+solution: >-
+  Central symmetry FAILS for the second player: if Player 1 puts a bishop on $a1$ (or $d4$), the centrally symmetric
+  square $h8$ (or $e5$) lies on the exact same main diagonal, so Player 2 is immediately blocked by the move just made!
+  Instead, consider **axial symmetry** across the horizontal midline separating row $4$ and row $5$ (or vertical midline
+  between files $d$ and $e$). Under reflection across that midline, every square changes color (white $\leftrightarrow$ black),
+  and two bishops of opposite square colors can NEVER attack each other!
+  Earlier symmetric moves cannot block Player 2 either, because bishops' diagonals reflect cleanly across the axis.
+  Thus **Player 2 wins** by always reflecting Player 1's move across that midline.
+remember: >-
+  A symmetric strategy only works if the opponent's last move never attacks its own symmetric image—test central vs. axial symmetry carefully!
+completion_criteria: Explain why central symmetry fails and why midline reflection changes square color, guaranteeing Player 2 a win.
+typical_errors:
+- Picking central symmetry about the $8 \times 8$ center, forgetting that $d4$ and $e5$ lie on the same diagonal.
+theory_sections:
+- logic-leningrad-circles/theory#комбинаторные-игры-шутки-симметрия-выигрышные-позиции-и-ним

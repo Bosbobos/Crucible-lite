@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-235
+title: Диагональ клетчатого прямоугольника 199 × 991
+primary_skill_id: v2.LG.01
+skill_title: Логические рассуждения, кванторы и принцип наименьшего
+secondary_skill_ids: []
+problem_family_id: grid-rectangle-diagonal-crossed-cells
+family_reviewed: true
+daily_eligible: true
+level: A
+level_reason: Подсчёт пересечений линий сетки с проверкой взаимной простоты сторон
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.01
+  title: Результат
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Глава 1 «Нулевой цикл», Задача 7
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '9, 240'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка $\gcd(199, 991) = 1$ (199 простое, $991 = 4 \cdot 199 + 195$) и формулы $m + n - \gcd(m, n) = 1189$.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 1189
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: cells
+statement: >-
+  How many unit squares (cells) are intersected in their interior by a main diagonal of a grid rectangle of size
+  $199 \times 991$?
+hints:
+- Check whether the diagonal passes through any interior grid vertices—that depends on $\gcd(199, 991)$.
+- Count how many internal vertical and horizontal grid lines the diagonal crosses while moving from $(0,0)$ to $(199, 991)$.
+solution: >-
+  First note that $199$ and $991$ are coprime ($199$ is prime and $991 = 4 \cdot 199 + 195$, so $\gcd(199, 991) = 1$).
+  Hence the diagonal from $(0, 0)$ to $(199, 991)$ passes through no interior grid points.
+  Starting inside the first cell, each crossing of one of the $198$ internal vertical lines or $990$ internal horizontal
+  lines enters a brand-new cell, and no two crossings happen simultaneously at a vertex.
+  Therefore the number of intersected cells is $1 + 198 + 990 = 199 + 991 - 1 = 1189$.
+remember: >-
+  A grid diagonal of an $m \times n$ rectangle cuts through $m + n - \gcd(m, n)$ cells.
+completion_criteria: Verify $\gcd(199, 991) = 1$ and compute $199 + 991 - 1$.
+typical_errors:
+- Adding $199 + 991 = 1190$ without subtracting the shared starting cell / overlap.
+theory_sections:
+- logic-leningrad-circles/theory#четность-чередование-разбиение-на-пары-и-четность-суммы

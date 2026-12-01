@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-243
+title: Переворачивание чередующегося ряда монет
+primary_skill_id: v2.LG.02
+skill_title: Инварианты и полуинварианты
+secondary_skill_ids: []
+problem_family_id: alternating-coins-segment-flip-semiinvariant
+family_reviewed: true
+daily_eligible: true
+level: B
+level_reason: Использование полуинварианта «число несовпадающих границ» для оценки снизу с примером
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 7
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.LG.02
+  title: Минимальное число ходов
+provenance:
+  kind: source_abridgement
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  section: Часть 2, «Задачник второго года», §7, Цикл 2, Задача 90
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  pdf_pages: '219'
+  review_kind: automated_assistant_mathematical_review
+review:
+  status: verified
+  method: Проверка полуинварианта границ (99 несовпадений, $\le 2$ за ход $\implies \ge 50$) и конструкции из 50 одиночных переворотов.
+  reviewed_at: '2026-12-01'
+answer_format: numeric
+numeric_check:
+  expected: 50
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: moves
+statement: >-
+  A row of $100$ coins alternates: Heads, Tails, Heads, Tails, $\dots$, Heads, Tails ($H, T, H, T, \dots, H, T$).
+  In one move, you may choose any contiguous block of one or more adjacent coins and flip all coins in that block.
+  What is the minimum number of moves needed to make all $100$ coins land Heads up?
+hints:
+- Count the number of adjacent pairs of coins that currently differ ($HT$ or $TH$). How many such mismatches exist initially?
+- When you flip a contiguous block, only the two boundary edges (left and right ends of the block) can change between matching and mismatching!
+solution: >-
+  Let $M$ be the number of adjacent pairs in the $100$-coin row that show opposite faces.
+  Initially all $99$ adjacent pairs alternate, so $M = 99$. At the goal state (all $100$ Heads), $M = 0$.
+  Consider flipping any contiguous segment from index $i$ to $j$: every adjacent pair strictly inside $[i, j]$ has both coins
+  flipped simultaneously (so matching stays matching and differing stays differing), and pairs strictly outside are untouched.
+  Only the boundaries $(i-1, i)$ and $(j, j+1)$ (at most $2$ boundaries) can change, so $M$ decreases by at most $2$ per move.
+  Therefore at least $\lceil 99 / 2 \rceil = 50$ moves are required.
+  Conversely, $50$ moves suffice: simply flip each of the $50$ Tails coins individually as length-$1$ blocks.
+remember: >-
+  Tracking the number of differing adjacent boundaries turns segment reversals into a semi-invariant changing by at most $2$ per move.
+completion_criteria: Prove the $\lceil 99/2 \rceil = 50$ lower bound via adjacent boundaries and give a $50$-move sequence.
+typical_errors:
+- Attempting to flip blocks of length $2$ and missing that interior boundaries do not improve, or getting $49$ by forgetting the ceiling.
+theory_sections:
+- logic-leningrad-circles/theory#принцип-крайнего-полуинвариант-и-дискретная-непрерывность

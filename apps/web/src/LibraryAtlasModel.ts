@@ -10,6 +10,20 @@ export type AtlasDiscipline = {
 export type AtlasMaterial = {
   id: string; title: string; materials: {core?: boolean; theory?: boolean};
   skill_ids?: string[]; prerequisites?: string[]; provenance?: {kind?: string};
+  role?: 'canonical' | 'digest'; track_ids?: string[];
+};
+export type TrackMeta = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  badge_label?: string;
+  sections: string[];
+  skill_ids: string[];
+  default_daily_new_count?: number;
+  default_daily_review_cap?: number;
+  default_contest_minutes?: number;
+  pass_threshold_percent?: number | null;
 };
 export type AtlasProblem = {
   id: string;
@@ -19,6 +33,7 @@ export type AtlasProblem = {
   section: string;
   level: string;
   pool?: string;
+  answer_format?: 'proof' | 'numeric' | 'single_choice' | 'code';
   theory_sections?: string[];
 };
 export type AtlasSkill = {skill_id: string; transfer_confirmed?: boolean; state: string; skill_title?: string};
@@ -26,14 +41,19 @@ export type AtlasSkill = {skill_id: string; transfer_confirmed?: boolean; state:
 const SECTION_RANK: Record<string, number> = {
   linalg: 0, linear_algebra: 0,
   calculus: 1,
-  multivariable: 2,
+  multivariable: 2, optimization: 2,
   probability: 3,
-  statistics: 4,
-  discrete: 5, combinatorics: 5,
+  statistics: 4, ml_interview: 4,
+  discrete: 5, combinatorics: 5, logic: 5, algorithms: 5,
   ode: 6,
 };
 
 const SKILL_RANK: Record<string, number> = {
+  'v2.LG.01': 10, 'v2.LG.02': 20, 'v2.LG.03': 30, 'v2.LG.04': 40,
+  'v2.OPT.01': 10, 'v2.OPT.02': 20,
+  'v2.AL.01': 10, 'v2.AL.02': 20, 'v2.AL.03': 30, 'v2.AL.04': 40,
+  'v2.AL.05': 50, 'v2.AL.06': 60, 'v2.AL.07': 70, 'v2.AL.08': 80,
+  'v2.ML.01': 10, 'v2.ML.02': 20,
   // Linear algebra
   'v2.LA.01': 10, 'LA-08': 15, 'v2.LA.02': 20,
   'v2.LA.03': 30, 'LA-01': 31, 'LA-02': 32, 'v2.LA.04': 40,
@@ -80,10 +100,10 @@ function skillRank(skillId: string): number {
 function skillGroupRank(skillId: string): number {
   if (/^(v2\.LA|legacy\.LA|LA-)/.test(skillId)) return 0;
   if (/^(v2\.CA|legacy\.CA|CA-)/.test(skillId)) return 1;
-  if (/^(v2\.MV|MV-)/.test(skillId)) return 2;
+  if (/^(v2\.MV|v2\.OPT|MV-)/.test(skillId)) return 2;
   if (/^(v2\.PR|PR-)/.test(skillId)) return 3;
-  if (/^(v2\.ST|ST-)/.test(skillId)) return 4;
-  if (/^(v2\.DS|CO-|BR)/.test(skillId)) return 5;
+  if (/^(v2\.ST|v2\.ML|ST-)/.test(skillId)) return 4;
+  if (/^(v2\.DS|v2\.LG|v2\.AL|CO-|BR)/.test(skillId)) return 5;
   if (/^(v2\.OD|legacy\.OD|OD-)/.test(skillId)) return 6;
   return 7;
 }
@@ -113,26 +133,29 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'forms', title:'Симметрия и квадратичные формы', description:'Симметрические матрицы и квадратичные формы.', skills:['v2.LA.06','LA-07'], materials:[]},
     {id:'projection', title:'Проекция, МНК и SVD', description:'Ортогональные проекции, метод наименьших квадратов, SVD и дополнение базисов.', skills:['v2.LA.07','v2.LA.08','LA-05'], materials:['linalg-projections','linalg-svd']},
   ]},
-  {id:'calculus', title:'Анализ', hall:'Зал Пределов', color:'#166E8F', sections:['calculus','multivariable'], topics:[
+  {id:'calculus', title:'Анализ', hall:'Зал Пределов', color:'#166E8F', sections:['calculus','multivariable','optimization'], topics:[
     {id:'limits', title:'Пределы, масштабы и Тейлор', description:'Вещественные числа и функции. Пределы, последовательности и формула Тейлора.', skills:['v2.CA.01','v2.CA.02','v2.CA.03','CA-01','CA-02','CA-06','CA-09'], materials:['calculus-foundations','calculus-functions','calculus-taylor']},
     {id:'derivatives', title:'Непрерывность и производная', description:'Непрерывность, логарифмическое и неявное дифференцирование.', skills:['v2.CA.04','v2.CA.05','CA-03','CA-08'], materials:['calculus-exponential']},
     {id:'extrema', title:'Экстремумы и неравенства', description:'Монотонность, экстремумы и доказательство неравенств.', skills:['v2.CA.06','CA-07','CA-11'], materials:[]},
     {id:'integrals', title:'Интегралы и ряды', description:'Вычисление, сходимость и параметр. Числовые и степенные ряды.', skills:['v2.CA.07','v2.CA.08','v2.CA.09','v2.CA.10','v2.CA.11','v2.CA.12','CA-04','CA-05','CA-10'], materials:['bh-gamma-gaussian-integrals','X-C02']},
-    {id:'multivariable', title:'Многомерный анализ', description:'Локальная геометрия, оптимизация, замена координат и многомерное интегрирование.', skills:['v2.MV.01','v2.MV.02','v2.MV.03','v2.MV.04','MV-01','MV-02','MV-03'], materials:[]},
+    {id:'multivariable', title:'Многомерный анализ и оптимизация', description:'Локальная геометрия, градиентный спуск, оптимизация, замена координат и многомерное интегрирование.', skills:['v2.MV.01','v2.MV.02','v2.MV.03','v2.MV.04','v2.OPT.01','v2.OPT.02','MV-01','MV-02','MV-03'], materials:[]},
   ]},
-  {id:'probability', title:'Вероятности', hall:'Зал Возможностей', color:'#7450A4', sections:['probability','statistics'], topics:[
+  {id:'probability', title:'Вероятности', hall:'Зал Возможностей', color:'#7450A4', sections:['probability','statistics','ml_interview'], topics:[
     {id:'outcomes', title:'Условие и пространство исходов', description:'Условная вероятность, независимость, формула полной вероятности и Байеса.', skills:['v2.PR.01','v2.PR.02','v2.PR.03','PR-01','PR-02','PR-10'], materials:['bh-probability-counting','bh-conditional-probability','vault-bayes']},
     {id:'distributions', title:'Случайные величины и распределения', description:'Дискретные и непрерывные распределения. Преобразования случайных величин.', skills:['v2.PR.04','v2.PR.05','v2.PR.06','PR-06','PR-07','PR-08'], materials:['bh-random-variables','bh-continuous-distributions','bh-transformations']},
     {id:'expectation', title:'Матожидание и индикаторы', description:'Матожидание, индикаторы и линейность. Дисперсия и ковариация.', skills:['v2.PR.07','v2.PR.08','PR-03'], materials:['bh-expectation','vault-expectation','probability-tail-expectation']},
     {id:'conditional', title:'Совместность и условное ожидание', description:'Совместные распределения, условное ожидание и отсутствие памяти.', skills:['v2.PR.09','v2.PR.10','PR-04','PR-09'], materials:['bh-joint-distributions','bh-conditional-expectation']},
     {id:'limits-statistics', title:'Предельные оценки и статистика', description:'Вероятностные оценки, ЗБЧ и ЦПТ. Оценки параметров, интервалы и гипотезы.', skills:['v2.PR.11','v2.PR.12','v2.ST.01','v2.ST.02','v2.ST.03','v2.ST.04','v2.ST.05','PR-05','PR-11','PR-12','ST-01'], materials:['bh-limit-theorems','stat-sampling']},
+    {id:'ml-interview', title:'База ML к собеседованию', description:'Метрики качества, линейные модели, деревья и регуляризация.', skills:['v2.ML.01','v2.ML.02'], materials:[]},
   ]},
-  {id:'discrete', title:'Дискретная математика', hall:'Зал Связей', color:'#A64744', sections:['discrete','combinatorics'], topics:[
+  {id:'discrete', title:'Дискретная математика и АСД', hall:'Зал Связей', color:'#A64744', sections:['discrete','combinatorics','logic','algorithms'], topics:[
     {id:'counting', title:'Логика, индукция и подсчёт', description:'Высказывания, кванторы, индукция, биномиальные тождества и включения-исключения.', skills:['BR01','v2.DS.01','CO-01'], materials:['discrete-foundations','discrete-induction']},
     {id:'recurrence', title:'Состояние и переход', description:'Рекуррентности и динамическое программирование.', skills:['v2.DS.02','CO-02'], materials:[]},
     {id:'graphs', title:'Графы и инварианты', description:'Графы, раскраски, чётность и инварианты.', skills:['v2.DS.03','CO-03'], materials:[]},
     {id:'algorithms', title:'Алгоритмы и быстрый подсчёт', description:'Корректность и асимптотика. Сортировка, сканирующая прямая и инверсии.', skills:['v2.DS.04','v2.DS.05','CO-05'], materials:[]},
     {id:'probabilistic-dp', title:'Вероятностное ДП', description:'Вероятностное ДП и ограниченные последовательности.', skills:['v2.DS.06','CO-04'], materials:[]},
+    {id:'olympiad-logic', title:'Олимпиадная логика', description:'Турниры и взвешивания, принцип Дирихле, оценка + пример и целочисленные оценки.', skills:['v2.LG.01','v2.LG.02','v2.LG.03','v2.LG.04'], materials:[]},
+    {id:'asd-algorithms', title:'АСД и Python', description:'Два указателя, бинарный поиск, хэш-таблицы, стек/очередь/куча, BFS/DFS/Дейкстра, базовое ДП и NumPy/Pandas.', skills:['v2.AL.01','v2.AL.02','v2.AL.03','v2.AL.04','v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:[]},
   ]},
   {id:'ode', title:'Дифференциальные уравнения', hall:'Зал Изменений', color:'#137C70', sections:['ode'], topics:[
     {id:'first-order', title:'Первый порядок', description:'Разделяющиеся, линейные и однородные уравнения. Бернулли и замены.', skills:['v2.OD.01','v2.OD.02','OD-01','OD-02'], materials:['vault-first-order']},
@@ -326,4 +349,28 @@ export function materialProblems(
   const location = findAtlasLocation(material.id, allMaterials.length ? allMaterials : [material], train);
   if (location) return topicProblems(location.topic, train);
   return [];
+}
+
+export function isDigestMaterial(m: AtlasMaterial): boolean {
+  return m.role === 'digest' || m.provenance?.kind === 'track_digest';
+}
+
+export function isTopicInTrack(topic: AtlasTopic, track?: TrackMeta | null): boolean {
+  if (!track) return true;
+  if (track.skill_ids?.length) {
+    const allowed = new Set(track.skill_ids);
+    return topic.skills.some(s => allowed.has(s));
+  }
+  return true;
+}
+
+export function isDisciplineInTrack(discipline: AtlasDiscipline, track?: TrackMeta | null): boolean {
+  if (!track) return true;
+  if (track.sections?.length && !discipline.sections.some(sec => track.sections.includes(sec))) {
+    return false;
+  }
+  if (track.skill_ids?.length) {
+    return discipline.topics.some(t => isTopicInTrack(t, track));
+  }
+  return true;
 }

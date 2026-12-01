@@ -1,8 +1,17 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
-import {atlasDisciplines,readingMarks,topicMaterials,topicProblems} from './LibraryAtlasModel';
-import type {AtlasMaterial,AtlasProblem,AtlasSkill} from './LibraryAtlasModel';
+import {
+  atlasDisciplines,
+  isDigestMaterial,
+  isDisciplineInTrack,
+  isTopicInTrack,
+  readingMarks,
+  topicMaterials,
+  topicProblems,
+} from './LibraryAtlasModel';
+import type {AtlasMaterial,AtlasProblem,AtlasSkill,TrackMeta} from './LibraryAtlasModel';
+import {ChoiceButtons} from './Choice';
 import {activateRoute,routeHref} from './BrowserNavigation';
 import type {Route} from './BrowserNavigation';
 import type {CharacterState} from './Character';
@@ -18,6 +27,7 @@ type Props = {
   catalog: {content_release_id:string;topics:AtlasMaterial[];problems:AtlasProblem[]} | null;
   loading:boolean; catalogError:boolean; route:Route;
   skills:AtlasSkill[] | null; progressPending:boolean;
+  activeTrack?: TrackMeta | null;
   attempt:{id:string;state:string;problem:AtlasProblem} | null;
   character:CharacterState; onHero:(opener:HTMLElement)=>void;
   notes:TheoryNotesController;
@@ -26,7 +36,7 @@ type Props = {
   onRetry:()=>void; onSearch:()=>void;
 };
 const positions=[[29.43,16.6],[70.57,16.6],[83.29,60.56],[50,84.45],[16.71,60.56]];
-const roman=['I','II','III','IV','V'];
+const roman=['I','II','III','IV','V','VI','VII'];
 const atlasRoute=(atlasDiscipline?:string):Route=>({page:'library',atlasDiscipline});
 
 function ChapterVault(){
@@ -36,8 +46,9 @@ function ChapterVault(){
   </svg>;
 }
 
-export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,onSearch}:Props){
+export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,activeTrack,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,onSearch}:Props){
   const [highlight,setHighlight]=useState<number>();
+  const [atlasScope,setAtlasScope]=useState<'track'|'all'>('track');
   const root=useRef<HTMLElement>(null);
   const chosen=atlasDisciplines.find(d=>d.id===route.atlasDiscipline);
   const materials=catalog?.topics||[],problems=catalog?.problems||[];
@@ -46,6 +57,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
   const preferences=character.data.preferences?.preferences;
   const heroVisible=document.documentElement.dataset.ui!=='plain'&&preferences?.rpg_visible!==false&&!preferences?.focus_mode;
   const atlasPath=routeHref({...route,query:undefined,section:undefined});
+  const trackFilterActive=Boolean(activeTrack&&atlasScope==='track');
   const notesCountByMaterial=new Map<string,number>();
   for(const item of notes.notes){
     const key=item.topic_id+':'+item.material_kind;
@@ -107,18 +119,41 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         <button onClick={onSearch}>Поиск ↗</button>
       </div>
     </header>
+    {activeTrack&&<div className="atlas-track-bar">
+      <ChoiceButtons
+        label="Показ материалов"
+        value={atlasScope}
+        onChange={v=>setAtlasScope(v==='all'?'all':'track')}
+        options={[
+          {value:'track',label:`Трек: ${activeTrack.title}`},
+          {value:'all',label:'Весь архив'},
+        ]}
+      />
+    </div>}
     {chosen?<div className="atlas-folio">
-      <nav className="atlas-discipline-rail" aria-label="Дисциплины">{atlasDisciplines.map(d=><a key={d.id} aria-current={d.id===chosen.id?'page':undefined} style={{'--discipline-color':d.color} as CSSProperties} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title}</a>)}</nav>
+      <nav className="atlas-discipline-rail" aria-label="Дисциплины">{atlasDisciplines.map(d=>{
+        const inTrack=isDisciplineInTrack(d,activeTrack);
+        return <a key={d.id} className={trackFilterActive&&!inTrack?'is-outside-track':undefined} aria-current={d.id===chosen.id?'page':undefined} style={{'--discipline-color':d.color} as CSSProperties} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title}</a>;
+      })}</nav>
       {catalogError&&<p className="atlas-catalog-message" role="status">Не удалось загрузить каталог. <button onClick={onRetry}>Повторить загрузку</button></p>}
       <div className="atlas-chapters" style={{'--discipline-color':chosen.color} as CSSProperties}>
         {chosen.topics.map((topic,index)=>{
-          const published=topicMaterials(topic,materials,problems).filter(m=>m.materials.core||m.materials.theory);
+          const topicInTrack=isTopicInTrack(topic,activeTrack);
+          const publishedAll=topicMaterials(topic,materials,problems).filter(m=>m.materials.core||m.materials.theory);
+          const published=trackFilterActive
+            ? publishedAll.filter(m=>!isDigestMaterial(m)||(activeTrack&&m.track_ids?.includes(activeTrack.id)))
+            : publishedAll;
           const isSummary=(m:AtlasMaterial)=>
-            (m.provenance?.kind==='curriculum_module'&&!/^X-C\d+$/.test(m.id))
+            isDigestMaterial(m)
+            ||(m.provenance?.kind==='curriculum_module'&&!/^X-C\d+$/.test(m.id))
             ||m.provenance?.kind==='obsidian_vault'
             ||/^(?!X-)[A-Z]{2}-C\d+$/.test(m.id)
             ||m.id.startsWith('vault-');
-          const summaries=published.filter(isSummary);
+          const summaries=published.filter(isSummary).sort((a,b)=>{
+            const aDigest=isDigestMaterial(a)&&activeTrack&&a.track_ids?.includes(activeTrack.id)?0:1;
+            const bDigest=isDigestMaterial(b)&&activeTrack&&b.track_ids?.includes(activeTrack.id)?0:1;
+            return aDigest-bDigest;
+          });
           const textbooks=published.filter(m=>!isSummary(m));
           const tasks=topicProblems(topic,problems);
           const topicRoute={atlasDiscipline:chosen.id,atlasTopic:topic.id};
@@ -131,16 +166,19 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
             const part=mark&&m.materials[mark.material as 'core'|'theory']?mark.material:m.materials.core?'core':'theory';
             const alternate=part==='core'?'theory':'core';
             const target={page:'library',topicId:m.id,releaseId:catalog?.content_release_id,...topicRoute} as const;
-            return <li key={m.id}>
-              {leaf({...target,material:part,chapter:mark?.material===part?mark.chapter:undefined},chapterId+'-'+m.id,m.title,notesCountByMaterial.get(m.id+':'+part)||0)}
+            const digestBadge=isDigestMaterial(m)?(activeTrack?.badge_label||'Выжимка трека'):null;
+            const labelText=digestBadge?`${digestBadge} · ${m.title}`:m.title;
+            return <li key={m.id} className={digestBadge?'is-track-digest':undefined}>
+              {leaf({...target,material:part,chapter:mark?.material===part?mark.chapter:undefined},chapterId+'-'+m.id,labelText,notesCountByMaterial.get(m.id+':'+part)||0)}
               {m.materials[alternate]&&leaf({...target,material:alternate},chapterId+'-'+m.id+'-'+alternate,(alternate==='core'?'Ядро':'Полная теория')+' · '+m.title,notesCountByMaterial.get(m.id+':'+alternate)||0)}
             </li>;
           };
-          return <section className="atlas-chapter" key={topic.id} id={chapterId} data-topic-id={topic.id} aria-labelledby={chapterId+'-title'}>
+          return <section className={'atlas-chapter'+(trackFilterActive&&!topicInTrack?' is-outside-track':'')} key={topic.id} id={chapterId} data-topic-id={topic.id} aria-labelledby={chapterId+'-title'}>
             <ChapterVault/>
             <header className="atlas-chapter-heading">
-              <span className="atlas-chapter-number" aria-hidden="true">{roman[index]}</span>
+              <span className="atlas-chapter-number" aria-hidden="true">{roman[index] || String(index + 1)}</span>
               <h2 id={chapterId+'-title'}><MathText text={topic.title} inline/></h2>
+              {trackFilterActive&&!topicInTrack&&<span className="atlas-outside-pill">Вне трека</span>}
             </header>
             <div className="atlas-chapter-materials">
               {loading?<><h3>Материалы</h3><p>Загрузка…</p></>:ready&&!published.length?<><h3>Материалы</h3><p>Материалы пока не опубликованы.</p></>:ready&&<>
@@ -171,7 +209,8 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       </button>:<div className="atlas-owner atlas-center-mark" aria-hidden="true"><Emblem/></div>}
       <nav className="atlas-districts" aria-label="Дисциплины">{atlasDisciplines.map((d,index)=>{
         const [x,y]=positions[index],next=atlasRoute(d.id);
-        return <a key={d.id} className="atlas-district-label" href={routeHref(next)}
+        const inTrack=isDisciplineInTrack(d,activeTrack);
+        return <a key={d.id} className={'atlas-district-label'+(trackFilterActive&&!inTrack?' is-outside-track':'')} href={routeHref(next)}
           style={{'--district-x':x+'%','--district-y':y+'%','--discipline-color':d.color} as CSSProperties}
           onClick={e=>activateRoute(e,next,onNavigate)} onPointerEnter={()=>setHighlight(index)} onPointerLeave={()=>setHighlight(undefined)}
           onFocus={()=>setHighlight(index)} onBlur={()=>setHighlight(undefined)}>

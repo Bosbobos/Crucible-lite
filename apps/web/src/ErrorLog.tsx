@@ -2,7 +2,15 @@ import {useState} from 'react';
 import {ChoiceButtons} from './Choice';
 import {MathText} from './MarkdownView';
 
-export type ErrorTagId = 'wrong_method' | 'theory_gap' | 'missing_step' | 'careless' | 'misread';
+export type ErrorTagId =
+  | 'wrong_method'
+  | 'theory_gap'
+  | 'missing_step'
+  | 'careless'
+  | 'misread'
+  | 'edge_case'
+  | 'off_by_one'
+  | 'complexity_tle';
 
 export const ERROR_TAG_LABELS: Record<ErrorTagId, string> = {
   wrong_method: 'Не выбрал метод',
@@ -10,6 +18,9 @@ export const ERROR_TAG_LABELS: Record<ErrorTagId, string> = {
   missing_step: 'Пропустил шаг / случай',
   careless: 'Арифметика / невнимательность',
   misread: 'Не понял условие',
+  edge_case: 'Краевой случай',
+  off_by_one: 'Ошибка на ±1 / границы',
+  complexity_tle: 'Сложность / TLE',
 };
 
 export type ErrorNote = {

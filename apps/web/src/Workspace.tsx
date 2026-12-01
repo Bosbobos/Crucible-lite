@@ -13,6 +13,7 @@ import type {ErrorTagId} from './ErrorLog';
 import {copyPlainText} from './latexCopy';
 import {LatexGuidePanel} from './LatexGuidePanel';
 import {AttemptSummaryCard} from './AttemptSummaryCard';
+import {CodeEditor} from './CodeEditor';
 import {PRACTICE_WIDTH, useLayoutWidth} from './WidthControl';
 
 type Obj = Record<string, any>;
@@ -199,8 +200,8 @@ export function Workspace({
   returnLabel, readerLocation, pending, skillState, verdicts, effectiveSupport, overrideReason, adminPassword,
   errorTag, errorRule, resolvedErrorIds, solutionText, nextHarder,
   beforeSummary, afterSummary, opResult, loadout, catalogItems, rpgVisible, nextDaily, onStartNext,
-  freshness, reflection, question, restore, updatedTheory, handwriting,
-  onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onLoadSolution,
+  freshness, reflection, question, restore, updatedTheory, trackDigest, activeTrackBadge, handwriting,
+  onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onCheck, onRunSamples, onLoadSolution,
   onFinish, onAbandon, onToday, onVerdict, onEffectiveSupport, onOverrideReason, onAdminPassword,
   onErrorTag, onErrorRule, onToggleResolvedError, onSetFreshnessAll, onFreshness, onReflection, onQuestion,
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer, onCorrect, onStartHarder, onOpenInventory,
@@ -225,14 +226,20 @@ export function Workspace({
   const useUpdatedTheory = updatedTheory && (updatedTheory.prefer || !(materials.core || materials.theory));
   const theoryKind = useUpdatedTheory ? updatedTheory.kind : reference?.kind || (materials.core ? 'core' : materials.theory ? 'theory' : undefined);
   const hintCount = attempt.problem.hint_count ?? 3;
+  const answerFormat: 'proof' | 'numeric' | 'single_choice' | 'code' = attempt.problem.answer_format || 'proof';
+  const [scratchNotes, setScratchNotes] = useState('');
   const sectionNames: Record<string, string> = {
     probability: 'Вероятности',
     statistics: 'Статистика',
     calculus: 'Матанализ',
     multivariable: 'Многомерный анализ',
+    optimization: 'Оптимизация',
     linalg: 'Линейная алгебра',
     ode: 'Дифференциальные уравнения',
     combinatorics: 'Комбинаторика',
+    logic: 'Олимпиадная логика',
+    algorithms: 'АСД и Python',
+    ml_interview: 'ML · Собеседование',
   };
   const completion = useRef<HTMLDivElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -304,8 +311,83 @@ export function Workspace({
     copyTimer.current = window.setTimeout(() => setCopiedStatement(false), 2000);
   }
   const reading = !!materialPending || !!panel && !/^Подсказка [123]$/.test(panel.title || '');
-  const splitActive = editorMode === 'split' && !reading;
-  const editor = <DraftEditor draft={draft} onChange={onDraft} saveState={saveState} active={active} onSave={onSave} mode={editorMode} setMode={selectEditorMode} allowSplit={!reading}/>;
+  const splitActive = editorMode === 'split' && !reading && answerFormat === 'proof';
+  const editor = answerFormat === 'code' ? (
+    <CodeEditor
+      value={draft}
+      onChange={onDraft}
+      readOnly={!active}
+      codeMeta={attempt.problem.code_meta}
+      sampleRun={attempt.last_sample_run}
+      autoGrade={attempt.auto_grade}
+      busy={busy}
+      onRunSamples={active && onRunSamples ? () => onRunSamples(draft) : undefined}
+      onSubmitCode={active && onCheck ? () => onCheck({scope: 'submit', code: draft}) : undefined}
+      submitLabel="Отправить на тесты и сверку →"
+    />
+  ) : answerFormat === 'numeric' ? (
+    <section className="draft notebook interactive-answer-box" aria-label="Числовой ответ">
+      <div className="notebook-header">
+        <h2>Числовой ответ</h2>
+        <span className={'save-state ' + saveState} role="status">{saveState === 'saved' ? '✓ ' : ''}{saveLabels[saveState]}</span>
+      </div>
+      {attempt.problem.numeric_meta && (
+        <p className="muted">
+          {attempt.problem.numeric_meta.rounding_digits !== null && attempt.problem.numeric_meta.rounding_digits !== undefined
+            ? `Округление: до ${attempt.problem.numeric_meta.rounding_digits} знака после точки. `
+            : ''}
+          {attempt.problem.numeric_meta.unit_hint || ''}
+        </p>
+      )}
+      <label>
+        Ваш ответ
+        <input
+          type="text"
+          inputMode="decimal"
+          disabled={!active}
+          value={draft}
+          onChange={event => onDraft(event.target.value)}
+          placeholder="Например: 50 или 50.15"
+        />
+      </label>
+      <details className="interactive-scratchpad">
+        <summary>Черновик выкладок (локально)</summary>
+        <MathEditor value={scratchNotes} onChange={setScratchNotes} readOnly={!active} />
+      </details>
+    </section>
+  ) : answerFormat === 'single_choice' ? (
+    <section className="draft notebook interactive-answer-box" aria-label="Выбор ответа">
+      <div className="notebook-header">
+        <h2>Вариант ответа</h2>
+        <span className={'save-state ' + saveState} role="status">{saveState === 'saved' ? '✓ ' : ''}{saveLabels[saveState]}</span>
+      </div>
+      <div className="choice-card-list" role="radiogroup" aria-label="Варианты ответа">
+        {(attempt.problem.choice_options || []).map((opt: Obj) => {
+          const selected = draft.trim() === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={!active}
+              className={'choice-answer-card' + (selected ? ' is-selected' : '')}
+              onClick={() => onDraft(opt.id)}
+            >
+              <span className="choice-answer-mark" aria-hidden="true">{selected ? '●' : '○'}</span>
+              <span><MathText text={opt.text} inline /></span>
+            </button>
+          );
+        })}
+      </div>
+      <details className="interactive-scratchpad">
+        <summary>Черновик выкладок (локально)</summary>
+        <MathEditor value={scratchNotes} onChange={setScratchNotes} readOnly={!active} />
+      </details>
+    </section>
+  ) : (
+    <DraftEditor draft={draft} onChange={onDraft} saveState={saveState} active={active} onSave={onSave} mode={editorMode} setMode={selectEditorMode} allowSplit={!reading}/>
+  );
 
   const overrideChanged = effectiveSupport !== observedSupport;
   const needsAdmin = overrideChanged && ((observedSupport === 'saw_solution' && effectiveSupport !== 'saw_solution') || !!attempt.assessment_context);
@@ -360,7 +442,7 @@ export function Workspace({
           <div className="resource-heading"><h2 id="workspace-resources">Подсказки и материалы</h2>{helped && <span className="help-badge">{SUPPORT_LABELS[observedSupport]}</span>}</div>
           {!hintCount && <p className="missing-material">Авторские подсказки для этой задачи отсутствуют.</p>}
           <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].slice(0, hintCount).map(([kind, number]) => <button key={kind} aria-label={'Подсказка ' + number} disabled={busy} onClick={() => openHelp(kind)}>{number === '1' ? 'Подсказка 1' : number}</button>)}</div>
-          <div className="inline-hint">{panel && /^Подсказка [123]$/.test(panel.title || '') && <section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{theoryKind ? <button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget && <small>Есть лаборатория</small>}</span><span>↗</span></button> : <p className="missing-material">Теория по теме ещё не добавлена</p>}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
+          <div className="inline-hint">{panel && /^Подсказка [123]$/.test(panel.title || '') && <section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{trackDigest && <button disabled={busy} onClick={() => { returnScroll.current = window.scrollY; onHelp(trackDigest.kind, trackDigest.topicId, undefined, undefined, trackDigest.releaseId); window.scrollTo({top: 0}); }}><span>{activeTrackBadge || 'Выжимка трека'} · {trackDigest.title}</span><span>↗</span></button>}{theoryKind ? <button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget && <small>Есть лаборатория</small>}</span><span>↗</span></button> : (!trackDigest && <p className="missing-material">Теория по теме ещё не добавлена</p>)}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
           <details className="solution-disclosure"><summary>Готовое решение</summary><p>{verifying || attempt.state === 'completed' ? 'Решение доступно для сверки без влияния на опору.' : 'Открытие готового решения во время попытки фиксируется как просмотр решения.'}</p><button disabled={busy} onClick={() => verifying || attempt.state === 'completed' ? openHelp('solution') : setConfirmSolution(true)}>Открыть решение</button></details>
         </section>
         </div>
@@ -378,7 +460,21 @@ export function Workspace({
         <button className="quiet" disabled={busy} onClick={() => setConfirmGiveUp(true)}>Не смог решить…</button>
       </div>
       <span className="desk-motto">Свет не заменяет доказательства.</span>
-      <button className="primary" disabled={busy} onClick={() => onSubmit('submit')}>Сдать на проверку <span aria-hidden="true">→</span></button>
+      {answerFormat === 'proof' ? (
+        <button className="primary" disabled={busy} onClick={() => onSubmit('submit')}>Сдать на проверку <span aria-hidden="true">→</span></button>
+      ) : (
+        <button
+          className="primary"
+          disabled={busy || !draft.trim()}
+          onClick={() => onCheck && onCheck(
+            answerFormat === 'numeric' ? {scope: 'submit', numeric_answer: draft}
+              : answerFormat === 'single_choice' ? {scope: 'submit', selected_option_id: draft}
+                : {scope: 'submit', code: draft},
+          )}
+        >
+          Проверить ответ <span aria-hidden="true">→</span>
+        </button>
+      )}
     </div>}
 
     {(verifying || correcting) && <div ref={completion} className="card completion verify-panel">
@@ -386,6 +482,25 @@ export function Workspace({
         <h2>{correcting ? 'Исправление самооценки' : 'Самопроверка решения'}</h2>
         {correcting && <button className="text-button" onClick={() => setCorrecting(false)}>Вернуться к карточке</button>}
       </div>
+
+      {attempt.auto_grade && (
+        <section className={'auto-grade-banner ' + (attempt.auto_grade.passed ? 'is-pass' : 'is-fail')} role="status">
+          <div className="auto-grade-head">
+            <strong>Автопроверка: {attempt.auto_grade.overall_status || (attempt.auto_grade.passed ? 'Верно' : 'Неверно')}</strong>
+            <span>Рекомендованный вердикт: {VERDICT_LABELS[attempt.auto_grade.verdict] || attempt.auto_grade.verdict}</span>
+          </div>
+          {attempt.auto_grade.format === 'numeric' && (
+            <p>Введённое значение: <code>{String(attempt.auto_grade.parsed_value)}</code></p>
+          )}
+          {attempt.auto_grade.format === 'code' && (
+            <p>
+              Тесты: {attempt.auto_grade.passed_count} / {attempt.auto_grade.total_count}
+              {attempt.auto_grade.hidden_summary?.total_count > 0 && ` (скрытых: ${attempt.auto_grade.hidden_summary.passed_count}/${attempt.auto_grade.hidden_summary.total_count})`}
+              {typeof attempt.auto_grade.max_elapsed_ms === 'number' && ` · макс. ${attempt.auto_grade.max_elapsed_ms} мс`}
+            </p>
+          )}
+        </section>
+      )}
 
       <div className="verify-tabs segmented" role="tablist" aria-label="Сверка решения">
         <button role="tab" aria-selected={verifyTab === 'mine'} onClick={() => setVerifyTab('mine')}>Моё решение</button>

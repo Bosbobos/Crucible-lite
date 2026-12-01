@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import type {MouseEvent} from 'react';
 
-export type Page = 'today' | 'practice' | 'library' | 'side-quests' | 'review' | 'character';
+export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'character';
 export type ReviewTab = 'errors' | 'questions' | 'history';
 export type CharacterTab = 'character' | 'path' | 'collection';
 
@@ -10,6 +10,7 @@ export type Route = {
   reviewTab?: ReviewTab;
   characterTab?: CharacterTab;
   attemptId?: string;
+  contestId?: string;
   topicId?: string;
   material?: string;
   releaseId?: string;
@@ -36,6 +37,7 @@ export function readRoute(): Route {
   const head = parts[0];
   const page: Page = head === 'materials' ? 'library'
     : head === 'side-quests' ? 'side-quests'
+    : head === 'contest' ? 'contest'
     : head === 'practice' ? 'practice'
     : (head === 'errors' || head === 'questions' || head === 'history' || head === 'review') ? 'review'
     : (head === 'character' || head === 'path' || head === 'collection') ? 'character'
@@ -52,6 +54,7 @@ export function readRoute(): Route {
     ...(reviewTab ? {reviewTab} : {}),
     ...(characterTab ? {characterTab} : {}),
     ...(page === 'practice' && parts[1] ? {attemptId: parts[1], material: params.get('material') || undefined, topicId: params.get('topic') || undefined} : {}),
+    ...(page === 'contest' && parts[1] ? {contestId: parts[1]} : {}),
     ...(page === 'library' ? {
       topicId: parts[1],
       material: parts[1] ? params.get('part') === 'theory' ? 'theory' : 'core' : undefined,
@@ -82,6 +85,7 @@ export function readRoute(): Route {
 export function routeHref(route: Route) {
   const path = route.page === 'library' ? '/materials' + (route.topicId ? '/' + encodeURIComponent(route.topicId) : '')
     : route.page === 'side-quests' ? '/side-quests' + (route.topicId ? '/' + encodeURIComponent(route.topicId) : '')
+    : route.page === 'contest' ? '/contest' + (route.contestId ? '/' + encodeURIComponent(route.contestId) : '')
     : route.page === 'practice' ? '/practice' + (route.attemptId ? '/' + encodeURIComponent(route.attemptId) : '')
     : route.page === 'review' ? '/' + (route.reviewTab || 'errors')
     : route.page === 'character' ? '/' + (route.characterTab || 'character')

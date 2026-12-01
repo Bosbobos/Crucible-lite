@@ -58,6 +58,8 @@ export function buildPageTitle({
   switch (route.page) {
     case 'today':
       return joinTitle('Сегодня', BRAND);
+    case 'contest':
+      return joinTitle('Контест', BRAND);
     case 'review':
       return joinTitle(
         route.reviewTab === 'questions' ? 'Вопросы' : route.reviewTab === 'history' ? 'История' : 'Журнал ошибок',

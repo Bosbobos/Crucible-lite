@@ -26,7 +26,19 @@ import {Emblem} from './Emblem';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {PaperDollLab} from './PaperDollLab';
 import {LibraryAtlas} from './LibraryAtlas';
-import {atlasDisciplines, findAtlasLocation, materialProblems, nextOrderedMaterial, sortMaterials, sortProblems, topicProblems, rememberAtlasReading} from './LibraryAtlasModel';
+import {
+  atlasDisciplines,
+  findAtlasLocation,
+  isDigestMaterial,
+  materialProblems,
+  nextOrderedMaterial,
+  sortMaterials,
+  sortProblems,
+  topicProblems,
+  rememberAtlasReading,
+} from './LibraryAtlasModel';
+import type {TrackMeta} from './LibraryAtlasModel';
+import {ContestWorkspace} from './ContestWorkspace';
 import {SideQuests} from './SideQuests';
 import {isSideQuestTopic, nextSideQuestMaterial} from './SideQuestsModel';
 import {TheoryNotesContext} from './TheoryNotesModel';
@@ -64,7 +76,19 @@ async function send(path:string,method:string,body:Obj){
 }
 
 function displayReason(reason:string){if(/Новая практика|new_practice/i.test(reason))return 'Новая задача по теме';if(/повтор|review/i.test(reason))return 'Пора закрепить';if(/перенос|transfer/i.test(reason))return 'Проверка переноса';return 'В плане на сегодня';}
-const sections:Obj={probability:'Вероятности',statistics:'Статистика',calculus:'Математический анализ',multivariable:'Многомерный анализ',linalg:'Линейная алгебра',ode:'Дифференциальные уравнения',combinatorics:'Комбинаторика'};
+const sections:Obj={
+ probability:'Вероятности',
+ statistics:'Статистика',
+ calculus:'Математический анализ',
+ multivariable:'Многомерный анализ',
+ optimization:'Оптимизация',
+ linalg:'Линейная алгебра',
+ ode:'Дифференциальные уравнения',
+ combinatorics:'Комбинаторика',
+ logic:'Олимпиадная логика',
+ algorithms:'АСД и Python',
+ ml_interview:'ML · Собеседование',
+};
 const skillLabels:Obj={not_seen:'Нет завершённых попыток',learning:'Требует разбора',practicing:'В работе',transfer_confirmed:'Перенос подтверждён',review_due:'Пора повторить',insufficient_bank:'Мало размеченных семейств'};
 
 
@@ -171,6 +195,8 @@ function App(){
  const [paletteOpen,setPaletteOpen]=useState(false),[showAllSkills,setShowAllSkills]=useState(false);
  const [freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
  const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyNewCount,setDailyNewCount]=useState(3),[dailyReviewCap,setDailyReviewCap]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
+ const [trackDraft,setTrackDraft]=useState('mml-2027'),[applyTrackDefaults,setApplyTrackDefaults]=useState(true),[trackChangedHint,setTrackChangedHint]=useState(false);
+ const [contestsList,setContestsList]=useState<Obj[]>([]),[activeContest,setActiveContest]=useState<Obj|null>(null),[selectedContest,setSelectedContest]=useState<Obj|null>(null);
  const aRef=useRef<Obj|null>(null),draftAttempt=useRef<string|null>(null),savedDraft=useRef(''),draftRef=useRef(''),chain=useRef(Promise.resolve(true)),seqRef=useRef(0),autoSolutionRef=useRef<string|null>(null);
  function cacheSolution(attemptId:string,text:string){
   setSolutionText(text);
@@ -199,7 +225,8 @@ function App(){
    setResolvedErrorIds([]);
    setVerdicts(Object.fromEntries(a.problem.parts.map((p:Obj)=>{
     const saved=a.part_outcomes?.find((x:Obj)=>x.part_id===p.id);
-    return [p.id,saved?.verdict||(eff==='saw_solution'?'reviewed':'correct')];
+    const auto=a.auto_grade?.suggested_verdicts?.[p.id];
+    return [p.id,saved?.verdict||auto||(eff==='saw_solution'?'reviewed':'correct')];
    })));
    setFreshness(a.reward_freshness||{statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
    setReflection(a.reflection||'');setSaveState('saved');setRestore(null);
@@ -214,7 +241,7 @@ function App(){
   const results=await Promise.allSettled([api('practice/current'),api('learning/today?at_least_practice_seq='+seqRef.current),api('learning/progress?at_least_practice_seq='+seqRef.current),api('content/catalog'),api('practice/attempts'),api('practice/review-queue')]);
   if(generation!==loadGeneration.current)return;
   if(results[0].status==='fulfilled'){seqRef.current=Math.max(seqRef.current,results[0].value.learning_input_seq);const current=results[0].value.attempt,wanted=routeRef.current;if((wanted.page!=='practice'||!wanted.attemptId||wanted.attemptId===current?.id)&&(!aRef.current||aRef.current.state!=='completed'))receive(current);}
-  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setDailyNewCount(t.settings.daily_new_count??t.settings.daily_count??3);setDailyReviewCap(t.settings.daily_review_cap??3);setZone(t.settings.timezone);}
+  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setDailyNewCount(t.settings.daily_new_count??t.settings.daily_count??3);setDailyReviewCap(t.settings.daily_review_cap??3);setZone(t.settings.timezone);setTrackDraft(t.settings.active_track_id||'mml-2027');}
   if(results[2].status==='fulfilled')setProgress(results[2].value);
   if(generation!==loadGeneration.current)return;
   setCatalogError(results[3].status==='rejected');
@@ -238,7 +265,21 @@ function App(){
    setNotesLoading(false);
   }
  }
- useEffect(()=>{if(logged){load();void refreshTheoryNotes();}},[logged]);
+ async function refreshContests(selectId?:string){
+  try{
+   const data=await api('practice/contests');
+   const items:Obj[]=Array.isArray(data?.contests)?data.contests:[];
+   setContestsList(items);
+   setActiveContest(data?.active_contest||null);
+   if(selectId){
+    setSelectedContest(items.find(c=>c.id===selectId)||null);
+   }else{
+    setSelectedContest(prev=>prev?items.find(c=>c.id===prev.id)||null:null);
+   }
+  }catch{/* Контесты могут быть временно недоступны */}
+ }
+ useEffect(()=>{if(logged){load();void refreshTheoryNotes();void refreshContests(route.contestId);}},[logged]);
+ useEffect(()=>{if(logged&&page==='contest')void refreshContests(route.contestId);},[logged,page,route.contestId]);
  async function refreshErrorNotes(){
   setErrorNotesLoading(true);
   try{
@@ -395,6 +436,26 @@ function App(){
   const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next,false,!!atlasLeaf);
  });}
  async function submitAttempt(mode:'submit'|'give_up'){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/submit','POST',{expected_revision:a.revision,mode});cacheSolution(a.id,res.solution?.text||'');receive(res.attempt,true);setSaveState('saved');});}
+ async function checkAttempt(payload:{scope:'sample'|'submit';numeric_answer?:string;selected_option_id?:string;code?:string}){
+  await run(async()=>{
+   const a=aRef.current!;
+   const res=await send('practice/attempts/'+a.id+'/check','POST',{expected_revision:a.revision,...payload});
+   if(payload.scope==='sample'){
+    receive(res.attempt);
+    if(typeof res.attempt?.draft==='string'){savedDraft.current=res.attempt.draft;setSaveState('saved');}
+    return;
+   }
+   cacheSolution(a.id,res.solution?.text||'');
+   receive(res.attempt,true);
+   if(res.auto_grade?.suggested_verdicts){
+    setVerdicts(res.auto_grade.suggested_verdicts);
+   }
+   setSaveState('saved');
+  });
+ }
+ async function runCodeSamples(code:string){
+  await checkAttempt({scope:'sample',code});
+ }
  async function loadSolution(){await run(async()=>{const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind:'solution'});cacheSolution(a.id,res.material?.text||'');});}
  function completePayload(a:Obj,extra:Obj={}){
   return {
@@ -445,6 +506,21 @@ function App(){
  const updatedTheoryKind=updatedReference?.kind||(updatedTopic?.materials?.core?'core':updatedTopic?.materials?.theory?'theory':undefined);
  const updatedTheory=updatedTheoryKind&&updatedTopicId&&catalog&&attempt&&catalog.content_release_id!==attempt.problem.content_release_id
   ? {kind:updatedTheoryKind,topicId:updatedTopicId,anchor:updatedReference?.anchor,releaseId:catalog.content_release_id,prefer:!!updatedReference}
+  : undefined;
+ const tracksMap=(progress?.tracks||catalog?.tracks||today?.tracks||{}) as Record<string,TrackMeta>;
+ const activeTrackId=today?.settings?.active_track_id||progress?.active_track_id||'mml-2027';
+ const activeTrack=tracksMap[activeTrackId]||null;
+ const trackList=Object.values(tracksMap);
+ const trackDigestTopic=attempt&&activeTrack
+  ? (catalog?.topics||[]).find((t:Obj)=>isDigestMaterial(t as any)&&t.track_ids?.includes(activeTrack.id)&&t.skill_ids?.includes(attempt.problem.primary_skill_id))
+  : null;
+ const trackDigest=trackDigestTopic&&(trackDigestTopic.materials?.core||trackDigestTopic.materials?.theory)
+  ? {
+     topicId:trackDigestTopic.id,
+     title:trackDigestTopic.title,
+     kind:trackDigestTopic.materials?.core?'core':'theory',
+     releaseId:catalog?.content_release_id===attempt?.problem?.content_release_id?undefined:catalog?.content_release_id,
+    }
   : undefined;
  const currentSkills=(progress?.skills||[]).filter((skill:Obj)=>skill.attempt_count>0&&catalog?.problems.some((problem:Obj)=>problem.primary_skill_id===skill.skill_id));
  const sortedSkills=[...currentSkills].sort((a:Obj,b:Obj)=>(a.state==='review_due'?0:1)-(b.state==='review_due'?0:1)||(b.weakness-a.weakness));
@@ -635,19 +711,58 @@ function App(){
  return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}{id==='contest'&&activeContest?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
    </aside>
-   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
      {page==='today'&&<>
        <div className="page-heading today-page-heading"><div><span className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Сегодня</h1><p>Твой стол в Белом Атласе</p></div><button className="quiet" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></div>
+       {activeTrack&&<section className="card track-status-strip" aria-label="Активный трек подготовки">
+         <div className="track-status-main">
+           <span className="eyebrow">Активный трек</span>
+           <strong>{activeTrack.title}</strong>
+           {activeTrack.subtitle&&<small className="muted">{activeTrack.subtitle}</small>}
+         </div>
+         <div className="track-status-metrics">
+           {progress?.track_readiness&&<span className="track-readiness-pill">Готовность: {progress.track_readiness.readiness_percent}%</span>}
+           {(progress?.track_readiness?.parked_reviews_count||0)>0&&<span className="muted">На паузе вне трека: {progress?.track_readiness?.parked_reviews_count}</span>}
+           <button type="button" className="quiet" onClick={()=>navigate('contest')}>{activeContest?.state==='running'?'Вернуться в контест →':'Симулятор контеста →'}</button>
+         </div>
+       </section>}
+       {trackChangedHint&&plan&&<div className="alert track-refresh-banner">
+         <span>Трек изменён — план дня на сегодня ещё собран по прошлому треку.</span>
+         <button type="button" disabled={busy} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});setTrackChangedHint(false);await load();})}>Пересобрать план дня</button>
+       </div>}
        {editSettings&&today&&<section className="card settings">
+         {trackList.length>0&&<>
+           <ChoiceButtons
+             label="Трек подготовки"
+             value={trackDraft}
+             onChange={nextTrackId=>{
+               setTrackDraft(nextTrackId);
+               const t=tracksMap[nextTrackId];
+               if(applyTrackDefaults&&t){
+                 if(typeof t.default_daily_new_count==='number')setDailyNewCount(t.default_daily_new_count);
+                 if(typeof t.default_daily_review_cap==='number')setDailyReviewCap(t.default_daily_review_cap);
+               }
+             }}
+             options={trackList.map(t=>({value:t.id,label:t.title}))}
+           />
+           {tracksMap[trackDraft]?.description&&<p className="muted">{tracksMap[trackDraft].description}</p>}
+           <label><input type="checkbox" checked={applyTrackDefaults} onChange={e=>setApplyTrackDefaults(e.target.checked)}/>Применять рекомендованный объём дня трека</label>
+         </>}
          <ChoiceButtons label="Новых задач в день" value={String(dailyNewCount)} onChange={v=>setDailyNewCount(Number(v))} options={[1,2,3,4,5].map(n=>({value:String(n),label:String(n)}))}/>
          <ChoiceButtons label="Лимит повторений в плане" value={String(dailyReviewCap)} onChange={v=>setDailyReviewCap(Number(v))} options={[0,1,2,3,5,8].map(n=>({value:String(n),label:String(n)}))}/>
          <label>Учебный часовой пояс<input value={zone} onChange={e=>setZone(e.target.value)}/></label>
-         <button onClick={()=>run(async()=>{await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyNewCount,daily_new_count:dailyNewCount,daily_review_cap:dailyReviewCap});setEditSettings(false);await load();})}>Сохранить настройки</button>
+         <button onClick={()=>run(async()=>{
+           const changedTrack=trackDraft!==(today.settings.active_track_id||'mml-2027');
+           await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyNewCount,daily_new_count:dailyNewCount,daily_review_cap:dailyReviewCap,active_track_id:trackDraft,apply_track_defaults:applyTrackDefaults});
+           setEditSettings(false);
+           if(changedTrack)setTrackChangedHint(true);
+           await load();
+         })}>Сохранить настройки</button>
          <p className="muted">Чтобы изменить сохранённый план, обновите его отдельно.</p>
          <details><summary>Почему эти задачи</summary>{plan?.items?.map((item:Obj)=><p key={item.id}>{item.id} · {item.reason}</p>)}</details>
          {[['rpg_visible','Показывать карточку героя'],['focus_mode','Фокус']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!character.data.preferences?.preferences[key]} disabled={character.busy} onChange={e=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:e.target.checked});await character.refresh();})}/>{label}</label>)}
@@ -742,7 +857,7 @@ function App(){
      </>}
      {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
-       updatedTheory={updatedTheory} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onLoadSolution={loadSolution} onFinish={finish}
+       updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
        onVerdict={(id:string,value:string)=>setVerdicts({...verdicts,[id]:value})} onEffectiveSupport={setEffectiveSupport} onOverrideReason={setOverrideReason} onAdminPassword={setAdminPassword}
@@ -766,8 +881,24 @@ function App(){
            problems={topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}/>}
      </section>}
+     {page==='contest'&&<ContestWorkspace
+       catalog={catalog}
+       activeTrack={activeTrack}
+       contests={contestsList}
+       activeContest={activeContest}
+       selectedContest={selectedContest}
+       busy={busy}
+       sections={sections}
+       onSelectContest={contestId=>{go({page:'contest',contestId});void refreshContests(contestId);}}
+       onStartContest={async payload=>{await run(async()=>{const created=await send('practice/contests','POST',payload);setActiveContest(created);setSelectedContest(created);await refreshContests(created.id);go({page:'contest',contestId:created.id});});}}
+       onSaveAnswer={async(contest,patch)=>{try{const updated=await send('practice/contests/'+contest.id,'PATCH',{expected_revision:contest.revision,...patch});setActiveContest(updated);}catch{/* Автосохранение повторится при следующем изменении */}}}
+       onSampleRun={async(contest,problemId,code)=>{await run(async()=>{const res=await send('practice/contests/'+contest.id+'/sample-run','POST',{expected_revision:contest.revision,problem_id:problemId,code});setActiveContest(res.contest);});}}
+       onFinishContest={async(contest,record)=>{await run(async()=>{const finished=await send('practice/contests/'+contest.id+'/finish','POST',{expected_revision:contest.revision,record_to_learning:record});setActiveContest(null);setSelectedContest(finished);await refreshContests(finished.id);await load();});}}
+       onAbandonContest={async contest=>{await run(async()=>{await send('practice/contests/'+contest.id+'/abandon','POST',{expected_revision:contest.revision});setActiveContest(null);setSelectedContest(null);await refreshContests();});}}
+       onOpenAttempt={openAttempt}
+     />}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasDiscipline?'К Своду':'К материалам'}/>:materialPlaceholder):<>
-       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} attempt={attempt as any}
+       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} attempt={attempt as any}
          character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateRoute} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
          onSearch={()=>{const search=searchDetails.current;if(search){search.open=true;search.scrollIntoView({block:'start'});search.querySelector('input')?.focus();}}}/>
        {!route.notes&&<>
@@ -928,8 +1059,8 @@ function App(){
          <div className="reward-toast-actions">{item.slot&&<button className="text-button" onClick={()=>{character.setSlot(item.slot);navigate('character');character.dismissRewards();}}>Открыть в инвентаре →</button>}<button aria-label="Скрыть уведомление о награде" onClick={character.dismissRewards}>×</button></div>
        </article>)}</div>}
      </div>
-     <footer><span>Crucible</span><span>Математика · подготовка к магистратуре</span></footer>
+     <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

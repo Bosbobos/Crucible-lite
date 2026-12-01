@@ -5,11 +5,17 @@ type Obj = Record<string, any>;
 
 const SECTION_COLORS: Record<string, string> = {
   linalg: 'var(--atlas-la)',
+  linear_algebra: 'var(--atlas-la)',
   calculus: 'var(--atlas-ca)',
   multivariable: 'var(--atlas-ca)',
+  optimization: 'var(--atlas-ca)',
   probability: 'var(--atlas-pr)',
   statistics: 'var(--atlas-pr)',
+  ml_interview: 'var(--atlas-pr)',
+  discrete: 'var(--atlas-ds)',
   combinatorics: 'var(--atlas-ds)',
+  logic: 'var(--atlas-ds)',
+  algorithms: 'var(--atlas-ds)',
   ode: 'var(--atlas-od)',
 };
 

@@ -6,20 +6,8 @@
 
 Промышленный AutoML-пайплайн для правил удобно проектировать как конвейер из пяти чётких слоёв с единым внутренним форматом правил (**AST / JSON-DSL**):
 
-```text
-[1. Data & Feature Snapshot] -> OOT-сплиты + Point-in-Time витрина
-             |
-             v
-[2. Candidate Generation]    -> GBDT/RF пути, RIPPER, кластеры, мутации старых правил
-             |
-             v
-[3. Vectorized Evaluation]   -> Polars / NumPy / Bitsets (uint64) + min_support + FDR-фильтр
-             |
-             v
-[4. Portfolio & HPO]         -> Set Cover / MILP / Optuna MOTPE (Парето Recall vs FPR vs Rules)
-             |
-             v
-[5. Validation & Export]     -> OOT Holdout + PSI-мониторинг + компиляция AST -> SQL/Python/Engine
+```af-widget
+{"type": "automl-pipeline-diagram", "title": "Пятислойная архитектура AutoML для антифрод-правил", "summary": "Пять последовательных слоёв: (1) Data & Feature Snapshot (OOT + Point-in-Time), (2) Candidate Generation (CatBoost ODT, RF, RIPPER, HDBSCAN), (3) Vectorized Bitset Eval (uint64 маски, popcount, FDR), (4) Portfolio & HPO (Set Cover / MILP / Optuna MOTPE), (5) Validation & Export (OOT Holdout + PSI + AST -> SQL/Python/Engine)."}
 ```
 
 ### Главный инженерный трюк скорости — Bitset-представление срабатываний
@@ -46,6 +34,8 @@
 ### Сравнение стратегий поиска гиперпараметров
 
 - **Grid / Random Search:** хороши только как базовый контроль; Random Search кратно эффективнее Grid Search, когда важны лишь 2–3 гиперпараметра из 10.
+
+![Тепловые карты качества и точки поиска для GridSearch и RandomizedSearchCV](/source-figures/sq-ml-02-validation-fig21.png)
 - **Bayesian Optimization (Optuna TPE — Tree-structured Parzen Estimator):** строит суррогатные распределения $l(x)$ для лучших и $g(x)$ для остальных попыток и максимизирует $l(x)/g(x)$. Естественно работает с условными (иерархическими) пространствами поиска — например, когда тип генератора правил (`catboost` vs `ripper` vs `hdbscan`) меняет набор его гиперпараметров! См. [Диагностика кривых и подбор гиперпараметров](study-material:sq-ml-02-validation/theory#диагностика-кривых-и-подбор-гиперпараметров).
 - **Successive Halving / Hyperband:** рано отсекает безнадёжные конфигурации, проверяя их сначала на 10–20% данных (или на первом временном окне), и тратит полный бюджет только на лидеров.
 - **Multi-Objective Optimization (NSGA-II, MOTPE):** в антифроде **не существует одной правильной скалярной метрики до разговора с бизнесом**. Поэтому AutoML строит **фронт Парето** сразу по 2–3 целям:
@@ -74,6 +64,10 @@
 4. **Мониторинг временной устойчивости:** проверять Precision и срабатываемость правила не в среднем за 3 месяца, а **по неделям**. Правило со скачком `Precision = 90%` на первой неделе и `0%` на остальных 11 неделях — это сработавшая разовая атака прошлого, а не устойчивый паттерн. Контроль сдвига признаков — через **PSI (Population Stability Index)**:
    $$\text{PSI} = \sum_{b} (q_b - p_b) \ln \frac{q_b}{p_b},$$
    где $p_b, q_b$ — доли объектов в бине $b$ на базовом и новом окне ($\text{PSI} > 0{,}25$ — сильный сдвиг распределения, правило требует перекалибровки).
+
+```af-widget
+{"type": "pareto-three-windows", "title": "Фронт Парето портфелей и правило трёх временных окон", "summary": "Интерактивная визуализация: (1) Парето-фронт недоминируемых портфелей правил в координатах (FPR, Amount Recall) и (2) временная шкала с тремя окнами (Train -> Select/Calibrate -> Gap зрелости -> OOT Holdout) против Data Snooping и задержки разметки."}
+```
 
 ## 4. Инженерная практика AutoML в Production
 

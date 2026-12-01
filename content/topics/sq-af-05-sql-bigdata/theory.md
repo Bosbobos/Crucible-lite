@@ -16,6 +16,10 @@
 4. **Дедупликация и поиск «дыр» (`EXISTS` vs `LEFT JOIN ... IS NULL` vs `NOT IN`).**
    Никогда не используйте `NOT IN (SELECT ...)` при возможных `NULL` в подзапросе — весь запрос вернёт ноль строк! Используйте `NOT EXISTS` или `LEFT JOIN ... WHERE right.id IS NULL`.
 
+```af-widget
+{"type": "sql-window-leakage", "title": "Какие транзакции попадают в часовое окно для tx_6 (12:40:00)", "summary": "Интерактивное сравнение ROWS BETWEEN, RANGE BETWEEN ... AND CURRENT ROW и строгого Point-in-Time окна (EXCLUDE CURRENT ROW / closed='left') на серии из 6 транзакций с одновременной операцией tx_5 в ту же секунду."}
+```
+
 ### 6 типовых SQL-задач собеседования по антифроду
 
 > [!quiz] SQL-задача 1. Rolling velocity за 1 час строго до текущей транзакции
@@ -234,6 +238,10 @@
    - *Симптом:* 199 задач из 200 завершились за 10 секунд, а последняя 200-я задача висит 45 минут и падает по OOM.
    - *Причина в антифроде:* `groupBy("device_id")` или `join` по `device_id` / `ip`, где 10 миллионов строк имеют `NULL` (или один крупный корпоративный прокси / маркетплейс-аккаунт). Все эти миллионы строк летят в **одну партицию**!
    - *Как чинить:* (а) предварительно отфильтровать или отделить `NULL`/технические ключи; (б) включить **AQE (Adaptive Query Execution)** (`spark.sql.adaptive.enabled=true`, `spark.sql.adaptive.skewJoin.enabled=true` в Spark 3+); (в) ручной **Salting** — добавить к ключу случайный суффикс `0..K-1` для распределённой предагрегации в два этапа (при `groupBy`) или дублировать мелкую таблицу с `0..K-1` (при `join`).
+
+```af-widget
+{"type": "spark-skew-salting", "title": "Data Skew в антифроде и два способа его победить", "summary": "Сравнение нагрузки по 4 executors в PySpark: перекос на device_id = NULL (92% строк на одном узле), Broadcast Hash Join (0 shuffle для малого справочника) и Salting с суффиксом 0..3 для выравнивания горячих ключей."}
+```
 5. **Производительность Python-кода в PySpark:**
    - Обычные Python `udf` ужасно медленны (сериализация JVM $\leftrightarrow$ Python построчно через Pickle).
    - Используйте встроенные функции `pyspark.sql.functions` (исполняются в JVM/Tungsten), а если нужен кастомный NumPy/CatBoost-код — **`pandas_udf` (Vectorized UDF поверх Apache Arrow)**.

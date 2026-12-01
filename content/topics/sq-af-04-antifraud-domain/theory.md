@@ -56,6 +56,10 @@
 - **Manual Review (Hold):** отправка в очередь фрод-аналитиков; объём строго ограничен штатом аналитиков ($K$ кейсов в час).
 - **Hard Decline / Block:** мгновенный отказ; самый жёсткий лимит на FPR (обычно доли процента).
 
+```af-widget
+{"type": "decision-tiers-bias-diagram", "title": "Уровни реакции движка, Selection Bias и сбор несмещённых меток", "summary": "Схема маршрутизации транзакций по 4 уровням (Allow, Step-up, Manual Review, Hard Decline) в трёх режимах обратной связи: обычный прод (слепая зона на Hard Decline и лаг чарджбэка до 90 дней), Shadow Mode (логирование без блокировки) и Controlled Exploration (1-2% случайного пропуска с лимитом суммы)."}
+```
+
 ### Главная методологическая боль — Selection Bias и Delayed Feedback
 
 > [!definition] Selection Bias (Цензурирование обратной связи) и Delayed Labels

@@ -7,6 +7,7 @@ import {Children, cloneElement, isValidElement, useContext, useMemo, useRef} fro
 import type {ReactNode, ReactElement} from 'react';
 import {parseTheoryReference, StudyNavigation} from './StudyNavigation';
 import {VaultExercise} from './VaultExercises';
+import {AntifraudWidget} from './AntifraudWidgets';
 
 function Callout({children}:{children:ReactNode}){
   const nodes=Children.toArray(children),index=nodes.findIndex(child=>isValidElement(child));
@@ -26,7 +27,7 @@ function Callout({children}:{children:ReactNode}){
 function SourceFlow({text}:{text:string}){
   const nodes=new Map([...text.matchAll(/([A-Za-z]\w*)[\[{]"([^"]+)"[\]}]/g)].map(match=>[match[1],match[2].replace(/<br\s*\/?\s*>/g,'\n')]));
   const edges=text.split('\n').filter(line=>line.includes('-->')).map(line=>{const [left,right]=line.split('-->');return {from:left.match(/^\s*(\w+)/)?.[1]||'',to:right.replace(/^\s*\|[^|]*\|/,'').match(/^\s*(\w+)/)?.[1]||'',label:right.match(/\|([^|]+)\|/)?.[1]||'→'};});
-  return <div className="source-flow" aria-label="Схема выбора типа уравнения">{[...nodes].filter(([id])=>edges.some(edge=>edge.from===id)).map(([id,label])=><section key={id}><strong>{label}</strong><ul>{edges.filter(edge=>edge.from===id).map((edge,i)=><li key={i}><b>{edge.label}</b> {nodes.get(edge.to)}</li>)}</ul></section>)}</div>;
+  return <div className="source-flow" aria-label="Схема развилок">{[...nodes].filter(([id])=>edges.some(edge=>edge.from===id)).map(([id,label])=><section key={id}><strong>{label}</strong><ul>{edges.filter(edge=>edge.from===id).map((edge,i)=><li key={i}><b>{edge.label}</b> {nodes.get(edge.to)}</li>)}</ul></section>)}</div>;
 }
 
 function plainText(value: ReactNode): string {
@@ -73,6 +74,7 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
         const code=Children.toArray(children).find(isValidElement) as ReactElement<{className?:string;children?:ReactNode}>|undefined;
         const language=code?.props.className,raw=plainText(code?.props.children);
         if(language==='language-vault-exercise'){try{return <VaultExercise key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось прочитать блок конспекта.</p>;}}
+        if(language==='language-af-widget'){try{return <AntifraudWidget key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить интерактивный блок.</p>;}}
         if(language==='language-vault-anchor')return <span id={'theory-block-'+raw.trim()} aria-hidden="true"/>;
         if(language==='language-mermaid')return <SourceFlow text={raw}/>;
         return <pre>{children}</pre>;

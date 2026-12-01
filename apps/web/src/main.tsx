@@ -4,6 +4,7 @@ import 'katex/dist/katex.min.css';
 import './study-structure.css';
 import './crucible-ui-v4.css';
 import './theory-notes.css';
+import './antifraud-widgets.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 import {ErrorLog} from './ErrorLog';

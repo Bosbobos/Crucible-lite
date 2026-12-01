@@ -197,7 +197,7 @@ const TOPIC_ORDER: Record<string, number> = {
   // Сайд-квесты · Подготовка к Middle DS (AutoML и Антифрод-правила)
   'sq-af-01-ml-core': 2200, 'sq-af-02-rule-learning': 2210, 'sq-af-03-automl-opt': 2220,
   'sq-af-04-antifraud-domain': 2230, 'sq-af-05-sql-bigdata': 2240,
-  'sq-af-06-resume-defense': 2250, 'sq-af-07-mock-interview': 2260,
+  'sq-af-06-resume-defense': 2250, 'sq-af-07-mock-interview': 2260, 'sq-af-08-solution-blueprint': 2270,
 };
 
 export function sortMaterials<T extends AtlasMaterial>(items: T[], universe: AtlasMaterial[] = items): T[] {

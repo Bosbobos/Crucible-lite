@@ -141,7 +141,7 @@ export const AUTOML_ANTIFRAUD_MODULES: SideQuestTrackModule[] = [
     order: 6,
     stageId: 'stage-interview',
     stageRoman: 'IV',
-    stageTitle: 'Бэкграунд и пробный собес',
+    stageTitle: 'Бэкграунд, видение и мок',
     hours: '1,5–2,5 ч',
     title: 'Защита опыта — Tactile-JEPA, PatchSuccessResearch и МИЭМ/VK',
     summary:
@@ -155,13 +155,27 @@ export const AUTOML_ANTIFRAUD_MODULES: SideQuestTrackModule[] = [
     order: 7,
     stageId: 'stage-interview',
     stageRoman: 'IV',
-    stageTitle: 'Бэкграунд и пробный собес',
+    stageTitle: 'Бэкграунд, видение и мок',
     hours: '1–2 ч',
     title: 'Пробное собеседование — блиц, кейсы и план на 10–20 часов',
     summary:
       'Экспресс- и полный таймлайн (10 ч / 20 ч) + симуляция 4 раундов собеседования: технический блиц, live-coding SQL/PySpark, R&D System Design кейсы и вопросы команде.',
     tags: ['План 10–20 ч', 'Блиц', 'Live-coding', 'Мини-кейсы', 'Вопросы команде'],
     badgeLabel: 'Пробный собес',
+  },
+  {
+    id: 'sq-af-08-solution-blueprint',
+    questId: 'automl-antifraud',
+    order: 8,
+    stageId: 'stage-interview',
+    stageRoman: 'IV',
+    stageTitle: 'Бэкграунд, видение и мок',
+    hours: '1–1,5 ч',
+    title: 'Видение решения — дерево развилок и план R&D',
+    summary:
+      'Готовая архитектурная позиция с 6 развилками от неизвестных данных, планом эволюции MVP → V1 → V2, интерактивным тренажёром решений и отработкой контраргументов интервьюера.',
+    tags: ['Дерево развилок', 'MVP → V2', 'Selection Bias', 'Bitsets', 'Первые 30 дней'],
+    badgeLabel: 'Видение R&D',
   },
 ];
 
@@ -170,15 +184,15 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     id: 'automl-antifraud',
     eyebrow: 'Активный трек · Вакансия Middle DS / ML',
     title: 'AutoML и Антифрод-правила — Middle DS',
-    subtitle: 'R&D-трек подготовки на 10–20 часов · Rule Learning, Set Cover, домен, Big Data и защита резюме',
+    subtitle: 'R&D-трек подготовки на 10–20 часов · Rule Learning, Set Cover, домен, Big Data, защита резюме и видение решения',
     status: 'active',
-    statusLabel: 'Готово · 7 модулей (10–20 ч)',
+    statusLabel: 'Готово · 8 модулей (10–20 ч)',
     shelfId: 'automl-antifraud',
-    timeBudget: '10–20 часов (7 модулей)',
+    timeBudget: '10–20 часов (8 модулей)',
     summary:
-      'Прицельная программа подготовки к Middle-собеседованию в R&D-проект по автоматической оптимизации и генерации антифрод-правил: сжатый классический ML, Rule Learning + Set Cover + MILP, архитектура AutoML, домен антифрода, SQL/Polars/PySpark и детальная защита проектов из резюме.',
+      'Прицельная программа подготовки к Middle-собеседованию в R&D-проект по автоматической оптимизации и генерации антифрод-правил: сжатый классический ML, Rule Learning + Set Cover + MILP, архитектура AutoML, домен антифрода, SQL/Polars/PySpark, защита резюме и готовое дерево развилок решения.',
     coverageNote:
-      'Структура: 4 этапа, 7 модулей с интерактивными проверками, SQL-задачами, R&D-кейсами и прямыми ссылками в опорную библиотеку ML только там, где нужно углубить базу.',
+      'Структура: 4 этапа, 8 модулей с диаграммами, интерактивными проверками, SQL-задачами, R&D-кейсами и прямыми ссылками в опорную библиотеку ML только там, где нужно углубить базу.',
     steps: [
       {
         id: 'stage-ml',
@@ -207,10 +221,10 @@ export const SIDE_QUESTS: SideQuestDef[] = [
       {
         id: 'stage-interview',
         roman: 'IV',
-        title: 'Бэкграунд и пробный собес',
+        title: 'Бэкграунд, видение и мок',
         status: 'ready',
-        statusLabel: 'Модули 6–7',
-        detail: 'Разбор PatchSuccessResearch и Tactile-JEPA под антифрод + 4 раунда mock-собеседования.',
+        statusLabel: 'Модули 6–8',
+        detail: 'Защита PatchSuccessResearch и Tactile-JEPA, дерево развилок решения и 4 раунда mock-собеса.',
       },
     ],
     modules: AUTOML_ANTIFRAUD_MODULES,

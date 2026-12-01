@@ -1,0 +1,13 @@
+id: sq-af-08-solution-blueprint
+title: Видение решения — дерево развилок и план R&D
+widget: null
+skill_ids:
+- SQ.AF.08
+prerequisites:
+- sq-af-06-resume-defense
+provenance:
+  kind: side_quest_track
+  side_quest: automl-antifraud
+  order: 8
+  estimated_hours: 1.5
+  content_language: ru

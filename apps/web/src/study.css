@@ -217,7 +217,7 @@ kbd{font:inherit;font-size:10px;color:#738077;margin-left:7px}
 .reader-chapter>.markdown{font-size:var(--reading-size,19px);line-height:1.85;display:flow-root}
 /* Prose has a line measure; equations, examples and exercises use the wider sheet. */
 .reader-chapter>.markdown>*{max-width:var(--prose-measure,78ch);margin-inline:0}
-.reader-chapter>.markdown>:is(.katex-display,pre,table,.source-callout,.vault-exercise,.source-flow),
+.reader-chapter>.markdown>:is(.katex-display,pre,table,.source-callout,.vault-exercise,.af-widget,.asd-widget,.asd-code-block,.source-flow),
 .reader-chapter>.markdown>p:has(>.katex-display){max-width:none;width:100%}
 .reader-chapter>.markdown>ul,.reader-chapter>.markdown>ol{padding-left:1.4em}
 .theory-text .katex-display{text-align:left}
@@ -400,7 +400,7 @@ kbd{font:inherit;font-size:10px;color:#738077;margin-left:7px}
 .chapter-progress::-webkit-progress-bar{background:#eaf0e9}.chapter-progress::-webkit-progress-value{background:#719177}
 .reader-chapter>.markdown{font-size:var(--reading-size,19px);line-height:1.85}
 .reader-chapter>.markdown>h2:first-child,.chapter-intro-title{margin:0 0 25px;font:550 29px/1.35 "Iowan Old Style",Georgia,serif;letter-spacing:-.3px}
-.reader-chapter>.markdown>:is(.vault-exercise,.source-callout,.source-flow,.table-scroll){max-width:none}
+.reader-chapter>.markdown>:is(.vault-exercise,.af-widget,.asd-widget,.asd-code-block,.source-callout,.source-flow,.table-scroll){max-width:none}
 .chapter-reader .theory-text .source-callout{border:0;border-left:3px solid #b8cdbb;border-radius:0;padding:18px 23px;background:#f7faf5;margin:25px 0}
 .chapter-reader .theory-text .source-callout.trap{background:#fdf9f0;border-left-color:#d7bd8b}
 .chapter-navigation{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;border-top:1px solid var(--line);margin-top:35px;padding-top:22px}

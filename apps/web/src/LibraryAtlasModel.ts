@@ -49,10 +49,7 @@ const SECTION_RANK: Record<string, number> = {
 };
 
 const SKILL_RANK: Record<string, number> = {
-  'v2.LG.01': 10, 'v2.LG.02': 20, 'v2.LG.03': 30, 'v2.LG.04': 40,
   'v2.OPT.01': 10, 'v2.OPT.02': 20,
-  'v2.AL.01': 10, 'v2.AL.02': 20, 'v2.AL.03': 30, 'v2.AL.04': 40,
-  'v2.AL.05': 50, 'v2.AL.06': 60, 'v2.AL.07': 70, 'v2.AL.08': 80,
   'v2.ML.01': 10, 'v2.ML.02': 20,
   // Linear algebra
   'v2.LA.01': 10, 'LA-08': 15, 'v2.LA.02': 20,
@@ -79,10 +76,13 @@ const SKILL_RANK: Record<string, number> = {
   'v2.PR.12': 120, 'PR-05': 121,
   // Statistics
   'v2.ST.01': 10, 'ST-01': 15, 'v2.ST.02': 20, 'v2.ST.03': 30, 'v2.ST.04': 40, 'v2.ST.05': 50,
-  // Discrete
+  // Discrete & ASD
   'BR01': 5, 'v2.DS.01': 10, 'CO-01': 11, 'v2.DS.02': 20, 'CO-02': 21,
   'v2.DS.03': 30, 'CO-03': 31, 'v2.DS.04': 40, 'CO-05': 45,
   'v2.DS.05': 50, 'v2.DS.06': 60, 'CO-04': 61,
+  'v2.AL.01': 70, 'v2.AL.02': 80, 'v2.AL.03': 90, 'v2.AL.04': 100,
+  'v2.AL.05': 110, 'v2.AL.06': 120, 'v2.AL.07': 130, 'v2.AL.08': 140,
+  'v2.LG.01': 150, 'v2.LG.02': 160, 'v2.LG.03': 170, 'v2.LG.04': 180,
   // ODE
   'v2.OD.01': 10, 'OD-01': 11, 'OD-02': 12, 'v2.OD.02': 20,
   'v2.OD.03': 30, 'OD-03': 35, 'v2.OD.04': 40, 'v2.OD.05': 50, 'OD-05': 51,
@@ -120,7 +120,7 @@ function materialGroupRank(m: AtlasMaterial): number {
   if (/^(MV-C|multivariable-)/.test(m.id)) return 2;
   if (/^(PR-C|bh-|probability-|vault-bayes|vault-expectation)/.test(m.id)) return 3;
   if (/^(ST-C|stat-)/.test(m.id)) return 4;
-  if (/^(DS-C|discrete-)/.test(m.id)) return 5;
+  if (/^(DS-C|discrete-|asd-)/.test(m.id)) return 5;
   if (/^(OD-C|ode-|vault-first-order)/.test(m.id)) return 6;
   return 7;
 }
@@ -155,7 +155,7 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'algorithms', title:'Алгоритмы и быстрый подсчёт', description:'Корректность и асимптотика. Сортировка, сканирующая прямая и инверсии.', skills:['v2.DS.04','v2.DS.05','CO-05'], materials:[]},
     {id:'probabilistic-dp', title:'Вероятностное ДП', description:'Вероятностное ДП и ограниченные последовательности.', skills:['v2.DS.06','CO-04'], materials:[]},
     {id:'olympiad-logic', title:'Олимпиадная логика', description:'Турниры и взвешивания, принцип Дирихле, оценка + пример и целочисленные оценки.', skills:['v2.LG.01','v2.LG.02','v2.LG.03','v2.LG.04'], materials:[]},
-    {id:'asd-algorithms', title:'АСД и Python', description:'Два указателя, бинарный поиск, хэш-таблицы, стек/очередь/куча, BFS/DFS/Дейкстра, базовое ДП и NumPy/Pandas.', skills:['v2.AL.01','v2.AL.02','v2.AL.03','v2.AL.04','v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:[]},
+    {id:'asd-algorithms', title:'АСД и Python', description:'Два указателя, бинарный поиск, хэш-таблицы, стек/очередь/куча, BFS/DFS/Дейкстра, базовое ДП и NumPy/Pandas.', skills:['v2.AL.01','v2.AL.02','v2.AL.03','v2.AL.04','v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:['asd-01-asymptotics','asd-02-master-theorem']},
   ]},
   {id:'ode', title:'Дифференциальные уравнения', hall:'Зал Изменений', color:'#137C70', sections:['ode'], topics:[
     {id:'first-order', title:'Первый порядок', description:'Разделяющиеся, линейные и однородные уравнения. Бернулли и замены.', skills:['v2.OD.01','v2.OD.02','OD-01','OD-02'], materials:['vault-first-order']},
@@ -204,6 +204,7 @@ const TOPIC_ORDER: Record<string, number> = {
   'discrete-correctness': 940, 'discrete-complexity': 950, 'discrete-graphs': 960,
   'discrete-probabilistic-method': 970, 'discrete-sorting': 980, 'DS-C03': 990,
   'discrete-dynamic-programming': 1000, 'discrete-probability-dp': 1010, 'DS-C02': 1020,
+  'asd-01-asymptotics': 1040, 'asd-02-master-theorem': 1045,
   'discrete-olympiad-logic': 1030, 'cu-logic-digest': 1035,
   // Дифференциальные уравнения (MIT 18.03SC + Apostol Vol. 2)
   'vault-first-order': 1100, 'ode-linear-first-order': 1110, 'ode-bernoulli-equations': 1120, 'OD-C01': 1130,

@@ -29,6 +29,7 @@ import type {AtlasProblem} from './LibraryAtlasModel';
 import {TheoryProblemPanel} from './TheoryProblemPanel';
 import type {ActiveAttemptSummary, EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
+import {TheoryMaterialContext} from './TheoryCodeModel';
 
 type TopicLink={id:string;title:string;kind:TheoryKind};
 type ProblemSection=TheoryReference & {title:string};
@@ -734,7 +735,9 @@ export function TheoryReader({
           onClick={handleHighlightActivate}
           onKeyDown={handleHighlightActivate}
         >
-          {chapters.map((chapterItem,i)=>seen.includes(i)&&<div key={material.text+':'+i} hidden={index!==i} className="reader-chapter" aria-label={chapterItem.title}>{!chapterItem.text.startsWith('## ')&&<h2 className="chapter-intro-title">{chapterItem.title}</h2>}<MathText text={chapterItem.text} anchors/></div>)}
+          <TheoryMaterialContext.Provider value={{topicId:material.id,materialKind:material.kind==='core'?'core':'theory'}}>
+            {chapters.map((chapterItem,i)=>seen.includes(i)&&<div key={material.text+':'+i} hidden={index!==i} className="reader-chapter" aria-label={chapterItem.title}>{!chapterItem.text.startsWith('## ')&&<h2 className="chapter-intro-title">{chapterItem.title}</h2>}<MathText text={chapterItem.text} anchors/></div>)}
+          </TheoryMaterialContext.Provider>
         </div>
 
         {material.widget==='vault-indicators'&&<div hidden={!lab} className="theory-lab"><VaultLab/></div>}

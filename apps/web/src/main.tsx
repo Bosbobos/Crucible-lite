@@ -5,6 +5,7 @@ import './study-structure.css';
 import './crucible-ui-v4.css';
 import './theory-notes.css';
 import './antifraud-widgets.css';
+import './asd-widgets.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 import {ErrorLog} from './ErrorLog';
@@ -43,6 +44,8 @@ import {SideQuests} from './SideQuests';
 import {isSideQuestTopic, nextSideQuestMaterial} from './SideQuestsModel';
 import {TheoryNotesContext} from './TheoryNotesModel';
 import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
+import {TheoryCodeContext} from './TheoryCodeModel';
+import type {SavedTheoryCodeBlock, SaveTheoryCodeInput, TheoryCodeController} from './TheoryCodeModel';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {installLatexCopyHandler} from './latexCopy';
 import {PRACTICE_WIDTH, THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
@@ -190,6 +193,9 @@ function App(){
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
  const [theoryNotesList,setTheoryNotesList]=useState<TheoryNote[]>([]),[notesLoading,setNotesLoading]=useState(false),[notesBusy,setNotesBusy]=useState(false),[notesError,setNotesError]=useState('');
+ const [theoryCodeList,setTheoryCodeList]=useState<SavedTheoryCodeBlock[]>([]),[codeLoading,setCodeLoading]=useState(false),[codeError,setCodeError]=useState('');
+ const theoryCodeRef=useRef<SavedTheoryCodeBlock[]>([]),codeQueueRef=useRef<Promise<any>>(Promise.resolve());
+ theoryCodeRef.current=theoryCodeList;
  const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[verdicts,setVerdicts]=useState<Obj>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<string|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<Obj|null>(null),[beforeSummary,setBeforeSummary]=useState<Obj|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
  const [errorNotesList,setErrorNotesList]=useState<ErrorNote[]>([]),[errorSummary,setErrorSummary]=useState<ErrorSummary|null>(null),[errorNotesLoading,setErrorNotesLoading]=useState(false),[errorNotesLoaded,setErrorNotesLoaded]=useState(false);
  const [paletteOpen,setPaletteOpen]=useState(false),[showAllSkills,setShowAllSkills]=useState(false);
@@ -278,7 +284,21 @@ function App(){
    }
   }catch{/* Контесты могут быть временно недоступны */}
  }
- useEffect(()=>{if(logged){load();void refreshTheoryNotes();void refreshContests(route.contestId);}},[logged]);
+ async function refreshTheoryCode(){
+  setCodeLoading(true);
+  try{
+   const data=await api('practice/theory-code');
+   const rows:SavedTheoryCodeBlock[]=Array.isArray(data?.blocks)?data.blocks:[];
+   theoryCodeRef.current=rows;
+   setTheoryCodeList(rows);
+   setCodeError('');
+  }catch(e){
+   setCodeError((e as Error).message||'Не удалось загрузить сохранённый код');
+  }finally{
+   setCodeLoading(false);
+  }
+ }
+ useEffect(()=>{if(logged){load();void refreshTheoryNotes();void refreshTheoryCode();void refreshContests(route.contestId);}},[logged]);
  useEffect(()=>{if(logged&&page==='contest')void refreshContests(route.contestId);},[logged,page,route.contestId]);
  async function refreshErrorNotes(){
   setErrorNotesLoading(true);
@@ -357,6 +377,68 @@ function App(){
     throw e;
    }finally{setNotesBusy(false);}
   },
+ };
+ const enqueueCode=<T,>(work:()=>Promise<T>):Promise<T>=>{
+  const next=codeQueueRef.current.then(work,work);
+  codeQueueRef.current=next.catch(()=>{});
+  return next;
+ };
+ const theoryCode:TheoryCodeController={
+  blocks:theoryCodeList,
+  loading:codeLoading,
+  error:codeError,
+  find:(topicId,materialKind,blockId)=>theoryCodeList.find(b=>b.topic_id===topicId&&b.material_kind===materialKind&&b.block_id===blockId),
+  run:async(code,stdinText,timeLimitMs)=>{
+   const data=await api('practice/theory-code/run','POST',{code,stdin_text:stdinText,time_limit_ms:timeLimitMs??2000});
+   return data.run;
+  },
+  save:(input:SaveTheoryCodeInput)=>enqueueCode(async()=>{
+   const path='practice/theory-code/'+encodeURIComponent(input.topicId)+'/'+input.materialKind+'/'+encodeURIComponent(input.blockId);
+   const findCurrent=(list:SavedTheoryCodeBlock[])=>list.find(b=>b.topic_id===input.topicId&&b.material_kind===input.materialKind&&b.block_id===input.blockId);
+   const attemptSave=async(expectedRevision:number)=>{
+    const saved:SavedTheoryCodeBlock=await send(path,'PUT',{
+     expected_revision:expectedRevision,
+     code:input.code,
+     stdin_text:input.stdinText,
+     last_run:input.lastRun,
+    });
+    const nextList=[saved,...theoryCodeRef.current.filter(b=>!(b.topic_id===saved.topic_id&&b.material_kind===saved.material_kind&&b.block_id===saved.block_id))];
+    theoryCodeRef.current=nextList;
+    setTheoryCodeList(nextList);
+    setCodeError('');
+    return saved;
+   };
+   const current=findCurrent(theoryCodeRef.current);
+   try{
+    return await attemptSave(current?.revision??0);
+   }catch(e){
+    if((e as any).status===409){
+     await refreshTheoryCode();
+     const refreshed=findCurrent(theoryCodeRef.current);
+     return await attemptSave(refreshed?.revision??0);
+    }
+    setPendingCommand(unknownCommand());
+    setCodeError((e as Error).message||'Не удалось сохранить кодовый блок');
+    throw e;
+   }
+  }),
+  reset:(topicId,materialKind,blockId)=>enqueueCode(async()=>{
+   const current=theoryCodeRef.current.find(b=>b.topic_id===topicId&&b.material_kind===materialKind&&b.block_id===blockId);
+   if(!current)return;
+   const path='practice/theory-code/'+encodeURIComponent(topicId)+'/'+materialKind+'/'+encodeURIComponent(blockId)+'/reset';
+   try{
+    await send(path,'POST',{expected_revision:current.revision});
+    const nextList=theoryCodeRef.current.filter(b=>!(b.topic_id===topicId&&b.material_kind===materialKind&&b.block_id===blockId));
+    theoryCodeRef.current=nextList;
+    setTheoryCodeList(nextList);
+    setCodeError('');
+   }catch(e){
+    setPendingCommand(unknownCommand());
+    setCodeError((e as Error).message||'Не удалось сбросить кодовый блок');
+    throw e;
+   }
+  }),
+  refresh:refreshTheoryCode,
  };
  useEffect(()=>{
   if(!logged||page!=='practice'||!route.attemptId)return;
@@ -708,7 +790,7 @@ function App(){
    {error&&<p role="alert" className="error">{error}</p>}<small>Локальный учебный профиль</small>
  </main>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
- return <TheoryNotesContext.Provider value={theoryNotes}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
+ return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
      <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}{id==='contest'&&activeContest?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
@@ -1061,6 +1143,6 @@ function App(){
      </div>
      <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

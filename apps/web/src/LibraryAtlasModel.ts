@@ -19,6 +19,7 @@ export type TrackMeta = {
   description?: string;
   badge_label?: string;
   sections: string[];
+  section_order?: string[];
   skill_ids: string[];
   default_daily_new_count?: number;
   default_daily_review_cap?: number;
@@ -148,13 +149,15 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'limits-statistics', title:'Предельные оценки и статистика', description:'Вероятностные оценки, ЗБЧ и ЦПТ. Оценки параметров, интервалы и гипотезы.', skills:['v2.PR.11','v2.PR.12','v2.ST.01','v2.ST.02','v2.ST.03','v2.ST.04','v2.ST.05','PR-05','PR-11','PR-12','ST-01'], materials:['bh-limit-theorems','stat-sampling']},
     {id:'ml-interview', title:'База ML к собеседованию', description:'Метрики качества, линейные модели, деревья и регуляризация.', skills:['v2.ML.01','v2.ML.02'], materials:[]},
   ]},
-  {id:'discrete', title:'Дискретная математика и АСД', hall:'Зал Связей', color:'#A64744', sections:['discrete','combinatorics','logic','algorithms'], topics:[
+  {id:'discrete', title:'Дискретная математика', hall:'Зал Связей', color:'#A64744', sections:['discrete','combinatorics','logic'], topics:[
     {id:'counting', title:'Логика, индукция и подсчёт', description:'Высказывания, кванторы, индукция, биномиальные тождества и включения-исключения.', skills:['BR01','v2.DS.01','CO-01'], materials:['discrete-foundations','discrete-induction']},
     {id:'recurrence', title:'Состояние и переход', description:'Рекуррентности и динамическое программирование.', skills:['v2.DS.02','CO-02'], materials:[]},
     {id:'graphs', title:'Графы и инварианты', description:'Графы, раскраски, чётность и инварианты.', skills:['v2.DS.03','CO-03'], materials:[]},
     {id:'algorithms', title:'Алгоритмы и быстрый подсчёт', description:'Корректность и асимптотика. Сортировка, сканирующая прямая и инверсии.', skills:['v2.DS.04','v2.DS.05','CO-05'], materials:[]},
     {id:'probabilistic-dp', title:'Вероятностное ДП', description:'Вероятностное ДП и ограниченные последовательности.', skills:['v2.DS.06','CO-04'], materials:[]},
     {id:'olympiad-logic', title:'Олимпиадная логика', description:'Турниры и взвешивания, принцип Дирихле, оценка + пример и целочисленные оценки.', skills:['v2.LG.01','v2.LG.02','v2.LG.03','v2.LG.04'], materials:[]},
+  ]},
+  {id:'algorithms', title:'Алгоритмы и структуры данных', hall:'Зал Алгоритмов', color:'#137C70', sections:['algorithms'], topics:[
     {id:'asd-algorithms', title:'АСД и Python', description:'Два указателя, бинарный поиск, хэш-таблицы, стек/очередь/куча, BFS/DFS/Дейкстра, базовое ДП и NumPy/Pandas.', skills:['v2.AL.01','v2.AL.02','v2.AL.03','v2.AL.04','v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:['asd-01-asymptotics','asd-02-master-theorem']},
   ]},
   {id:'ode', title:'Дифференциальные уравнения', hall:'Зал Изменений', color:'#137C70', sections:['ode'], topics:[
@@ -355,6 +358,11 @@ export function materialProblems(
 
 export function isDigestMaterial(m: AtlasMaterial): boolean {
   return m.role === 'digest' || m.provenance?.kind === 'track_digest';
+}
+
+export function isProblemInTrack(problem: Pick<AtlasProblem, 'primary_skill_id' | 'section'>, track?: TrackMeta | null): boolean {
+  if (track?.skill_ids?.length) return track.skill_ids.includes(problem.primary_skill_id);
+  return !track?.sections?.length || track.sections.includes(problem.section);
 }
 
 export function isTopicInTrack(topic: AtlasTopic, track?: TrackMeta | null): boolean {

@@ -1,5 +1,5 @@
 import {useDeferredValue, useEffect, useRef, useState} from 'react';
-import type {CSSProperties} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import {MathText} from './MarkdownView';
 import {TheoryReader} from './TheoryReader';
 import {parseTheoryReference} from './StudyNavigation';
@@ -130,9 +130,9 @@ function preferredEditorMode(): 'edit' | 'split' {
   }
 }
 
-function DraftEditor({draft, onChange, saveState, active, onSave, mode, setMode, allowSplit}: {
+export function DraftEditor({draft, onChange, saveState, active, onSave, mode, setMode, allowSplit, showSplit = true}: {
   draft: string; onChange: (text: string) => void; saveState: string; active: boolean;
-  onSave: () => void; mode: EditorMode; setMode: (mode: EditorMode) => void; allowSplit: boolean;
+  onSave: () => void; mode: EditorMode; setMode: (mode: EditorMode) => void; allowSplit: boolean; showSplit?: boolean;
 }) {
   const field = useRef<MathEditorHandle>(null);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -145,7 +145,7 @@ function DraftEditor({draft, onChange, saveState, active, onSave, mode, setMode,
     <div className="editor-toolbar">
       <div className="segmented" role="tablist" aria-label="Режим редактора">
         <button type="button" role="tab" aria-selected={mode === 'edit'} onClick={() => setMode('edit')}>Пишу</button>
-        <button type="button" role="tab" aria-selected={mode === 'split'} onClick={() => setMode('split')}>Рядом</button>
+        {showSplit && <button type="button" role="tab" aria-selected={mode === 'split'} onClick={() => setMode('split')}>Рядом</button>}
         <button type="button" role="tab" aria-selected={mode === 'preview'} onClick={() => setMode('preview')}>Просмотр</button>
       </div>
       <div className="editor-toolbar-actions">
@@ -195,6 +195,83 @@ export function deriveObservedSupport(help: Obj[] = []): string {
   return 'closed_book';
 }
 
+export function AutoGradeBanner({grade}: {grade?: Obj | null}) {
+  return grade ? (
+    <section className={'auto-grade-banner ' + (grade.passed ? 'is-pass' : 'is-fail')} role="status">
+      <div className="auto-grade-head">
+        <strong>Автопроверка: {grade.overall_status || (grade.passed ? 'Верно' : 'Неверно')}</strong>
+        <span>Рекомендованный вердикт: {VERDICT_LABELS[grade.verdict] || grade.verdict}</span>
+      </div>
+      {grade.format === 'numeric' && grade.parsed_value != null && (
+        <p>Введённое значение: <code>{String(grade.parsed_value)}</code></p>
+      )}
+      {grade.format === 'code' && grade.total_count != null && (
+        <p>
+          Тесты: {grade.passed_count} / {grade.total_count}
+          {grade.hidden_summary?.total_count > 0 && ` (скрытых: ${grade.hidden_summary.passed_count}/${grade.hidden_summary.total_count})`}
+          {typeof grade.max_elapsed_ms === 'number' && ` · макс. ${grade.max_elapsed_ms} мс`}
+        </p>
+      )}
+    </section>
+  ) : null;
+}
+
+export function SolutionComparison({mine, emptyLabel, solutionText, solutionError, busy, onLoadSolution}: {
+  mine: ReactNode;
+  emptyLabel: string;
+  solutionText?: string;
+  solutionError?: string;
+  busy: boolean;
+  onLoadSolution: () => void;
+}) {
+  const [verifyTab, setVerifyTab] = useState<'mine' | 'reference'>('reference');
+  return <>
+    <div className="verify-tabs segmented" role="tablist" aria-label="Сверка решения">
+      <button role="tab" aria-selected={verifyTab === 'mine'} onClick={() => setVerifyTab('mine')}>Моё решение</button>
+      <button role="tab" aria-selected={verifyTab === 'reference'} onClick={() => setVerifyTab('reference')}>Эталон</button>
+    </div>
+
+    <div className="verify-split">
+      <section className={'verify-pane' + (verifyTab === 'mine' ? ' active-tab' : '')}>
+        <h3>Моё решение</h3>
+        {mine
+          ? <div className="verify-draft">{mine}</div>
+          : <p className="muted">{emptyLabel}</p>}
+      </section>
+      <section className={'verify-pane' + (verifyTab === 'reference' ? ' active-tab' : '')}>
+        <h3>Эталонное решение</h3>
+        {solutionText
+          ? <div className="verify-solution"><MathText text={solutionText}/></div>
+          : <div><p className="muted" role={solutionError ? 'alert' : undefined}>{solutionError || 'Загружаем эталонное решение…'}</p><button disabled={busy} onClick={onLoadSolution}>Показать эталонное решение</button></div>}
+      </section>
+    </div>
+  </>;
+}
+
+export function PartVerdicts({parts, verdicts, defaultVerdict, onVerdict}: {
+  parts: Obj[];
+  verdicts: Record<string, string>;
+  defaultVerdict?: string;
+  onVerdict: (id: string, value: string) => void;
+}) {
+  return parts.map(part => (
+    <ChoiceButtons
+      key={part.id}
+      label={<MathText text={part.title} inline/>}
+      value={verdicts[part.id] ?? defaultVerdict}
+      onChange={value => onVerdict(part.id, value)}
+      options={VERDICT_OPTIONS}
+    />
+  ));
+}
+
+export function ReflectionField({reflection, onReflection}: {
+  reflection: string;
+  onReflection: (value: string) => void;
+}) {
+  return <label>Что стоит запомнить?<input value={reflection} onChange={event => onReflection(event.target.value)} placeholder="Метод, первый шаг или причина ошибки"/></label>;
+}
+
 export function Workspace({
   attempt, draft, saveState, active, verifying, visible, busy, panel, materialPending,
   returnLabel, readerLocation, pending, skillState, verdicts, effectiveSupport, overrideReason, adminPassword,
@@ -208,7 +285,6 @@ export function Workspace({
   embeddedNavigation = false,
 }: Obj) {
   const [editorMode, setEditorMode] = useState<EditorMode>(() => attempt.state === 'verifying' ? 'preview' : preferredEditorMode());
-  const [verifyTab, setVerifyTab] = useState<'mine' | 'reference'>('reference');
   const [editingSupport, setEditingSupport] = useState(false);
   const [confirmSolution, setConfirmSolution] = useState(false);
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
@@ -483,44 +559,10 @@ export function Workspace({
         {correcting && <button className="text-button" onClick={() => setCorrecting(false)}>Вернуться к карточке</button>}
       </div>
 
-      {attempt.auto_grade && (
-        <section className={'auto-grade-banner ' + (attempt.auto_grade.passed ? 'is-pass' : 'is-fail')} role="status">
-          <div className="auto-grade-head">
-            <strong>Автопроверка: {attempt.auto_grade.overall_status || (attempt.auto_grade.passed ? 'Верно' : 'Неверно')}</strong>
-            <span>Рекомендованный вердикт: {VERDICT_LABELS[attempt.auto_grade.verdict] || attempt.auto_grade.verdict}</span>
-          </div>
-          {attempt.auto_grade.format === 'numeric' && (
-            <p>Введённое значение: <code>{String(attempt.auto_grade.parsed_value)}</code></p>
-          )}
-          {attempt.auto_grade.format === 'code' && (
-            <p>
-              Тесты: {attempt.auto_grade.passed_count} / {attempt.auto_grade.total_count}
-              {attempt.auto_grade.hidden_summary?.total_count > 0 && ` (скрытых: ${attempt.auto_grade.hidden_summary.passed_count}/${attempt.auto_grade.hidden_summary.total_count})`}
-              {typeof attempt.auto_grade.max_elapsed_ms === 'number' && ` · макс. ${attempt.auto_grade.max_elapsed_ms} мс`}
-            </p>
-          )}
-        </section>
-      )}
-
-      <div className="verify-tabs segmented" role="tablist" aria-label="Сверка решения">
-        <button role="tab" aria-selected={verifyTab === 'mine'} onClick={() => setVerifyTab('mine')}>Моё решение</button>
-        <button role="tab" aria-selected={verifyTab === 'reference'} onClick={() => setVerifyTab('reference')}>Эталон</button>
-      </div>
-
-      <div className="verify-split">
-        <section className={'verify-pane' + (verifyTab === 'mine' ? ' active-tab' : '')}>
-          <h3>Моё решение</h3>
-          {draft.trim()
-            ? <div className="verify-draft"><MathText text={draft} spaciousMath/></div>
-            : <p className="muted">Черновик пуст — сверка с решением на бумаге.</p>}
-        </section>
-        <section className={'verify-pane' + (verifyTab === 'reference' ? ' active-tab' : '')}>
-          <h3>Эталонное решение</h3>
-          {solutionText
-            ? <div className="verify-solution"><MathText text={solutionText}/></div>
-            : <div><p className="muted">Загружаем эталонное решение…</p><button disabled={busy} onClick={onLoadSolution}>Показать эталонное решение</button></div>}
-        </section>
-      </div>
+      <AutoGradeBanner grade={attempt.auto_grade}/>
+      <SolutionComparison mine={draft.trim() ? <MathText text={draft} spaciousMath/> : null}
+        emptyLabel="Черновик пуст — сверка с решением на бумаге."
+        solutionText={solutionText} busy={busy} onLoadSolution={onLoadSolution}/>
 
       <div className="support-bar">
         <div className="support-summary">
@@ -568,15 +610,7 @@ export function Workspace({
         </div>}
       </div>
 
-      {attempt.problem.parts.map((part: Obj) => (
-        <ChoiceButtons
-          key={part.id}
-          label={<MathText text={part.title} inline/>}
-          value={verdicts[part.id] || 'correct'}
-          onChange={value => onVerdict(part.id, value)}
-          options={VERDICT_OPTIONS}
-        />
-      ))}
+      <PartVerdicts parts={attempt.problem.parts} verdicts={verdicts} defaultVerdict="correct" onVerdict={onVerdict}/>
 
       {attempt.open_skill_errors?.length > 0 && <div className="open-errors-check">
         <h3>Открытые ошибки по этому навыку</h3>
@@ -624,7 +658,7 @@ export function Workspace({
       />
 
       <p className="muted">При неверном решении или разборе эталона сохранённая заметка или правило ошибки засчитывается в прогресс.</p>
-      <label>Что стоит запомнить?<input value={reflection} onChange={event => onReflection(event.target.value)} placeholder="Метод, первый шаг или причина ошибки"/></label>
+      <ReflectionField reflection={reflection} onReflection={onReflection}/>
       {correcting && <label>Причина исправления<input value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} required/></label>}
       <button className="primary" disabled={verificationBlocked} onClick={() => correcting ? onCorrect(correctionReason) : onFinish()}>
         {correcting ? 'Подтвердить исправление' : 'Подтвердить проверку'}

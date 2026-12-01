@@ -1,69 +1,7 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
-import {Compartment, EditorState} from '@codemirror/state';
-import {EditorView, highlightActiveLine, keymap, lineNumbers, placeholder} from '@codemirror/view';
-import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands';
-import {
-  StreamLanguage,
-  bracketMatching,
-  defaultHighlightStyle,
-  indentUnit,
-  syntaxHighlighting,
-} from '@codemirror/language';
+import {useEffect, useState} from 'react';
+import {PythonEditor} from './PythonEditor';
 
 type Obj = Record<string, any>;
-
-const PY_KEYWORDS = new Set([
-  'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class',
-  'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global',
-  'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise',
-  'return', 'try', 'while', 'with', 'yield',
-]);
-
-const PY_BUILTINS = new Set([
-  'abs', 'all', 'any', 'bin', 'bool', 'dict', 'divmod', 'enumerate', 'filter', 'float',
-  'frozenset', 'hex', 'int', 'isinstance', 'len', 'list', 'map', 'max', 'min', 'next',
-  'ord', 'pow', 'print', 'range', 'reversed', 'round', 'set', 'sorted', 'str', 'sum',
-  'tuple', 'zip', 'input', 'chr',
-]);
-
-const pythonHighlight = StreamLanguage.define({
-  token(stream) {
-    if (stream.eatSpace()) return null;
-    if (stream.peek() === '#') {
-      stream.skipToEnd();
-      return 'comment';
-    }
-    const ch = stream.peek();
-    if (ch === '"' || ch === "'") {
-      const quote = stream.next();
-      let escaped = false;
-      while (!stream.eol()) {
-        const c = stream.next();
-        if (escaped) {
-          escaped = false;
-        } else if (c === '\\') {
-          escaped = true;
-        } else if (c === quote) {
-          break;
-        }
-      }
-      return 'string';
-    }
-    if (/\d/.test(ch || '')) {
-      stream.match(/^[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/);
-      return 'number';
-    }
-    if (/[A-Za-z_]/.test(ch || '')) {
-      stream.match(/^[A-Za-z_][A-Za-z0-9_]*/);
-      const word = stream.current();
-      if (PY_KEYWORDS.has(word)) return 'keyword';
-      if (PY_BUILTINS.has(word)) return 'variableName.special';
-      return 'variableName';
-    }
-    stream.next();
-    return null;
-  },
-});
 
 const STATUS_BADGES: Record<string, {label: string; cls: string}> = {
   AC: {label: 'AC · Пройдено', cls: 'is-ac'},
@@ -97,73 +35,12 @@ export function CodeEditor({
   onSubmitCode?: () => void;
   submitLabel?: string;
 }) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const viewRef = useRef<EditorView | null>(null);
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
-  const readOnlyCompartment = useMemo(() => new Compartment(), []);
   const sampleTests: Obj[] = codeMeta?.sample_tests || [];
   const [activeSampleIdx, setActiveSampleIdx] = useState(0);
 
   useEffect(() => {
     setActiveSampleIdx(0);
   }, [codeMeta?.entrypoint, sampleTests.length]);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const view = new EditorView({
-      state: EditorState.create({
-        doc: value,
-        extensions: [
-          lineNumbers(),
-          highlightActiveLine(),
-          history(),
-          bracketMatching(),
-          indentUnit.of('    '),
-          pythonHighlight,
-          syntaxHighlighting(defaultHighlightStyle, {fallback: true}),
-          keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
-          placeholder('# Напишите решение на Python…'),
-          readOnlyCompartment.of([
-            EditorState.readOnly.of(readOnly),
-            EditorView.editable.of(!readOnly),
-          ]),
-          EditorView.updateListener.of(update => {
-            if (update.docChanged) {
-              onChangeRef.current(update.state.doc.toString());
-            }
-          }),
-        ],
-      }),
-      parent: host,
-    });
-    viewRef.current = view;
-    return () => {
-      view.destroy();
-      viewRef.current = null;
-    };
-  }, [readOnlyCompartment]);
-
-  useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    view.dispatch({
-      effects: readOnlyCompartment.reconfigure([
-        EditorState.readOnly.of(readOnly),
-        EditorView.editable.of(!readOnly),
-      ]),
-    });
-  }, [readOnly, readOnlyCompartment]);
-
-  useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    const current = view.state.doc.toString();
-    if (current !== value) {
-      view.dispatch({changes: {from: 0, to: current.length, insert: value}});
-    }
-  }, [value]);
 
   const activeSample = sampleTests[activeSampleIdx] || sampleTests[0];
   const latestRun = autoGrade || sampleRun;
@@ -197,7 +74,7 @@ export function CodeEditor({
         )}
       </div>
 
-      <div ref={hostRef} className="code-editor-host" />
+      <PythonEditor value={value} onChange={onChange} readOnly={readOnly}/>
 
       {!readOnly && (onRunSamples || onSubmitCode) && (
         <div className="button-row code-actions">

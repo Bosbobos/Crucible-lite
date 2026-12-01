@@ -50,6 +50,8 @@ test.beforeEach(async ({page}) => {
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
     else if (path === 'practice/theory-notes') data = {notes: []};
+    else if (path === 'practice/theory-code') data = {blocks: []};
+    else if (path === 'practice/contests') data = {contests: [], active_contest: null};
     else if (path === 'practice/worksheets' || path === 'practice/worksheets/imports') data = [];
     else if (path === 'practice/worksheets/attempt/reader-attempt') data = null;
     else if (path === 'practice/review-queue') data = {questions: []};

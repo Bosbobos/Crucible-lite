@@ -1,0 +1,256 @@
+/* Угловые линейки и набор заголовка повторяют оформление рабочих листов. */
+.theory-interactive {
+  --interactive-accent: var(--atlas-od);
+  --interactive-tint: color-mix(in srgb, var(--interactive-accent) 10%, var(--atlas-paper));
+  --interactive-paper: #faf8f2;
+  --interactive-line: #dad5c9;
+  --scene-axis: color-mix(in srgb, var(--atlas-muted) 68%, white);
+  --scene-grid: var(--interactive-line);
+  --scene-marker: var(--atlas-gold-ink);
+  --scene-ok-soft: color-mix(in srgb, var(--atlas-ok) 10%, var(--atlas-white));
+  --scene-error-soft: color-mix(in srgb, var(--atlas-error) 9%, var(--atlas-white));
+  --scene-pending-soft: color-mix(in srgb, var(--atlas-pending) 9%, var(--atlas-white));
+  --scene-blue-soft: color-mix(in srgb, var(--atlas-la) 9%, var(--atlas-white));
+  --scene-cyan-soft: color-mix(in srgb, var(--atlas-ca) 10%, var(--atlas-white));
+  --scene-violet-soft: color-mix(in srgb, var(--atlas-pr) 10%, var(--atlas-white));
+  --scene-error-area: color-mix(in srgb, var(--atlas-error) 20%, transparent);
+  --scene-ok-area: color-mix(in srgb, var(--atlas-ok) 16%, transparent);
+  --interactive-inset: clamp(12px, 2.4vw, 22px);
+  --interactive-gap: clamp(12px, 2vw, 18px);
+  container-type: inline-size;
+  margin: 28px 0;
+  outline: 1px solid #e8dfc9;
+  outline-offset: 3px;
+  color: var(--atlas-ink);
+  font: 14px/1.5 var(--atlas-ui);
+}
+.asd-code-block {--interactive-accent: var(--atlas-gold-ink)}
+.theory-interactive-head {
+  position: relative;
+  padding: 14px calc(var(--interactive-inset) + 2px) 13px;
+  border-bottom: 1px solid var(--atlas-gold);
+  background: linear-gradient(90deg, #fbf7ee, var(--atlas-paper) 70%);
+}
+.theory-interactive-mark {
+  display: inline-block;
+  margin-inline-end: 8px;
+  color: var(--atlas-gold-ink);
+  font: 14px var(--atlas-ui);
+}
+.theory-interactive-head :is(.asd-code-title, .asd-widget-title, .af-widget-title) {
+  margin: 0;
+  font: 600 clamp(21px, 3vw, 29px)/1.16 var(--atlas-display);
+  color: var(--atlas-ink);
+}
+.theory-interactive-head :is(.asd-widget-eyebrow, .af-widget-eyebrow) {
+  color: var(--atlas-gold-ink);
+}
+.theory-interactive-head :is(.asd-widget-subtitle, .af-widget-subtitle) {
+  margin: 6px 0 0;
+  color: var(--atlas-muted);
+}
+/* Управление и результат образуют один лист с общей границей. */
+.theory-interactive :is(.asd-widget-body, .af-widget-body) {
+  display: grid;
+  min-width: 0;
+}
+.theory-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.theory-spread-controls, .theory-spread-content {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--interactive-gap);
+  padding: var(--interactive-inset);
+}
+.theory-spread-controls {
+  background: var(--interactive-paper);
+  border-bottom: 1px solid var(--interactive-line);
+}
+.theory-spread-content {background: var(--atlas-paper)}
+.theory-spread-controls :is(button, .asd-btn-group) {min-width: 0; overflow-wrap: anywhere}
+.theory-interactive :is(.asd-widget-body, .af-widget-body) > :not(.theory-spread) {
+  margin: 0;
+  padding-inline: var(--interactive-inset);
+}
+.theory-interactive .asd-widget-body > .asd-verdict {
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--interactive-line);
+}
+.theory-interactive .af-widget-body > .af-detail-panel {border: 0; border-top: 1px solid var(--interactive-line)}
+@container (min-width: 620px) {
+  .theory-spread {grid-template-columns: clamp(172px, 28%, 205px) minmax(0, 1fr)}
+  .theory-spread-controls {
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--interactive-line);
+  }
+  .theory-interactive .theory-spread-controls > :is(.asd-toolbar, .af-toolbar, .asd-plot-controls) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .theory-spread-controls > :is(.asd-toolbar, .af-toolbar) > button {text-align: start}
+  .theory-interactive .asd-function-spread .theory-spread-controls > .asd-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .theory-interactive .theory-spread-controls > :is(.asd-controls-grid, .af-sliders) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .theory-interactive .theory-spread-controls .af-threshold-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.theory-interactive :is(.asd-toolbar, .af-toolbar, .asd-btn-group) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.theory-interactive :is(.asd-toolbar, .af-toolbar) {
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--interactive-line);
+}
+.theory-interactive .asd-steps {
+  border: 0;
+  border-top: 1px solid var(--interactive-line);
+  padding: 10px 0 0;
+}
+.asd-steps .asd-step-counter {margin-inline-start: auto}
+.theory-interactive :is(.asd-pill, .af-pill, .asd-action, .af-action) {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--interactive-line);
+  border-radius: 4px;
+  background: var(--atlas-white);
+  color: var(--atlas-ink);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.theory-interactive :is(.asd-pill, .af-pill):hover {background: var(--interactive-paper)}
+.theory-interactive :is(.asd-pill, .af-pill)[aria-pressed=true] {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-tint);
+  box-shadow: inset 0 -2px var(--interactive-accent);
+}
+.theory-interactive :is(.asd-action, .af-action) {
+  border-radius: 4px;
+  background: var(--atlas-gold-ink);
+  border-color: var(--atlas-gold-ink);
+  color: var(--atlas-white);
+  box-shadow: inset 0 0 0 1px var(--atlas-gold);
+  font-weight: 600;
+}
+.theory-interactive :is(.asd-action, .af-action):hover {background: color-mix(in srgb, var(--atlas-gold-ink) 88%, black)}
+.theory-interactive :is(.asd-controls-grid, .af-sliders) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  align-items: end;
+  gap: 10px var(--interactive-gap);
+}
+.theory-interactive .asd-btn-group > span {
+  flex: 0 0 100%;
+  font-size: 12px;
+  color: var(--atlas-muted);
+}
+.theory-interactive .asd-btn-group button {min-width: 36px}
+.theory-interactive :is(.asd-slider, .af-slider) {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  color: var(--atlas-muted);
+}
+.theory-interactive :is(.asd-slider, .af-slider) strong {
+  color: var(--atlas-ink);
+  font-variant-numeric: tabular-nums;
+}
+.theory-interactive input[type=range] {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.theory-interactive input[type=range]::-webkit-slider-runnable-track {
+  height: 3px;
+  background: var(--interactive-line);
+}
+.theory-interactive input[type=range]::-moz-range-track {
+  height: 3px;
+  background: var(--interactive-line);
+}
+.theory-interactive input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--interactive-accent);
+  border-radius: 50%;
+  background: white;
+}
+.theory-interactive input[type=range]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--interactive-accent);
+  border-radius: 50%;
+  background: white;
+}
+.theory-interactive .asd-code-mode-switch button {
+  min-height: 44px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atlas-muted);
+  font-size: 13px;
+}
+.theory-interactive .asd-code-mode-switch button:hover {background: var(--interactive-tint)}
+.theory-interactive .asd-code-mode-switch button[aria-pressed=true] {
+  color: var(--atlas-ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--interactive-accent);
+}
+.asd-plot-controls, .af-threshold-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px var(--interactive-gap);
+}
+.af-threshold-control {grid-column: 1 / -1}
+:is(.asd-plot-controls, .af-threshold-control) > label {flex: 1 1 220px}
+.asd-plot {min-width: 0}
+.asd-plot .asd-svg {
+  display: block;
+  border: 0;
+}
+.asd-plot-axes text {fill: var(--atlas-muted); font: 12px var(--atlas-ui)}
+.asd-plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: flex-end;
+  padding: 6px 8px 0;
+  font-size: 12px;
+}
+.asd-series-key {
+  display: inline-block;
+  vertical-align: middle;
+  width: 14px;
+  margin-right: 5px;
+  border-top: 2px solid var(--atlas-la);
+}
+.asd-series-key.is-reference {border-top: 2px dashed var(--atlas-od)}
+@media (max-width: 600px) {
+  .asd-steps .asd-step-counter {flex: 1 0 100%; margin-inline-start: 0}
+  .asd-plot-axes text, .af-svg .af-axis-text {font-size: 15px}
+}

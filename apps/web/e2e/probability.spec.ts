@@ -22,6 +22,8 @@ async function mockCatalog(page: Page) {
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
     else if (path === 'practice/theory-notes') data = {notes: []};
+    else if (path === 'practice/theory-code') data = {blocks: []};
+    else if (path === 'practice/contests') data = {contests: [], active_contest: null};
     else if (path === 'practice/review-queue') data = {questions: []};
     else if (path === 'content/catalog') data = {
       content_release_id: 'synthetic-probability', problems: [],
@@ -49,7 +51,7 @@ for (const width of [1440, 390]) {
     await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
     let questions = 0;
     for (const topic of topics) {
-      await page.locator('.atlas-catalog > summary').click();
+      await page.getByText('Поиск по всем материалам и задачам', {exact: true}).click();
       await page.locator('.topic-grid .card').filter({has: page.getByRole('heading', {name: topic.title, exact: true})}).getByRole('button').click();
       await expect(page.locator('.chapter-reader')).toBeVisible();
       for (let i = 0; i < topic.chapters.length; i++) {
@@ -77,7 +79,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator('select')).toHaveCount(0);
     expect(errors).toEqual([]);
 
-    await page.locator('.atlas-catalog > summary').click();
+    await page.getByText('Поиск по всем материалам и задачам', {exact: true}).click();
     await page.locator('.topic-grid .card').filter({hasText: 'Условная вероятность и формула Байеса'}).getByRole('button').click();
     await expect(page.locator('.reading-heading h1')).toHaveText('Условная вероятность и формула Байеса');
     const contents = page.getByRole('button', {name: 'Содержание', exact: true});

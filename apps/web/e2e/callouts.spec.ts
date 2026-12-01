@@ -25,6 +25,8 @@ async function openTopic(page: Page, topic: typeof topics[number]) {
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
     else if (path === 'practice/theory-notes') data = {notes: []};
+    else if (path === 'practice/theory-code') data = {blocks: []};
+    else if (path === 'practice/contests') data = {contests: [], active_contest: null};
     else if (path === 'practice/review-queue') data = {questions: []};
     else if (path === 'content/catalog') data = {content_release_id: 'synthetic', problems: [], topics: [{id: topic.id, title: topic.title, materials: {core: true}}]};
     else if (path.startsWith(`content/topics/${topic.id}/`)) data = {...topic, provenance: {kind: 'obsidian_vault'}};
@@ -33,7 +35,7 @@ async function openTopic(page: Page, topic: typeof topics[number]) {
   });
   await page.goto('/');
   await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
-  await page.locator('.atlas-catalog > summary').click();
+  await page.getByText('Поиск по всем материалам и задачам', {exact: true}).click();
   await page.locator('.topic-grid .card').getByRole('button').click();
   await expect(page.locator('.chapter-reader')).toBeVisible();
   const contents = page.getByRole('button', {name: /^Содержание/});

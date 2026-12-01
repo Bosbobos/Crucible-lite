@@ -33,7 +33,7 @@ type Props = {
   notes:TheoryNotesController;
   onNavigate:(route:Route)=>void;
   onOpen:(route:Route,link:HTMLAnchorElement)=>void;
-  onRetry:()=>void; onSearch:()=>void;
+  onRetry:()=>void; onSearch:()=>void; trackButton?:React.ReactNode;
 };
 const positions=[[29.43,16.6],[70.57,16.6],[83.29,60.56],[50,84.45],[16.71,60.56]];
 const roman=['I','II','III','IV','V','VI','VII'];
@@ -46,7 +46,7 @@ function ChapterVault(){
   </svg>;
 }
 
-export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,activeTrack,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,onSearch}:Props){
+export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,activeTrack,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,onSearch,trackButton}:Props){
   const [highlight,setHighlight]=useState<number>();
   const [atlasScope,setAtlasScope]=useState<'track'|'all'>('track');
   const root=useRef<HTMLElement>(null);
@@ -58,6 +58,9 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
   const heroVisible=document.documentElement.dataset.ui!=='plain'&&preferences?.rpg_visible!==false&&!preferences?.focus_mode;
   const atlasPath=routeHref({...route,query:undefined,section:undefined});
   const trackFilterActive=Boolean(activeTrack&&atlasScope==='track');
+  const mapHasAlgorithms=Boolean(trackFilterActive&&activeTrack?.sections?.includes('algorithms'));
+  const mapDisciplines=atlasDisciplines.filter(d=>d.id!==(mapHasAlgorithms?'ode':'algorithms'));
+  const extraDiscipline=atlasDisciplines.find(d=>d.id===(mapHasAlgorithms?'ode':'algorithms'))!;
   const notesCountByMaterial=new Map<string,number>();
   for(const item of notes.notes){
     const key=item.topic_id+':'+item.material_kind;
@@ -111,12 +114,13 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
     <header className="atlas-heading">
       <div><span className="eyebrow">{chosen?'Свод дисциплины':'Орден Белого Атласа'}</span><h1>{chosen?.title||'Атлас знаний'}</h1>{chosen&&<p>{chosen.hall}</p>}</div>
       <div className="atlas-heading-actions">
+        {trackButton}
         <a
           className="atlas-notes-trigger"
           href={routeHref({page:'library',atlasDiscipline:chosen?.id,notes:true})}
           onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:chosen?.id,notes:true},onNavigate)}
         >Пометы на полях{totalNotes>0&&<span className="notes-count-pill">{totalNotes}</span>}</a>
-        <button onClick={onSearch}>Поиск ↗</button>
+        <button className="atlas-notes-trigger" onClick={onSearch}>Поиск ↗</button>
       </div>
     </header>
     {activeTrack&&<div className="atlas-track-bar">
@@ -125,7 +129,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         value={atlasScope}
         onChange={v=>setAtlasScope(v==='all'?'all':'track')}
         options={[
-          {value:'track',label:`Трек: ${activeTrack.title}`},
+          {value:'track',label:'Активный трек'},
           {value:'all',label:'Весь архив'},
         ]}
       />
@@ -202,12 +206,12 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         })}
       </div>
     </div>:<div className="atlas-folio atlas-map" data-highlight={highlight}>
-      <AtlasFlower districts={atlasDisciplines.map(d=>atlasRoute(d.id))} go={onNavigate} highlight={setHighlight}/>
+      <AtlasFlower districts={mapDisciplines.map(d=>atlasRoute(d.id))} go={onNavigate} highlight={setHighlight}/>
       {heroVisible&&confirmed&&character.data.catalog?<button className="atlas-owner" aria-label="Открыть экипировку персонажа" onClick={e=>onHero(e.currentTarget)}>
         <CharacterCanvas slots={confirmed.slots} revision={confirmed.revision} items={character.data.catalog.items}/>
         <span className="atlas-owner-label" aria-hidden="true">Экипировка</span>
       </button>:<div className="atlas-owner atlas-center-mark" aria-hidden="true"><Emblem/></div>}
-      <nav className="atlas-districts" aria-label="Дисциплины">{atlasDisciplines.map((d,index)=>{
+      <nav className="atlas-districts" aria-label="Дисциплины">{mapDisciplines.map((d,index)=>{
         const [x,y]=positions[index],next=atlasRoute(d.id);
         const inTrack=isDisciplineInTrack(d,activeTrack);
         return <a key={d.id} className={'atlas-district-label'+(trackFilterActive&&!inTrack?' is-outside-track':'')} href={routeHref(next)}
@@ -219,6 +223,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       })}</nav>
     </div>}
     <div className="atlas-footer-rooms">
+      {!chosen&&<a className="atlas-bank-link" href={routeHref(atlasRoute(extraDiscipline.id))} onClick={e=>activateRoute(e,atlasRoute(extraDiscipline.id),onNavigate)}>{extraDiscipline.title} ↗</a>}
       <a className="atlas-bank-link" href={routeHref({page:'practice',bank:true})} onClick={e=>activateRoute(e,{page:'practice',bank:true},onNavigate)}>Банк задач ↗</a>
       <a className="atlas-sidequest-room" href={routeHref({page:'side-quests'})} onClick={e=>activateRoute(e,{page:'side-quests'},onNavigate)}>
         <span className="atlas-sidequest-mark" aria-hidden="true">⌒</span>

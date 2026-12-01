@@ -1,5 +1,5 @@
-import {useContext, useEffect, useMemo, useRef, useState} from 'react';
-import type {KeyboardEvent} from 'react';
+import {useContext, useEffect, useRef, useState} from 'react';
+import {PythonEditor} from './PythonEditor';
 import {TheoryCodeContext, TheoryMaterialContext} from './TheoryCodeModel';
 import type {CodeRunResult} from './TheoryCodeModel';
 
@@ -45,8 +45,6 @@ export function InteractiveCodeBlock({data}: {data: AsdCodeBlockData}) {
   const hydratedRef = useRef<string>('');
   const userTouchedModeRef = useRef(false);
   const saveTimerRef = useRef<number | null>(null);
-  const latestCustomRef = useRef({code: customCode, stdin: customStdin, run: customRun});
-  latestCustomRef.current = {code: customCode, stdin: customStdin, run: customRun};
 
   useEffect(() => {
     const key = `${topicId}:${materialKind}:${data.id}:${saved?.revision ?? 0}`;
@@ -165,26 +163,6 @@ export function InteractiveCodeBlock({data}: {data: AsdCodeBlockData}) {
     setShowStdin(Boolean(originalStdin.trim()));
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-      event.preventDefault();
-      void handleRun();
-      return;
-    }
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      const target = event.currentTarget;
-      const start = target.selectionStart;
-      const end = target.selectionEnd;
-      const value = target.value;
-      const next = value.slice(0, start) + '    ' + value.slice(end);
-      handleCodeChange(next);
-      window.requestAnimationFrame(() => {
-        target.selectionStart = target.selectionEnd = start + 4;
-      });
-    }
-  }
-
   async function handleCopy() {
     const text = mode === 'original' ? originalCode : customCode;
     try {
@@ -199,7 +177,6 @@ export function InteractiveCodeBlock({data}: {data: AsdCodeBlockData}) {
   const displayedCode = mode === 'original' ? originalCode : customCode;
   const displayedStdin = mode === 'original' ? originalStdin : customStdin;
   const activeRun = mode === 'original' ? originalRun : customRun;
-  const lineCount = useMemo(() => Math.max(4, Math.min(24, displayedCode.split('\n').length + 1)), [displayedCode]);
   const hasCustomState = Boolean(saved || dirty || customCode !== originalCode || customStdin !== originalStdin);
   const isOriginalLocked = mode === 'original' && hasCustomState;
   const outputChanged = Boolean(
@@ -221,113 +198,102 @@ export function InteractiveCodeBlock({data}: {data: AsdCodeBlockData}) {
             : 'Эталон конспекта';
 
   return (
-    <section className="asd-code-block" data-theory-ui="true" aria-label={data.title || 'Интерактивный код Python'}>
-      <header className="asd-code-head">
-        <div className="asd-code-title-row">
-          <span className="asd-code-lang">Python 3</span>
-          {data.title && <h4 className="asd-code-title">{data.title}</h4>}
-        </div>
-        <div className="asd-code-mode-switch" role="group" aria-label="Версия кода">
-          <button
-            type="button"
-            className="asd-pill"
-            aria-pressed={mode === 'original'}
-            onClick={() => {userTouchedModeRef.current = true; setMode('original');}}
-          >
-            Оригинал
-          </button>
-          <button
-            type="button"
-            className="asd-pill"
-            aria-pressed={mode === 'custom'}
-            onClick={() => {userTouchedModeRef.current = true; setMode('custom');}}
-          >
-            Моя версия{hasCustomState ? ' •' : ''}
-          </button>
-        </div>
+    <section className="asd-code-block theory-interactive desk-frame" data-theory-ui="true" aria-label={data.title || 'Интерактивный код Python'}>
+      <header className="asd-code-head theory-interactive-head">
+        <h4 className="asd-code-title"><span className="theory-interactive-mark" aria-hidden="true">◇</span>{data.title || 'Интерактивный код'}</h4>
+        <span className="asd-code-lang">Python 3</span>
       </header>
 
-      <div className="asd-code-editor-wrap">
-        <textarea
-          className="asd-code-textarea"
-          value={displayedCode}
-          rows={lineCount}
-          readOnly={isOriginalLocked}
-          spellCheck={false}
-          aria-label="Редактор Python-кода"
-          onChange={e => {if (!isOriginalLocked) handleCodeChange(e.target.value);}}
-          onKeyDown={handleKeyDown}
-        />
-      </div>
+      <div className="theory-spread asd-code-spread">
+        <div className="asd-code-source">
+          <div className="asd-code-editor-wrap">
+            <div className="asd-code-editor-menu">
+              <div className="asd-code-mode-switch" role="group" aria-label="Версия кода">
+                <button
+                  type="button"
+                  aria-pressed={mode === 'original'}
+                  onClick={() => {userTouchedModeRef.current = true; setMode('original');}}
+                >
+                  Оригинал
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === 'custom'}
+                  onClick={() => {userTouchedModeRef.current = true; setMode('custom');}}
+                >
+                  Моя версия{hasCustomState ? ' •' : ''}
+                </button>
+              </div>
+              <button type="button" className="asd-code-copy" onClick={() => void handleCopy()}>
+                {copied ? 'Скопировано' : 'Копировать'}
+              </button>
+            </div>
+            <PythonEditor value={displayedCode} onChange={handleCodeChange} readOnly={isOriginalLocked || running}
+              onRun={controller && !running ? () => void handleRun() : undefined}/>
+          </div>
 
-      {showStdin && (
-        <div className="asd-code-stdin-wrap">
-          <label className="asd-code-stdin-label">
-            <span>Стандартный ввод (stdin)</span>
-            <textarea
-              className="asd-code-stdin"
-              rows={Math.max(2, Math.min(6, displayedStdin.split('\n').length))}
-              value={displayedStdin}
-              readOnly={isOriginalLocked}
-              spellCheck={false}
-              placeholder="Данные для input() / sys.stdin"
-              onChange={e => {if (!isOriginalLocked) handleStdinChange(e.target.value);}}
-            />
-          </label>
-        </div>
-      )}
-
-      <div className="asd-code-toolbar">
-        <div className="asd-code-actions">
-          <button
-            type="button"
-            className="asd-action"
-            disabled={running || !controller}
-            onClick={() => void handleRun()}
-          >
-            {running ? 'Выполняется…' : '▶ Запустить (⌘↵)'}
-          </button>
-          <button type="button" className="asd-pill" onClick={() => setShowStdin(s => !s)}>
-            {showStdin ? 'Скрыть stdin' : 'Ввод (stdin)'}
-          </button>
-          <button type="button" className="asd-pill" onClick={() => void handleCopy()}>
-            {copied ? 'Скопировано' : 'Копировать'}
-          </button>
-          {hasCustomState && (
-            <button type="button" className="asd-pill asd-pill-danger" disabled={saving} onClick={() => void handleReset()}>
-              Вернуть оригинал
-            </button>
+          {showStdin && (
+            <div className="asd-code-stdin-wrap">
+              <label className="asd-code-stdin-label">
+                <span>Стандартный ввод (stdin)</span>
+                <textarea
+                  className="asd-code-stdin"
+                  rows={Math.max(2, Math.min(6, displayedStdin.split('\n').length))}
+                  value={displayedStdin}
+                  readOnly={isOriginalLocked}
+                  spellCheck={false}
+                  placeholder="Данные для input() / sys.stdin"
+                  onChange={e => {if (!isOriginalLocked) handleStdinChange(e.target.value);}}
+                />
+              </label>
+            </div>
           )}
         </div>
-        <span className={'asd-code-save-state' + (saveError ? ' is-error' : '')}>{statusText}</span>
-      </div>
+        <div className="asd-code-results">
+          <div className="asd-code-output" aria-live="polite">
+            <div className="asd-code-output-head">
+              <span>
+                {activeRun
+                  ? `Результат запуска (${activeRun.status} · ${activeRun.elapsed_ms} мс)`
+                  : 'Вывод оригинала'}
+              </span>
+              {outputChanged && <span className="asd-code-diff-badge">Отличается от оригинала</span>}
+            </div>
+            {activeRun ? (
+              <>
+                {activeRun.stdout && <pre className="asd-code-stdout">{activeRun.stdout}</pre>}
+                {activeRun.stderr && <pre className="asd-code-stderr">{activeRun.stderr}</pre>}
+                {!activeRun.ok && activeRun.error_message && (
+                  <p className="asd-code-error-msg">
+                    {activeRun.error_type ? `${activeRun.error_type}: ` : ''}
+                    {activeRun.error_message}
+                  </p>
+                )}
+                {activeRun.ok && !activeRun.stdout && !activeRun.stderr && (
+                  <p className="asd-code-empty-out">(программа завершилась без вывода в stdout)</p>
+                )}
+              </>
+            ) : (
+              <pre className="asd-code-stdout">{expectedOut || '(пустой вывод)'}</pre>
+            )}
+          </div>
 
-      <div className="asd-code-output" aria-live="polite">
-        <div className="asd-code-output-head">
-          <span>
-            {activeRun
-              ? `Результат запуска (${activeRun.status} · ${activeRun.elapsed_ms} мс)`
-              : 'Предвычисленный вывод оригинала'}
-          </span>
-          {outputChanged && <span className="asd-code-diff-badge">Отличается от оригинала</span>}
+          <div className="asd-code-actions">
+            <button type="button" aria-expanded={showStdin} onClick={() => setShowStdin(s => !s)}>
+              {showStdin ? 'Скрыть stdin' : 'Ввод (stdin)'}
+            </button>
+            {hasCustomState && (
+              <button type="button" className="asd-code-reset" disabled={saving} onClick={() => void handleReset()}>
+                Вернуть оригинал
+              </button>
+            )}
+          </div>
+          <span className={'asd-code-save-state' + (saveError ? ' is-error' : '')} role="status">{statusText}</span>
+          <button type="button" className="primary asd-code-run" disabled={running || !controller}
+            onClick={() => void handleRun()}>
+            {running ? 'Выполняется…' : <>Запустить <span aria-hidden="true">→</span></>}
+          </button>
         </div>
-        {activeRun ? (
-          <>
-            {activeRun.stdout && <pre className="asd-code-stdout">{activeRun.stdout}</pre>}
-            {activeRun.stderr && <pre className="asd-code-stderr">{activeRun.stderr}</pre>}
-            {!activeRun.ok && activeRun.error_message && (
-              <p className="asd-code-error-msg">
-                {activeRun.error_type ? `${activeRun.error_type}: ` : ''}
-                {activeRun.error_message}
-              </p>
-            )}
-            {activeRun.ok && !activeRun.stdout && !activeRun.stderr && (
-              <p className="asd-code-empty-out">(программа завершилась без вывода в stdout)</p>
-            )}
-          </>
-        ) : (
-          <pre className="asd-code-stdout">{expectedOut || '(пустой вывод)'}</pre>
-        )}
       </div>
 
       {data.note && <p className="asd-code-note">{data.note}</p>}

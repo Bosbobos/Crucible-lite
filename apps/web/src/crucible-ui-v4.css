@@ -1580,32 +1580,6 @@ html[data-ui=plain] .width-control.is-custom {
 }
 
 /* Tracks, interactive grading, Python code editor, and contest mode */
-.track-status-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-.track-status-main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.track-status-metrics {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.track-readiness-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--atlas-line, #d8d0c2);
-  font-weight: 600;
-  font-size: 13px;
-}
 .track-refresh-banner {
   display: flex;
   align-items: center;
@@ -1755,14 +1729,42 @@ html[data-ui=plain] .width-control.is-custom {
   font-weight: 600;
 }
 .contest-problem-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
+  border-top: 1px solid var(--desk-line);
 }
-@media (max-width: 960px) {
-  .contest-problem-grid {
+.contest-workspace .contest-problem-strip {
+  background: var(--desk-condition);
+  padding: 14px clamp(16px, 3cqw, 30px);
+}
+.contest-answer-fields {padding: 24px clamp(16px, 3cqw, 30px)}
+.contest-answer-fields h2 {margin-top: 0}
+.contest-answer-pane .code-workbench {margin: 0}
+.contest-review, .contest-review > h3, .contest-review-statement {margin: 0}
+.contest-review-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.contest-review .verify-draft pre {white-space: pre-wrap}
+.contest-summary-card {flex-wrap: wrap}
+.contest-problem-strip [aria-pressed=true] {
+  border-color: var(--atlas-gold-ink);
+  background: var(--atlas-soft);
+}
+@container (max-width: 760px) {
+  .study-workspace.contest-workspace .contest-problem-grid {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
+  .contest-problem-grid .problem-column {
+    display: block;
+    border-right: 0;
+    border-bottom: 1px solid var(--desk-line);
+  }
+  .contest-problem-grid .problem-paper {margin-bottom: 0}
+  .contest-problem-grid .solution-column {grid-row: auto}
 }
 .contest-manual-list {
   display: grid;
@@ -1811,3 +1813,65 @@ html[data-ui=plain] .width-control.is-custom {
 }
 .contest-threshold-pill.is-pass { background: rgba(36, 104, 75, 0.12); color: #24684b; }
 .contest-threshold-pill.is-fail { background: rgba(166, 71, 68, 0.12); color: #a64744; }
+
+/* Свернутый заголовок остаётся частью карточки, включая ответы внутри примеров. */
+.theory-text details.source-callout {
+  --disclosure-border: var(--callout-border, #e2d5b7);
+  border: 1px solid var(--disclosure-border);
+  border-left: 4px solid var(--callout-accent, var(--reader-accent, #76551d));
+  border-radius: 2px;
+  background: #fffdf8;
+  padding: 0 16px;
+  margin-block: 14px;
+}
+.theory-text details.source-callout > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  color: var(--callout-title, var(--atlas-gold-ink, #76551d));
+  background: linear-gradient(95deg, var(--callout-tint, #f7f1e2), #fffdf8);
+  font: 600 17px/1.35 var(--atlas-display, Georgia, serif);
+  cursor: pointer;
+  list-style: none;
+}
+.theory-text details.source-callout > summary::-webkit-details-marker {display: none}
+.theory-text details.source-callout > summary::before {
+  content: '';
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  width: .44em;
+  height: .44em;
+  transform: rotate(-45deg);
+  flex: none;
+}
+.theory-text details.source-callout[open] {padding-block-end: 10px}
+.theory-text details.source-callout[open] > summary {
+  border-bottom: 1px solid var(--disclosure-border);
+  margin-bottom: 10px;
+}
+.theory-text details.source-callout[open] > summary::before {transform: rotate(45deg)}
+
+.confirm-dialog.track-dialog {
+  width: min(590px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+}
+.track-dialog > .section-heading {margin-bottom: 16px}
+.track-dialog > .section-heading h2 {margin: 0}
+.track-program h3 {margin: 20px 0 6px}
+.track-program h4 {margin: 16px 0 6px}
+.track-course-list {list-style: none; margin: 0 0 16px; padding: 0}
+.track-course-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--atlas-line);
+  padding: 6px 0;
+}
+.track-course-list small, .track-defaults small {color: var(--atlas-muted)}
+.track-defaults {display: flex; align-items: baseline; gap: 8px; margin-block: 16px}
+.track-defaults small {display: block}

@@ -6,6 +6,7 @@ import './crucible-ui-v4.css';
 import './theory-notes.css';
 import './antifraud-widgets.css';
 import './asd-widgets.css';
+import './interactive-theory.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 import {ErrorLog} from './ErrorLog';
@@ -40,6 +41,7 @@ import {
 } from './LibraryAtlasModel';
 import type {TrackMeta} from './LibraryAtlasModel';
 import {ContestWorkspace} from './ContestWorkspace';
+import {TrackButton, TrackDialog} from './TrackDialog';
 import {SideQuests} from './SideQuests';
 import {isSideQuestTopic, nextSideQuestMaterial} from './SideQuestsModel';
 import {TheoryNotesContext} from './TheoryNotesModel';
@@ -86,10 +88,12 @@ const sections:Obj={
  multivariable:'Многомерный анализ',
  optimization:'Оптимизация',
  linalg:'Линейная алгебра',
+ linear_algebra:'Линейная алгебра',
+ discrete:'Дискретная математика',
  ode:'Дифференциальные уравнения',
  combinatorics:'Комбинаторика',
  logic:'Олимпиадная логика',
- algorithms:'АСД и Python',
+ algorithms:'Алгоритмы и структуры данных',
  ml_interview:'ML · Собеседование',
 };
 const skillLabels:Obj={not_seen:'Нет завершённых попыток',learning:'Требует разбора',practicing:'В работе',transfer_confirmed:'Перенос подтверждён',review_due:'Пора повторить',insufficient_bank:'Мало размеченных семейств'};
@@ -201,7 +205,7 @@ function App(){
  const [paletteOpen,setPaletteOpen]=useState(false),[showAllSkills,setShowAllSkills]=useState(false);
  const [freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
  const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyNewCount,setDailyNewCount]=useState(3),[dailyReviewCap,setDailyReviewCap]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
- const [trackDraft,setTrackDraft]=useState('mml-2027'),[applyTrackDefaults,setApplyTrackDefaults]=useState(true),[trackChangedHint,setTrackChangedHint]=useState(false);
+ const [trackDialogOpen,setTrackDialogOpen]=useState(false),[trackSaving,setTrackSaving]=useState(false),[trackChangedHint,setTrackChangedHint]=useState(false);
  const [contestsList,setContestsList]=useState<Obj[]>([]),[activeContest,setActiveContest]=useState<Obj|null>(null),[selectedContest,setSelectedContest]=useState<Obj|null>(null);
  const aRef=useRef<Obj|null>(null),draftAttempt=useRef<string|null>(null),savedDraft=useRef(''),draftRef=useRef(''),chain=useRef(Promise.resolve(true)),seqRef=useRef(0),autoSolutionRef=useRef<string|null>(null);
  function cacheSolution(attemptId:string,text:string){
@@ -247,7 +251,7 @@ function App(){
   const results=await Promise.allSettled([api('practice/current'),api('learning/today?at_least_practice_seq='+seqRef.current),api('learning/progress?at_least_practice_seq='+seqRef.current),api('content/catalog'),api('practice/attempts'),api('practice/review-queue')]);
   if(generation!==loadGeneration.current)return;
   if(results[0].status==='fulfilled'){seqRef.current=Math.max(seqRef.current,results[0].value.learning_input_seq);const current=results[0].value.attempt,wanted=routeRef.current;if((wanted.page!=='practice'||!wanted.attemptId||wanted.attemptId===current?.id)&&(!aRef.current||aRef.current.state!=='completed'))receive(current);}
-  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setDailyNewCount(t.settings.daily_new_count??t.settings.daily_count??3);setDailyReviewCap(t.settings.daily_review_cap??3);setZone(t.settings.timezone);setTrackDraft(t.settings.active_track_id||'mml-2027');}
+  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setDailyNewCount(t.settings.daily_new_count??t.settings.daily_count??3);setDailyReviewCap(t.settings.daily_review_cap??3);setZone(t.settings.timezone);}
   if(results[2].status==='fulfilled')setProgress(results[2].value);
   if(generation!==loadGeneration.current)return;
   setCatalogError(results[3].status==='rejected');
@@ -274,13 +278,14 @@ function App(){
  async function refreshContests(selectId?:string){
   try{
    const data=await api('practice/contests');
+   if(routeRef.current.page==='contest'&&routeRef.current.contestId!==selectId)return;
    const items:Obj[]=Array.isArray(data?.contests)?data.contests:[];
    setContestsList(items);
    setActiveContest(data?.active_contest||null);
    if(selectId){
     setSelectedContest(items.find(c=>c.id===selectId)||null);
    }else{
-    setSelectedContest(prev=>prev?items.find(c=>c.id===prev.id)||null:null);
+    setSelectedContest(null);
    }
   }catch{/* Контесты могут быть временно недоступны */}
  }
@@ -592,7 +597,26 @@ function App(){
  const tracksMap=(progress?.tracks||catalog?.tracks||today?.tracks||{}) as Record<string,TrackMeta>;
  const activeTrackId=today?.settings?.active_track_id||progress?.active_track_id||'mml-2027';
  const activeTrack=tracksMap[activeTrackId]||null;
+ const viewedContest=selectedContest?.state==='finished'?selectedContest:activeContest||selectedContest;
  const trackList=Object.values(tracksMap);
+ const trackButton=trackList.length>0&&today&&<TrackButton track={activeTrack} onClick={()=>setTrackDialogOpen(true)}/>;
+ async function saveTrack(trackId:string, applyDefaults:boolean){
+   if(!today)return;
+   setTrackSaving(true);
+   try{
+     const settings=await send('learning/settings','PATCH',{
+       expected_revision:today.settings.revision,timezone:today.settings.timezone,
+       active_track_id:trackId,apply_track_defaults:applyDefaults,
+     });
+     setToday((current:Obj|null)=>current?{...current,settings}:current);
+     setTrackChangedHint(Boolean(plan));
+     setTrackDialogOpen(false);
+     await load();
+   }finally{
+     setTrackSaving(false);
+     setPendingCommand(unknownCommand());
+   }
+ }
  const trackDigestTopic=attempt&&activeTrack
   ? (catalog?.topics||[]).find((t:Obj)=>isDigestMaterial(t as any)&&t.track_ids?.includes(activeTrack.id)&&t.skill_ids?.includes(attempt.problem.primary_skill_id))
   : null;
@@ -614,7 +638,7 @@ function App(){
  const hasOpenAttempt=!!(active||verifying);
 
 
- async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
+ async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);if(pending.path.startsWith('practice/contests'))await refreshContests(routeRef.current.contestId);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
  function readMaterial(id:string,anchor?:string,kind?:TheoryKind){
   const topic=catalog?.topics.find((t:Obj)=>t.id===id),material=kind||(topic?.materials?.core?'core':'theory');
   const readingRelease=(route.material==='core'||route.material==='theory')?route.releaseId:undefined;
@@ -799,50 +823,21 @@ function App(){
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
+     {trackDialogOpen&&today&&<TrackDialog tracks={trackList} activeId={activeTrackId} problems={catalog?.problems||[]}
+       sectionNames={sections} busy={trackSaving} onClose={()=>setTrackDialogOpen(false)} onSave={saveTrack}/>}
      {page==='today'&&<>
-       <div className="page-heading today-page-heading"><div><span className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Сегодня</h1><p>Твой стол в Белом Атласе</p></div><button className="quiet" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></div>
-       {activeTrack&&<section className="card track-status-strip" aria-label="Активный трек подготовки">
-         <div className="track-status-main">
-           <span className="eyebrow">Активный трек</span>
-           <strong>{activeTrack.title}</strong>
-           {activeTrack.subtitle&&<small className="muted">{activeTrack.subtitle}</small>}
-         </div>
-         <div className="track-status-metrics">
-           {progress?.track_readiness&&<span className="track-readiness-pill">Готовность: {progress.track_readiness.readiness_percent}%</span>}
-           {(progress?.track_readiness?.parked_reviews_count||0)>0&&<span className="muted">На паузе вне трека: {progress?.track_readiness?.parked_reviews_count}</span>}
-           <button type="button" className="quiet" onClick={()=>navigate('contest')}>{activeContest?.state==='running'?'Вернуться в контест →':'Симулятор контеста →'}</button>
-         </div>
-       </section>}
+       <div className="page-heading today-page-heading"><div><span className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Сегодня</h1><p>Твой стол в Белом Атласе</p></div><div className="atlas-heading-actions">{trackButton}<button className="atlas-notes-trigger" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></div></div>
        {trackChangedHint&&plan&&<div className="alert track-refresh-banner">
          <span>Трек изменён — план дня на сегодня ещё собран по прошлому треку.</span>
          <button type="button" disabled={busy} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});setTrackChangedHint(false);await load();})}>Пересобрать план дня</button>
        </div>}
        {editSettings&&today&&<section className="card settings">
-         {trackList.length>0&&<>
-           <ChoiceButtons
-             label="Трек подготовки"
-             value={trackDraft}
-             onChange={nextTrackId=>{
-               setTrackDraft(nextTrackId);
-               const t=tracksMap[nextTrackId];
-               if(applyTrackDefaults&&t){
-                 if(typeof t.default_daily_new_count==='number')setDailyNewCount(t.default_daily_new_count);
-                 if(typeof t.default_daily_review_cap==='number')setDailyReviewCap(t.default_daily_review_cap);
-               }
-             }}
-             options={trackList.map(t=>({value:t.id,label:t.title}))}
-           />
-           {tracksMap[trackDraft]?.description&&<p className="muted">{tracksMap[trackDraft].description}</p>}
-           <label><input type="checkbox" checked={applyTrackDefaults} onChange={e=>setApplyTrackDefaults(e.target.checked)}/>Применять рекомендованный объём дня трека</label>
-         </>}
          <ChoiceButtons label="Новых задач в день" value={String(dailyNewCount)} onChange={v=>setDailyNewCount(Number(v))} options={[1,2,3,4,5].map(n=>({value:String(n),label:String(n)}))}/>
          <ChoiceButtons label="Лимит повторений в плане" value={String(dailyReviewCap)} onChange={v=>setDailyReviewCap(Number(v))} options={[0,1,2,3,5,8].map(n=>({value:String(n),label:String(n)}))}/>
          <label>Учебный часовой пояс<input value={zone} onChange={e=>setZone(e.target.value)}/></label>
          <button onClick={()=>run(async()=>{
-           const changedTrack=trackDraft!==(today.settings.active_track_id||'mml-2027');
-           await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyNewCount,daily_new_count:dailyNewCount,daily_review_cap:dailyReviewCap,active_track_id:trackDraft,apply_track_defaults:applyTrackDefaults});
+           await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyNewCount,daily_new_count:dailyNewCount,daily_review_cap:dailyReviewCap});
            setEditSettings(false);
-           if(changedTrack)setTrackChangedHint(true);
            await load();
          })}>Сохранить настройки</button>
          <p className="muted">Чтобы изменить сохранённый план, обновите его отдельно.</p>
@@ -963,24 +958,58 @@ function App(){
            problems={topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}/>}
      </section>}
-     {page==='contest'&&<ContestWorkspace
+     {page==='contest'&&<ContestWorkspace key={viewedContest?.id||'contest-list'}
        catalog={catalog}
        activeTrack={activeTrack}
        contests={contestsList}
-       activeContest={activeContest}
-       selectedContest={selectedContest}
+       viewedContest={viewedContest}
        busy={busy}
        sections={sections}
-       onSelectContest={contestId=>{go({page:'contest',contestId});void refreshContests(contestId);}}
-       onStartContest={async payload=>{await run(async()=>{const created=await send('practice/contests','POST',payload);setActiveContest(created);setSelectedContest(created);await refreshContests(created.id);go({page:'contest',contestId:created.id});});}}
-       onSaveAnswer={async(contest,patch)=>{try{const updated=await send('practice/contests/'+contest.id,'PATCH',{expected_revision:contest.revision,...patch});setActiveContest(updated);}catch{/* Автосохранение повторится при следующем изменении */}}}
+       onSelectContest={contestId=>{setSelectedContest(contestId?contestsList.find(item=>item.id===contestId)||null:null);go({page:'contest',contestId});}}
+       onStartContest={async payload=>{await run(async()=>{const created=await send('practice/contests','POST',payload);setActiveContest(created);setSelectedContest(created);go({page:'contest',contestId:created.id});});}}
+       onSaveAnswer={async(contest,patch)=>{
+         try{
+           const updated=await send('practice/contests/'+contest.id,'PATCH',{expected_revision:contest.revision,...patch});
+           setActiveContest(updated);
+           return updated;
+         }catch(error){
+           if((error as any).status===409)await refreshContests(routeRef.current.contestId);
+           throw error;
+         }finally{setPendingCommand(unknownCommand());}
+       }}
        onSampleRun={async(contest,problemId,code)=>{await run(async()=>{const res=await send('practice/contests/'+contest.id+'/sample-run','POST',{expected_revision:contest.revision,problem_id:problemId,code});setActiveContest(res.contest);});}}
-       onFinishContest={async(contest,record)=>{await run(async()=>{const finished=await send('practice/contests/'+contest.id+'/finish','POST',{expected_revision:contest.revision,record_to_learning:record});setActiveContest(null);setSelectedContest(finished);await refreshContests(finished.id);await load();});}}
-       onAbandonContest={async contest=>{await run(async()=>{await send('practice/contests/'+contest.id+'/abandon','POST',{expected_revision:contest.revision});setActiveContest(null);setSelectedContest(null);await refreshContests();});}}
+       onFinishContest={async(contest,record)=>{await run(async()=>{
+         const finished=await send('practice/contests/'+contest.id+'/finish','POST',{expected_revision:contest.revision,record_to_learning:record});
+         setActiveContest(null);
+         setSelectedContest(finished);
+         go({page:'contest',contestId:finished.id});
+         window.scrollTo({top:0});
+         await load();
+       });}}
+       onAbandonContest={async contest=>{await run(async()=>{
+         await send('practice/contests/'+contest.id+'/abandon','POST',{expected_revision:contest.revision});
+         setActiveContest(null);
+         setSelectedContest(null);
+         go({page:'contest'});
+       });}}
+       onLoadSolution={async(contestId,problemId,signal)=>{
+         const result=await api('practice/contests/'+contestId+'/problems/'+encodeURIComponent(problemId)+'/solution','GET',undefined,signal);
+         return result.text;
+       }}
+       onSaveReview={async(contest,problemId,review)=>{
+         try{
+           const updated=await send('practice/contests/'+contest.id+'/problems/'+encodeURIComponent(problemId)+'/self-review','PATCH',{expected_revision:contest.revision,...review});
+           setSelectedContest(current=>current?.id===updated.id?updated:current);
+           setContestsList(current=>current.map(item=>item.id===updated.id?updated:item));
+         }catch(error){
+           if((error as any).status===409)await refreshContests(routeRef.current.contestId);
+           throw error;
+         }finally{setPendingCommand(unknownCommand());}
+       }}
        onOpenAttempt={openAttempt}
      />}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasDiscipline?'К Своду':'К материалам'}/>:materialPlaceholder):<>
-       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} attempt={attempt as any}
+       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt as any}
          character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateRoute} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
          onSearch={()=>{const search=searchDetails.current;if(search){search.open=true;search.scrollIntoView({block:'start'});search.querySelector('input')?.focus();}}}/>
        {!route.notes&&<>

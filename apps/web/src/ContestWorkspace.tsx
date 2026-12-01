@@ -2,7 +2,11 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {ChoiceButtons} from './Choice';
 import {CodeEditor} from './CodeEditor';
 import {MathText} from './MarkdownView';
-import type {TrackMeta} from './LibraryAtlasModel';
+import {DraftEditor} from './Workspace';
+import {ContestSelfReview} from './ContestSelfReview';
+import {Emblem} from './Emblem';
+import {isProblemInTrack} from './LibraryAtlasModel';
+import type {AtlasProblem, TrackMeta} from './LibraryAtlasModel';
 
 type Obj = Record<string, any>;
 
@@ -21,8 +25,7 @@ export function ContestWorkspace({
   catalog,
   activeTrack,
   contests,
-  activeContest,
-  selectedContest,
+  viewedContest,
   busy,
   sections,
   onSelectContest,
@@ -32,12 +35,13 @@ export function ContestWorkspace({
   onFinishContest,
   onAbandonContest,
   onOpenAttempt,
+  onLoadSolution,
+  onSaveReview,
 }: {
   catalog: Obj | null;
   activeTrack?: TrackMeta | null;
   contests: Obj[];
-  activeContest: Obj | null;
-  selectedContest: Obj | null;
+  viewedContest: Obj | null;
   busy: boolean;
   sections: Obj;
   onSelectContest: (contestId?: string) => void;
@@ -49,13 +53,14 @@ export function ContestWorkspace({
     duration_minutes: number;
     pass_threshold_percent: number | null;
   }) => Promise<void>;
-  onSaveAnswer: (contest: Obj, patch: Obj) => Promise<void>;
+  onSaveAnswer: (contest: Obj, patch: Obj) => Promise<Obj>;
   onSampleRun: (contest: Obj, problemId: string, code: string) => Promise<void>;
   onFinishContest: (contest: Obj, recordToLearning: boolean) => Promise<void>;
   onAbandonContest: (contest: Obj) => Promise<void>;
   onOpenAttempt: (attemptId: string) => void;
+  onLoadSolution: (contestId: string, problemId: string, signal?: AbortSignal) => Promise<string>;
+  onSaveReview: (contest: Obj, problemId: string, review: {verdicts: Record<string, string>; reflection: string}) => Promise<void>;
 }) {
-  const viewedContest = activeContest || selectedContest;
   const [durationMinutes, setDurationMinutes] = useState<number>(activeTrack?.default_contest_minutes || 120);
   const [countMode, setCountMode] = useState<number>(10);
   const [pickMode, setPickMode] = useState<'track' | 'manual'>('track');
@@ -68,6 +73,17 @@ export function ContestWorkspace({
   const [localAnswers, setLocalAnswers] = useState<Record<string, Obj>>({});
   const [currentProblemId, setCurrentProblemId] = useState<string>('');
   const dirtyTimerRef = useRef<number | null>(null);
+  const pendingAnswers = useRef(new Map<string, Obj>());
+  const answerQueue = useRef<Promise<Obj | null>>(Promise.resolve(null));
+  const latestContest = useRef(viewedContest);
+  if (viewedContest && (!latestContest.current || viewedContest.revision >= latestContest.current.revision)) {
+    latestContest.current = viewedContest;
+  }
+  const [saveState, setSaveState] = useState('saved');
+  const [saveError, setSaveError] = useState('');
+  const [actionPending, setActionPending] = useState(false);
+  const [draftMode, setDraftMode] = useState<'edit' | 'split' | 'preview'>('edit');
+  const [reviewProblemId, setReviewProblemId] = useState<string>();
 
   useEffect(() => {
     if (activeTrack?.default_contest_minutes) {
@@ -80,6 +96,7 @@ export function ContestWorkspace({
       setLocalAnswers(viewedContest.answers || {});
       setCurrentProblemId(viewedContest.active_problem_id || viewedContest.problems?.[0]?.id || '');
     }
+    setReviewProblemId(undefined);
   }, [viewedContest?.id]);
 
   useEffect(() => {
@@ -95,10 +112,7 @@ export function ContestWorkspace({
 
   const trackProblems = useMemo(() => {
     const all: Obj[] = (catalog?.problems || []).filter((p: Obj) => !p.pool || p.pool === 'train');
-    if (!activeTrack) return all;
-    const skillSet = new Set(activeTrack.skill_ids || []);
-    const secSet = new Set(activeTrack.sections || []);
-    return all.filter(p => (skillSet.size > 0 ? skillSet.has(p.primary_skill_id) : secSet.has(p.section)));
+    return all.filter(p => isProblemInTrack(p as AtlasProblem, activeTrack));
   }, [catalog?.problems, activeTrack]);
 
   function autoPickProblemIds(targetCount: number): string[] {
@@ -128,27 +142,72 @@ export function ContestWorkspace({
     return picked.map(p => p.id);
   }
 
+  function flushAnswers() {
+    if (dirtyTimerRef.current !== null) {
+      window.clearTimeout(dirtyTimerRef.current);
+      dirtyTimerRef.current = null;
+    }
+    const contestId = viewedContest?.id;
+    const queued = answerQueue.current.catch(() => null).then(async () => {
+      let contest = latestContest.current;
+      if (!contest || contest.id !== contestId || contest.state !== 'running') return null;
+      while (pendingAnswers.current.size) {
+        const [key, patch] = pendingAnswers.current.entries().next().value!;
+        setSaveState('saving');
+        try {
+          contest = await onSaveAnswer(contest, patch);
+          latestContest.current = contest;
+          if (pendingAnswers.current.get(key) === patch) pendingAnswers.current.delete(key);
+        } catch (error) {
+          setSaveState('error');
+          setSaveError((error as Error).message);
+          throw error;
+        }
+      }
+      setSaveError('');
+      setSaveState('saved');
+      return contest;
+    });
+    answerQueue.current = queued;
+    return queued;
+  }
+
+  useEffect(() => {
+    if (viewedContest?.state !== 'running') return;
+    return () => {
+      if (pendingAnswers.current.size) void flushAnswers().catch(() => {});
+    };
+  }, [viewedContest?.id, viewedContest?.state]);
+
   function updateLocalAnswer(pid: string, field: string, value: string) {
-    if (!viewedContest || viewedContest.state !== 'running') return;
-    setLocalAnswers(prev => ({
-      ...prev,
-      [pid]: {...(prev[pid] || {}), [field]: value},
-    }));
-    if (dirtyTimerRef.current) window.clearTimeout(dirtyTimerRef.current);
-    dirtyTimerRef.current = window.setTimeout(() => {
-      void onSaveAnswer(viewedContest, {
-        problem_id: pid,
-        active_problem_id: pid,
-        [field]: value,
-        elapsed_delta_seconds: 10,
-      });
-    }, 900);
+    if (actionPending) return;
+    setLocalAnswers(prev => ({...prev, [pid]: {...prev[pid], [field]: value}}));
+    pendingAnswers.current.set(pid, {
+      ...pendingAnswers.current.get(pid),
+      problem_id: pid,
+      [field]: value,
+      elapsed_delta_seconds: 10,
+    });
+    setSaveState('unsaved');
+    if (dirtyTimerRef.current !== null) window.clearTimeout(dirtyTimerRef.current);
+    dirtyTimerRef.current = window.setTimeout(() => void flushAnswers().catch(() => {}), 900);
   }
 
   function switchProblem(pid: string) {
     setCurrentProblemId(pid);
-    if (viewedContest?.state === 'running') {
-      void onSaveAnswer(viewedContest, {active_problem_id: pid});
+    pendingAnswers.current.set('active', {active_problem_id: pid});
+    void flushAnswers().catch(() => {});
+  }
+
+  async function afterSaving(action: (contest: Obj) => Promise<void>) {
+    setActionPending(true);
+    try {
+      const contest = await flushAnswers();
+      if (contest) await action(contest);
+    } catch {
+      // Ошибка сохранения показана рядом с рабочим столом.
+    } finally {
+      setActionPending(false);
     }
   }
 
@@ -158,23 +217,26 @@ export function ContestWorkspace({
     const currentAns = (currentProblem && localAnswers[currentProblem.id]) || {};
     const fmt: string = currentProblem?.answer_format || 'proof';
     const remaining = formatRemaining(viewedContest.deadline_at, nowMs);
+    const locked = busy || actionPending;
 
     return (
-      <section className="contest-workspace">
-        <header className="contest-topbar card">
-          <div>
-            <span className="eyebrow">{activeTrack?.title || 'Онлайн-контест'}</span>
-            <h1>{viewedContest.title}</h1>
+      <section className="contest-workspace study-workspace">
+        {saveError && <p className="alert" role="alert">{saveError} <button type="button" disabled={locked} onClick={() => void flushAnswers().catch(() => {})}>Повторить сохранение</button></p>}
+        <div className="desk-frame">
+        <header className="contest-topbar workspace-heading">
+          <div className="desk-title">
+            <div className="workspace-meta"><Emblem/><span>Контест</span></div>
+            <h1><MathText text={viewedContest.title} inline/></h1>
           </div>
           <div className="contest-timer-box">
             <strong className="contest-countdown" aria-label="Оставшееся время">{remaining}</strong>
             <small className="muted">до окончания</small>
           </div>
           <div className="button-row">
-            <button type="button" className="quiet" disabled={busy} onClick={() => void onAbandonContest(viewedContest)}>
+            <button type="button" className="quiet" disabled={locked} onClick={() => void afterSaving(onAbandonContest)}>
               Прервать
             </button>
-            <button type="button" className="primary" disabled={busy} onClick={() => setConfirmFinish(true)}>
+            <button type="button" className="primary" disabled={locked} onClick={() => setConfirmFinish(true)}>
               Завершить контест →
             </button>
           </div>
@@ -186,8 +248,8 @@ export function ContestWorkspace({
             const filled = Boolean(
               (ans.numeric_answer || '').trim()
               || (ans.selected_option_id || '').trim()
-              || (ans.code || '').trim()
-              || (ans.draft || '').trim(),
+              || ((ans.code || '').trim() && ans.code !== p.code_meta?.starter_code)
+              || (p.answer_format !== 'code' && (ans.draft || '').trim()),
             );
             return (
               <button
@@ -198,6 +260,8 @@ export function ContestWorkspace({
                   + (p.id === currentProblem?.id ? ' is-current' : '')
                   + (filled ? ' is-filled' : '')
                 }
+                aria-current={p.id === currentProblem?.id ? 'step' : undefined}
+                disabled={locked}
                 onClick={() => switchProblem(p.id)}
               >
                 <span>{idx + 1}. {p.id}</span>
@@ -208,18 +272,20 @@ export function ContestWorkspace({
         </nav>
 
         {currentProblem && (
-          <div className="contest-problem-grid">
-            <section className="card statement problem-paper">
-              <div className="paper-heading">
-                <h2>{currentProblem.id} · <MathText text={currentProblem.title} inline /></h2>
-                <small>{sections[currentProblem.section] || currentProblem.section} · Ур. {currentProblem.level}</small>
-              </div>
-              <MathText text={currentProblem.statement} />
-            </section>
+          <div className="workspace-grid contest-problem-grid">
+            <div className="problem-column">
+              <section className="statement problem-paper">
+                <div className="paper-heading">
+                  <h2>{currentProblem.id} · <MathText text={currentProblem.title} inline /></h2>
+                  <small>{sections[currentProblem.section] || currentProblem.section} · Ур. {currentProblem.level}</small>
+                </div>
+                <MathText text={currentProblem.statement} />
+              </section>
+            </div>
 
-            <section className="card contest-answer-pane">
+            <section className="solution-column contest-answer-pane" key={currentProblem.id}>
               {fmt === 'numeric' && (
-                <div>
+                <div className="contest-answer-fields">
                   <h2>Числовой ответ</h2>
                   {currentProblem.numeric_meta?.unit_hint && <p className="muted">{currentProblem.numeric_meta.unit_hint}</p>}
                   <label>
@@ -227,6 +293,7 @@ export function ContestWorkspace({
                     <input
                       type="text"
                       inputMode="decimal"
+                      readOnly={locked}
                       value={currentAns.numeric_answer || ''}
                       onChange={e => updateLocalAnswer(currentProblem.id, 'numeric_answer', e.target.value)}
                       placeholder="Например: 50 или 50.15"
@@ -236,7 +303,7 @@ export function ContestWorkspace({
               )}
 
               {fmt === 'single_choice' && (
-                <div>
+                <div className="contest-answer-fields">
                   <h2>Вариант ответа</h2>
                   <div className="choice-card-list" role="radiogroup" aria-label="Варианты ответа">
                     {(currentProblem.choice_options || []).map((opt: Obj) => {
@@ -247,6 +314,7 @@ export function ContestWorkspace({
                           type="button"
                           role="radio"
                           aria-checked={selected}
+                          disabled={locked}
                           className={'choice-answer-card' + (selected ? ' is-selected' : '')}
                           onClick={() => updateLocalAnswer(currentProblem.id, 'selected_option_id', opt.id)}
                         >
@@ -264,31 +332,25 @@ export function ContestWorkspace({
                   value={currentAns.code ?? currentProblem.code_meta?.starter_code ?? ''}
                   onChange={next => updateLocalAnswer(currentProblem.id, 'code', next)}
                   codeMeta={currentProblem.code_meta}
-                  sampleRun={currentAns.last_sample_run}
-                  busy={busy}
-                  onRunSamples={() => void onSampleRun(
-                    viewedContest,
+                  sampleRun={viewedContest.answers?.[currentProblem.id]?.last_sample_run}
+                  busy={locked}
+                  readOnly={locked}
+                  onRunSamples={() => void afterSaving(contest => onSampleRun(
+                    contest,
                     currentProblem.id,
                     currentAns.code ?? currentProblem.code_meta?.starter_code ?? '',
-                  )}
+                  ))}
                 />
               )}
 
-              {fmt === 'proof' && (
-                <div>
-                  <h2>Черновик решения (самопроверка после завершения)</h2>
-                  <textarea
-                    rows={10}
-                    value={currentAns.draft || ''}
-                    onChange={e => updateLocalAnswer(currentProblem.id, 'draft', e.target.value)}
-                    placeholder="Набросайте ключевые шаги доказательства…"
-                  />
-                </div>
-              )}
+              {fmt === 'proof' && <DraftEditor draft={currentAns.draft || ''} active={!locked}
+                onChange={next => updateLocalAnswer(currentProblem.id, 'draft', next)} mode={draftMode} setMode={setDraftMode}
+                allowSplit={false} showSplit={false} saveState={saveState} onSave={() => void flushAnswers().catch(() => {})}/>}
             </section>
           </div>
         )}
 
+        </div>
         <dialog
           ref={finishDialogRef}
           className="confirm-dialog"
@@ -296,7 +358,7 @@ export function ContestWorkspace({
           onCancel={() => setConfirmFinish(false)}
         >
           <h2 id="contest-finish-title">Завершить контест и проверить ответы?</h2>
-          <p>Все автопроверяемые задачи будут запущены на скрытых тестах. Промежуточные подсказки и вердикты откроются сразу после завершения.</p>
+          <p>После завершения откроются результаты автопроверки, эталоны и самопроверка по каждой задаче.</p>
           <label className="contest-record-toggle">
             <input
               type="checkbox"
@@ -310,10 +372,10 @@ export function ContestWorkspace({
             <button
               type="button"
               className="primary"
-              disabled={busy}
+              disabled={locked}
               onClick={() => {
                 setConfirmFinish(false);
-                void onFinishContest(viewedContest, recordToLearning);
+                void afterSaving(contest => onFinishContest(contest, recordToLearning));
               }}
             >
               Завершить и проверить →
@@ -326,15 +388,20 @@ export function ContestWorkspace({
 
   if (viewedContest?.state === 'finished' && viewedContest.results) {
     const res = viewedContest.results;
+    const items: Obj[] = res.items || [];
+    const reviewItem = items.find(item => item.problem_id === reviewProblemId)
+      || items.find(item => !item.self_review) || items[0];
+    const reviewProblem = viewedContest.problems.find((problem: Obj) => problem.id === reviewItem?.problem_id);
+    const reviewedCount = items.filter(item => item.self_review).length;
     return (
-      <section className="contest-workspace">
+      <section className="contest-workspace study-workspace">
         <button type="button" className="back-button" onClick={() => onSelectContest(undefined)}>← К списку контестов</button>
-        <header className="card contest-summary-card">
-          <span className="eyebrow">Итог контеста</span>
-          <h1>{viewedContest.title}</h1>
+        <header className="desk-frame workspace-heading contest-summary-card"><div className="desk-title">
+          <div className="workspace-meta"><Emblem/><span>Итог контеста</span></div>
+          <h1><MathText text={viewedContest.title} inline/></h1></div>
           <div className="contest-score-row">
-            <strong>{res.score_percent}%</strong>
-            <span>Решено автопроверкой: {res.auto_passed_count} из {res.auto_scored_count}</span>
+            {res.auto_scored_count > 0 && <strong>{res.score_percent}%</strong>}
+            <span>{res.auto_scored_count ? `Решено автопроверкой: ${res.auto_passed_count} из ${res.auto_scored_count}` : `Проверено вручную: ${reviewedCount} из ${items.length}`}</span>
             {res.passed_threshold !== null && res.passed_threshold !== undefined && (
               <span className={'contest-threshold-pill ' + (res.passed_threshold ? 'is-pass' : 'is-fail')}>
                 {res.passed_threshold
@@ -345,15 +412,33 @@ export function ContestWorkspace({
           </div>
         </header>
 
+        <nav className="contest-problem-strip" aria-label="Самопроверка по задачам">
+          {items.map((item, index) => <button key={item.problem_id} type="button" className="contest-nav-pill"
+            aria-label={`Самопроверка ${item.problem_id}${item.self_review ? ' · сохранена' : ''}`}
+            aria-pressed={reviewItem?.problem_id === item.problem_id}
+            onClick={() => setReviewProblemId(item.problem_id)}>
+            {index + 1}. {item.problem_id}{item.self_review && ' ✓'}
+          </button>)}
+        </nav>
+        {reviewProblem && <ContestSelfReview key={viewedContest.id + ':' + reviewProblem.id}
+          problem={reviewProblem} result={reviewItem} answer={viewedContest.answers?.[reviewProblem.id] || {}}
+          loadSolution={signal => onLoadSolution(viewedContest.id, reviewProblem.id, signal)}
+          onSave={async review => {
+            await onSaveReview(viewedContest, reviewProblem.id, review);
+            const next = items.find(item => item.problem_id !== reviewProblem.id && !item.self_review);
+            setReviewProblemId(next?.problem_id || reviewProblem.id);
+          }}/>}
         <div className="contest-results-list">
-          {(res.items || []).map((item: Obj, idx: number) => (
+          {items.map((item, idx) => (
             <article className="card contest-result-row" key={item.problem_id}>
               <div>
                 <small>{idx + 1}. {item.problem_id} · {sections[item.section] || item.section} · {item.answer_format}</small>
                 <h3><MathText text={item.title} inline /></h3>
               </div>
               <div className="contest-result-meta">
-                <span className={'code-status-pill ' + (item.passed ? 'is-ac' : 'is-wa')}>{item.status}</span>
+                {item.status !== 'manual_review' && <span className={'code-status-pill ' + (item.passed ? 'is-ac' : 'is-wa')}>
+                  {item.status === 'SKIPPED' ? 'Ответ не отправлен' : item.status}
+                </span>}
                 <small className="muted">{Math.round((item.time_spent_seconds || 0) / 60)} мин</small>
                 {item.attempt_id && (
                   <button type="button" onClick={() => onOpenAttempt(item.attempt_id)}>Открыть попытку →</button>

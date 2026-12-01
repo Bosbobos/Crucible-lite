@@ -103,6 +103,8 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
   else if(path.startsWith('practice/worksheets/attempt/'))data=null;
   else if(path.startsWith('practice/attempts/'))data=state.current;
   else if(path==='practice/attempts')data={attempts:[]};
+  else if(path==='practice/theory-code')data={blocks:[]};
+  else if(path==='practice/contests')data={contests:[],active_contest:null};
   else if(path==='practice/theory-notes'){
    const url=new URL(route.request().url());
    const tid=url.searchParams.get('topic_id'),mk=url.searchParams.get('material_kind');

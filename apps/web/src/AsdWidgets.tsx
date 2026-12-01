@@ -16,15 +16,44 @@ type ShellProps = {
 
 function WidgetShell({eyebrow, title, subtitle, children}: ShellProps) {
   return (
-    <section className="asd-widget" data-theory-ui="true" aria-label={title}>
-      <header className="asd-widget-head">
+    <section className="asd-widget theory-interactive desk-frame" data-theory-ui="true" aria-label={title}>
+      <header className="asd-widget-head theory-interactive-head">
         <span className="asd-widget-eyebrow">{eyebrow}</span>
-        <h4 className="asd-widget-title"><MathText text={title} inline/></h4>
+        <h4 className="asd-widget-title"><span className="theory-interactive-mark" aria-hidden="true">✦</span><MathText text={title} inline/></h4>
         {subtitle && <p className="asd-widget-subtitle"><MathText text={subtitle} inline/></p>}
       </header>
       <div className="asd-widget-body">{children}</div>
     </section>
   );
+}
+
+type PlotArea = {left: number; top: number; right: number; bottom: number};
+type PlotTick = {position: number; label: string};
+
+function PlotAxes({area, horizontal, vertical}: {area: PlotArea; horizontal: PlotTick[]; vertical: PlotTick[]}) {
+  const {left, top, right, bottom} = area;
+  return <g className="asd-plot-axes">
+    {vertical.map(({position, label}) => <g key={position}>
+      {position < bottom && <line x1={left} y1={position} x2={right} y2={position} stroke="var(--scene-grid)" strokeDasharray="2 3"/>}
+      <text x={left - 7} y={position + 4} textAnchor="end">{label}</text>
+    </g>)}
+    <path d={`M${left} ${top} V${bottom} H${right}`} fill="none" stroke="var(--scene-axis)"/>
+    {horizontal.map(({position, label}) => <g key={position}>
+      <line x1={position} y1={bottom} x2={position} y2={bottom + 4} stroke="var(--scene-axis)"/>
+      <text x={position} y={bottom + 17} textAnchor="middle">{label}</text>
+    </g>)}
+  </g>;
+}
+
+function plotTicks(values: number[], positionOf: (value: number) => number): PlotTick[] {
+  return values.map(value => ({
+    position: positionOf(value),
+    label: value.toLocaleString('ru-RU', {notation: 'compact', maximumFractionDigits: 1}),
+  }));
+}
+
+function inputTicks(max: number): number[] {
+  return [1, ...[0.25, 0.5, 0.75, 1].map(fraction => Math.round(max * fraction))];
 }
 
 // ---------------------------------------------------------------------------
@@ -114,7 +143,7 @@ function BigOExplorer({title}: {title?: string}) {
     return {pts, allHold, firstFail, maxY};
   }, [preset, cVal, n0]);
 
-  const W = 560, H = 220, PAD_L = 44, PAD_R = 16, PAD_T = 16, PAD_B = 28;
+  const W = 560, H = 220, PAD_L = 60, PAD_R = 16, PAD_T = 16, PAD_B = 28;
   const plotW = W - PAD_L - PAD_R;
   const plotH = H - PAD_T - PAD_B;
   const xOf = (n: number) => PAD_L + ((n - 1) / Math.max(1, preset.nMax - 1)) * plotW;
@@ -128,44 +157,50 @@ function BigOExplorer({title}: {title?: string}) {
     <WidgetShell
       eyebrow="Интерактивная схема · Big O"
       title={title || 'Геометрический смысл $f(n) = O(g(n))$'}
-      subtitle="Подберите константу $C$ и порог $n_0$, чтобы кривая $C \\cdot g(n)$ мажорировала $f(n)$ при всех $n > n_0$."
+      subtitle={'Подберите константу $C$ и порог $n_0$, чтобы кривая $C \\cdot g(n)$ мажорировала $f(n)$ при всех $n > n_0$.'}
     >
-      <div className="asd-toolbar">
-        {BIG_O_PRESETS.map(p => (
-          <button key={p.id} type="button" className="asd-pill" aria-pressed={p.id === preset.id} onClick={() => selectPreset(p)}>
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Пары функций">
+            {BIG_O_PRESETS.map(p => (
+              <button key={p.id} type="button" className="asd-pill" aria-pressed={p.id === preset.id} onClick={() => selectPreset(p)}>
+                {p.label}
+              </button>
+            ))}
+          </div>
 
-      <div className="asd-formula-banner">
-        <MathText text={preset.formulaTex} inline/>
+          <div className="asd-controls-grid">
+            <label className="asd-slider">
+              <span>Множитель C = <strong>{cVal.toFixed(1)}</strong></span>
+              <input type="range" min={0.5} max={8} step={0.5} value={cVal} onChange={e => setCVal(Number(e.target.value))}/>
+            </label>
+            <label className="asd-slider">
+              <span>Порог n₀ = <strong>{n0}</strong></span>
+              <input type="range" min={1} max={Math.max(2, Math.floor(preset.nMax * 0.75))} step={1} value={n0} onChange={e => setN0(Number(e.target.value))}/>
+            </label>
+          </div>
+        </div>
+        <div className="theory-spread-content">
+          <div className="asd-formula-banner">
+            <MathText text={preset.formulaTex} inline/>
+          </div>
+          <div className="asd-plot">
+            <div className="asd-plot-legend">
+              <span><i className="asd-series-key" aria-hidden="true"/> f(n)</span>
+              <span><i className="asd-series-key is-reference" aria-hidden="true"/> C·g(n)</span>
+            </div>
+            <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="График мажорирования f(n) функцией C*g(n)">
+              <PlotAxes area={{left: PAD_L, top: PAD_T, right: W - PAD_R, bottom: PAD_T + plotH}}
+                horizontal={plotTicks(inputTicks(preset.nMax), xOf)}
+                vertical={plotTicks([0, .25, .5, .75, 1].map(fraction => analysis.maxY * fraction), yOf)}/>
+              <line x1={xN0} y1={PAD_T} x2={xN0} y2={PAD_T + plotH} stroke="var(--scene-marker)" strokeDasharray="4 4" strokeWidth={1.5}/>
+              <text x={xN0 + 4} y={PAD_T + 12} fontSize={11} fill="var(--scene-marker)">n₀ = {n0}</text>
+              <path d={pathF} fill="none" stroke="var(--atlas-la)" strokeWidth={2.5}/>
+              <path d={pathCG} fill="none" stroke="var(--atlas-od)" strokeWidth={2.5} strokeDasharray="6 3"/>
+            </svg>
+          </div>
+        </div>
       </div>
-
-      <div className="asd-controls-grid">
-        <label className="asd-slider">
-          <span>Множитель C = <strong>{cVal.toFixed(1)}</strong></span>
-          <input type="range" min={0.5} max={8} step={0.5} value={cVal} onChange={e => setCVal(Number(e.target.value))}/>
-        </label>
-        <label className="asd-slider">
-          <span>Порог n₀ = <strong>{n0}</strong></span>
-          <input type="range" min={1} max={Math.max(2, Math.floor(preset.nMax * 0.75))} step={1} value={n0} onChange={e => setN0(Number(e.target.value))}/>
-        </label>
-      </div>
-
-      <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="График мажорирования f(n) функцией C*g(n)">
-        <rect x={xN0} y={PAD_T} width={Math.max(0, W - PAD_R - xN0)} height={plotH} fill={analysis.allHold ? 'rgba(60, 117, 80, 0.08)' : 'rgba(182, 72, 62, 0.08)'}/>
-        <line x1={PAD_L} y1={PAD_T + plotH} x2={W - PAD_R} y2={PAD_T + plotH} stroke="#9aa79c" strokeWidth={1.2}/>
-        <line x1={PAD_L} y1={PAD_T} x2={PAD_L} y2={PAD_T + plotH} stroke="#9aa79c" strokeWidth={1.2}/>
-        <line x1={xN0} y1={PAD_T} x2={xN0} y2={PAD_T + plotH} stroke="#7a581c" strokeDasharray="4 4" strokeWidth={1.5}/>
-        <text x={xN0 + 4} y={PAD_T + 12} fontSize={11} fill="#7a581c">n₀ = {n0}</text>
-        <path d={pathF} fill="none" stroke="#3a58b7" strokeWidth={2.5}/>
-        <path d={pathCG} fill="none" stroke="#b6483e" strokeWidth={2.5} strokeDasharray="6 3"/>
-        <text x={PAD_L + 8} y={PAD_T + 14} fontSize={11} fill="#3a58b7">― f(n)</text>
-        <text x={PAD_L + 66} y={PAD_T + 14} fontSize={11} fill="#b6483e">--- C·g(n)</text>
-        <text x={W - PAD_R - 12} y={H - 8} fontSize={11} fill="#5e6b60">n</text>
-        <text x={6} y={PAD_T + 10} fontSize={10} fill="#5e6b60">{Math.round(analysis.maxY)}</text>
-      </svg>
 
       <div className={'asd-verdict ' + (analysis.allHold ? 'is-ok' : 'is-warn')}>
         {analysis.allHold
@@ -193,57 +228,63 @@ function NestedLoopGrid({title}: {title?: string}) {
       title={title || 'Полный квадрат N² против треугольника range(i, N)'}
       subtitle="Сравните число вызовов foo() в двух вариантах вложенного цикла: оба дают $O(N^2)$, но отличаются вдвое."
     >
-      <div className="asd-toolbar">
-        <button type="button" className="asd-pill" aria-pressed={!triangular} onClick={() => setTriangular(false)}>
-          for j in range(N) · N²
-        </button>
-        <button type="button" className="asd-pill" aria-pressed={triangular} onClick={() => setTriangular(true)}>
-          for j in range(i, N) · N(N+1)/2
-        </button>
+      <div className="theory-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Вариант цикла">
+            <button type="button" className="asd-pill" aria-pressed={!triangular} onClick={() => setTriangular(false)}>
+              for j in range(N) · N²
+            </button>
+            <button type="button" className="asd-pill" aria-pressed={triangular} onClick={() => setTriangular(true)}>
+              for j in range(i, N) · N(N+1)/2
+            </button>
+          </div>
+
+          <label className="asd-slider">
+            <span>Размер N = <strong>{n}</strong></span>
+            <input type="range" min={2} max={10} step={1} value={n} onChange={e => setN(Number(e.target.value))}/>
+          </label>
+        </div>
+        <div className="theory-spread-content">
+          <div className="asd-grid-wrap">
+            <div className="asd-matrix" style={{gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`}}>
+              {Array.from({length: n * n}, (_, idx) => {
+                const i = Math.floor(idx / n);
+                const j = idx % n;
+                const active = !triangular || j >= i;
+                const isHover = hovered?.i === i && hovered?.j === j;
+                return (
+                  <button
+                    key={`${i}-${j}`}
+                    type="button"
+                    className={'asd-cell' + (active ? ' is-active' : ' is-skip') + (isHover ? ' is-hover' : '')}
+                    onMouseEnter={() => setHovered({i, j})}
+                    onFocus={() => setHovered({i, j})}
+                    onMouseLeave={() => setHovered(null)}
+                    aria-label={`i=${i}, j=${j}, ${active ? 'выполняется' : 'пропущено'}`}
+                  >
+                    {active ? `${i},${j}` : '·'}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="asd-metrics">
+              <div className="asd-metric-card">
+                <small>Выполнено итераций</small>
+                <strong>{count} из {full}</strong>
+              </div>
+              <div className="asd-metric-card">
+                <small>Доля от квадрата</small>
+                <strong>{Math.round((count / full) * 100)}%</strong>
+              </div>
+              <div className="asd-metric-card">
+                <small>Текущая пара</small>
+                <strong>{hovered ? `(i=${hovered.i}, j=${hovered.j})` : 'Наведите на клетку'}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <label className="asd-slider">
-        <span>Размер N = <strong>{n}</strong></span>
-        <input type="range" min={2} max={10} step={1} value={n} onChange={e => setN(Number(e.target.value))}/>
-      </label>
-
-      <div className="asd-grid-wrap">
-        <div className="asd-matrix" style={{gridTemplateColumns: `repeat(${n}, minmax(24px, 36px))`}}>
-          {Array.from({length: n * n}, (_, idx) => {
-            const i = Math.floor(idx / n);
-            const j = idx % n;
-            const active = !triangular || j >= i;
-            const isHover = hovered?.i === i && hovered?.j === j;
-            return (
-              <button
-                key={`${i}-${j}`}
-                type="button"
-                className={'asd-cell' + (active ? ' is-active' : ' is-skip') + (isHover ? ' is-hover' : '')}
-                onMouseEnter={() => setHovered({i, j})}
-                onFocus={() => setHovered({i, j})}
-                onMouseLeave={() => setHovered(null)}
-                aria-label={`i=${i}, j=${j}, ${active ? 'выполняется' : 'пропущено'}`}
-              >
-                {active ? `${i},${j}` : '·'}
-              </button>
-            );
-          })}
-        </div>
-        <div className="asd-metrics">
-          <div className="asd-metric-card">
-            <small>Выполнено итераций</small>
-            <strong>{count} из {full}</strong>
-          </div>
-          <div className="asd-metric-card">
-            <small>Доля от квадрата</small>
-            <strong>{Math.round((count / full) * 100)}%</strong>
-          </div>
-          <div className="asd-metric-card">
-            <small>Текущая пара</small>
-            <strong>{hovered ? `(i=${hovered.i}, j=${hovered.j})` : 'Наведите на клетку'}</strong>
-          </div>
-        </div>
-      </div>
     </WidgetShell>
   );
 }
@@ -299,48 +340,53 @@ function BinaryVsLinearRace({title}: {title?: string}) {
     <WidgetShell
       eyebrow="Гонка алгоритмов · O(log n) vs O(n)"
       title={title || 'Двоичный поиск на массиве из лонгрида'}
-      subtitle="Кликните на любой элемент или выберите отсутствующее число, чтобы проследить шаги $L$, $\\text{mid}$, $R$."
+      subtitle={'Кликните на любой элемент или выберите отсутствующее число, чтобы проследить шаги $L$, $\\text{mid}$, $R$.'}
     >
-      <div className="asd-toolbar">
-        {[23, 2, 91, 40].map(v => (
-          <button key={v} type="button" className="asd-pill" aria-pressed={target === v} onClick={() => pickTarget(v)}>
-            Искать {v}{BIN_ARRAY.includes(v) ? '' : ' (нет)'}
-          </button>
-        ))}
-      </div>
+      <div className="theory-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Что искать">
+            {[23, 2, 91, 40].map(v => (
+              <button key={v} type="button" className="asd-pill" aria-pressed={target === v} onClick={() => pickTarget(v)}>
+                Искать {v}{BIN_ARRAY.includes(v) ? '' : ' (нет)'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="theory-spread-content">
+          <div className="asd-array-strip">
+            {BIN_ARRAY.map((val, idx) => {
+              const inRange = idx >= cur.left && idx <= cur.right;
+              const isMid = idx === cur.mid;
+              return (
+                <button
+                  key={val}
+                  type="button"
+                  className={
+                    'asd-arr-item' +
+                    (isMid ? (cur.found ? ' is-found' : ' is-mid') : '') +
+                    (!inRange ? ' is-eliminated' : '')
+                  }
+                  onClick={() => pickTarget(val)}
+                >
+                  <small>[{idx}]</small>
+                  <strong>{val}</strong>
+                  <span className="asd-ptr">
+                    {idx === cur.left && idx === cur.right ? 'L,R' : idx === cur.left ? 'L' : idx === cur.right ? 'R' : isMid ? 'mid' : ''}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-      <div className="asd-array-strip">
-        {BIN_ARRAY.map((val, idx) => {
-          const inRange = idx >= cur.left && idx <= cur.right;
-          const isMid = idx === cur.mid;
-          return (
-            <button
-              key={val}
-              type="button"
-              className={
-                'asd-arr-item' +
-                (isMid ? (cur.found ? ' is-found' : ' is-mid') : '') +
-                (!inRange ? ' is-eliminated' : '')
-              }
-              onClick={() => pickTarget(val)}
-            >
-              <small>[{idx}]</small>
-              <strong>{val}</strong>
-              <span className="asd-ptr">
-                {idx === cur.left && idx === cur.right ? 'L,R' : idx === cur.left ? 'L' : idx === cur.right ? 'R' : isMid ? 'mid' : ''}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="asd-toolbar">
-        <button type="button" className="asd-pill" disabled={stepIdx <= 0} onClick={() => setStepIdx(s => Math.max(0, s - 1))}>← Шаг назад</button>
-        <button type="button" className="asd-action" disabled={stepIdx >= steps.length - 1} onClick={() => setStepIdx(s => Math.min(steps.length - 1, s + 1))}>Шаг вперёд →</button>
-        <button type="button" className="asd-pill" onClick={() => setStepIdx(0)}>Сброс</button>
-        <span className="asd-step-counter">
-          Шаг {stepIdx + 1} из {steps.length} · Бинарных проверок: <strong>{cur.mid >= 0 ? stepIdx + 1 : steps.length - 1}</strong> · Линейных: <strong>{linearChecks}</strong>
-        </span>
+          <div className="asd-toolbar asd-steps" role="group" aria-label="Управление шагами">
+            <button type="button" className="asd-pill" disabled={stepIdx <= 0} onClick={() => setStepIdx(s => Math.max(0, s - 1))}>← Шаг назад</button>
+            <button type="button" className="asd-action" disabled={stepIdx >= steps.length - 1} onClick={() => setStepIdx(s => Math.min(steps.length - 1, s + 1))}>Шаг вперёд →</button>
+            <button type="button" className="asd-pill" onClick={() => setStepIdx(0)}>Сброс</button>
+            <span className="asd-step-counter">
+              Шаг {stepIdx + 1} из {steps.length} · Бинарных проверок: <strong>{cur.mid >= 0 ? stepIdx + 1 : steps.length - 1}</strong> · Линейных: <strong>{linearChecks}</strong>
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className={'asd-verdict ' + (cur.found ? 'is-ok' : 'is-neutral')}>{cur.note}</div>
@@ -354,12 +400,12 @@ function BinaryVsLinearRace({title}: {title?: string}) {
 type CurveDef = {id: string; label: string; color: string; fn: (n: number) => number};
 
 const CURVES: CurveDef[] = [
-  {id: 'const', label: 'O(1)', color: '#137c70', fn: () => 1},
-  {id: 'log', label: 'O(log n)', color: '#166e8f', fn: n => Math.log2(Math.max(1, n))},
-  {id: 'lin', label: 'O(n)', color: '#3a58b7', fn: n => n},
-  {id: 'nlogn', label: 'O(n log n)', color: '#7450a4', fn: n => n * Math.log2(Math.max(1, n))},
-  {id: 'quad', label: 'O(n²)', color: '#c47f17', fn: n => n * n},
-  {id: 'exp', label: 'O(2ⁿ)', color: '#b6483e', fn: n => (n <= 30 ? Math.pow(2, n) : Infinity)},
+  {id: 'const', label: 'O(1)', color: 'var(--atlas-od)', fn: () => 1},
+  {id: 'log', label: 'O(log n)', color: 'var(--atlas-ca)', fn: n => Math.log2(Math.max(1, n))},
+  {id: 'lin', label: 'O(n)', color: 'var(--atlas-la)', fn: n => n},
+  {id: 'nlogn', label: 'O(n log n)', color: 'var(--atlas-pr)', fn: n => n * Math.log2(Math.max(1, n))},
+  {id: 'quad', label: 'O(n²)', color: 'var(--atlas-pending)', fn: n => n * n},
+  {id: 'exp', label: 'O(2ⁿ)', color: 'var(--atlas-ds)', fn: n => (n <= 30 ? Math.pow(2, n) : Infinity)},
 ];
 
 function formatDuration(ops: number): string {
@@ -387,7 +433,7 @@ function ComplexityGrowthLab({title}: {title?: string}) {
   }
 
   const maxN = 30;
-  const W = 560, H = 220, PAD_L = 48, PAD_R = 16, PAD_T = 16, PAD_B = 26;
+  const W = 560, H = 220, PAD_L = 60, PAD_R = 16, PAD_T = 16, PAD_B = 26;
   const plotW = W - PAD_L - PAD_R;
   const plotH = H - PAD_T - PAD_B;
   const rawMax = useMemo(() => {
@@ -408,61 +454,74 @@ function ComplexityGrowthLab({title}: {title?: string}) {
     return PAD_T + plotH - (Math.min(mapped, rawMax) / Math.max(1e-6, rawMax)) * plotH;
   };
 
+  const tickStep = Math.max(1, Math.ceil(rawMax / 4));
+  const verticalValues = logScale
+    ? [0, ...Array.from({length: Math.floor(rawMax / tickStep)}, (_, index) => 10 ** ((index + 1) * tickStep) - 1)]
+    : [0, .25, .5, .75, 1].map(fraction => rawMax * fraction);
+
   return (
     <WidgetShell
       eyebrow="Калькулятор роста · Глава 5"
       title={title || 'Сравнение классов сложности на 10⁶ операций/сек'}
       subtitle="Включайте и отключайте классы сложности и сдвигайте размер входа $n$."
     >
-      <div className="asd-toolbar">
-        {CURVES.map(c => (
-          <button
-            key={c.id}
-            type="button"
-            className="asd-pill"
-            aria-pressed={enabled.includes(c.id)}
-            style={enabled.includes(c.id) ? {background: c.color, borderColor: c.color, color: '#fff'} : undefined}
-            onClick={() => toggleCurve(c.id)}
-          >
-            {c.label}
-          </button>
-        ))}
-        <button type="button" className="asd-action" onClick={() => setLogScale(s => !s)}>
-          Ось Y: {logScale ? 'Log₁₀' : 'Линейная'}
-        </button>
+      <div className="theory-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Кривые сложности">
+            {CURVES.map(c => (
+              <button
+                key={c.id}
+                type="button"
+                className="asd-pill"
+                aria-pressed={enabled.includes(c.id)}
+                onClick={() => toggleCurve(c.id)}
+              >
+                <i className="asd-series-key" style={{borderColor: c.color}} aria-hidden="true"/>
+                {c.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="asd-plot-controls">
+            <label className="asd-slider">
+              <span>Размер входа n = <strong>{n}</strong></span>
+              <input type="range" min={2} max={30} step={1} value={n} onChange={e => setN(Number(e.target.value))}/>
+            </label>
+            <button type="button" className="asd-pill" aria-pressed={logScale} onClick={() => setLogScale(s => !s)}>
+              Логарифмическая ось Y
+            </button>
+          </div>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Сравнение роста функций сложности">
+            <PlotAxes area={{left: PAD_L, top: PAD_T, right: W - PAD_R, bottom: PAD_T + plotH}}
+              horizontal={plotTicks(inputTicks(maxN), xOf)} vertical={plotTicks(verticalValues, yOf)}/>
+            <line x1={xOf(n)} y1={PAD_T} x2={xOf(n)} y2={PAD_T + plotH} stroke="var(--scene-marker)" strokeDasharray="4 4"/>
+            {CURVES.filter(c => enabled.includes(c.id)).map(c => {
+              const d = Array.from({length: maxN}, (_, idx) => {
+                const k = idx + 1;
+                const v = c.fn(k);
+                return `${idx === 0 ? 'M' : 'L'}${xOf(k).toFixed(1)},${yOf(v).toFixed(1)}`;
+              }).join(' ');
+              return <path key={c.id} d={d} fill="none" stroke={c.color} strokeWidth={2.2}/>;
+            })}
+          </svg>
+
+          <div className="asd-metrics">
+            {CURVES.filter(c => enabled.includes(c.id)).map(c => {
+              const ops = c.fn(n);
+              return (
+                <div key={c.id} className="asd-metric-card" style={{borderTopColor: c.color}}>
+                  <small>{c.label}</small>
+                  <strong>{Math.round(ops).toLocaleString('ru-RU')} оп.</strong>
+                  <span>{formatDuration(ops)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      <label className="asd-slider">
-        <span>Размер входа n = <strong>{n}</strong></span>
-        <input type="range" min={2} max={30} step={1} value={n} onChange={e => setN(Number(e.target.value))}/>
-      </label>
-
-      <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Сравнение роста функций сложности">
-        <line x1={PAD_L} y1={PAD_T + plotH} x2={W - PAD_R} y2={PAD_T + plotH} stroke="#9aa79c"/>
-        <line x1={PAD_L} y1={PAD_T} x2={PAD_L} y2={PAD_T + plotH} stroke="#9aa79c"/>
-        <line x1={xOf(n)} y1={PAD_T} x2={xOf(n)} y2={PAD_T + plotH} stroke="#7a581c" strokeDasharray="4 4"/>
-        {CURVES.filter(c => enabled.includes(c.id)).map(c => {
-          const d = Array.from({length: maxN}, (_, idx) => {
-            const k = idx + 1;
-            const v = c.fn(k);
-            return `${idx === 0 ? 'M' : 'L'}${xOf(k).toFixed(1)},${yOf(v).toFixed(1)}`;
-          }).join(' ');
-          return <path key={c.id} d={d} fill="none" stroke={c.color} strokeWidth={2.2}/>;
-        })}
-      </svg>
-
-      <div className="asd-metrics">
-        {CURVES.filter(c => enabled.includes(c.id)).map(c => {
-          const ops = c.fn(n);
-          return (
-            <div key={c.id} className="asd-metric-card" style={{borderTopColor: c.color}}>
-              <small>{c.label}</small>
-              <strong>{Math.round(ops).toLocaleString('ru-RU')} оп.</strong>
-              <span>{formatDuration(ops)}</span>
-            </div>
-          );
-        })}
-      </div>
     </WidgetShell>
   );
 }
@@ -544,38 +603,43 @@ function RecursionStackTrace({title}: {title?: string}) {
     <WidgetShell
       eyebrow="Стек вызовов · find_max_rec"
       title={title || 'Спуск и возврат по стеку рекурсии'}
-      subtitle="Наблюдайте, как накапливаются кадры стека до базового случая и сворачиваются обратно с вычислением $\\max$."
+      subtitle={'Наблюдайте, как накапливаются кадры стека до базового случая и сворачиваются обратно с вычислением $\\max$.'}
     >
-      <div className="asd-toolbar">
-        {REC_PRESETS.map(p => (
-          <button key={p.id} type="button" className="asd-pill" aria-pressed={p.id === preset.id} onClick={() => {setPresetId(p.id); setStepIdx(0); setPlaying(false);}}>
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <div className="theory-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Исходный массив">
+            {REC_PRESETS.map(p => (
+              <button key={p.id} type="button" className="asd-pill" aria-pressed={p.id === preset.id} onClick={() => {setPresetId(p.id); setStepIdx(0); setPlaying(false);}}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="theory-spread-content">
+          <div className="asd-stack-frames">
+            {cur.stack.map(frameIdx => {
+              const isTop = frameIdx === cur.activeIdx;
+              return (
+                <div key={frameIdx} className={'asd-stack-frame' + (isTop ? ` is-${cur.phase}` : '')}>
+                  <span>Уровень {frameIdx + 1}</span>
+                  <code>find_max_rec(arr, i={frameIdx})</code>
+                  <strong>arr[{frameIdx}] = {preset.arr[frameIdx]}</strong>
+                  {isTop && cur.returningVal !== undefined && <em className="asd-ret-badge">→ {cur.returningVal}</em>}
+                </div>
+              );
+            })}
+          </div>
 
-      <div className="asd-stack-frames">
-        {cur.stack.map(frameIdx => {
-          const isTop = frameIdx === cur.activeIdx;
-          return (
-            <div key={frameIdx} className={'asd-stack-frame' + (isTop ? ` is-${cur.phase}` : '')}>
-              <span>Уровень {frameIdx + 1}</span>
-              <code>find_max_rec(arr, i={frameIdx})</code>
-              <strong>arr[{frameIdx}] = {preset.arr[frameIdx]}</strong>
-              {isTop && cur.returningVal !== undefined && <em className="asd-ret-badge">→ {cur.returningVal}</em>}
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="asd-toolbar">
-        <button type="button" className="asd-pill" disabled={stepIdx <= 0} onClick={() => {setPlaying(false); setStepIdx(s => Math.max(0, s - 1));}}>← Назад</button>
-        <button type="button" className="asd-action" disabled={stepIdx >= steps.length - 1} onClick={() => {setPlaying(false); setStepIdx(s => Math.min(steps.length - 1, s + 1));}}>Шаг →</button>
-        <button type="button" className="asd-pill" onClick={() => {if (stepIdx >= steps.length - 1) setStepIdx(0); setPlaying(p => !p);}}>
-          {playing ? 'Пауза' : 'Автопрогон'}
-        </button>
-        <button type="button" className="asd-pill" onClick={() => {setPlaying(false); setStepIdx(0);}}>Сброс</button>
-        <span className="asd-step-counter">Шаг {stepIdx + 1} из {steps.length}</span>
+          <div className="asd-toolbar asd-steps" role="group" aria-label="Управление шагами">
+            <button type="button" className="asd-pill" disabled={stepIdx <= 0} onClick={() => {setPlaying(false); setStepIdx(s => Math.max(0, s - 1));}}>← Назад</button>
+            <button type="button" className="asd-action" disabled={stepIdx >= steps.length - 1} onClick={() => {setPlaying(false); setStepIdx(s => Math.min(steps.length - 1, s + 1));}}>Шаг →</button>
+            <button type="button" className="asd-pill" onClick={() => {if (stepIdx >= steps.length - 1) setStepIdx(0); setPlaying(p => !p);}}>
+              {playing ? 'Пауза' : 'Автопрогон'}
+            </button>
+            <button type="button" className="asd-pill" onClick={() => {setPlaying(false); setStepIdx(0);}}>Сброс</button>
+            <span className="asd-step-counter">Шаг {stepIdx + 1} из {steps.length}</span>
+          </div>
+        </div>
       </div>
 
       <div className={'asd-verdict ' + (cur.phase === 'return' && cur.activeIdx === 0 ? 'is-ok' : 'is-neutral')}>{cur.message}</div>
@@ -636,50 +700,56 @@ function MasterTheoremTree({title}: {title?: string}) {
       title={title || 'Баланс корня и листьев: $T(n) = a\\,T(n/b) + O(n^c)$'}
       subtitle="Выберите готовый алгоритм из лонгрида или задайте свои $a$, $b$, $c$."
     >
-      <div className="asd-toolbar">
-        {MASTER_PRESETS.map(p => (
-          <button key={p.id} type="button" className="asd-pill" aria-pressed={a === p.a && b === p.b && c === p.c} onClick={() => {setA(p.a); setB(p.b); setC(p.c);}}>
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="asd-controls-grid">
-        <div className="asd-btn-group">
-          <span>Подзадач a:</span>
-          {[1, 2, 3, 4].map(v => (
-            <button key={v} type="button" className="asd-pill" aria-pressed={a === v} onClick={() => setA(v)}>{v}</button>
-          ))}
-        </div>
-        <div className="asd-btn-group">
-          <span>Деление b:</span>
-          {[2, 3, 4].map(v => (
-            <button key={v} type="button" className="asd-pill" aria-pressed={b === v} onClick={() => setB(v)}>{v}</button>
-          ))}
-        </div>
-        <div className="asd-btn-group">
-          <span>Степень c:</span>
-          {[0, 0.5, 1, 1.5, 2].map(v => (
-            <button key={v} type="button" className="asd-pill" aria-pressed={c === v} onClick={() => setC(v)}>{v}</button>
-          ))}
-        </div>
-      </div>
-
-      <div className="asd-levels">
-        {info.levels.map(lvl => (
-          <div key={lvl.k} className="asd-level-row">
-            <span className="asd-level-meta">Уровень {lvl.k}: {lvl.nodes} × f({lvl.sizeLabel})</span>
-            <div className="asd-level-bar-track">
-              <div className="asd-level-bar-fill" style={{width: `${Math.max(4, (lvl.weight / info.maxW) * 100)}%`}}/>
-            </div>
-            <span className="asd-level-ratio">{lvl.weight.toFixed(2)}·nᶜ</span>
+      <div className="theory-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Готовые алгоритмы">
+            {MASTER_PRESETS.map(p => (
+              <button key={p.id} type="button" className="asd-pill" aria-pressed={a === p.a && b === p.b && c === p.c} onClick={() => {setA(p.a); setB(p.b); setC(p.c);}}>
+                {p.label}
+              </button>
+            ))}
           </div>
-        ))}
+
+          <div className="asd-controls-grid">
+            <div className="asd-btn-group">
+              <span>Подзадач a:</span>
+              {[1, 2, 3, 4].map(v => (
+                <button key={v} type="button" className="asd-pill" aria-pressed={a === v} onClick={() => setA(v)}>{v}</button>
+              ))}
+            </div>
+            <div className="asd-btn-group">
+              <span>Деление b:</span>
+              {[2, 3, 4].map(v => (
+                <button key={v} type="button" className="asd-pill" aria-pressed={b === v} onClick={() => setB(v)}>{v}</button>
+              ))}
+            </div>
+            <div className="asd-btn-group">
+              <span>Степень c:</span>
+              {[0, 0.5, 1, 1.5, 2].map(v => (
+                <button key={v} type="button" className="asd-pill" aria-pressed={c === v} onClick={() => setC(v)}>{v}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="theory-spread-content">
+          <div className="asd-levels">
+            {info.levels.map(lvl => (
+              <div key={lvl.k} className="asd-level-row">
+                <span className="asd-level-meta">Уровень {lvl.k}: {lvl.nodes} × f({lvl.sizeLabel})</span>
+                <div className="asd-level-bar-track">
+                  <div className="asd-level-bar-fill" style={{width: `${(lvl.weight / info.maxW) * 100}%`}}/>
+                </div>
+                <span className="asd-level-ratio">{lvl.weight.toFixed(2)}·nᶜ</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="asd-formula-banner">
+            <MathText text={info.verdictTex} inline/>
+          </div>
+        </div>
       </div>
 
-      <div className="asd-formula-banner">
-        <MathText text={info.verdictTex} inline/>
-      </div>
       <div className="asd-verdict is-ok"><MathText text={info.summary} inline/></div>
     </WidgetShell>
   );

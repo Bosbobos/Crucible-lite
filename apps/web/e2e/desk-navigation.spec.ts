@@ -123,9 +123,19 @@ test('переключение Задача/Теория, кнопки Наза�
   await page.getByRole('searchbox', {name: /Поиск/i}).fill('Вероятность');
   await page.getByRole('option', {name: /Вероятность и/i}).click();
 
-  await expect(page).toHaveURL(/\/practice\/desk-attempt-1\?.*material=core.*topic=prob-intro/);
+  await expect(page).toHaveURL(/\/practice\/desk-attempt-1\?.*material=core.*topic=prob-intro.*desk=theory/);
   await expect(theoryTab).toHaveAttribute('aria-selected', 'true');
   await expect(theoryTab).toContainText('Вероятность');
+  // Отдельно открытая теория рендерится на весь экран, вне .study-workspace
+  await expect(page.locator('.study-workspace')).toHaveCount(0);
+  await expect(page.locator('.reading-heading h1')).toContainText('Вероятность');
+
+  // Уходим на «Сегодня» и возвращаемся на «Стол» — должен открыться последний режим («Теория»)
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Сегодня', exact: true}).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Стол', exact: true}).click();
+  await expect(theoryTab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.reading-heading h1')).toContainText('Вероятность');
 
   // Переключаемся обратно на задачу через верхнюю полоску
   await taskTab.click();
@@ -150,6 +160,6 @@ test('переключение Задача/Теория, кнопки Наза�
   const menu = page.getByRole('menu', {name: 'История переходов'});
   await expect(menu).toBeVisible();
   await expect(menu.locator('.katex')).not.toHaveCount(0);
-  await menu.getByRole('menuitem', {name: /Вероятность/}).click();
+  await menu.getByRole('menuitem', {name: /Вероятность/}).first().click();
   await expect(theoryTab).toHaveAttribute('aria-selected', 'true');
 });

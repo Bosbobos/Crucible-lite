@@ -28,6 +28,7 @@ export type Route = {
   noteId?: string;
   sideQuest?: string;
   sideQuestBlock?: string;
+  standaloneTheory?: boolean;
 };
 
 export function readRoute(): Route {
@@ -59,6 +60,7 @@ export function readRoute(): Route {
       topicId: params.get('topic') || undefined,
       sideQuest: params.get('quest') || undefined,
       sideQuestBlock: params.get('block') || undefined,
+      standaloneTheory: params.get('desk') === 'theory',
     } : {}),
     ...(page === 'contest' && parts[1] ? {contestId: parts[1]} : {}),
     ...(page === 'library' ? {
@@ -110,6 +112,7 @@ export function routeHref(route: Route) {
     if (route.atlasReturn) params.set('return', 'atlas');
     params.set(route.page === 'library' || route.page === 'side-quests' ? 'part' : 'material', route.material);
     if (route.page === 'practice' && route.topicId) params.set('topic', route.topicId);
+    if (route.page === 'practice' && route.standaloneTheory) params.set('desk', 'theory');
     if (route.releaseId) params.set('release', route.releaseId);
     if (route.anchor) params.set('anchor', route.anchor);
     if (route.noteId) params.set('note', route.noteId);
@@ -127,7 +130,7 @@ export function routeHref(route: Route) {
 }
 
 export function materialRouteKey(route: Route) {
-  return route.material ? routeHref({...route, anchor: undefined, noteId: undefined, chapter: undefined, laboratory: false}) : '';
+  return route.material ? routeHref({...route, anchor: undefined, noteId: undefined, chapter: undefined, laboratory: false, standaloneTheory: false}) : '';
 }
 
 export type NavHistoryEntry = {

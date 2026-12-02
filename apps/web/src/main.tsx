@@ -182,6 +182,15 @@ type DeskTheoryState={
 };
 
 const DESK_THEORY_KEY='crucible-desk-theory';
+const DESK_MODE_KEY='crucible-desk-mode';
+
+function readDeskMode():'task'|'theory'{
+ try{return sessionStorage.getItem(DESK_MODE_KEY)==='theory'?'theory':'task';}catch{return 'task';}
+}
+
+function writeDeskMode(mode:'task'|'theory'){
+ try{sessionStorage.setItem(DESK_MODE_KEY,mode);}catch{/* Игнорируем ошибки storage */}
+}
 
 function readDeskTheory():DeskTheoryState|null{
  try{
@@ -274,6 +283,7 @@ function App(){
  const [errorNotesList,setErrorNotesList]=useState<ErrorNote[]>([]),[errorSummary,setErrorSummary]=useState<ErrorSummary|null>(null),[errorNotesLoading,setErrorNotesLoading]=useState(false),[errorNotesLoaded,setErrorNotesLoaded]=useState(false);
  const [paletteOpen,setPaletteOpen]=useState(false),[showAllSkills,setShowAllSkills]=useState(false);
  const [deskTheory,setDeskTheory]=useState<DeskTheoryState|null>(readDeskTheory);
+ const [deskLastMode,setDeskLastMode]=useState<'task'|'theory'>(readDeskMode);
  const [historyMenuOpen,setHistoryMenuOpen]=useState(false);
  const historyMenuRef=useRef<HTMLDivElement>(null);
  useEffect(()=>setHistoryMenuOpen(false),[routeHref(route)]);
@@ -591,9 +601,9 @@ function App(){
  function previewProblem(p:Obj){setProblemDialog({kind:'preview',problem:{...p,content_release_id:problemRelease(p)}});}
  async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused','verifying'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setProblemDialog({kind:'conflict',problem:p});return;}if(aRef.current.state!=='verifying'&&!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const path=p.pool==='extension'?'practice/attempts?pool=extension':'practice/attempts';const a=await send(path,'POST',{problem_id:p.id,content_release_id:problemRelease(p),...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
  function openAttempt(id:string){go({page:'practice',attemptId:id});window.scrollTo({top:0});}
- async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route,theoryReleaseId?:string){
+ async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route,theoryReleaseId?:string,standalone=false){
   const origin=routeHref(routeRef.current),context=atlasLeaf?{atlasDiscipline:atlasLeaf.atlasDiscipline,atlasTopic:atlasLeaf.atlasTopic,chapter:atlasLeaf.chapter}:atlasContext(),atlasReturn=page==='library'||route.atlasReturn;
-  const current=aRef.current;if(current){const next:Route={page:'practice',attemptId:current.id,...context,atlasReturn,material:kind,topicId:topicId||current.problem.topic_id,releaseId:theoryReleaseId||current.problem.content_release_id,anchor};const key=materialRouteKey(next),cached=openedMaterial(key);if(cached&&current.help?.some((h:Obj)=>h.kind===kind&&!h.retracted)){setPanel({...cached,locationKey:key});go(next,false,!!atlasLeaf);return;}}
+  const current=aRef.current;if(current){const next:Route={page:'practice',attemptId:current.id,...context,atlasReturn,material:kind,topicId:topicId||current.problem.topic_id,releaseId:theoryReleaseId||current.problem.content_release_id,anchor,...(standalone?{standaloneTheory:true}:{})};const key=materialRouteKey(next),cached=openedMaterial(key);if(cached&&current.help?.some((h:Obj)=>h.kind===kind&&!h.retracted)){setPanel({...cached,locationKey:key});go(next,false,!!atlasLeaf);return;}}
   await run(async()=>{
   if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');
   const a=aRef.current!,result=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind,...(topicId?{topic_id:topicId}:{}),...(theoryReleaseId?{theory_release_id:theoryReleaseId}:{})});receive(result.attempt);
@@ -602,7 +612,7 @@ function App(){
    setEffectiveSupport(obs);
    if(obs==='saw_solution')setVerdicts(previous=>Object.fromEntries(Object.entries(previous).map(([key,value])=>[key,value==='correct'?'reviewed':value])));
   }
-  const next:Route={page:'practice',attemptId:a.id,...context,atlasReturn,material:kind,topicId:topicId||a.problem.topic_id,releaseId:theoryReleaseId||a.problem.content_release_id,anchor};
+  const next:Route={page:'practice',attemptId:a.id,...context,atlasReturn,material:kind,topicId:topicId||a.problem.topic_id,releaseId:theoryReleaseId||a.problem.content_release_id,anchor,...(standalone?{standaloneTheory:true}:{})};
   const t=result.material,material=kind==='core'||kind==='theory'?{...t,id:t?.id||topicId||a.problem.topic_id,section:t?.section||kind,kind}:t?{kind:'help',text:t.text,title:kind==='solution'?'Разбор решения':'Подсказка '+kind.slice(1)}:{kind:'help',title:'Разбор с внешним агентом',text:'Сохранённый контекст доступен через study-mcp. Откройте внешний агент и вызовите get_study_context. Встроенного чата и вызовов LLM в приложении нет.'};
   const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next,false,!!atlasLeaf);
  });}
@@ -725,14 +735,15 @@ function App(){
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);if(pending.path.startsWith('practice/contests'))await refreshContests(routeRef.current.contestId);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
  function openTheoryOnDesk(next:Route,fromAtlas=false){
   const currentAttempt=aRef.current;
-  go({...next,page:'practice',attemptId:currentAttempt?.id},false,fromAtlas);
+  go({...next,page:'practice',attemptId:currentAttempt?.id,standaloneTheory:true},false,fromAtlas);
   window.scrollTo(0,0);
  }
  function readMaterial(id:string,anchor?:string,kind?:TheoryKind){
   const topic=catalog?.topics.find((t:Obj)=>t.id===id),material=kind||(topic?.materials?.core?'core':'theory');
   const readingRelease=(route.material==='core'||route.material==='theory')?route.releaseId:undefined;
   const release=readingRelease||catalog?.content_release_id;
-  if(isAttemptMaterial(id)&&attempt){void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release);return;}
+  const fromStandalone=page!=='practice'||!!route.standaloneTheory||!attempt;
+  if(isAttemptMaterial(id)&&attempt){void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release,fromStandalone);return;}
   rememberAtlasPosition();
   const sq=(isSideQuestTopic(topic)||id.startsWith('sq-'))?{sideQuest:routeRef.current.sideQuest,sideQuestBlock:routeRef.current.sideQuestBlock}:{};
   openTheoryOnDesk({page:'practice',topicId:id,material,releaseId:release,anchor,...atlasContext(),...sq});
@@ -752,7 +763,7 @@ function App(){
    rememberAtlasReturn(link);
    atlasHelpPending.current=true;
    const release=next.releaseId||catalog?.content_release_id;
-   void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release)
+   void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release,true)
     .finally(()=>{atlasHelpPending.current=false;});
    return;
   }
@@ -763,7 +774,7 @@ function App(){
   if(next.material&&next.topicId){
    if(isAttemptMaterial(next.topicId)){
     const release=next.releaseId||catalog?.content_release_id;
-    void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release);
+    void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release,true);
     return;
    }
    openTheoryOnDesk(next);
@@ -775,7 +786,7 @@ function App(){
   if(next.material&&next.topicId){
    if(isAttemptMaterial(next.topicId)){
     const release=next.releaseId||catalog?.content_release_id;
-    void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release);
+    void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release,true);
     return;
    }
    openTheoryOnDesk(next);
@@ -784,22 +795,26 @@ function App(){
   go(next,replace);
  }
  function navigate(next:Page){
-  if(next==='practice'&&!attempt&&deskTheory){
-   navigateRoute({
-    page:'practice',
-    topicId:deskTheory.topicId,
-    material:deskTheory.material,
-    releaseId:deskTheory.releaseId,
-    chapter:deskTheory.chapter,
-    laboratory:deskTheory.laboratory,
-    anchor:deskTheory.anchor,
-    noteId:deskTheory.noteId,
-    atlasDiscipline:deskTheory.atlasDiscipline,
-    atlasTopic:deskTheory.atlasTopic,
-    sideQuest:deskTheory.sideQuest,
-    sideQuestBlock:deskTheory.sideQuestBlock,
-   });
-   return;
+  if(next==='practice'){
+   if((deskLastMode==='theory'||!attempt)&&deskTheory){
+    navigateRoute({
+     page:'practice',
+     ...(attempt?{attemptId:attempt.id}:{}),
+     topicId:deskTheory.topicId,
+     material:deskTheory.material,
+     releaseId:deskTheory.releaseId,
+     chapter:deskTheory.chapter,
+     laboratory:deskTheory.laboratory,
+     anchor:deskTheory.anchor,
+     noteId:deskTheory.noteId,
+     atlasDiscipline:deskTheory.atlasDiscipline,
+     atlasTopic:deskTheory.atlasTopic,
+     sideQuest:deskTheory.sideQuest,
+     sideQuestBlock:deskTheory.sideQuestBlock,
+     standaloneTheory:true,
+    });
+    return;
+   }
   }
   navigateRoute({page:next,...(next==='practice'&&attempt?{attemptId:attempt.id}:{})});
  }
@@ -812,12 +827,12 @@ function App(){
   if(page==='practice'&&active)enqueue(()=>persist({timer_mode:'solving'}));
  }
  function switchDeskToTask(){
-  if(!practiceReading)return;
+  if(!standaloneTheoryReading)return;
   go({page:'practice',attemptId:attempt?.id??route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
   if(active)enqueue(()=>persist({timer_mode:'solving'}));
  }
  function switchDeskToTheory(){
-  if(practiceReading||!deskTheory)return;
+  if(standaloneTheoryReading||!deskTheory)return;
   go({
    page:'practice',
    attemptId:attempt?.id??route.attemptId,
@@ -832,6 +847,7 @@ function App(){
    atlasTopic:deskTheory.atlasTopic,
    sideQuest:deskTheory.sideQuest,
    sideQuestBlock:deskTheory.sideQuestBlock,
+   standaloneTheory:true,
   });
  }
  function returnFromWorkspace(){
@@ -933,12 +949,20 @@ function App(){
  };
  const routePending=attemptLoading||attemptUnavailable&&!attemptError;
  const practiceReading=page==='practice'&&!inBank&&!!route.material&&!['h1','h2','h3'].includes(route.material);
+ const standaloneTheoryReading=practiceReading&&(route.material==='core'||route.material==='theory')&&(!!route.standaloneTheory||!attempt||attemptUnavailable);
  const inPracticeTask=page==='practice'&&!inBank&&!routePending&&!!attempt&&!attemptUnavailable;
  const practiceEmbeddedNav=page==='practice'&&!inBank;
  const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану';
- const activeTheoryTitle=(practiceReading?(visiblePanel?.title||currentCatalogTopic?.title):undefined)||deskTheory?.title||(practiceReading?route.topicId:undefined);
+ const activeTheoryTitle=(standaloneTheoryReading?(visiblePanel?.title||currentCatalogTopic?.title):undefined)||deskTheory?.title||(standaloneTheoryReading?route.topicId:undefined);
  useEffect(()=>{
-  if(page==='practice'&&!inBank&&(route.material==='core'||route.material==='theory')&&route.topicId){
+  if(page==='practice'&&!inBank){
+   const nextMode:'task'|'theory'=standaloneTheoryReading?'theory':'task';
+   setDeskLastMode(nextMode);
+   writeDeskMode(nextMode);
+  }
+ },[page,inBank,standaloneTheoryReading]);
+ useEffect(()=>{
+  if(standaloneTheoryReading&&(route.material==='core'||route.material==='theory')&&route.topicId){
    const nextState:DeskTheoryState={
     topicId:route.topicId,
     material:route.material,
@@ -1001,16 +1025,16 @@ function App(){
        </div>}
      </div>
      <div className="desk-mode-tabs" role="tablist" aria-label="Переключение между задачей и теорией">
-       <button type="button" role="tab" aria-selected={!practiceReading} className={'desk-mode-tab'+(!practiceReading?' is-active':'')} onClick={switchDeskToTask}>
+       <button type="button" role="tab" aria-selected={!standaloneTheoryReading} className={'desk-mode-tab'+(!standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTask}>
          <span className="desk-tab-title">Задача</span>
          <span className="desk-tab-meta">{attempt?attempt.problem.id:'нет'}</span>
        </button>
-       <button type="button" role="tab" aria-selected={practiceReading} disabled={!deskTheory&&!practiceReading} title={!deskTheory&&!practiceReading?'Откройте теорию из библиотеки или задачи':undefined} className={'desk-mode-tab'+(practiceReading?' is-active':'')} onClick={switchDeskToTheory}>
+       <button type="button" role="tab" aria-selected={standaloneTheoryReading} disabled={!deskTheory&&!standaloneTheoryReading} title={!deskTheory&&!standaloneTheoryReading?'Откройте теорию из библиотеки или задачи':undefined} className={'desk-mode-tab'+(standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTheory}>
          <span className="desk-tab-title">Теория</span>
          {activeTheoryTitle&&<span className="desk-tab-meta"><MathText text={activeTheoryTitle} inline/></span>}
        </button>
      </div>
-   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!practiceReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -1123,7 +1147,7 @@ function App(){
          {job&&<div className="card"><p>Экспорт: {job.status==='ready'?'готов':job.status==='queued'?'в очереди':job.status}</p><button onClick={()=>run(async()=>{const j=await api('reports/jobs/'+(job.job_id||job.id));setJob({...j,job_id:job.job_id||job.id});if(j.status==='ready'){const data=await api('reports/jobs/'+(job.job_id||job.id)+'/artifact');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study-export.json';a.click();URL.revokeObjectURL(url);}})}>Проверить и скачать</button></div>}
        </aside></div>
      </>}
-     {page==='practice'&&!inBank&&(practiceReading&&(!attempt||attemptUnavailable)?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasReturn?'К Своду':'К столу'}/>:materialPlaceholder):routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
+     {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasReturn?'К Своду':'К задаче'}/>:materialPlaceholder):routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
        updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}

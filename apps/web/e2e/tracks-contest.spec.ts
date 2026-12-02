@@ -72,7 +72,7 @@ test('код, интерактивная сцена и вложенное реш
   })).toBe(true);
   const source = block.locator('.asd-code-source');
   const output = block.locator('.asd-code-results');
-  expect((await output.boundingBox())!.x).toBeGreaterThan((await source.boundingBox())!.x);
+  expect((await output.boundingBox())!.y).toBeGreaterThan((await source.boundingBox())!.y);
   await block.getByRole('button', {name: 'Моя версия'}).click();
   await expect(block.getByRole('button', {name: 'Моя версия'})).toHaveAttribute('aria-pressed', 'true');
   await block.getByRole('button', {name: 'Оригинал'}).click();
@@ -96,7 +96,7 @@ test('код, интерактивная сцена и вложенное реш
   await expect(widget.getByRole('group', {name: 'Пары функций'})).toBeVisible();
   const parameters = widget.locator('.theory-spread-controls');
   const scene = widget.locator('.theory-spread-content');
-  expect((await scene.boundingBox())!.x).toBeGreaterThan((await parameters.boundingBox())!.x);
+  expect((await scene.boundingBox())!.y).toBeGreaterThan((await parameters.boundingBox())!.y);
   const multiplier = widget.getByRole('slider', {name: /Множитель/});
   await multiplier.press('End');
   await expect(multiplier).toHaveValue('8');
@@ -163,7 +163,7 @@ test('разворот помещается во всех опубликован
     const spreads = page.locator('.reader-chapter:not([hidden]) :is(.asd-widget, .af-widget) .theory-spread');
     await expect(spreads, path).toHaveCount(count);
     for (const spread of await spreads.all()) {
-      await expect(spread, path).toHaveCSS('grid-template-columns', /^[\d.]+px [\d.]+px$/);
+      await expect(spread, path).toHaveCSS('grid-template-columns', /^[\d.]+px$/);
       expect(await spread.evaluate(node => node.scrollWidth <= node.clientWidth), path).toBe(true);
     }
     await page.setViewportSize({width: 390, height: 844});

@@ -3,12 +3,21 @@ import {Annotation, Compartment, EditorState, Transaction} from '@codemirror/sta
 import {EditorView, highlightActiveLine, keymap, lineNumbers, placeholder} from '@codemirror/view';
 import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands';
 import {
+  HighlightStyle,
   StreamLanguage,
   bracketMatching,
-  defaultHighlightStyle,
   indentUnit,
   syntaxHighlighting,
 } from '@codemirror/language';
+import {tags} from '@lezer/highlight';
+
+const atlasPythonHighlight = HighlightStyle.define([
+  {tag: tags.keyword, color: 'var(--atlas-la)', fontWeight: '600'},
+  {tag: tags.special(tags.variableName), color: 'var(--atlas-ca)'},
+  {tag: tags.string, color: 'var(--atlas-od)'},
+  {tag: tags.number, color: 'var(--atlas-pr)'},
+  {tag: tags.comment, color: '#6E7878', fontStyle: 'italic'},
+]);
 
 const PY_KEYWORDS = new Set([
   'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class',
@@ -92,7 +101,7 @@ export function PythonEditor({value, onChange, readOnly = false, onRun}: {
           bracketMatching(),
           indentUnit.of('    '),
           pythonHighlight,
-          syntaxHighlighting(defaultHighlightStyle, {fallback: true}),
+          syntaxHighlighting(atlasPythonHighlight),
           keymap.of([
             {key: 'Mod-Enter', run: () => {
               if (!onRunRef.current) return false;

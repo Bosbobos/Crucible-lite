@@ -250,6 +250,24 @@ export function InteractiveCodeBlock({data}: {data: AsdCodeBlockData}) {
           )}
         </div>
         <div className="asd-code-results">
+          <div className="asd-code-actionbar">
+            <div className="asd-code-actions">
+              <button type="button" className="primary asd-code-run" disabled={running || !controller}
+                onClick={() => void handleRun()}>
+                {running ? 'Выполняется…' : <>Запустить <span aria-hidden="true">→</span></>}
+              </button>
+              <button type="button" aria-expanded={showStdin} onClick={() => setShowStdin(s => !s)}>
+                {showStdin ? 'Скрыть stdin' : 'Ввод (stdin)'}
+              </button>
+              {hasCustomState && (
+                <button type="button" className="asd-code-reset" disabled={saving} onClick={() => void handleReset()}>
+                  Вернуть оригинал
+                </button>
+              )}
+            </div>
+            <span className={'asd-code-save-state' + (saveError ? ' is-error' : '')} role="status">{statusText}</span>
+          </div>
+
           <div className="asd-code-output" aria-live="polite">
             <div className="asd-code-output-head">
               <span>
@@ -277,22 +295,6 @@ export function InteractiveCodeBlock({data}: {data: AsdCodeBlockData}) {
               <pre className="asd-code-stdout">{expectedOut || '(пустой вывод)'}</pre>
             )}
           </div>
-
-          <div className="asd-code-actions">
-            <button type="button" aria-expanded={showStdin} onClick={() => setShowStdin(s => !s)}>
-              {showStdin ? 'Скрыть stdin' : 'Ввод (stdin)'}
-            </button>
-            {hasCustomState && (
-              <button type="button" className="asd-code-reset" disabled={saving} onClick={() => void handleReset()}>
-                Вернуть оригинал
-              </button>
-            )}
-          </div>
-          <span className={'asd-code-save-state' + (saveError ? ' is-error' : '')} role="status">{statusText}</span>
-          <button type="button" className="primary asd-code-run" disabled={running || !controller}
-            onClick={() => void handleRun()}>
-            {running ? 'Выполняется…' : <>Запустить <span aria-hidden="true">→</span></>}
-          </button>
         </div>
       </div>
 

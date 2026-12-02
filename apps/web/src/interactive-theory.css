@@ -19,15 +19,14 @@
   --interactive-gap: clamp(12px, 2vw, 18px);
   container-type: inline-size;
   margin: 28px 0;
-  outline: 1px solid #e8dfc9;
-  outline-offset: 3px;
   color: var(--atlas-ink);
   font: 14px/1.5 var(--atlas-ui);
 }
+.theory-interactive.desk-frame:after {opacity: 0.55}
 .asd-code-block {--interactive-accent: var(--atlas-gold-ink)}
 .theory-interactive-head {
   position: relative;
-  padding: 14px calc(var(--interactive-inset) + 2px) 13px;
+  padding: 11px calc(var(--interactive-inset) + 2px) 10px;
   border-bottom: 1px solid var(--atlas-gold);
   background: linear-gradient(90deg, #fbf7ee, var(--atlas-paper) 70%);
 }
@@ -39,7 +38,7 @@
 }
 .theory-interactive-head :is(.asd-code-title, .asd-widget-title, .af-widget-title) {
   margin: 0;
-  font: 600 clamp(21px, 3vw, 29px)/1.16 var(--atlas-display);
+  font: 600 clamp(18px, 2.2vw, 22px)/1.24 var(--atlas-display);
   color: var(--atlas-ink);
 }
 .theory-interactive-head :is(.asd-widget-eyebrow, .af-widget-eyebrow) {
@@ -66,6 +65,8 @@
   padding: var(--interactive-inset);
 }
 .theory-spread-controls {
+  gap: 12px;
+  padding: 14px var(--interactive-inset);
   background: var(--interactive-paper);
   border-bottom: 1px solid var(--interactive-line);
 }
@@ -81,8 +82,8 @@
   border-top: 1px solid var(--interactive-line);
 }
 .theory-interactive .af-widget-body > .af-detail-panel {border: 0; border-top: 1px solid var(--interactive-line)}
-@container (min-width: 620px) {
-  .theory-spread {grid-template-columns: clamp(172px, 28%, 205px) minmax(0, 1fr)}
+@container (min-width: 860px) {
+  .theory-spread {grid-template-columns: clamp(190px, 26%, 225px) minmax(0, 1fr)}
   .theory-spread-controls {
     border-bottom: 0;
     border-inline-end: 1px solid var(--interactive-line);
@@ -93,9 +94,6 @@
     align-items: stretch;
   }
   .theory-spread-controls > :is(.asd-toolbar, .af-toolbar) > button {text-align: start}
-  .theory-interactive .asd-function-spread .theory-spread-controls > .asd-toolbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .theory-interactive .theory-spread-controls > :is(.asd-controls-grid, .af-sliders) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -114,6 +112,10 @@
   padding: 0 0 10px;
   border-bottom: 1px solid var(--interactive-line);
 }
+.theory-spread-controls > :is(.asd-toolbar, .af-toolbar):last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
 .theory-interactive .asd-steps {
   border: 0;
   border-top: 1px solid var(--interactive-line);
@@ -121,8 +123,8 @@
 }
 .asd-steps .asd-step-counter {margin-inline-start: auto}
 .theory-interactive :is(.asd-pill, .af-pill, .asd-action, .af-action) {
-  min-height: 44px;
-  padding: 6px 10px;
+  min-height: 34px;
+  padding: 5px 11px;
   border: 1px solid var(--interactive-line);
   border-radius: 4px;
   background: var(--atlas-white);
@@ -133,7 +135,9 @@
 .theory-interactive :is(.asd-pill, .af-pill):hover {background: var(--interactive-paper)}
 .theory-interactive :is(.asd-pill, .af-pill)[aria-pressed=true] {
   border-color: var(--interactive-accent);
-  background: var(--interactive-tint);
+  background: color-mix(in srgb, var(--interactive-accent) 16%, var(--atlas-white));
+  color: color-mix(in srgb, var(--interactive-accent) 82%, black);
+  font-weight: 600;
   box-shadow: inset 0 -2px var(--interactive-accent);
 }
 .theory-interactive :is(.asd-action, .af-action) {
@@ -206,13 +210,22 @@
   background: white;
 }
 .theory-interactive .asd-code-mode-switch button {
-  min-height: 44px;
+  min-height: 38px;
   padding: 4px 9px;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--atlas-muted);
   font-size: 13px;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .theory-interactive :is(.asd-pill, .af-pill, .asd-action, .af-action) {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+  .theory-interactive .asd-code-mode-switch button {
+    min-height: 44px;
+  }
 }
 .theory-interactive .asd-code-mode-switch button:hover {background: var(--interactive-tint)}
 .theory-interactive .asd-code-mode-switch button[aria-pressed=true] {

@@ -1,0 +1,65 @@
+id: asd-07-efficient-sorting
+title: АСД 1 · Недели 8–9 — Слияние, TimSort, быстрая и пирамидальная сортировки
+widget: null
+role: canonical
+skill_ids:
+- v2.AL.01
+- v2.AL.04
+prerequisites:
+- asd-06-basic-sorting
+provenance:
+  kind: source_theory
+  content_language: ru
+  sections:
+  - anchor: сортировка-слиянием
+    title: Сортировка слиянием
+    source_id: cu-asd1-w07
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 8–9, § 1.1–1.2, 1.5–1.6.1, с. 5–6, 10–12.
+    source_sha256: 62136a5022aa85fc16e104bb6f829dc67ec1a8045813cf49be93025414347749
+    pdf_pages:
+    - 5
+    - 6
+    - 10
+    - 11
+    - 12
+  - anchor: timsort
+    title: TimSort
+    source_id: cu-asd1-w07
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 8–9, § 2, 7, с. 16–17, 60.
+    source_sha256: 62136a5022aa85fc16e104bb6f829dc67ec1a8045813cf49be93025414347749
+    pdf_pages:
+    - 16
+    - 17
+    - 60
+  - anchor: быстрая-сортировка
+    title: Быстрая сортировка
+    source_id: cu-asd1-w07
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 8–9, § 3.2–3.3, 4, 7, рис. 2, с. 27–28, 38–39, 60.
+    source_sha256: 62136a5022aa85fc16e104bb6f829dc67ec1a8045813cf49be93025414347749
+    pdf_pages:
+    - 27
+    - 28
+    - 38
+    - 39
+    - 60
+  - anchor: пирамидальная-сортировка
+    title: Пирамидальная сортировка
+    source_id: cu-asd1-w07
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 8–9, § 5.1–5.2, 5.3, 7, рис. 3, с. 44–46, 60.
+    source_sha256: 62136a5022aa85fc16e104bb6f829dc67ec1a8045813cf49be93025414347749
+    pdf_pages:
+    - 44
+    - 45
+    - 46
+    - 60
+  - anchor: как-выбрать-сортировку
+    title: Как выбрать сортировку
+    source_id: cu-asd1-w07
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 8–9, § 6–7, с. 60.
+    source_sha256: 62136a5022aa85fc16e104bb6f829dc67ec1a8045813cf49be93025414347749
+    pdf_pages:
+    - 60
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

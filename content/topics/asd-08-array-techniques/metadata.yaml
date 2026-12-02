@@ -1,0 +1,49 @@
+id: asd-08-array-techniques
+title: АСД 1 · Неделя 10 — Префиксные суммы, два указателя, события и скользящее окно
+widget: null
+role: canonical
+skill_ids:
+- v2.AL.02
+prerequisites:
+- asd-07-efficient-sorting
+provenance:
+  kind: source_theory
+  content_language: ru
+  sections:
+  - anchor: префиксные-суммы
+    title: Префиксные суммы
+    source_id: cu-asd1-w08
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, § 1.1, 1.5, пример 2, с. 4, 6.
+    source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
+    pdf_pages:
+    - 4
+    - 6
+  - anchor: два-указателя
+    title: Два указателя
+    source_id: cu-asd1-w08
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, § 2.2–2.3, с. 10–12.
+    source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
+    pdf_pages:
+    - 10
+    - 11
+    - 12
+  - anchor: сортировка-событий
+    title: Сортировка событий
+    source_id: cu-asd1-w08
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, § 3.1, пример 8, с. 15–16.
+    source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
+    pdf_pages:
+    - 15
+    - 16
+  - anchor: скользящее-окно
+    title: Скользящее окно
+    source_id: cu-asd1-w08
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, § 4, пример 10, с. 19–20.
+    source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
+    pdf_pages:
+    - 19
+    - 20
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

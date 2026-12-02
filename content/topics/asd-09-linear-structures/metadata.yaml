@@ -1,0 +1,64 @@
+id: asd-09-linear-structures
+title: АСД 1 · Недели 11–12 — Массивы, связанные списки, стек, очередь, дек и куча
+widget: null
+role: canonical
+skill_ids:
+- v2.AL.04
+prerequisites:
+- asd-08-array-techniques
+provenance:
+  kind: source_theory
+  content_language: ru
+  sections:
+  - anchor: структуры-данных-атд-и-массив
+    title: Структуры данных, АТД и массив
+    source_id: cu-asd1-w09
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, § 1–3, 11, с. 5–8, 61.
+    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
+    pdf_pages:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 61
+  - anchor: связанные-списки
+    title: Связанные списки
+    source_id: cu-asd1-w09
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, § 4–6, с. 17, 22, 26.
+    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
+    pdf_pages:
+    - 17
+    - 22
+    - 26
+  - anchor: стек
+    title: Стек
+    source_id: cu-asd1-w09
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, § 7.1–7.2, с. 32.
+    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
+    pdf_pages:
+    - 32
+  - anchor: очередь
+    title: Очередь
+    source_id: cu-asd1-w09
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, § 8.1–8.3, 8.4.5, с. 37–38, 43.
+    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
+    pdf_pages:
+    - 37
+    - 38
+    - 43
+  - anchor: дек-и-приоритетная-очередь
+    title: Дек и приоритетная очередь
+    source_id: cu-asd1-w09
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, § 9.1–9.2, 10.1–10.2, 11–12, с. 43–44, 54–55, 61–62.
+    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
+    pdf_pages:
+    - 43
+    - 44
+    - 54
+    - 55
+    - 61
+    - 62
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

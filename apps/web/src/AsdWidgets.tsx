@@ -5,6 +5,15 @@ export type AsdWidgetData = {
   type: string;
   title?: string;
   summary?: string;
+  steps?: AsdTraceStep[];
+};
+
+type AsdTraceStep = {
+  label: string;
+  cells: Array<number | string>;
+  active?: number[];
+  done?: number[];
+  note?: string;
 };
 
 type ShellProps = {
@@ -755,6 +764,40 @@ function MasterTheoremTree({title}: {title?: string}) {
   );
 }
 
+function AsdTrace({data, steps}: {data: AsdWidgetData; steps: AsdTraceStep[]}) {
+  const [index, setIndex] = useState(0);
+  const step = steps[index];
+
+  return (
+    <WidgetShell eyebrow="Пошаговая визуализация" title={data.title || 'Разбор алгоритма'} subtitle={data.summary}>
+      <div className="asd-array-strip" role="list" aria-label="Состояние на текущем шаге">
+        {step.cells.map((cell, position) => {
+          const active = step.active?.includes(position);
+          const done = step.done?.includes(position);
+          const state = active ? ', текущая' : done ? ', обработана' : '';
+          return (
+            <div className={`asd-arr-item asd-trace-cell${active ? ' is-mid' : done ? ' is-found' : ''}`}
+              role="listitem" key={position} aria-label={`[${position}] ${cell}${state}`}>
+              <small>[{position}]</small>
+              <strong><MathText text={String(cell)} inline/></strong>
+            </div>
+          );
+        })}
+      </div>
+      <div className="asd-verdict is-neutral" role="status">
+        <strong><MathText text={step.label} inline/></strong>
+        {step.note && <div><MathText text={step.note} inline/></div>}
+      </div>
+      <div className="asd-toolbar asd-steps" role="group" aria-label="Управление шагами">
+        <button type="button" className="asd-pill" disabled={index === 0} onClick={() => setIndex(index - 1)}>← Шаг назад</button>
+        <button type="button" className="asd-action" disabled={index === steps.length - 1} onClick={() => setIndex(index + 1)}>Шаг вперёд →</button>
+        <button type="button" className="asd-pill" onClick={() => setIndex(0)}>Сброс</button>
+        <span className="asd-step-counter">Шаг {index + 1} из {steps.length}</span>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function AsdWidget({data}: {data: AsdWidgetData}) {
   switch (data.type) {
     case 'big-o-explorer':
@@ -769,6 +812,10 @@ export function AsdWidget({data}: {data: AsdWidgetData}) {
       return <RecursionStackTrace title={data.title}/>;
     case 'master-theorem-tree':
       return <MasterTheoremTree title={data.title}/>;
+    case 'algorithm-trace':
+      return Array.isArray(data.steps) && data.steps.length > 0
+        ? <AsdTrace data={data} steps={data.steps}/>
+        : <p>Не удалось отобразить шаги алгоритма.</p>;
     default:
       return (
         <WidgetShell eyebrow="Интерактивная схема" title={data.title || 'АСД'}>

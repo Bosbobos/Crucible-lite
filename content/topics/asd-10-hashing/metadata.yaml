@@ -1,0 +1,66 @@
+id: asd-10-hashing
+title: АСД 1 · Неделя 13 — Хеширование, множества и словари
+widget: null
+role: canonical
+skill_ids:
+- v2.AL.03
+prerequisites:
+- asd-09-linear-structures
+provenance:
+  kind: source_theory
+  content_language: ru
+  sections:
+  - anchor: хеш-функции-и-коллизии
+    title: Хеш-функции и коллизии
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 1.1–1.5.2, с. 5–8.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
+    - 5
+    - 6
+    - 7
+    - 8
+  - anchor: цепочки-и-открытая-адресация
+    title: Цепочки и открытая адресация
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 2.1–2.2.1, с. 12–13.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
+    - 12
+    - 13
+  - anchor: множества-в-python
+    title: Множества в Python
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 3.1–3.3.2, с. 18–20.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
+    - 18
+    - 19
+    - 20
+  - anchor: словари-в-python
+    title: Словари в Python
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 4.1, 4.3, 4.5, 5.2, с. 24–25, 27–28, 30, 32.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
+    - 24
+    - 25
+    - 27
+    - 28
+    - 30
+    - 32
+  - anchor: как-выбрать-структуру-данных
+    title: Как выбрать структуру данных
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 6.2–6.3, 7, с. 35–39.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
+    - 35
+    - 36
+    - 37
+    - 38
+    - 39
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

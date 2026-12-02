@@ -158,7 +158,11 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'olympiad-logic', title:'Олимпиадная логика', description:'Турниры и взвешивания, принцип Дирихле, оценка + пример и целочисленные оценки.', skills:['v2.LG.01','v2.LG.02','v2.LG.03','v2.LG.04'], materials:[]},
   ]},
   {id:'algorithms', title:'Алгоритмы и структуры данных', hall:'Зал Алгоритмов', color:'#137C70', sections:['algorithms'], topics:[
-    {id:'asd-algorithms', title:'АСД и Python', description:'Два указателя, бинарный поиск, хэш-таблицы, стек/очередь/куча, BFS/DFS/Дейкстра, базовое ДП и NumPy/Pandas.', skills:['v2.AL.01','v2.AL.02','v2.AL.03','v2.AL.04','v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:['asd-01-asymptotics','asd-02-master-theorem']},
+    {id:'asd-algorithms', title:'АСД и Python', description:'Два указателя, бинарный поиск, хэш-таблицы, стек/очередь/куча, BFS/DFS/Дейкстра, базовое ДП и NumPy/Pandas.', skills:['v2.AL.01','v2.AL.02','v2.AL.03','v2.AL.04','v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:[
+      'asd-01-asymptotics', 'asd-02-master-theorem', 'asd-03-linear-algorithms', 'asd-04-number-theory',
+      'asd-05-binary-search', 'asd-06-basic-sorting', 'asd-07-efficient-sorting', 'asd-08-array-techniques',
+      'asd-09-linear-structures', 'asd-10-hashing',
+    ]},
   ]},
   {id:'ode', title:'Дифференциальные уравнения', hall:'Зал Изменений', color:'#137C70', sections:['ode'], topics:[
     {id:'first-order', title:'Первый порядок', description:'Разделяющиеся, линейные и однородные уравнения. Бернулли и замены.', skills:['v2.OD.01','v2.OD.02','OD-01','OD-02'], materials:['vault-first-order']},
@@ -208,6 +212,9 @@ const TOPIC_ORDER: Record<string, number> = {
   'discrete-probabilistic-method': 970, 'discrete-sorting': 980, 'DS-C03': 990,
   'discrete-dynamic-programming': 1000, 'discrete-probability-dp': 1010, 'DS-C02': 1020,
   'asd-01-asymptotics': 1040, 'asd-02-master-theorem': 1045,
+  'asd-03-linear-algorithms': 1050, 'asd-04-number-theory': 1055, 'asd-05-binary-search': 1060,
+  'asd-06-basic-sorting': 1065, 'asd-07-efficient-sorting': 1070, 'asd-08-array-techniques': 1075,
+  'asd-09-linear-structures': 1080, 'asd-10-hashing': 1085,
   'discrete-olympiad-logic': 1030, 'logic-leningrad-circles': 1032, 'cu-logic-digest': 1035,
   // Дифференциальные уравнения (MIT 18.03SC + Apostol Vol. 2)
   'vault-first-order': 1100, 'ode-linear-first-order': 1110, 'ode-bernoulli-equations': 1120, 'OD-C01': 1130,

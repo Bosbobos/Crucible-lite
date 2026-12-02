@@ -1,0 +1,58 @@
+id: asd-05-binary-search
+title: АСД 1 · Недели 5–6 — Бинарный поиск и поиск по ответу
+widget: null
+role: canonical
+skill_ids:
+- v2.AL.02
+prerequisites:
+- asd-04-number-theory
+provenance:
+  kind: source_theory
+  content_language: ru
+  sections:
+  - anchor: от-угадывания-числа-к-бинарному-поиску
+    title: От угадывания числа к бинарному поиску
+    source_id: cu-asd1-w05
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, § 1–2, с. 3–8.
+    source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
+    pdf_pages:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+  - anchor: границы-и-вещественный-поиск
+    title: Границы и вещественный поиск
+    source_id: cu-asd1-w05
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, § 3, 4.1, с. 9–10.
+    source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
+    pdf_pages:
+    - 9
+    - 10
+  - anchor: троичный-и-интерполяционный-поиск
+    title: Троичный и интерполяционный поиск
+    source_id: cu-asd1-w05
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, § 5, 6, с. 13–18, 23.
+    source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
+    pdf_pages:
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 23
+  - anchor: бинарный-поиск-по-ответу
+    title: Бинарный поиск по ответу
+    source_id: cu-asd1-w05
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, § 7, пример разбиения на K групп, с. 23–25.
+    source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
+    pdf_pages:
+    - 23
+    - 24
+    - 25
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

@@ -1,0 +1,59 @@
+id: asd-03-linear-algorithms
+title: АСД 1 · Неделя 3 — Линейные алгоритмы
+widget: null
+role: canonical
+skill_ids:
+- v2.AL.01
+prerequisites:
+- asd-02-master-theorem
+provenance:
+  kind: source_theory
+  content_language: ru
+  sections:
+  - anchor: линейная-сложность
+    title: Линейная сложность
+    source_id: cu-asd1-w03
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 3, § 1–2, с. 3–4.
+    source_sha256: 2684b3525d0518b24c2b6da38a74d3b094872211fc99d9c4b31568a3af45e25a
+    pdf_pages:
+    - 3
+    - 4
+  - anchor: линейный-поиск
+    title: Линейный поиск
+    source_id: cu-asd1-w03
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 3, § 3.1–3.4, рис. 1, с. 4–8.
+    source_sha256: 2684b3525d0518b24c2b6da38a74d3b094872211fc99d9c4b31568a3af45e25a
+    pdf_pages:
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+  - anchor: поиск-максимума
+    title: Поиск максимума
+    source_id: cu-asd1-w03
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 3, § 4, задачи «Поиск максимума» и «Число вхождений максимума», с. 9–11.
+    source_sha256: 2684b3525d0518b24c2b6da38a74d3b094872211fc99d9c4b31568a3af45e25a
+    pdf_pages:
+    - 9
+    - 10
+    - 11
+  - anchor: циклический-сдвиг-массива
+    title: Циклический сдвиг массива
+    source_id: cu-asd1-w03
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 3, § 4, задача «Вращение (циклический сдвиг) массива», с. 28.
+    source_sha256: 2684b3525d0518b24c2b6da38a74d3b094872211fc99d9c4b31568a3af45e25a
+    pdf_pages:
+    - 28
+  - anchor: задачи-за-постоянное-время
+    title: Задачи за постоянное время
+    source_id: cu-asd1-w03
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 3, § 5, с. 32–33.
+    source_sha256: 2684b3525d0518b24c2b6da38a74d3b094872211fc99d9c4b31568a3af45e25a
+    pdf_pages:
+    - 32
+    - 33
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

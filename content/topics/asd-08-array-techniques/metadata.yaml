@@ -13,9 +13,10 @@ provenance:
   - anchor: 1-префиксные-суммы
     title: 1. Префиксные суммы
     source_id: cu-asd1-w08
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, раздел 1, с. 4–9.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, введение и раздел 1, с. 3–9.
     source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
     pdf_pages:
+    - 3
     - 4
     - 5
     - 6
@@ -57,5 +58,6 @@ provenance:
     - 21
     - 22
   review:
-    status: transcribed_from_source
+    status: source_checked
+    checked_at: '2026-12-02'
     mathematical_review: not_expert_reviewed

@@ -10,17 +10,10 @@ provenance:
   kind: source_theory
   content_language: ru
   sections:
-  - anchor: введение
-    title: Введение
+  - anchor: 1-введение-и-основные-понятия
+    title: 1. Введение и основные понятия
     source_id: cu-asd1-w09
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, введение, с. 5.
-    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
-    pdf_pages:
-    - 5
-  - anchor: 1-основные-понятия
-    title: 1. Основные понятия
-    source_id: cu-asd1-w09
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 1, с. 5–6.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, введение и раздел 1, с. 5–6.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
     pdf_pages:
     - 5
@@ -33,15 +26,22 @@ provenance:
     pdf_pages:
     - 6
     - 7
-  - anchor: 3-массив-array
-    title: 3. Массив (Array)
+  - anchor: 3-массив-устройство-операции-и-амортизированный-анализ
+    title: '3. Массив: устройство, операции и амортизированный анализ'
     source_id: cu-asd1-w09
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 3, с. 7–17.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 3 (3.1–3.6), с. 7–10.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
     pdf_pages:
     - 7
     - 8
     - 9
+    - 10
+  - anchor: 4-массивы-в-python-list-tuple-array-array-и-numpy
+    title: '4. Массивы в Python: list, tuple, array.array и NumPy'
+    source_id: cu-asd1-w09
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 3 (3.7), с. 10–17.
+    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
+    pdf_pages:
     - 10
     - 11
     - 12
@@ -50,8 +50,8 @@ provenance:
     - 15
     - 16
     - 17
-  - anchor: 4-односвязный-список-singly-linked-list
-    title: 4. Односвязный список (Singly Linked List)
+  - anchor: 5-односвязный-список-singly-linked-list
+    title: 5. Односвязный список (Singly Linked List)
     source_id: cu-asd1-w09
     reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 4, с. 17–21.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
@@ -61,8 +61,8 @@ provenance:
     - 19
     - 20
     - 21
-  - anchor: 5-двусвязный-список-doubly-linked-list
-    title: 5. Двусвязный список (Doubly Linked List)
+  - anchor: 6-двусвязный-список-doubly-linked-list
+    title: 6. Двусвязный список (Doubly Linked List)
     source_id: cu-asd1-w09
     reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 5, с. 22–25.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
@@ -71,8 +71,8 @@ provenance:
     - 23
     - 24
     - 25
-  - anchor: 6-циклический-список-circular-linked-list
-    title: 6. Циклический список (Circular Linked List)
+  - anchor: 7-циклический-список-circular-linked-list
+    title: 7. Циклический список (Circular Linked List)
     source_id: cu-asd1-w09
     reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 6, с. 26–31.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
@@ -83,8 +83,8 @@ provenance:
     - 29
     - 30
     - 31
-  - anchor: 7-стек-stack
-    title: 7. Стек (Stack)
+  - anchor: 8-стек-stack
+    title: 8. Стек (Stack)
     source_id: cu-asd1-w09
     reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 7, с. 32–37.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
@@ -95,8 +95,8 @@ provenance:
     - 35
     - 36
     - 37
-  - anchor: 8-очередь-queue
-    title: 8. Очередь (Queue)
+  - anchor: 9-очередь-queue
+    title: 9. Очередь (Queue)
     source_id: cu-asd1-w09
     reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 8, с. 37–43.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
@@ -108,10 +108,10 @@ provenance:
     - 41
     - 42
     - 43
-  - anchor: 9-дек-deque
-    title: 9. Дек (Deque)
+  - anchor: 10-дек-операции-реализация-и-сравнение-подходов
+    title: '10. Дек: операции, реализация и сравнение подходов'
     source_id: cu-asd1-w09
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 9, с. 43–53.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 9 (9.1–9.4), с. 43–50.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
     pdf_pages:
     - 43
@@ -122,11 +122,18 @@ provenance:
     - 48
     - 49
     - 50
+  - anchor: 11-устройство-collections-deque-и-практические-применения
+    title: 11. Устройство collections.deque и практические применения
+    source_id: cu-asd1-w09
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 9 (9.5–9.8), с. 50–53.
+    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
+    pdf_pages:
+    - 50
     - 51
     - 52
     - 53
-  - anchor: 10-очередь-с-приоритетом-priority-queue
-    title: 10. Очередь с приоритетом (Priority Queue)
+  - anchor: 12-очередь-с-приоритетом-и-двоичная-куча
+    title: 12. Очередь с приоритетом и двоичная куча
     source_id: cu-asd1-w09
     reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 10, с. 54–60.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
@@ -138,28 +145,16 @@ provenance:
     - 58
     - 59
     - 60
-  - anchor: 11-сводная-таблица-временной-сложности
-    title: 11. Сводная таблица временной сложности
+  - anchor: 13-сводная-таблица-сложности-и-выбор-структуры-в-python
+    title: 13. Сводная таблица сложности и выбор структуры в Python
     source_id: cu-asd1-w09
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 11, с. 61.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, разделы 11–13, с. 61–62; библиография — с. 63.
     source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
     pdf_pages:
     - 61
-  - anchor: 12-выбор-структуры-данных-в-python
-    title: 12. Выбор структуры данных в Python
-    source_id: cu-asd1-w09
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 12, с. 62.
-    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
-    pdf_pages:
-    - 62
-  - anchor: 13-если-кратко
-    title: 13. Если кратко
-    source_id: cu-asd1-w09
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 11–12, раздел 13, с. 62 Библиография, с. 63.
-    source_sha256: fbb9368edde9200c56cd1a76ff04a1616fb5315a6968397e13f80cab7a7c7771
-    pdf_pages:
     - 62
     - 63
   review:
-    status: transcribed_from_source
+    status: source_checked
+    checked_at: '2026-12-02'
     mathematical_review: not_expert_reviewed

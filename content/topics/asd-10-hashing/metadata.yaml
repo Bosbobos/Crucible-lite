@@ -90,11 +90,12 @@ provenance:
   - anchor: 7-если-кратко
     title: 7. Если кратко
     source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 7, с. 39 Библиография, с. 40.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 7, с. 39; библиография — с. 40.
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 39
     - 40
   review:
-    status: transcribed_from_source
+    status: source_checked
     mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

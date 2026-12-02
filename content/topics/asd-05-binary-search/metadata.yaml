@@ -29,19 +29,12 @@ provenance:
   - anchor: 2-бинарный-поиск
     title: 2. Бинарный поиск
     source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 2, с. 6–9.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, разделы 2–3, с. 6–9.
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 6
     - 7
     - 8
-    - 9
-  - anchor: 3-два-типа-бинарного-поиска-lower-bound-и-upper-bound
-    title: '3. Два типа бинарного поиска: `lower_bound` и `upper_bound`'
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 3, с. 9.
-    source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
-    pdf_pages:
     - 9
   - anchor: 4-вещественный-бинарный-поиск
     title: 4. Вещественный бинарный поиск
@@ -93,11 +86,12 @@ provenance:
   - anchor: 8-если-кратко
     title: 8. Если кратко
     source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 8, с. 30 Библиография, с. 31.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 8, с. 30; библиография — с. 31.
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 30
     - 31
   review:
-    status: transcribed_from_source
+    status: source_checked
     mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-02'

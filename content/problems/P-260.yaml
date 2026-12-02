@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-260
+title: Exponentiation
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1095
+level: B
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-04-number-theory
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1095
+  url: https://cses.fi/problemset/task/1095
+  section: Mathematics / Input, Output, Constraints, Example
+  solution_source:
+    url: https://github.com/TamimEhsan/CSES-Solutions/blob/master/Mathematics/Exponentiation.cpp
+    section: bigmod
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://github.com/TamimEhsan/CSES-Solutions/blob/master/Mathematics/Exponentiation.cpp
+    section: bigmod
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Алгоритм адаптирован из указанного источника.
+  reviewed_at: '2026-12-02'
+statement: 'Evaluate $a^b$ modulo $10^9+7$. Use the convention $0^0=1$.
+
+
+  **Input.** The first line gives the number $n$ of queries. Each of the next $n$ lines gives $a$ and $b$.
+
+
+  **Output.** Print the residue for each query in input order.
+
+
+  **Constraints.** $1\le n\le2\cdot10^5$, $0\le a,b\le10^9$.'
+hints:
+- Start with the residue for half of the exponent.
+solution: 'Compute the residue for exponent $\lfloor b/2\rfloor$ and square it modulo $10^9+7$. An odd exponent
+  needs one extra factor of $a$. The exponent-zero case returns 1.
+
+
+  [Solution source · bigmod](https://github.com/TamimEhsan/CSES-Solutions/blob/master/Mathematics/Exponentiation.cpp)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-04-number-theory/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      3 4
+
+      2 8
+
+      123 123
+
+      '
+    expected_output: '81
+
+      256
+
+      921450052
+
+      '
+  test_suite_id: cses-1095
+  test_suite_sha256: 4547e512bc7af510662e18590114f3e8c59ea10452e8dd3e39ed5916557e8ec4
+  hidden_test_count: 20
+  checker_mode: token_exact

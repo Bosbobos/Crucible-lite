@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-258
+title: Missing Number
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1083
+level: A
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-03-linear-algorithms
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1083
+  url: https://cses.fi/problemset/task/1083
+  section: Introductory Problems / Input, Output, Constraints, Example
+  solution_source:
+    url: https://github.com/TamimEhsan/CSES-Solutions/blob/master/Introductory%20Problems/Missing%20Number.cpp
+    section: main
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://github.com/TamimEhsan/CSES-Solutions/blob/master/Introductory%20Problems/Missing%20Number.cpp
+    section: main
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Алгоритм адаптирован из указанного источника.
+  reviewed_at: '2026-12-02'
+statement: 'Exactly one integer from $1$ through $n$ is absent. Identify it.
+
+
+  **Input.** The first line gives $n$ and the second gives the $n-1$ distinct remaining integers.
+
+
+  **Output.** Print the absent integer.
+
+
+  **Constraints.** $2\le n\le2\cdot10^5$.'
+hints:
+- After sorting, compare each entry with the value expected at its position.
+solution: 'Sort the input and compare its positions with the integers beginning at 1. The first mismatch gives the
+  missing integer. If all positions match, the answer is $n$.
+
+
+  [Solution source · main](https://github.com/TamimEhsan/CSES-Solutions/blob/master/Introductory%20Problems/Missing%20Number.cpp)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-03-linear-algorithms/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5
+
+      2 3 1 5
+
+      '
+    expected_output: '4
+
+      '
+  test_suite_id: cses-1083
+  test_suite_sha256: dc0ab5954cd0a3d6eeb2955135833967fcffc02075ab471250098e059464f5d7
+  hidden_test_count: 20
+  checker_mode: token_exact

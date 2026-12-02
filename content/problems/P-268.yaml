@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-268
+title: Subarray Sums II
+primary_skill_id: v2.AL.02
+secondary_skill_ids:
+- v2.AL.03
+problem_family_id: cses-1661
+level: B
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-08-array-techniques
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.02
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1661
+  url: https://cses.fi/problemset/task/1661
+  section: Sorting and Searching / Input, Output, Constraints, Example
+  solution_source:
+    url: https://usaco.guide/problems/cses-1661-subarray-sums-ii/solution
+    section: Explanation
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://usaco.guide/problems/cses-1661-subarray-sums-ii/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Алгоритм адаптирован из указанного источника.
+  reviewed_at: '2026-12-02'
+statement: 'Count the nonempty contiguous subarrays whose sum equals $x$.
+
+
+  **Input.** The first line gives $n$ and $x$. The second gives $a_1,\ldots,a_n$.
+
+
+  **Output.** Print the number of such subarrays.
+
+
+  **Constraints.** $1\le n\le2\cdot10^5$, $-10^9\le x,a_i\le10^9$.'
+hints:
+- Count how often each previous prefix sum has occurred.
+solution: 'Keep frequencies of previous prefix sums, including the initial zero. At a prefix of sum $s$, add the
+  number of earlier prefixes equal to $s-x$, then record $s$.
+
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1661-subarray-sums-ii/solution)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-08-array-techniques/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5 7
+
+      2 -1 3 5 -2
+
+      '
+    expected_output: '2
+
+      '
+  test_suite_id: cses-1661
+  test_suite_sha256: 49244deab62b3353a3aab185acc1551c3ce1b99c74cdfb58a5bc386731607bfe
+  hidden_test_count: 20
+  checker_mode: token_exact

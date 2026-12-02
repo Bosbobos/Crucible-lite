@@ -619,23 +619,35 @@ function App(){
  async function submitAttempt(mode:'submit'|'give_up'){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/submit','POST',{expected_revision:a.revision,mode});cacheSolution(a.id,res.solution?.text||'');receive(res.attempt,true);setSaveState('saved');});}
  async function checkAttempt(payload:{scope:'sample'|'submit';numeric_answer?:string;selected_option_id?:string;code?:string}){
   await run(async()=>{
-   const a=aRef.current!;
-   const res=await send('practice/attempts/'+a.id+'/check','POST',{expected_revision:a.revision,...payload});
-   if(payload.scope==='sample'){
-    receive(res.attempt);
-    if(typeof res.attempt?.draft==='string'){savedDraft.current=res.attempt.draft;setSaveState('saved');}
-    return;
-   }
-   cacheSolution(a.id,res.solution?.text||'');
-   receive(res.attempt,true);
-   if(res.auto_grade?.suggested_verdicts){
-    setVerdicts(res.auto_grade.suggested_verdicts);
-   }
-   setSaveState('saved');
+   await enqueue(async()=>{
+    const a=aRef.current!;
+    const res=await send('practice/attempts/'+a.id+'/check','POST',{expected_revision:a.revision,...payload});
+    if(payload.scope==='sample'){
+     receive(res.attempt);
+     if(typeof res.attempt?.draft==='string'){
+      savedDraft.current=res.attempt.draft;
+      setSaveState(draftRef.current===savedDraft.current?'saved':'unsaved');
+     }
+     return;
+    }
+    cacheSolution(a.id,res.solution?.text||'');
+    receive(res.attempt,true);
+    if(res.auto_grade?.suggested_verdicts)setVerdicts(res.auto_grade.suggested_verdicts);
+    setSaveState('saved');
+   });
   });
  }
  async function runCodeSamples(code:string){
   await checkAttempt({scope:'sample',code});
+ }
+ function mutateCodeJudge(attemptId:string,suffix:string,body:Obj){
+  const task=chain.current.then(async()=>{
+   const current=aRef.current;
+   if(current?.id!==attemptId)throw new Error('Попытка уже закрыта');
+   return send('practice/attempts/'+attemptId+suffix,'POST',{expected_revision:current.revision,...body});
+  });
+  chain.current=task.then(()=>true,()=>{setPendingCommand(unknownCommand());return true;});
+  return task;
  }
  async function loadSolution(){await run(async()=>{const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/help','POST',{expected_revision:a.revision,kind:'solution'});cacheSolution(a.id,res.material?.text||'');});}
  function completePayload(a:Obj,extra:Obj={}){
@@ -1149,7 +1161,8 @@ function App(){
      </>}
      {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasReturn?'К Своду':'К задаче'}/>:materialPlaceholder):routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
-       updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution} onFinish={finish}
+       updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution}
+       codeJudge={attempt.problem.answer_format==='code' ? {path:'practice/attempts/'+attempt.id,request:api,mutate:(suffix:string,body:Obj)=>mutateCodeJudge(attempt.id,suffix,body)} : undefined} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
        onVerdict={(id:string,value:string)=>setVerdicts({...verdicts,[id]:value})} onEffectiveSupport={setEffectiveSupport} onOverrideReason={setOverrideReason} onAdminPassword={setAdminPassword}

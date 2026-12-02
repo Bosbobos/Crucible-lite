@@ -1,0 +1,49 @@
+schema_version: 1
+id: P-271
+title: Quadratic running time
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cu-asd1-w01-worked-example-271
+level: A
+level_reason: Короткая проверка примера из лонгрида.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-01-asymptotics
+estimated_minutes:
+- 1
+- 3
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: answer
+  skill_id: v2.AL.01
+  title: Answer
+provenance:
+  kind: source_abridgement
+  source_id: cu-asd1-w01
+  source_title: АСД 1 · Неделя 1 — Понятие алгоритма и асимптотические нотации
+  section: §3, first worked example, algorithm A
+  pdf_pages:
+  - 13
+  source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
+review:
+  status: source_preserved
+  method: Вопрос и ключ сверены с оригинальной страницей PDF. Сохранены данные исходного примера.
+  reviewed_at: '2026-12-02'
+statement: Algorithm A takes 10 seconds for 100 elements. Its running time is proportional to $n^2$. How many seconds
+  does it take for 10,000 elements?
+hints: []
+solution: The input size grows by a factor of $10{,}000/100=100$. The running time grows by its square, so the new
+  time is $10\cdot100^2=100{,}000$ seconds.
+remember: ''
+completion_criteria: Give the answer from the worked example.
+typical_errors: []
+theory_sections:
+- asd-01-asymptotics/theory
+answer_format: numeric
+numeric_check:
+  expected: 100000
+  tolerance: 0
+  unit_hint: seconds

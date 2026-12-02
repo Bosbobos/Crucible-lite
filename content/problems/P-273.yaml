@@ -1,0 +1,49 @@
+schema_version: 1
+id: P-273
+title: Polynomial and exponential growth
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cu-asd1-w01-worked-example-273
+level: A
+level_reason: Короткая проверка примера из лонгрида.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-01-asymptotics
+estimated_minutes:
+- 1
+- 3
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: answer
+  skill_id: v2.AL.01
+  title: Answer
+provenance:
+  kind: source_abridgement
+  source_id: cu-asd1-w01
+  source_title: АСД 1 · Неделя 1 — Понятие алгоритма и асимптотические нотации
+  section: §5, second worked example
+  pdf_pages:
+  - 20
+  source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
+review:
+  status: source_preserved
+  method: Вопрос и ключ сверены с оригинальной страницей PDF. Сохранены данные исходного примера.
+  reviewed_at: '2026-12-02'
+statement: Which of the two functions grows more slowly as $n$ tends to infinity?
+hints: []
+solution: $n^{100}$ grows more slowly than $2^n$ for sufficiently large $n$.
+remember: ''
+completion_criteria: Give the answer from the worked example.
+typical_errors: []
+theory_sections:
+- asd-01-asymptotics/theory
+answer_format: single_choice
+choice_options:
+- id: '0'
+  text: $n^{100}$
+- id: '1'
+  text: $2^n$
+choice_correct_id: '0'

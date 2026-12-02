@@ -1,0 +1,85 @@
+schema_version: 1
+id: P-257
+title: Sum of Two Values
+primary_skill_id: v2.AL.03
+secondary_skill_ids: []
+problem_family_id: cses-1640
+level: B
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-10-hashing
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.03
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1640
+  url: https://cses.fi/problemset/task/1640
+  section: Sorting and Searching / Input, Output, Constraints, Example
+  solution_source:
+    url: https://usaco.guide/problems/cses-1640-sum-of-two-values/solution
+    section: Solution 2 - Two Pointers
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://usaco.guide/problems/cses-1640-sum-of-two-values/solution
+    section: Solution 2 - Two Pointers
+review:
+  status: source_preserved
+  method: Условие и пример сверены с указанным заданием CSES. Алгоритм адаптирован из указанного раздела USACO Guide.
+  reviewed_at: '2026-12-02'
+statement: 'Find two different positions in an array of $n$ integers whose values add up to $x$.
+
+
+  **Input.** The first line gives $n$ and $x$. The second gives $a_1,\ldots,a_n$.
+
+
+  **Output.** Print any valid pair of one-based positions. Print `IMPOSSIBLE` when no pair exists.
+
+
+  **Constraints.** $1\le n\le2\cdot10^5$, $1\le x,a_i\le10^9$.'
+hints:
+- Keep each value with its original index when sorting.
+solution: 'Sort the values together with their original positions. Start with a pointer at each end. If the sum
+  is below $x$, advance the left pointer. If the sum is above $x$, retreat the right pointer. On equality, print
+  the two original positions. If the pointers meet, print `IMPOSSIBLE`. Sorting dominates the $O(n\log n)$ running
+  time.
+
+
+  [USACO Guide · Solution 2 - Two Pointers](https://usaco.guide/problems/cses-1640-sum-of-two-values/solution)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-10-hashing/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 8
+
+      2 7 5 1
+
+      '
+    expected_output: '2 4
+
+      '
+  test_suite_id: cses-1640
+  test_suite_sha256: a1f05d4284df23806c656294c5aeb446978ce2a0e1e76af2807b3fab8dd4156e
+  hidden_test_count: 21
+  checker_mode: custom

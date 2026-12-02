@@ -278,7 +278,7 @@ export function Workspace({
   errorTag, errorRule, resolvedErrorIds, solutionText, nextHarder,
   beforeSummary, afterSummary, opResult, loadout, catalogItems, rpgVisible, nextDaily, onStartNext,
   freshness, reflection, question, restore, updatedTheory, trackDigest, activeTrackBadge, handwriting,
-  onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onCheck, onRunSamples, onLoadSolution,
+  onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onCheck, onRunSamples, onLoadSolution, codeJudge,
   onFinish, onAbandon, onToday, onVerdict, onEffectiveSupport, onOverrideReason, onAdminPassword,
   onErrorTag, onErrorRule, onToggleResolvedError, onSetFreshnessAll, onFreshness, onReflection, onQuestion,
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer, onCorrect, onStartHarder, onOpenInventory,
@@ -390,6 +390,7 @@ export function Workspace({
   const splitActive = editorMode === 'split' && !reading && answerFormat === 'proof';
   const editor = answerFormat === 'code' ? (
     <CodeEditor
+      key={attempt.id}
       value={draft}
       onChange={onDraft}
       readOnly={!active}
@@ -398,8 +399,8 @@ export function Workspace({
       autoGrade={attempt.auto_grade}
       busy={busy}
       onRunSamples={active && onRunSamples ? () => onRunSamples(draft) : undefined}
-      onSubmitCode={active && onCheck ? () => onCheck({scope: 'submit', code: draft}) : undefined}
-      submitLabel="Отправить на тесты и сверку →"
+      judge={codeJudge}
+      onFinishCode={active ? () => onSubmit('submit') : undefined}
     />
   ) : answerFormat === 'numeric' ? (
     <section className="draft notebook interactive-answer-box" aria-label="Числовой ответ">
@@ -538,14 +539,13 @@ export function Workspace({
       <span className="desk-motto">Свет не заменяет доказательства.</span>
       {answerFormat === 'proof' ? (
         <button className="primary" disabled={busy} onClick={() => onSubmit('submit')}>Сдать на проверку <span aria-hidden="true">→</span></button>
-      ) : (
+      ) : answerFormat !== 'code' && (
         <button
           className="primary"
           disabled={busy || !draft.trim()}
           onClick={() => onCheck && onCheck(
             answerFormat === 'numeric' ? {scope: 'submit', numeric_answer: draft}
-              : answerFormat === 'single_choice' ? {scope: 'submit', selected_option_id: draft}
-                : {scope: 'submit', code: draft},
+              : {scope: 'submit', selected_option_id: draft},
           )}
         >
           Проверить ответ <span aria-hidden="true">→</span>

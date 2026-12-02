@@ -1071,12 +1071,14 @@ $$\text{НОД}(a, b) = p_1^{\min(\alpha_1, \beta_1)} \cdot p_2^{\min(\alpha_2, 
 $$\text{НОК}(a, b) = p_1^{\max(\alpha_1, \beta_1)} \cdot p_2^{\max(\alpha_2, \beta_2)} \cdot \dots \cdot p_k^{\max(\alpha_k, \beta_k)}.$$
 
 Тогда посчитаем произведение НОД и НОК:
-$$\begin{aligned}
+$$
+\begin{aligned}
 \text{НОД}(a, b) \cdot \text{НОК}(a, b)
 &= \prod_{i=1}^{k} p_i^{\min(\alpha_i, \beta_i)} \cdot \prod_{i=1}^{k} p_i^{\max(\alpha_i, \beta_i)} \\
 &= \prod_{i=1}^{k} p_i^{\min(\alpha_i, \beta_i) + \max(\alpha_i, \beta_i)} = \prod_{i=1}^{k} p_i^{\alpha_i + \beta_i} \\
 &= \left(\prod_{i=1}^{k} p_i^{\alpha_i}\right) \cdot \left(\prod_{i=1}^{k} p_i^{\beta_i}\right) = a \cdot b.
-\end{aligned}$$
+\end{aligned}
+$$
 
 Таким образом, мы доказали:
 $$\text{НОД}(a, b) \cdot \text{НОК}(a, b) = a \cdot b.$$
@@ -1428,11 +1430,13 @@ $$a \cdot x + b \cdot y = \gcd(a, b).$$
 $$a \bmod b = a - \lfloor a / b \rfloor \cdot b.$$
 
 Подставляем в выражение для $\gcd$:
-$$\begin{aligned}
+$$
+\begin{aligned}
 \gcd(a, b) &= b \cdot x_1 + (a - \lfloor a / b \rfloor \cdot b) \cdot y_1 \\
 &= b \cdot x_1 + a \cdot y_1 - \lfloor a / b \rfloor \cdot b \cdot y_1 \\
 &= a \cdot y_1 + b \cdot (x_1 - \lfloor a / b \rfloor \cdot y_1).
-\end{aligned}$$
+\end{aligned}
+$$
 
 Сравнивая с исходной формой $a \cdot x + b \cdot y = \gcd(a, b)$, получаем:
 $$x = y_1, \qquad y = x_1 - \lfloor a / b \rfloor \cdot y_1.$$
@@ -1511,12 +1515,14 @@ $$x \cdot a + y \cdot b = a_1 = \gcd(a, b).$$
 
 > [!theorem] Китайская теорема об остатках (КТО)
 > Пусть даны попарно взаимно простые натуральные числа $m_1, m_2, \dots, m_k$ (то есть $\gcd(m_i, m_j) = 1$ при $i \ne j$). Тогда для любых целых чисел $a_1, a_2, \dots, a_k$ система сравнений
-> $$\begin{cases}
+> $$
+> \begin{cases}
 > x \equiv a_1 \pmod{m_1}, \\
 > x \equiv a_2 \pmod{m_2}, \\
 > \vdots \\
 > x \equiv a_k \pmod{m_k}
-> \end{cases}$$
+> \end{cases}
+> $$
 > имеет единственное решение $x$ по модулю $M = m_1 \cdot m_2 \cdot \dots \cdot m_k$.
 
 ### 7.1. Связь с алгоритмом Евклида

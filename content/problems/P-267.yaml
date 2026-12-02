@@ -1,0 +1,88 @@
+schema_version: 1
+id: P-267
+title: Restaurant Customers
+primary_skill_id: v2.AL.02
+secondary_skill_ids: []
+problem_family_id: cses-1619
+level: B
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-08-array-techniques
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.02
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1619
+  url: https://cses.fi/problemset/task/1619
+  section: Sorting and Searching / Input, Output, Constraints, Example
+  solution_source:
+    url: https://usaco.guide/problems/cses-1619-restaurant-customers/solution
+    section: Implementation 1
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://usaco.guide/problems/cses-1619-restaurant-customers/solution
+    section: Implementation 1
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Алгоритм адаптирован из указанного источника.
+  reviewed_at: '2026-12-02'
+statement: 'Find the maximum number of customers present at the restaurant at once.
+
+
+  **Input.** The first line gives $n$. For each customer a line gives arrival $a$ and departure $b$. All $2n$ times
+  are distinct.
+
+
+  **Output.** Print the peak number of customers.
+
+
+  **Constraints.** $1\le n\le2\cdot10^5$, $1\le a<b\le10^9$.'
+hints:
+- Record arrival and departure as separate events.
+solution: 'Sort arrival and departure events by time. Add one for an arrival and subtract one for a departure. Track
+  the maximum running count.
+
+
+  [Solution source · Implementation 1](https://usaco.guide/problems/cses-1619-restaurant-customers/solution)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-08-array-techniques/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      5 8
+
+      2 4
+
+      3 9
+
+      '
+    expected_output: '2
+
+      '
+  test_suite_id: cses-1619
+  test_suite_sha256: c31be8dfdfb7f6fdb1de00aed554cea8d5ca03eb897c20d0a4f7b647c727ab3f
+  hidden_test_count: 20
+  checker_mode: token_exact

@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-255
+title: Distinct Numbers
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1621
+level: A
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1621
+  url: https://cses.fi/problemset/task/1621
+  section: Sorting and Searching / Input, Output, Constraints, Example
+  solution_source:
+    url: https://usaco.guide/problems/cses-1621-distinct-numbers/solution
+    section: Method 1 - Sorting
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://usaco.guide/problems/cses-1621-distinct-numbers/solution
+    section: Method 1 - Sorting
+review:
+  status: source_preserved
+  method: Условие и пример сверены с указанным заданием CSES. Алгоритм адаптирован из указанного раздела USACO Guide.
+  reviewed_at: '2026-12-02'
+statement: 'A list contains $n$ integers. Count how many different values occur.
+
+
+  **Input.** The first line gives $n$. The second gives $x_1,\ldots,x_n$.
+
+
+  **Output.** Print the number of different values.
+
+
+  **Constraints.** $1\le n\le2\cdot10^5$, $1\le x_i\le10^9$.'
+hints:
+- Sort the values before counting where the value changes.
+solution: 'Sort the values and count the first value and each value that differs from its immediate predecessor.
+  Sorting takes $O(n\log n)$ time.
+
+
+  [USACO Guide · Method 1 - Sorting](https://usaco.guide/problems/cses-1621-distinct-numbers/solution)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5
+
+      2 3 2 2 3
+
+      '
+    expected_output: '2
+
+      '
+  test_suite_id: cses-1621
+  test_suite_sha256: 67d426eec350493f93e9cdd021ca1047a12e2273ba8f130a4fb19543b35ab559
+  hidden_test_count: 22
+  checker_mode: token_exact

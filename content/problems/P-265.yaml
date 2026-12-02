@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-265
+title: Movie Festival
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1629
+level: B
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1629
+  url: https://cses.fi/problemset/task/1629
+  section: Sorting and Searching / Input, Output, Constraints, Example
+  solution_source:
+    url: https://github.com/TamimEhsan/CSES-Solutions/blob/master/Sorting%20and%20Searching/Movie%20Festival.cpp
+    section: main
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://github.com/TamimEhsan/CSES-Solutions/blob/master/Sorting%20and%20Searching/Movie%20Festival.cpp
+    section: main
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Алгоритм адаптирован из указанного источника.
+  reviewed_at: '2026-12-02'
+statement: 'Choose the largest number of movies that can each be watched in full without overlapping.
+
+
+  **Input.** The first line gives $n$. Each of the next $n$ lines gives a start $a$ and an end $b$.
+
+
+  **Output.** Print the maximum number of movies.
+
+
+  **Constraints.** $1\le n\le2\cdot10^5$, $1\le a<b\le10^9$.'
+hints:
+- Consider the movies in order of their finishing times.
+solution: 'Sort the movies by end time and accept each movie whose start is at or after the last accepted end time.
+  The earliest finish leaves the most time for later movies.
+
+
+  [Solution source · main](https://github.com/TamimEhsan/CSES-Solutions/blob/master/Sorting%20and%20Searching/Movie%20Festival.cpp)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      3 5
+
+      4 9
+
+      5 8
+
+      '
+    expected_output: '2
+
+      '
+  test_suite_id: cses-1629
+  test_suite_sha256: 52482a51acd5530f488bd67410e7110309783dbe46f1dbbff34d733a273061ca
+  hidden_test_count: 20
+  checker_mode: token_exact

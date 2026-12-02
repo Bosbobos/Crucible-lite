@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-262
+title: Array Division
+primary_skill_id: v2.AL.02
+secondary_skill_ids: []
+problem_family_id: cses-1085
+level: B
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-05-binary-search
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.02
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1085
+  url: https://cses.fi/problemset/task/1085
+  section: Sorting and Searching / Input, Output, Constraints, Example
+  solution_source:
+    url: https://usaco.guide/problems/cses-1085-array-division/solution
+    section: Explanation
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://usaco.guide/problems/cses-1085-array-division/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Алгоритм адаптирован из указанного источника.
+  reviewed_at: '2026-12-02'
+statement: 'Partition a positive array into $k$ nonempty contiguous parts. Minimize the largest part sum.
+
+
+  **Input.** The first line gives $n$ and $k$. The next gives $x_1,\ldots,x_n$.
+
+
+  **Output.** Print the smallest achievable largest sum.
+
+
+  **Constraints.** $1\le k\le n\le2\cdot10^5$, $1\le x_i\le10^9$.'
+hints:
+- For a proposed upper bound, check how many parts a greedy scan needs.
+solution: 'Binary-search a cap starting between the largest element and the total sum. To test a cap, greedily take
+  the longest next part whose sum fits. If the greedy scan uses at most $k$ parts, those parts can be split to reach
+  exactly $k$.
+
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1085-array-division/solution)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-05-binary-search/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5 3
+
+      2 4 7 3 5
+
+      '
+    expected_output: '8
+
+      '
+  test_suite_id: cses-1085
+  test_suite_sha256: af4a7042d74a09b69abf44c5fe322c4c8171f19272960a3174c6f59c496cbfaf
+  hidden_test_count: 20
+  checker_mode: token_exact

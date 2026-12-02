@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-256
+title: Factory Machines
+primary_skill_id: v2.AL.02
+secondary_skill_ids: []
+problem_family_id: cses-1620
+level: B
+level_reason: Задача АСД с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-05-binary-search
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.02
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1620
+  url: https://cses.fi/problemset/task/1620
+  section: Sorting and Searching / Input, Output, Constraints, Example
+  solution_source:
+    url: https://codeforces.com/blog/entry/83295
+    section: 14. Factory Machines
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  hint_source_or_null:
+    url: https://codeforces.com/blog/entry/83295
+    section: 14. Factory Machines
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Алгоритм адаптирован из указанного разбора.
+  reviewed_at: '2026-12-02'
+statement: 'A factory has $n$ machines. Machine $i$ takes $k_i$ seconds per product. The machines can run in parallel.
+  Find the earliest time when they can complete $t$ products.
+
+
+  **Input.** The first line gives $n$ and $t$. The second gives $k_1,\ldots,k_n$.
+
+
+  **Output.** Print the minimum elapsed time in seconds.
+
+
+  **Constraints.** $1\le n\le2\cdot10^5$, $1\le t,k_i\le10^9$.'
+hints:
+- For a fixed time, count the products completed by each machine.
+solution: 'After $s$ seconds, machine $i$ has produced $\lfloor s/k_i\rfloor$ products. The sum is nondecreasing
+  in $s$. Binary-search the first $s$ for which the sum reaches $t$, starting with the feasible upper bound $10^{18}$.
+
+
+  [Solution source · 14. Factory Machines](https://codeforces.com/blog/entry/83295)'
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-05-binary-search/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3 7
+
+      3 2 5
+
+      '
+    expected_output: '8
+
+      '
+  test_suite_id: cses-1620
+  test_suite_sha256: a770b62a71f2dde20479bc98242423a27794ff4edba2980141b84e779ba465c0
+  hidden_test_count: 22
+  checker_mode: token_exact

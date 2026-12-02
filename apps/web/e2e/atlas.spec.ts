@@ -279,12 +279,41 @@ test('скрытая RPG-оболочка сохраняет знак и нав�
  await expect(chapter(page,'distributions').locator('.atlas-chapter-materials a')).toHaveCount(3);
 });
 
+test('Свод АСД распределяет материалы по темам и показывает короткие названия',async({page})=>{
+ await uiFixture(page,null);
+ await page.goto('/materials?discipline=algorithms');
+ await expect(atlas(page).getByRole('heading',{level:2})).toHaveText([
+  'Основы алгоритмов','Поиск и обработка массивов','Сортировки','Структуры данных','Графы, ДП и работа с данными',
+ ]);
+ const sections={
+  'asd-algorithms':['asd-01-asymptotics','asd-02-master-theorem','asd-03-linear-algorithms','asd-04-number-theory'],
+  'asd-search':['asd-05-binary-search','asd-08-array-techniques'],
+  'asd-sorting':['asd-06-basic-sorting','asd-07-efficient-sorting'],
+  'asd-structures':['asd-09-linear-structures','asd-10-hashing'],
+ };
+ for(const [section,ids] of Object.entries(sections)){
+  const links=chapter(page,section).locator('.atlas-chapter-materials a');
+  await expect(links).toHaveCount(ids.length);
+  expect(await links.evaluateAll(items=>items.map(item=>(item as HTMLAnchorElement).pathname.split('/').at(-1)))).toEqual(ids);
+ }
+ const materials=atlas(page).locator('.atlas-chapter-materials a');
+ await expect(materials).toHaveCount(10);
+ await expect(materials.filter({hasText:/АСД\s+\d+\s*·\s*Недел/})).toHaveCount(0);
+ const search=chapter(page,'asd-search').getByRole('link',{name:'Бинарный поиск и поиск по ответу',exact:true});
+ await search.click();
+ await expect(page).toHaveURL(url=>url.pathname==='/practice' && url.searchParams.get('node')==='asd-search' && url.searchParams.get('topic')==='asd-05-binary-search');
+ await expect(page.getByRole('tab',{name:'Теория Бинарный поиск и поиск по ответу'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Бинарный, вещественный и троичный поиск',level:1})).toBeVisible();
+ await page.goBack();
+ await expect(search).toBeFocused();
+});
+
 test('привязки сохраняют реальные материалы и публикуемые задачи',()=>{
  const bindings=atlasDisciplines.flatMap(d=>d.topics.map(t=>({
   discipline:d.id,topic:t.id,skills:t.skills,
   materials:topicMaterials(t,topics,problems).map(m=>m.id),tasks:topicProblems(t,problems).map(p=>p.id),
  })));
- expect(new Set(bindings.map(b=>b.discipline+'/'+b.topic)).size).toBe(25);
+ expect(new Set(bindings.map(b=>b.discipline+'/'+b.topic)).size).toBe(bindings.length);
  expect(bindings.find(b=>b.topic==='distributions')?.materials).toEqual(expect.arrayContaining(['bh-random-variables','bh-continuous-distributions','bh-transformations']));
  writeFileSync(evidence+'bindings.json',JSON.stringify(bindings,null,2));
 });

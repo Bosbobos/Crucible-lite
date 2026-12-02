@@ -158,11 +158,19 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'olympiad-logic', title:'Олимпиадная логика', description:'Турниры и взвешивания, принцип Дирихле, оценка + пример и целочисленные оценки.', skills:['v2.LG.01','v2.LG.02','v2.LG.03','v2.LG.04'], materials:[]},
   ]},
   {id:'algorithms', title:'Алгоритмы и структуры данных', hall:'Зал Алгоритмов', color:'#137C70', sections:['algorithms'], topics:[
-    {id:'asd-algorithms', title:'АСД и Python', description:'Два указателя, бинарный поиск, хэш-таблицы, стек/очередь/куча, BFS/DFS/Дейкстра, базовое ДП и NumPy/Pandas.', skills:['v2.AL.01','v2.AL.02','v2.AL.03','v2.AL.04','v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:[
+    {id:'asd-algorithms', title:'Основы алгоритмов', description:'Асимптотика, рекуррентные соотношения, линейные алгоритмы и теория чисел.', skills:['v2.AL.01'], materials:[
       'asd-01-asymptotics', 'asd-02-master-theorem', 'asd-03-linear-algorithms', 'asd-04-number-theory',
-      'asd-05-binary-search', 'asd-06-basic-sorting', 'asd-07-efficient-sorting', 'asd-08-array-techniques',
+    ]},
+    {id:'asd-search', title:'Поиск и обработка массивов', description:'Бинарный поиск, префиксные суммы, два указателя и скользящее окно.', skills:['v2.AL.02'], materials:[
+      'asd-05-binary-search', 'asd-08-array-techniques',
+    ]},
+    {id:'asd-sorting', title:'Сортировки', description:'Базовые сортировки, слияние, TimSort, быстрая и пирамидальная сортировки.', skills:['v2.AL.01','v2.AL.04'], materials:[
+      'asd-06-basic-sorting', 'asd-07-efficient-sorting',
+    ]},
+    {id:'asd-structures', title:'Структуры данных', description:'Линейные структуры, двоичная куча и хеширование.', skills:['v2.AL.03','v2.AL.04'], materials:[
       'asd-09-linear-structures', 'asd-10-hashing',
     ]},
+    {id:'asd-advanced', title:'Графы, ДП и работа с данными', description:'Обходы графов, алгоритм Дейкстры, динамическое программирование, жадные алгоритмы, NumPy и Pandas.', skills:['v2.AL.05','v2.AL.06','v2.AL.07','v2.AL.08'], materials:[]},
   ]},
   {id:'ode', title:'Дифференциальные уравнения', hall:'Зал Изменений', color:'#137C70', sections:['ode'], topics:[
     {id:'first-order', title:'Первый порядок', description:'Разделяющиеся, линейные и однородные уравнения. Бернулли и замены.', skills:['v2.OD.01','v2.OD.02','OD-01','OD-02'], materials:['vault-first-order']},

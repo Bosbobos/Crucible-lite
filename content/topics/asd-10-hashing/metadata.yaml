@@ -10,57 +10,91 @@ provenance:
   kind: source_theory
   content_language: ru
   sections:
-  - anchor: хеш-функции-и-коллизии
-    title: Хеш-функции и коллизии
+  - anchor: введение
+    title: Введение
     source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 1.1–1.5.2, с. 5–8.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, введение, с. 4.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
+    - 4
+  - anchor: 1-основы-хеширования
+    title: 1. Основы хеширования
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 1, с. 5–11.
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 5
     - 6
     - 7
     - 8
-  - anchor: цепочки-и-открытая-адресация
-    title: Цепочки и открытая адресация
+    - 9
+    - 10
+    - 11
+  - anchor: 2-методы-разрешения-коллизий
+    title: 2. Методы разрешения коллизий
     source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 2.1–2.2.1, с. 12–13.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 2, с. 12–17.
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 12
     - 13
-  - anchor: множества-в-python
-    title: Множества в Python
+    - 14
+    - 15
+    - 16
+    - 17
+  - anchor: 3-множества-set-в-python
+    title: 3. Множества (Set) в Python
     source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 3.1–3.3.2, с. 18–20.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 3, с. 18–23.
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 18
     - 19
     - 20
-  - anchor: словари-в-python
-    title: Словари в Python
+    - 21
+    - 22
+    - 23
+  - anchor: 4-словари-dictionary-в-python
+    title: 4. Словари (Dictionary) в Python
     source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 4.1, 4.3, 4.5, 5.2, с. 24–25, 27–28, 30, 32.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 4, с. 24–30.
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 24
     - 25
+    - 26
     - 27
     - 28
+    - 29
     - 30
-    - 32
-  - anchor: как-выбрать-структуру-данных
-    title: Как выбрать структуру данных
+  - anchor: 5-внутреннее-устройство-хеш-таблиц-python-с-сохранением-порядка
+    title: 5. Внутреннее устройство хеш-таблиц Python с сохранением порядка
     source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, § 6.2–6.3, 7, с. 35–39.
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 5, с. 31–34.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
+    - 31
+    - 32
+    - 33
+    - 34
+  - anchor: 6-сравнение-с-другими-структурами-данных
+    title: 6. Сравнение с другими структурами данных
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 6, с. 35–38.
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 35
     - 36
     - 37
     - 38
+  - anchor: 7-если-кратко
+    title: 7. Если кратко
+    source_id: cu-asd1-w10
+    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 7, с. 39 Библиография, с. 40.
+    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pdf_pages:
     - 39
+    - 40
   review:
-    status: source_checked
+    status: transcribed_from_source
     mathematical_review: not_expert_reviewed
-    checked_at: '2026-12-02'

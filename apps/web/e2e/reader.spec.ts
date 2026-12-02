@@ -291,14 +291,14 @@ test('переходы анимируются с учётом reduced motion; в
     if (width === 1440 || width === 390) await page.screenshot({path: `../../.private/evidence/screenshots/reader-gestures-${width}.png`});
   }
   await page.setViewportSize({width: 1440, height: 1000});
-  await page.getByRole('button', {name: 'К материалам', exact: false}).first().click();
+  await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
   await page.screenshot({path: '../../.private/evidence/screenshots/reader-library.png'});
   await page.getByRole('button', {name: 'Сегодня', exact: true}).click();
   await page.screenshot({path: '../../.private/evidence/screenshots/reader-today.png'});
 });
 
 test('адрес раздела переживает обновление, а Назад и Вперёд восстанавливают историю чтения', async ({page}) => {
-  await expect(page).toHaveURL(/\/materials\/reader-0\?/);
+  await expect(page).toHaveURL(/\/practice\?.*topic=reader-0/);
   await next(page);
   await expect(page).toHaveURL(/chapter=2/);
   const address = page.url();
@@ -324,12 +324,12 @@ test('прямые ссылки на раздел и лабораторию от
   await expect(page.locator('.theory-lab')).toBeVisible();
   await page.getByRole('tab', {name: 'Конспект', exact: true}).click();
   await expect(current(page)).toHaveAttribute('aria-label', 'Пары индикаторов');
-  await page.getByRole('button', {name: 'К материалам', exact: false}).first().click();
+  await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
   await expect(page).toHaveURL(/\/materials$/);
 });
 
 test('список материалов, поиск и экран вопросов сохраняются после обновления', async ({page}) => {
-  await page.getByRole('button', {name: 'К материалам', exact: false}).first().click();
+  await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
   await page.locator('.atlas-catalog > summary').first().click();
   await page.getByLabel('Поиск по задачам').fill('fixed points');
   await page.reload();
@@ -500,7 +500,7 @@ test('ссылка на задачу открывает встроенную п�
 
   // Переход к следующей упорядоченной теме в один клик
   await completion.getByRole('button', {name: /Следующая тема/}).click();
-  await expect(page).toHaveURL(/\/materials\/linalg-spaces/);
+  await expect(page).toHaveURL(/\/practice\?.*topic=linalg-spaces/);
   await expect(page.locator('.reading-paper h1')).toHaveText(nextTopicMaterial.title);
   await expect(panel).toBeHidden();
   expect(startedAttempts).toEqual([]);

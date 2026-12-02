@@ -46,7 +46,7 @@ test('ядро открывает полную теорию, вопросы ви
   await expect(exercise.getByText('Encode each assignment',{exact:false})).toBeVisible();
   await page.getByRole('button',{name:'Предыдущий раздел',exact:true}).click();
   await active.getByRole('link',{name:'Открыть полную теорию'}).click();
-  await expect(page).toHaveURL(/part=theory/);
+  await expect(page).toHaveURL(/material=theory/);
 });
 
 test('лаборатория SVD работает с клавиатуры и показывает прямоугольную матрицу',async({page})=>{

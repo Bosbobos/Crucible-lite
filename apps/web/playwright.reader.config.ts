@@ -3,7 +3,7 @@ import base from './playwright.config';
 
 // Изолированная проверка интерфейса: только синтетические ответы API, без входа и БД.
 export default defineConfig(base, {
-  testMatch: ['reader.spec.ts','wheel-gesture.spec.ts','curriculum.spec.ts'],
+  testMatch: ['reader.spec.ts','wheel-gesture.spec.ts','curriculum.spec.ts','desk-navigation.spec.ts'],
   outputDir: '../../.private/evidence/reader',
   use: {
     baseURL: 'http://127.0.0.1:4174',

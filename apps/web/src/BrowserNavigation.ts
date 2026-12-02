@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MouseEvent} from 'react';
 
 export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'character';
@@ -53,7 +53,13 @@ export function readRoute(): Route {
     page,
     ...(reviewTab ? {reviewTab} : {}),
     ...(characterTab ? {characterTab} : {}),
-    ...(page === 'practice' && parts[1] ? {attemptId: parts[1], material: params.get('material') || undefined, topicId: params.get('topic') || undefined} : {}),
+    ...(page === 'practice' ? {
+      attemptId: parts[1] || undefined,
+      material: params.get('material') || undefined,
+      topicId: params.get('topic') || undefined,
+      sideQuest: params.get('quest') || undefined,
+      sideQuestBlock: params.get('block') || undefined,
+    } : {}),
     ...(page === 'contest' && parts[1] ? {contestId: parts[1]} : {}),
     ...(page === 'library' ? {
       topicId: parts[1],
@@ -95,7 +101,7 @@ export function routeHref(route: Route) {
     if (route.atlasDiscipline) params.set('discipline', route.atlasDiscipline);
     if (route.atlasTopic) params.set('node', route.atlasTopic);
   }
-  if (route.page === 'side-quests') {
+  if (route.page === 'side-quests' || (route.page === 'practice' && route.material)) {
     if (route.sideQuest) params.set('quest', route.sideQuest);
     if (route.sideQuestBlock) params.set('block', route.sideQuestBlock);
   }
@@ -124,22 +130,103 @@ export function materialRouteKey(route: Route) {
   return route.material ? routeHref({...route, anchor: undefined, noteId: undefined, chapter: undefined, laboratory: false}) : '';
 }
 
+export type NavHistoryEntry = {
+  route: Route;
+  href: string;
+  label?: string;
+  subtitle?: string;
+};
+
 export function useBrowserNavigation() {
   const [route, setRoute] = useState(readRoute);
+  const navRef = useRef<{entries: NavHistoryEntry[]; index: number} | null>(null);
+  if (!navRef.current) {
+    navRef.current = {entries: [{route, href: routeHref(route)}], index: 0};
+  }
+  const [navState, setNavState] = useState(navRef.current);
+
   useEffect(() => {
-    const restore = () => setRoute(readRoute());
+    if (typeof window.history.state?.navIndex !== 'number') {
+      window.history.replaceState({...window.history.state, navIndex: navRef.current!.index}, '');
+    }
+    const restore = (event: PopStateEvent) => {
+      const next = readRoute();
+      const href = window.location.pathname + window.location.search;
+      const cur = navRef.current!;
+      const stateIdx = event.state?.navIndex;
+      if (typeof stateIdx === 'number' && stateIdx >= 0 && stateIdx < cur.entries.length) {
+        navRef.current = {...cur, index: stateIdx};
+      } else {
+        const entries = [...cur.entries, {route: next, href}];
+        navRef.current = {entries, index: entries.length - 1};
+      }
+      setNavState(navRef.current);
+      setRoute(next);
+    };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, []);
+
   const go = useCallback((next: Route, replace = false, fromAtlas = false) => {
     const href = routeHref(next);
+    const cur = navRef.current!;
     if (href !== window.location.pathname + window.location.search) {
-      const state = replace ? window.history.state : fromAtlas ? {fromAtlas: true} : null;
-      window.history[replace ? 'replaceState' : 'pushState'](state, '', href);
+      if (replace) {
+        const entries = cur.entries.slice();
+        entries[cur.index] = {...entries[cur.index], route: next, href};
+        window.history.replaceState({...window.history.state, navIndex: cur.index}, '', href);
+        navRef.current = {entries, index: cur.index};
+      } else {
+        const base = cur.entries.slice(0, cur.index + 1);
+        const nextIndex = base.length;
+        const entries = [...base, {route: next, href}];
+        const state = fromAtlas ? {fromAtlas: true, navIndex: nextIndex} : {navIndex: nextIndex};
+        window.history.pushState(state, '', href);
+        navRef.current = {entries, index: nextIndex};
+      }
+      setNavState(navRef.current);
     }
     setRoute(next);
   }, []);
-  return {route, go};
+
+  const goBack = useCallback(() => {
+    if (navRef.current && navRef.current.index > 0) window.history.back();
+  }, []);
+
+  const goForward = useCallback(() => {
+    if (navRef.current && navRef.current.index < navRef.current.entries.length - 1) window.history.forward();
+  }, []);
+
+  const jumpTo = useCallback((targetIndex: number) => {
+    const cur = navRef.current;
+    if (!cur || targetIndex < 0 || targetIndex >= cur.entries.length) return;
+    const delta = targetIndex - cur.index;
+    if (delta !== 0) window.history.go(delta);
+  }, []);
+
+  const updateCurrentEntry = useCallback((label: string, subtitle?: string) => {
+    const cur = navRef.current;
+    if (!cur) return;
+    const entry = cur.entries[cur.index];
+    if (!entry || (entry.label === label && entry.subtitle === subtitle)) return;
+    const entries = cur.entries.slice();
+    entries[cur.index] = {...entry, label, subtitle};
+    navRef.current = {...cur, entries};
+    setNavState(navRef.current);
+  }, []);
+
+  return {
+    route,
+    go,
+    canGoBack: navState.index > 0,
+    canGoForward: navState.index < navState.entries.length - 1,
+    goBack,
+    goForward,
+    jumpTo,
+    historyEntries: navState.entries,
+    historyIndex: navState.index,
+    updateCurrentEntry,
+  };
 }
 
 export function activateRoute(event: MouseEvent<HTMLAnchorElement | SVGAElement>, route: Route, go: (next: Route) => void) {

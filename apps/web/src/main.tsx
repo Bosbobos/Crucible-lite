@@ -20,7 +20,7 @@ import type {TheoryKind} from './StudyNavigation';
 import {ChoiceButtons} from './Choice';
 import {migrateBrowserStorage} from './BrowserStorage';
 import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
-import type {Page, Route} from './BrowserNavigation';
+import type {NavHistoryEntry, Page, Route} from './BrowserNavigation';
 import {buildPageTitle} from './PageTitle';
 import {useCharacter,CharacterDashboard,CharacterScreen} from './Character';
 import {TodayStats} from './TodayStats';
@@ -166,9 +166,79 @@ function subscribeVisibility(notify:()=>void){
 }
 const isVisible=()=>document.visibilityState==='visible';
 
+type DeskTheoryState={
+ topicId:string;
+ material:TheoryKind;
+ releaseId?:string;
+ chapter?:number;
+ laboratory?:boolean;
+ anchor?:string;
+ noteId?:string;
+ title?:string;
+ atlasDiscipline?:string;
+ atlasTopic?:string;
+ sideQuest?:string;
+ sideQuestBlock?:string;
+};
+
+const DESK_THEORY_KEY='crucible-desk-theory';
+
+function readDeskTheory():DeskTheoryState|null{
+ try{
+  const raw=sessionStorage.getItem(DESK_THEORY_KEY);
+  if(!raw)return null;
+  const parsed=JSON.parse(raw);
+  if(parsed&&typeof parsed.topicId==='string'&&(parsed.material==='core'||parsed.material==='theory'))return parsed;
+ }catch{/* Игнорируем ошибки storage */}
+ return null;
+}
+
+function writeDeskTheory(value:DeskTheoryState|null){
+ try{
+  if(value)sessionStorage.setItem(DESK_THEORY_KEY,JSON.stringify(value));
+  else sessionStorage.removeItem(DESK_THEORY_KEY);
+ }catch{/* Игнорируем ошибки storage */}
+}
+
+function describeNavRoute(
+ r:Route,
+ ctx:{attempt?:Obj|null;catalog?:Obj|null;panel?:Obj|null;deskTheory?:DeskTheoryState|null},
+):{kind:string;label:string}{
+ if(r.page==='practice'){
+  if(r.material==='core'||r.material==='theory'){
+   const topic=ctx.catalog?.topics?.find((t:Obj)=>t.id===r.topicId);
+   const title=(ctx.panel?.id===r.topicId&&ctx.panel?.title)||topic?.title||(ctx.deskTheory?.topicId===r.topicId?ctx.deskTheory?.title:undefined)||r.topicId||'Теория';
+   const ch=r.chapter&&r.chapter>0?` · гл. ${r.chapter+1}`:'';
+   return {kind:'Теория',label:title+ch};
+  }
+  if(r.bank)return {kind:'Банк',label:'Банк задач'};
+  if(ctx.attempt&&(!r.attemptId||ctx.attempt.id===r.attemptId)){
+   return {kind:'Задача',label:`${ctx.attempt.problem.id} · ${ctx.attempt.problem.title}`};
+  }
+  return {kind:'Задача',label:r.attemptId||'Стол · Задача'};
+ }
+ if(r.page==='today')return {kind:'План',label:'Сегодня'};
+ if(r.page==='contest')return {kind:'Контест',label:r.contestId?`Контест ${r.contestId}`:'Контест'};
+ if(r.page==='library'){
+  if(r.notes)return {kind:'Пометы',label:'Пометы на полях'};
+  const d=atlasDisciplines.find(item=>item.id===r.atlasDiscipline);
+  const t=d?.topics.find(item=>item.id===r.atlasTopic);
+  if(t&&d)return {kind:'Атлас',label:`${t.title} · ${d.title}`};
+  if(d)return {kind:'Атлас',label:d.title};
+  return {kind:'Раздел',label:'Библиотека'};
+ }
+ if(r.page==='side-quests')return {kind:'Раздел',label:'Сайд-квесты'};
+ if(r.page==='review'){
+  return {kind:'Разбор',label:r.reviewTab==='questions'?'Вопросы':r.reviewTab==='history'?'История попыток':'Журнал ошибок'};
+ }
+ return {kind:'Герой',label:r.characterTab==='path'?'Путь':r.characterTab==='collection'?'Коллекция':'Атлас героя'};
+}
+
 function App(){
  const visible=useSyncExternalStore(subscribeVisibility,isVisible);
- const {route,go}=useBrowserNavigation(),page=route.page,locationKey=materialRouteKey(route);
+ const {
+  route,go,canGoBack,canGoForward,goBack,goForward,jumpTo,historyEntries,historyIndex,updateCurrentEntry,
+ }=useBrowserNavigation(),page=route.page,locationKey=materialRouteKey(route);
  const routeRef=useRef(route);routeRef.current=route;
  const libraryQuery=route.query||'',librarySection=route.section||'';
  const searchDetails=useRef<HTMLDetailsElement>(null);
@@ -203,6 +273,20 @@ function App(){
  const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[verdicts,setVerdicts]=useState<Obj>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<string|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<Obj|null>(null),[beforeSummary,setBeforeSummary]=useState<Obj|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
  const [errorNotesList,setErrorNotesList]=useState<ErrorNote[]>([]),[errorSummary,setErrorSummary]=useState<ErrorSummary|null>(null),[errorNotesLoading,setErrorNotesLoading]=useState(false),[errorNotesLoaded,setErrorNotesLoaded]=useState(false);
  const [paletteOpen,setPaletteOpen]=useState(false),[showAllSkills,setShowAllSkills]=useState(false);
+ const [deskTheory,setDeskTheory]=useState<DeskTheoryState|null>(readDeskTheory);
+ const [historyMenuOpen,setHistoryMenuOpen]=useState(false);
+ const historyMenuRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>setHistoryMenuOpen(false),[routeHref(route)]);
+ useEffect(()=>{
+  if(!historyMenuOpen)return;
+  function onPointerDown(e:PointerEvent){
+   if(historyMenuRef.current&&!historyMenuRef.current.contains(e.target as Node))setHistoryMenuOpen(false);
+  }
+  function onKeyDown(e:KeyboardEvent){if(e.key==='Escape')setHistoryMenuOpen(false);}
+  document.addEventListener('pointerdown',onPointerDown);
+  window.addEventListener('keydown',onKeyDown);
+  return()=>{document.removeEventListener('pointerdown',onPointerDown);window.removeEventListener('keydown',onKeyDown);};
+ },[historyMenuOpen]);
  const [freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
  const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyNewCount,setDailyNewCount]=useState(3),[dailyReviewCap,setDailyReviewCap]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
  const [trackDialogOpen,setTrackDialogOpen]=useState(false),[trackSaving,setTrackSaving]=useState(false),[trackChangedHint,setTrackChangedHint]=useState(false);
@@ -452,27 +536,27 @@ function App(){
   api('practice/attempts/'+encodeURIComponent(route.attemptId)).then(a=>{if(!cancelled)receive(a,true);}).catch(e=>{if(!cancelled){setError(e.message);setAttemptError(true);}}).finally(()=>{if(!cancelled)setAttemptLoading(false);});
   return()=>{cancelled=true;setAttemptLoading(false);};
  },[logged,page,route.attemptId]);
- useEffect(()=>{if(logged&&page==='practice'&&!route.bank&&!route.attemptId&&attempt)go({...route,attemptId:attempt.id},true);},[logged,page,route.bank,route.attemptId,attempt?.id]);
+ useEffect(()=>{if(logged&&page==='practice'&&!route.bank&&!route.attemptId&&!route.material&&attempt)go({...route,attemptId:attempt.id},true);},[logged,page,route.bank,route.attemptId,route.material,attempt?.id]);
  useEffect(()=>{
   if(!logged)return;
   if(!locationKey){setPanel(null);setMaterialLoading(false);return;}
   const current=routeRef.current;
-  if(current.page==='practice'&&(!attempt||attempt.id!==current.attemptId||draftAttempt.current!==current.attemptId))return;
+  if(current.page==='practice'&&current.attemptId&&(!attempt||attempt.id!==current.attemptId||draftAttempt.current!==current.attemptId))return;
   let cancelled=false;
   const cached=current.page==='practice'?openedMaterial(locationKey):null;
   if(cached){setPanel({...cached,locationKey});setMaterialLoading(false);return;}
   const publicMaterial=current.material==='core'||current.material==='theory';
   if(!publicMaterial){setPanel({kind:'help',title:'Материал к попытке',text:'Этот материал нужно открыть из рабочего места задачи.',locationKey});setMaterialLoading(false);return;}
-  const release=current.releaseId||(current.page==='practice'?attempt?.problem.content_release_id:catalog?.content_release_id),topic=current.topicId||attempt?.problem.topic_id;
+  const release=current.releaseId||(current.page==='practice'&&attempt?attempt.problem.content_release_id:catalog?.content_release_id),topic=current.topicId||attempt?.problem.topic_id;
   if(!release||!topic)return;
-  if(current.page==='practice'&&attempt?.state!=='completed'&&!attempt?.help?.some((h:Obj)=>h.kind===current.material&&!h.retracted)){
+  if(current.page==='practice'&&attempt&&isAttemptMaterial(topic)&&attempt.state!=='completed'&&!attempt.help?.some((h:Obj)=>h.kind===current.material&&!h.retracted)){
    setPanel({kind:'help',title:'Материал к попытке',text:'Откройте конспект через «Помощь и материалы», чтобы чтение было учтено в попытке.',locationKey});return;
   }
   setMaterialLoading(true);setPanel(null);
   api('content/topics/'+encodeURIComponent(topic)+'/'+current.material+'?release_id='+encodeURIComponent(release)).then(result=>{
    if(cancelled)return;
    setPanel({...result,id:result.id||topic,section:result.section||current.material,kind:current.material,locationKey});
-   if(current.page==='library'||current.page==='side-quests')rememberAtlasReading(release,topic,current.material!,current.chapter);
+   if((current.page==='library'||current.page==='side-quests'||current.page==='practice')&&(current.material==='core'||current.material==='theory'))rememberAtlasReading(release,topic,current.material!,current.chapter);
    if(!current.releaseId)go({...routeRef.current,releaseId:release},true);
   }).catch(e=>{if(!cancelled)setError(e.message);}).finally(()=>{if(!cancelled)setMaterialLoading(false);});
   return()=>{cancelled=true;};
@@ -639,24 +723,19 @@ function App(){
 
 
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);if(pending.path.startsWith('practice/contests'))await refreshContests(routeRef.current.contestId);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
+ function openTheoryOnDesk(next:Route,fromAtlas=false){
+  const currentAttempt=aRef.current;
+  go({...next,page:'practice',attemptId:currentAttempt?.id},false,fromAtlas);
+  window.scrollTo(0,0);
+ }
  function readMaterial(id:string,anchor?:string,kind?:TheoryKind){
   const topic=catalog?.topics.find((t:Obj)=>t.id===id),material=kind||(topic?.materials?.core?'core':'theory');
   const readingRelease=(route.material==='core'||route.material==='theory')?route.releaseId:undefined;
-  if(page==='practice'&&attempt){
-   const release=readingRelease||catalog?.content_release_id;
-   void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release);
-   return;
-  }
-  rememberAtlasPosition();
   const release=readingRelease||catalog?.content_release_id;
   if(isAttemptMaterial(id)&&attempt){void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release);return;}
-  if(isSideQuestTopic(topic)||id.startsWith('sq-')){
-   go({page:'side-quests',topicId:id,material,releaseId:release,anchor,sideQuest:routeRef.current.sideQuest,sideQuestBlock:routeRef.current.sideQuestBlock});
-   window.scrollTo(0,0);
-   return;
-  }
-  go({page:'library',topicId:id,material,releaseId:release,anchor,...atlasContext()});
-  window.scrollTo(0,0);
+  rememberAtlasPosition();
+  const sq=(isSideQuestTopic(topic)||id.startsWith('sq-'))?{sideQuest:routeRef.current.sideQuest,sideQuestBlock:routeRef.current.sideQuestBlock}:{};
+  openTheoryOnDesk({page:'practice',topicId:id,material,releaseId:release,anchor,...atlasContext(),...sq});
  }
  function navigateRoute(next:Route){
   if(routeHref(next)===routeHref(routeRef.current))return;
@@ -678,16 +757,82 @@ function App(){
    return;
   }
   rememberAtlasReturn(link);
-  go(next,false,true);
-  window.scrollTo(0,0);
+  openTheoryOnDesk({...next,atlasReturn:true},true);
  }
- function navigate(next:Page){navigateRoute({page:next,...(next==='practice'&&attempt?{attemptId:attempt.id}:{})});}
+ function navigateFromAtlas(next:Route){
+  if(next.material&&next.topicId){
+   if(isAttemptMaterial(next.topicId)){
+    const release=next.releaseId||catalog?.content_release_id;
+    void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release);
+    return;
+   }
+   openTheoryOnDesk(next);
+   return;
+  }
+  navigateRoute(next);
+ }
+ function navigateFromSideQuests(next:Route,replace?:boolean){
+  if(next.material&&next.topicId){
+   if(isAttemptMaterial(next.topicId)){
+    const release=next.releaseId||catalog?.content_release_id;
+    void help(next.material,next.topicId,next.anchor,next,release===aRef.current?.problem.content_release_id?undefined:release);
+    return;
+   }
+   openTheoryOnDesk(next);
+   return;
+  }
+  go(next,replace);
+ }
+ function navigate(next:Page){
+  if(next==='practice'&&!attempt&&deskTheory){
+   navigateRoute({
+    page:'practice',
+    topicId:deskTheory.topicId,
+    material:deskTheory.material,
+    releaseId:deskTheory.releaseId,
+    chapter:deskTheory.chapter,
+    laboratory:deskTheory.laboratory,
+    anchor:deskTheory.anchor,
+    noteId:deskTheory.noteId,
+    atlasDiscipline:deskTheory.atlasDiscipline,
+    atlasTopic:deskTheory.atlasTopic,
+    sideQuest:deskTheory.sideQuest,
+    sideQuestBlock:deskTheory.sideQuestBlock,
+   });
+   return;
+  }
+  navigateRoute({page:next,...(next==='practice'&&attempt?{attemptId:attempt.id}:{})});
+ }
  function changeDraft(text:string){setDraft(text);draftRef.current=text;const a=aRef.current;if(a)localStorage.setItem('crucible-emergency-'+a.id,JSON.stringify({draft:text,revision:a.revision}));}
  function closeMaterial(){
   if(window.history.state?.fromAtlas)window.history.back();
   else if(page==='side-quests')go({page:'side-quests',sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock,query:route.query});
+  else if(page==='practice')go({page:'practice',attemptId:attempt?.id??route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
   else go({page:route.atlasReturn?'library':page,attemptId:route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
   if(page==='practice'&&active)enqueue(()=>persist({timer_mode:'solving'}));
+ }
+ function switchDeskToTask(){
+  if(!practiceReading)return;
+  go({page:'practice',attemptId:attempt?.id??route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
+  if(active)enqueue(()=>persist({timer_mode:'solving'}));
+ }
+ function switchDeskToTheory(){
+  if(practiceReading||!deskTheory)return;
+  go({
+   page:'practice',
+   attemptId:attempt?.id??route.attemptId,
+   topicId:deskTheory.topicId,
+   material:deskTheory.material,
+   releaseId:deskTheory.releaseId,
+   chapter:deskTheory.chapter,
+   laboratory:deskTheory.laboratory,
+   anchor:deskTheory.anchor,
+   noteId:deskTheory.noteId,
+   atlasDiscipline:deskTheory.atlasDiscipline,
+   atlasTopic:deskTheory.atlasTopic,
+   sideQuest:deskTheory.sideQuest,
+   sideQuestBlock:deskTheory.sideQuestBlock,
+  });
  }
  function returnFromWorkspace(){
   if(window.history.state?.fromAtlas){window.history.back();return;}
@@ -695,16 +840,8 @@ function App(){
   if(route.atlasDiscipline){navigateRoute({page:'library',...atlasContext()});return;}
   navigate('today');
  }
- const visiblePanel=panel?.locationKey===locationKey?{...panel,anchor:route.anchor}:null;
- const libraryReaderRoute:Route|undefined=page==='practice'&&route.topicId&&route.releaseId
-  &&(route.material==='core'||route.material==='theory')&&visiblePanel&&panel?.kind===route.material
-  ? {page:'library',topicId:route.topicId,material:route.material,releaseId:route.releaseId,
-     anchor:route.anchor,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic}
-  : undefined;
- const libraryLink=libraryReaderRoute?(location:{chapter:number;laboratory:boolean})=>{
-  const next={...libraryReaderRoute,...location};
-  return <a className="reader-library-link" href={routeHref(next)} onClick={event=>activateRoute(event,next,navigateRoute)}>Открыть в библиотеке ↗</a>;
- }:undefined;
+ const visiblePanel:Obj|null=panel?.locationKey===locationKey?{...panel,anchor:route.anchor}:null;
+ const libraryLink=undefined;
  const problemSections=page==='practice'&&route.releaseId===catalog?.content_release_id
   ? ((updatedCard?.theory_sections||[]) as string[]).flatMap(reference=>{
      const section=parseTheoryReference(reference);
@@ -715,37 +852,36 @@ function App(){
  const currentMaterialId=route.topicId||((visiblePanel as Obj|null)?.id as string|undefined);
  const currentCatalogTopic=catalog?.topics?.find((t:Obj)=>t.id===currentMaterialId);
  const currentTopicProblems=materialProblems(currentCatalogTopic,catalog?.problems||[],catalog?.topics||[]);
- const nextTopicTarget=page==='library'&&currentMaterialId
-  ? nextOrderedMaterial(currentMaterialId,catalog?.topics||[],route.material==='theory'?'theory':'core')
-  : page==='side-quests'&&currentMaterialId
-   ? nextSideQuestMaterial(currentMaterialId,catalog?.topics||[],route.material==='core'?'core':'theory')
-   : undefined;
+ const isSideQuestMaterial=!!currentMaterialId&&(isSideQuestTopic(currentCatalogTopic)||currentMaterialId.startsWith('sq-'));
+ const nextTopicTarget=(page==='library'||page==='side-quests'||(page==='practice'&&!inBank&&(route.material==='core'||route.material==='theory')))&&currentMaterialId
+  ? (isSideQuestMaterial||page==='side-quests'
+     ? nextSideQuestMaterial(currentMaterialId,catalog?.topics||[],route.material==='core'?'core':'theory')
+     : nextOrderedMaterial(currentMaterialId,catalog?.topics||[],route.material==='theory'?'theory':'core'))
+  : undefined;
  const nextTopic=nextTopicTarget?{id:nextTopicTarget.material.id,title:nextTopicTarget.material.title,kind:nextTopicTarget.kind}:undefined;
  function goToNextTopic(){
   if(!nextTopicTarget)return;
   const release=route.releaseId||catalog?.content_release_id;
-  if(page==='side-quests'){
-   go({
-    page:'side-quests',
+  if(isSideQuestMaterial||page==='side-quests'){
+   openTheoryOnDesk({
+    page:'practice',
     topicId:nextTopicTarget.material.id,
     material:nextTopicTarget.kind,
     releaseId:release,
     sideQuest:route.sideQuest,
     sideQuestBlock:route.sideQuestBlock,
    });
-   window.scrollTo({top:0});
    return;
   }
   const loc=findAtlasLocation(nextTopicTarget.material.id,catalog?.topics||[],catalog?.problems||[]);
-  go({
-   page:'library',
+  openTheoryOnDesk({
+   page:'practice',
    topicId:nextTopicTarget.material.id,
    material:nextTopicTarget.kind,
    releaseId:release,
    atlasDiscipline:loc?.discipline.id??route.atlasDiscipline,
    atlasTopic:loc?.topic.id??route.atlasTopic,
   });
-  window.scrollTo({top:0});
  }
  function openProblemFromLink(id:string){
   const found=catalog?.problems?.find((p:Obj)=>p.id===id);
@@ -775,7 +911,7 @@ function App(){
   fetchProblem:fetchProblemStatement,
   onStartProblem:startEmbeddedProblem,
   onResumeAttempt:resumeFromReader,
-  onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if((page==='library'||page==='side-quests')&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);},
+  onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if((page==='library'||page==='side-quests'||(page==='practice'&&(route.material==='core'||route.material==='theory')))&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);},
  };
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
@@ -798,8 +934,33 @@ function App(){
  const routePending=attemptLoading||attemptUnavailable&&!attemptError;
  const practiceReading=page==='practice'&&!inBank&&!!route.material&&!['h1','h2','h3'].includes(route.material);
  const inPracticeTask=page==='practice'&&!inBank&&!routePending&&!!attempt&&!attemptUnavailable;
- const practiceEmbeddedNav=inPracticeTask&&!practiceReading;
+ const practiceEmbeddedNav=page==='practice'&&!inBank;
  const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану';
+ const activeTheoryTitle=(practiceReading?(visiblePanel?.title||currentCatalogTopic?.title):undefined)||deskTheory?.title||(practiceReading?route.topicId:undefined);
+ useEffect(()=>{
+  if(page==='practice'&&!inBank&&(route.material==='core'||route.material==='theory')&&route.topicId){
+   const nextState:DeskTheoryState={
+    topicId:route.topicId,
+    material:route.material,
+    releaseId:route.releaseId,
+    chapter:route.chapter,
+    laboratory:route.laboratory,
+    anchor:route.anchor,
+    noteId:route.noteId,
+    title:(visiblePanel?.id===route.topicId&&visiblePanel?.title)||currentCatalogTopic?.title||deskTheory?.title,
+    atlasDiscipline:route.atlasDiscipline,
+    atlasTopic:route.atlasTopic,
+    sideQuest:route.sideQuest,
+    sideQuestBlock:route.sideQuestBlock,
+   };
+   setDeskTheory(nextState);
+   writeDeskTheory(nextState);
+  }
+ },[page,inBank,route.material,route.topicId,route.releaseId,route.chapter,route.laboratory,route.anchor,route.noteId,route.atlasDiscipline,route.atlasTopic,route.sideQuest,route.sideQuestBlock,visiblePanel?.id,visiblePanel?.title,currentCatalogTopic?.title]);
+ useEffect(()=>{
+  const desc=describeNavRoute(route,{attempt,catalog,panel:visiblePanel,deskTheory});
+  updateCurrentEntry(desc.label,desc.kind);
+ },[routeHref(route),attempt?.id,attempt?.problem?.id,attempt?.problem?.title,visiblePanel?.id,visiblePanel?.title,currentCatalogTopic?.title,deskTheory?.title]);
  const theoryWidth=useLayoutWidth(THEORY_WIDTH);
  const practiceWidth=useLayoutWidth(PRACTICE_WIDTH);
  const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
@@ -817,9 +978,39 @@ function App(){
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Задача'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}{id==='contest'&&activeContest?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}{id==='contest'&&activeContest?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
    </aside>
-   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="workspace-navigation" aria-label="Выход из задачи"><button className="back-button" onClick={returnFromWorkspace}>{practiceReturnLabel}</button><span className="topbar-sep" aria-hidden="true">·</span><span className="topbar-context">Рабочее место</span></nav>:<span>{inBank?'Банк задач':page==='practice'?'Рабочее место':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола">
+     <div className="desk-history-controls" ref={historyMenuRef}>
+       <button type="button" className="desk-nav-btn" aria-label="Назад" title="Назад" disabled={!canGoBack} onClick={goBack}>←</button>
+       <button type="button" className="desk-nav-btn" aria-label="Вперёд" title="Вперёд" disabled={!canGoForward} onClick={goForward}>→</button>
+       <button type="button" className={'desk-nav-btn desk-history-toggle'+(historyMenuOpen?' is-open':'')} aria-label="История переходов" title="История переходов" aria-expanded={historyMenuOpen} aria-haspopup="menu" onClick={()=>setHistoryMenuOpen(open=>!open)}>▾</button>
+       {historyMenuOpen&&<div className="desk-history-menu" role="menu" aria-label="История переходов">
+         <div className="desk-history-header">История переходов</div>
+         <div className="desk-history-list">
+           {historyEntries.map((entry:NavHistoryEntry,idx:number)=>({entry,idx})).reverse().map(({entry,idx})=>{
+             const desc=entry.label?{kind:entry.subtitle||'',label:entry.label}:describeNavRoute(entry.route,{attempt,catalog,panel:visiblePanel,deskTheory});
+             const current=idx===historyIndex;
+             return <button key={idx+':'+entry.href} type="button" role="menuitem" aria-current={current?'true':undefined} className={'desk-history-item'+(current?' is-current':'')} onClick={()=>{setHistoryMenuOpen(false);jumpTo(idx);}}>
+               {desc.kind&&<span className="desk-history-kind">{desc.kind}</span>}
+               <span className="desk-history-label"><MathText text={desc.label} inline/></span>
+               {current&&<span className="desk-history-dot" aria-hidden="true">●</span>}
+             </button>;
+           })}
+         </div>
+       </div>}
+     </div>
+     <div className="desk-mode-tabs" role="tablist" aria-label="Переключение между задачей и теорией">
+       <button type="button" role="tab" aria-selected={!practiceReading} className={'desk-mode-tab'+(!practiceReading?' is-active':'')} onClick={switchDeskToTask}>
+         <span className="desk-tab-title">Задача</span>
+         <span className="desk-tab-meta">{attempt?attempt.problem.id:'нет'}</span>
+       </button>
+       <button type="button" role="tab" aria-selected={practiceReading} disabled={!deskTheory&&!practiceReading} title={!deskTheory&&!practiceReading?'Откройте теорию из библиотеки или задачи':undefined} className={'desk-mode-tab'+(practiceReading?' is-active':'')} onClick={switchDeskToTheory}>
+         <span className="desk-tab-title">Теория</span>
+         {activeTheoryTitle&&<span className="desk-tab-meta"><MathText text={activeTheoryTitle} inline/></span>}
+       </button>
+     </div>
+   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!practiceReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -932,7 +1123,7 @@ function App(){
          {job&&<div className="card"><p>Экспорт: {job.status==='ready'?'готов':job.status==='queued'?'в очереди':job.status}</p><button onClick={()=>run(async()=>{const j=await api('reports/jobs/'+(job.job_id||job.id));setJob({...j,job_id:job.job_id||job.id});if(j.status==='ready'){const data=await api('reports/jobs/'+(job.job_id||job.id)+'/artifact');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study-export.json';a.click();URL.revokeObjectURL(url);}})}>Проверить и скачать</button></div>}
        </aside></div>
      </>}
-     {page==='practice'&&!inBank&&(routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
+     {page==='practice'&&!inBank&&(practiceReading&&(!attempt||attemptUnavailable)?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasReturn?'К Своду':'К столу'}/>:materialPlaceholder):routePending?<div className="loading">Загрузка попытки…</div>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
        updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
@@ -1010,7 +1201,7 @@ function App(){
      />}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasDiscipline?'К Своду':'К материалам'}/>:materialPlaceholder):<>
        <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt as any}
-         character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateRoute} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
+         character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateFromAtlas} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
          onSearch={()=>{const search=searchDetails.current;if(search){search.open=true;search.scrollIntoView({block:'start'});search.querySelector('input')?.focus();}}}/>
        {!route.notes&&<>
          <details className="atlas-catalog" ref={searchDetails}><summary>Поиск по всем материалам и задачам</summary>
@@ -1024,7 +1215,7 @@ function App(){
            busy={busy} onPreview={previewProblem} onStart={start}/>}
        </>}
      </>)}
-     {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={go} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
+     {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
      {page==='review'&&(()=>{
        const tab=route.reviewTab||'errors';
        const completedHistory=history.filter(h=>h.state==='completed'&&(!route.section||h.section===route.section));
@@ -1134,7 +1325,7 @@ function App(){
        errorNotes={errorNotesList}
        onOpenProblem={p=>previewProblem(catalogProblem(p))}
        onOpenTopic={t=>readMaterial(t.id)}
-       onOpenTheoryNote={n=>go({page:n.topic_id.startsWith('sq-')?'side-quests':'library',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}
+       onOpenTheoryNote={n=>openTheoryOnDesk({page:'practice',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}
        onOpenAttempt={openAttempt}
      />
      <dialog ref={problemDialogRef} className="confirm-dialog" aria-labelledby="problem-dialog-title"
@@ -1172,6 +1363,6 @@ function App(){
      </div>
      <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Задача'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Стол'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

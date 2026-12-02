@@ -1875,3 +1875,177 @@ html[data-ui=plain] .width-control.is-custom {
 .track-course-list small, .track-defaults small {color: var(--atlas-muted)}
 .track-defaults {display: flex; align-items: baseline; gap: 8px; margin-block: 16px}
 .track-defaults small {display: block}
+
+/* Экран «Стол»: верхняя полоска навигации, история и переключение Задача / Теория */
+.desk-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.desk-history-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.desk-nav-btn {
+  min-width: 30px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--atlas-line);
+  background: var(--atlas-paper);
+  color: var(--atlas-ink);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.desk-nav-btn:hover:not(:disabled) {
+  border-color: var(--atlas-gold);
+  color: var(--atlas-gold-ink);
+}
+.desk-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.desk-history-toggle.is-open {
+  border-color: var(--atlas-gold);
+  background: var(--atlas-soft);
+  color: var(--atlas-gold-ink);
+}
+.desk-history-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(380px, calc(100vw - 32px));
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-control-line);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(26, 39, 45, 0.16);
+  z-index: 40;
+  overflow: hidden;
+}
+.desk-history-header {
+  padding: 8px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--atlas-muted);
+  border-bottom: 1px solid var(--atlas-line);
+  background: var(--atlas-stone);
+}
+.desk-history-list {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+.desk-history-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--atlas-ink);
+}
+.desk-history-item:hover {
+  background: var(--atlas-soft);
+}
+.desk-history-item.is-current {
+  background: #e7ebe2;
+  font-weight: 600;
+}
+.desk-history-kind {
+  font-size: 11px;
+  color: var(--atlas-gold-ink);
+  background: var(--atlas-stone);
+  border: 1px solid var(--atlas-line);
+  border-radius: 4px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+.desk-history-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk-history-dot {
+  color: var(--atlas-gold-ink);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.desk-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  min-width: 0;
+}
+.desk-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--atlas-muted);
+  font-size: 13px;
+  min-width: 0;
+  max-width: 260px;
+}
+.desk-mode-tab:hover:not(:disabled) {
+  color: var(--atlas-ink);
+  background: var(--atlas-soft);
+}
+.desk-mode-tab.is-active {
+  background: #e7ebe2;
+  color: var(--atlas-ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--atlas-gold);
+}
+.desk-mode-tab:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.desk-tab-title {
+  flex-shrink: 0;
+}
+.desk-tab-meta {
+  font-size: 12px;
+  color: var(--atlas-muted);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .desk-topbar-nav {
+    gap: 6px;
+  }
+  .desk-mode-tab {
+    max-width: 140px;
+    padding: 0 8px;
+  }
+  .desk-tab-meta {
+    display: none;
+  }
+}

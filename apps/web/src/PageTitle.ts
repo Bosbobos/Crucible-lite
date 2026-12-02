@@ -87,13 +87,13 @@ export function buildPageTitle({
           return joinTitle(materialTitle, problemId, BRAND);
         }
         if (problemId) return joinTitle(problemId, BRAND);
-        return joinTitle('Задача', BRAND);
+        return joinTitle('Стол', BRAND);
       }
       if (matchedAttempt) {
         const problemTitle = cleanTitleText(matchedAttempt.problem.title);
         return joinTitle(matchedAttempt.problem.id, problemTitle, BRAND);
       }
-      return joinTitle('Задача', BRAND);
+      return joinTitle('Стол', BRAND);
     }
     case 'library': {
       if (route.material) {

@@ -2,6 +2,7 @@ import {ToolbarIcon} from './ToolbarIcon';
 import React, {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import 'katex/dist/katex.min.css';
+import './tokens.css';
 import './study-structure.css';
 import './crucible-ui-v4.css';
 import './theory-notes.css';

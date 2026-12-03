@@ -1,6 +1,4 @@
 .side-quests-page {
-  --atlas-sq: #7C5C38;
-  --atlas-sq-soft: #f5efe6;
   max-width: 1248px;
   margin-inline: auto;
   min-width: 0;
@@ -408,7 +406,7 @@
   padding: 18px 20px;
   border: 1px solid var(--atlas-line);
   border-left: 2px solid var(--atlas-gold);
-  background: #fffefa;
+  background: var(--atlas-paper);
   color: var(--atlas-ink);
   text-decoration: none;
   transition: background 120ms, border-color 120ms;

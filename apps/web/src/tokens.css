@@ -1,0 +1,68 @@
+/* Единственный источник дизайн-токенов интерфейса. Цвета, отступы, радиусы и время — только через var(--atlas-*). */
+:root {
+  color-scheme: light;
+  --atlas-stone: #F4F2EC;
+  --atlas-paper: #FFFEFA;
+  --atlas-white: #FFFFFF;
+  --atlas-soft: #E9ECE6;
+  --atlas-ink: #27343C;
+  --atlas-muted: #5C6868;
+  --atlas-line: #D9DDD5;
+  --atlas-control-line: #78817F;
+  --atlas-gold: #BA9554;
+  --atlas-gold-ink: #76551D;
+  --atlas-primary: #293D48;
+  --atlas-primary-hover: #1F303A;
+  --atlas-primary-active: #182831;
+  --atlas-focus: #3A58B7;
+  --atlas-error: #A03638;
+  --atlas-ok: #24684B;
+  --atlas-pending: #805A16;
+  --atlas-la: #3A58B7;
+  --atlas-ca: #166E8F;
+  --atlas-pr: #7450A4;
+  --atlas-ds: #A64744;
+  --atlas-od: #137C70;
+  --atlas-gold-deep: #9C793E;
+  --atlas-gold-bright: #C4A15A;
+  --atlas-paper-warm: #FFFBF0;
+  --atlas-paper-cream: #FFFDF8;
+  --atlas-line-warm: #D8D0C2;
+  --atlas-ok-soft: #EAF4E3;
+  --atlas-error-soft: #FBE4E4;
+  --atlas-error-strong: #9B2F31;
+  --atlas-pending-soft: #FDF2DA;
+  /* Сайд-квесты: акцент отдельного флигеля библиотеки. */
+  --atlas-sq: #7C5C38;
+  --atlas-sq-soft: #F5EFE6;
+  --atlas-ui: "Onest", system-ui, sans-serif;
+  --atlas-display: "Cormorant Garamond", Georgia, serif;
+  --atlas-nav: 96px;
+  --atlas-topbar: 64px;
+  --atlas-page-padding: 32px;
+  --atlas-reading-size: 19px;
+  --atlas-reading-leading: 32px;
+  --atlas-reading-measure: 64ch;
+  --atlas-reading-max: 720px;
+  --atlas-r-control: 8px;
+  --atlas-r-item: 10px;
+  --atlas-r-panel: 16px;
+  --atlas-hover-time: 120ms;
+  --atlas-panel-time: 180ms;
+  --atlas-frame-time: 120ms;
+}
+@media (max-width: 1023px) {
+  :root { --atlas-nav: 88px; --atlas-page-padding: 24px; }
+}
+@media (max-width: 767px) {
+  :root { --atlas-nav: 0px; --atlas-topbar: 56px; --atlas-page-padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --atlas-hover-time: 0ms; --atlas-panel-time: 0ms; --atlas-frame-time: 0ms; }
+}
+/* Компактная верхняя панель на странице задачи: карточка начинается у верха экрана. */
+@media (min-width: 768px) {
+  .shell-practice { --atlas-topbar: 52px; }
+}
+/* Упрощённая тема без декоративных шрифтов и фактуры (VITE_CRUCIBLE_UI=0). */
+html[data-ui=plain]{--atlas-stone:#f4f4f4;--atlas-paper:#fff;--atlas-gold:#999;--atlas-gold-ink:#34444c;--atlas-ui:system-ui,sans-serif;--atlas-display:system-ui,sans-serif}

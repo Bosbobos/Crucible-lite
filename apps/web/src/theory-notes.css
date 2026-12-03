@@ -6,13 +6,13 @@
   --note-gold-line: #b48a3b;
   --note-azure-bg: rgba(22, 110, 143, 0.16);
   --note-azure-bg-strong: rgba(22, 110, 143, 0.3);
-  --note-azure-line: #166e8f;
+  --note-azure-line: var(--atlas-ca);
   --note-emerald-bg: rgba(19, 124, 112, 0.16);
   --note-emerald-bg-strong: rgba(19, 124, 112, 0.3);
-  --note-emerald-line: #137c70;
+  --note-emerald-line: var(--atlas-od);
   --note-vermilion-bg: rgba(166, 71, 68, 0.16);
   --note-vermilion-bg-strong: rgba(166, 71, 68, 0.3);
-  --note-vermilion-line: #a64744;
+  --note-vermilion-line: var(--atlas-ds);
 }
 
 /* Выделения внутри текста трактата */
@@ -346,7 +346,7 @@
 .notes-filter-chip.selected {
   background: var(--atlas-primary);
   border-color: var(--atlas-primary);
-  color: #ffffff;
+  color: var(--atlas-white);
 }
 .notes-filter-chip.selected span {
   color: rgba(255, 255, 255, 0.85);
@@ -759,7 +759,7 @@
   padding: 12px 14px;
   border: 1px solid var(--atlas-gold);
   border-radius: 8px;
-  background: #fffbf0;
+  background: var(--atlas-paper-warm);
   font-size: 13px;
   display: flex;
   flex-direction: column;

@@ -1,0 +1,20 @@
+// Подписи разделов, состояний навыков и причин выбора задачи в плане.
+import type {Obj} from './api';
+
+export function displayReason(reason:string){if(/Новая практика|new_practice/i.test(reason))return 'Новая задача по теме';if(/повтор|review/i.test(reason))return 'Пора закрепить';if(/перенос|transfer/i.test(reason))return 'Проверка переноса';return 'В плане на сегодня';}
+export const sections:Obj={
+ probability:'Вероятности',
+ statistics:'Статистика',
+ calculus:'Математический анализ',
+ multivariable:'Многомерный анализ',
+ optimization:'Оптимизация',
+ linalg:'Линейная алгебра',
+ linear_algebra:'Линейная алгебра',
+ discrete:'Дискретная математика',
+ ode:'Дифференциальные уравнения',
+ combinatorics:'Комбинаторика',
+ logic:'Олимпиадная логика',
+ algorithms:'Алгоритмы и структуры данных',
+ ml_interview:'ML · Собеседование',
+};
+export const skillLabels:Obj={not_seen:'Нет завершённых попыток',learning:'Требует разбора',practicing:'В работе',transfer_confirmed:'Перенос подтверждён',review_due:'Пора повторить',insufficient_bank:'Мало размеченных семейств'};

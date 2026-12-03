@@ -1,0 +1,69 @@
+// Банк задач: фильтр по разделу и поиску, предпросмотр условия и задачи уровня C.
+import React, {useEffect, useState} from 'react';
+import {api} from './api';
+import type {Obj} from './api';
+import {ChoiceButtons} from './Choice';
+import {sortProblems} from './LibraryAtlasModel';
+import {MathText} from './MarkdownView';
+import {sections} from './studyLabels';
+
+export function ProblemBank({problems,busy,query,section,onQuery,onSection,onPreview,onStart,children}:{
+ problems:Obj[];busy:boolean;query:string;section:string;children?:React.ReactNode;
+ onQuery:(value:string)=>void;onSection:(value:string)=>void;
+ onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
+}){
+ const filtered=problems.filter(p=>(!section||p.section===section)&&[p.id,p.title,p.skill_title,p.primary_skill_id].join(' ').toLowerCase().includes(query.toLowerCase()));
+ return <>
+  <div className="library-filters">
+   <label>Поиск по задачам<input type="search" value={query} onChange={event=>onQuery(event.target.value)} placeholder="ID, название или тип"/></label>
+   <ChoiceButtons label="Раздел" className="section-choices" value={section} onChange={onSection} options={[{value:'',label:'Все разделы'},...[...new Set<string>(problems.map(p=>p.section))].map(id=>({value:id,label:sections[id]||id}))]}/>
+  </div>
+  {children}
+  {filtered.length?<div className="task-list">{filtered.map(p=><article className="task-card bank-task-card" key={p.id}>
+   <span className="task-number">{p.level}</span><div><small>{p.id} · {p.primary_skill_id} · {sections[p.section]||p.section}</small><h3><MathText text={p.title} inline/></h3></div>
+   <div className="button-row bank-task-actions">
+    <button aria-label={'Посмотреть задачу '+p.id} onClick={()=>onPreview(p)}>Посмотреть задачу</button>
+    <button disabled={busy} aria-label={'Начать попытку '+p.id} onClick={()=>onStart(p)}>Начать попытку</button>
+   </div>
+  </article>)}</div>:<p>{problems.length?'По этим фильтрам задач нет.':'Задачи пока не опубликованы.'}</p>}
+ </>;
+}
+
+export function ProblemPreview({problemId,releaseId,pool}:{problemId:string;releaseId:string;pool?:string}){
+ const [result,setResult]=useState<{statement:string}|{error:true}|null>(null);
+ const [retry,setRetry]=useState(0);
+ useEffect(()=>{
+  const controller=new AbortController();
+  api('content/problems/'+encodeURIComponent(problemId)+'?release_id='+encodeURIComponent(releaseId)+(pool==='extension'?'&pool=extension':''),'GET',undefined,controller.signal)
+   .then(({statement})=>{if(!controller.signal.aborted)setResult({statement});})
+   .catch(()=>{if(!controller.signal.aborted)setResult({error:true});});
+  return ()=>controller.abort();
+ },[problemId,releaseId,pool,retry]);
+ if(!result)return <p role="status">Загрузка условия…</p>;
+ if('error' in result)return <>
+  <p role="status">Не удалось загрузить условие.</p>
+  <button onClick={()=>{setResult(null);setRetry(retry+1);}}>Повторить загрузку</button>
+ </>;
+ return <MathText text={result.statement}/>;
+}
+
+export function ExtensionBank({releaseId,busy,onPreview,onStart}:{
+ releaseId:string;busy:boolean;onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
+}){
+ const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('');
+ const [data,setData]=useState<Obj[]|null>(null),[error,setError]=useState(false),[retry,setRetry]=useState(0);
+ useEffect(()=>{
+  if(!open)return;
+  const controller=new AbortController();
+  api('content/catalog?pool=extension&release_id='+encodeURIComponent(releaseId),'GET',undefined,controller.signal)
+    .then(catalog=>{if(!controller.signal.aborted)setData(sortProblems(catalog.problems.map((problem:Obj)=>({...problem,content_release_id:releaseId}))));})
+    .catch(()=>{if(!controller.signal.aborted)setError(true);});
+  return ()=>controller.abort();
+ },[open,releaseId,retry]);
+ return <details className="atlas-catalog" onToggle={event=>setOpen(event.currentTarget.open)}>
+   <summary>Продвинутые задачи · уровень C</summary>
+   {open&&(error?<p role="status">Не удалось загрузить задачи уровня C. <button onClick={()=>{setError(false);setRetry(retry+1);}}>Повторить</button></p>:
+     data?<ProblemBank problems={data} busy={busy} query={query} section={section} onQuery={setQuery} onSection={setSection}
+       onPreview={onPreview} onStart={onStart}/>:<p role="status">Загрузка задач уровня C…</p>)}
+ </details>;
+}

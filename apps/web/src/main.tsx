@@ -11,7 +11,10 @@ import './interactive-theory.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 import {ErrorLog} from './ErrorLog';
-import type {ErrorNote, ErrorSummary} from './ErrorLog';
+import {useContests, useErrorNotes} from './usePracticeLists';
+import {useCommandShortcut, useDismissableMenu, useModalDialog} from './useUiEffects';
+import {ReviewPage} from './ReviewPage';
+import type {Practice} from './contracts.gen';
 import {CommandPalette} from './CommandPalette';
 import {Handwritten} from './Handwritten';
 import {TodayPlan} from './TodayPlan';
@@ -46,203 +49,23 @@ import {TrackButton, TrackDialog} from './TrackDialog';
 import {SideQuests} from './SideQuests';
 import {isSideQuestTopic, nextSideQuestMaterial} from './SideQuestsModel';
 import {TheoryNotesContext} from './TheoryNotesModel';
-import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
 import {TheoryCodeContext} from './TheoryCodeModel';
-import type {SavedTheoryCodeBlock, SaveTheoryCodeInput, TheoryCodeController} from './TheoryCodeModel';
+import {useTheoryCode, useTheoryNotes} from './useTheoryControllers';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {installLatexCopyHandler} from './latexCopy';
 import {PRACTICE_WIDTH, THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
+import {api, fetchProblemStatement, getCsrf, send, setCsrf, unknownCommand} from './api';
+import type {Obj} from './api';
+import {displayReason, sections, skillLabels} from './studyLabels';
+import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
+import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
+import type {DeskTheoryState} from './deskState';
 
 
 
 document.documentElement.dataset.ui=import.meta.env.VITE_CRUCIBLE_UI==='0'?'plain':'v4';
 migrateBrowserStorage(localStorage);
 installLatexCopyHandler();
-
-type Obj=Record<string,any>;
-const uid=()=>crypto.randomUUID();
-let csrf='';
-let commandInFlight=false;
-const unknownCommand=()=>!commandInFlight&&!!localStorage.getItem('crucible-pending-command');
-async function api(path:string,method='GET',body?:Obj,signal?:AbortSignal):Promise<any>{
-  const response=await fetch(path.startsWith('/')?path:'/api/v1/'+path,{method,signal,headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},body:body?JSON.stringify(body):undefined});
-  if(!response.ok){let data;try{data=await response.json();}catch{data={detail:'Сервис временно недоступен'};}const e=new Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail));Object.assign(e,{status:response.status});throw e;}
-  return response.json();
-}
-const fetchProblemStatement=(path:string,signal?:AbortSignal):Promise<{statement:string}>=>api(path,'GET',undefined,signal);
-async function send(path:string,method:string,body:Obj){
-  if(localStorage.getItem('crucible-pending-command'))throw new Error('Есть команда с неизвестным исходом. Повторите её через уведомление о неподтверждённой команде.');
-  const payload={command_id:uid(),...body};
-  localStorage.setItem('crucible-pending-command',JSON.stringify({path,method,payload}));
-  commandInFlight=true;
-  try{for(let retry=0;retry<2;retry++){
-      try{const result=await api(path,method,payload);localStorage.removeItem('crucible-pending-command');return result;}
-      catch(e){const status=(e as any).status;if(status>=400&&status<500){localStorage.removeItem('crucible-pending-command');throw e;}if(retry===1)throw e;}
-  }}finally{commandInFlight=false;}
-}
-
-function displayReason(reason:string){if(/Новая практика|new_practice/i.test(reason))return 'Новая задача по теме';if(/повтор|review/i.test(reason))return 'Пора закрепить';if(/перенос|transfer/i.test(reason))return 'Проверка переноса';return 'В плане на сегодня';}
-const sections:Obj={
- probability:'Вероятности',
- statistics:'Статистика',
- calculus:'Математический анализ',
- multivariable:'Многомерный анализ',
- optimization:'Оптимизация',
- linalg:'Линейная алгебра',
- linear_algebra:'Линейная алгебра',
- discrete:'Дискретная математика',
- ode:'Дифференциальные уравнения',
- combinatorics:'Комбинаторика',
- logic:'Олимпиадная логика',
- algorithms:'Алгоритмы и структуры данных',
- ml_interview:'ML · Собеседование',
-};
-const skillLabels:Obj={not_seen:'Нет завершённых попыток',learning:'Требует разбора',practicing:'В работе',transfer_confirmed:'Перенос подтверждён',review_due:'Пора повторить',insufficient_bank:'Мало размеченных семейств'};
-
-
-function ProblemBank({problems,busy,query,section,onQuery,onSection,onPreview,onStart,children}:{
- problems:Obj[];busy:boolean;query:string;section:string;children?:React.ReactNode;
- onQuery:(value:string)=>void;onSection:(value:string)=>void;
- onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
-}){
- const filtered=problems.filter(p=>(!section||p.section===section)&&[p.id,p.title,p.skill_title,p.primary_skill_id].join(' ').toLowerCase().includes(query.toLowerCase()));
- return <>
-  <div className="library-filters">
-   <label>Поиск по задачам<input type="search" value={query} onChange={event=>onQuery(event.target.value)} placeholder="ID, название или тип"/></label>
-   <ChoiceButtons label="Раздел" className="section-choices" value={section} onChange={onSection} options={[{value:'',label:'Все разделы'},...[...new Set<string>(problems.map(p=>p.section))].map(id=>({value:id,label:sections[id]||id}))]}/>
-  </div>
-  {children}
-  {filtered.length?<div className="task-list">{filtered.map(p=><article className="task-card bank-task-card" key={p.id}>
-   <span className="task-number">{p.level}</span><div><small>{p.id} · {p.primary_skill_id} · {sections[p.section]||p.section}</small><h3><MathText text={p.title} inline/></h3></div>
-   <div className="button-row bank-task-actions">
-    <button aria-label={'Посмотреть задачу '+p.id} onClick={()=>onPreview(p)}>Посмотреть задачу</button>
-    <button disabled={busy} aria-label={'Начать попытку '+p.id} onClick={()=>onStart(p)}>Начать попытку</button>
-   </div>
-  </article>)}</div>:<p>{problems.length?'По этим фильтрам задач нет.':'Задачи пока не опубликованы.'}</p>}
- </>;
-}
-
-function ProblemPreview({problemId,releaseId,pool}:{problemId:string;releaseId:string;pool?:string}){
- const [result,setResult]=useState<{statement:string}|{error:true}|null>(null);
- const [retry,setRetry]=useState(0);
- useEffect(()=>{
-  const controller=new AbortController();
-  api('content/problems/'+encodeURIComponent(problemId)+'?release_id='+encodeURIComponent(releaseId)+(pool==='extension'?'&pool=extension':''),'GET',undefined,controller.signal)
-   .then(({statement})=>{if(!controller.signal.aborted)setResult({statement});})
-   .catch(()=>{if(!controller.signal.aborted)setResult({error:true});});
-  return ()=>controller.abort();
- },[problemId,releaseId,pool,retry]);
- if(!result)return <p role="status">Загрузка условия…</p>;
- if('error' in result)return <>
-  <p role="status">Не удалось загрузить условие.</p>
-  <button onClick={()=>{setResult(null);setRetry(retry+1);}}>Повторить загрузку</button>
- </>;
- return <MathText text={result.statement}/>;
-}
-
-function ExtensionBank({releaseId,busy,onPreview,onStart}:{
- releaseId:string;busy:boolean;onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
-}){
- const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('');
- const [data,setData]=useState<Obj[]|null>(null),[error,setError]=useState(false),[retry,setRetry]=useState(0);
- useEffect(()=>{
-  if(!open)return;
-  const controller=new AbortController();
-  api('content/catalog?pool=extension&release_id='+encodeURIComponent(releaseId),'GET',undefined,controller.signal)
-    .then(catalog=>{if(!controller.signal.aborted)setData(sortProblems(catalog.problems.map((problem:Obj)=>({...problem,content_release_id:releaseId}))));})
-    .catch(()=>{if(!controller.signal.aborted)setError(true);});
-  return ()=>controller.abort();
- },[open,releaseId,retry]);
- return <details className="atlas-catalog" onToggle={event=>setOpen(event.currentTarget.open)}>
-   <summary>Продвинутые задачи · уровень C</summary>
-   {open&&(error?<p role="status">Не удалось загрузить задачи уровня C. <button onClick={()=>{setError(false);setRetry(retry+1);}}>Повторить</button></p>:
-     data?<ProblemBank problems={data} busy={busy} query={query} section={section} onQuery={setQuery} onSection={setSection}
-       onPreview={onPreview} onStart={onStart}/>:<p role="status">Загрузка задач уровня C…</p>)}
- </details>;
-}
-
-function subscribeVisibility(notify:()=>void){
- document.addEventListener('visibilitychange',notify);
- return ()=>document.removeEventListener('visibilitychange',notify);
-}
-const isVisible=()=>document.visibilityState==='visible';
-
-type DeskTheoryState={
- topicId:string;
- material:TheoryKind;
- releaseId?:string;
- chapter?:number;
- laboratory?:boolean;
- anchor?:string;
- noteId?:string;
- title?:string;
- atlasDiscipline?:string;
- atlasTopic?:string;
- sideQuest?:string;
- sideQuestBlock?:string;
-};
-
-const DESK_THEORY_KEY='crucible-desk-theory';
-const DESK_MODE_KEY='crucible-desk-mode';
-
-function readDeskMode():'task'|'theory'{
- try{return sessionStorage.getItem(DESK_MODE_KEY)==='theory'?'theory':'task';}catch{return 'task';}
-}
-
-function writeDeskMode(mode:'task'|'theory'){
- try{sessionStorage.setItem(DESK_MODE_KEY,mode);}catch{/* Игнорируем ошибки storage */}
-}
-
-function readDeskTheory():DeskTheoryState|null{
- try{
-  const raw=sessionStorage.getItem(DESK_THEORY_KEY);
-  if(!raw)return null;
-  const parsed=JSON.parse(raw);
-  if(parsed&&typeof parsed.topicId==='string'&&(parsed.material==='core'||parsed.material==='theory'))return parsed;
- }catch{/* Игнорируем ошибки storage */}
- return null;
-}
-
-function writeDeskTheory(value:DeskTheoryState|null){
- try{
-  if(value)sessionStorage.setItem(DESK_THEORY_KEY,JSON.stringify(value));
-  else sessionStorage.removeItem(DESK_THEORY_KEY);
- }catch{/* Игнорируем ошибки storage */}
-}
-
-function describeNavRoute(
- r:Route,
- ctx:{attempt?:Obj|null;catalog?:Obj|null;panel?:Obj|null;deskTheory?:DeskTheoryState|null},
-):{kind:string;label:string}{
- if(r.page==='practice'){
-  if(r.material==='core'||r.material==='theory'){
-   const topic=ctx.catalog?.topics?.find((t:Obj)=>t.id===r.topicId);
-   const title=(ctx.panel?.id===r.topicId&&ctx.panel?.title)||topic?.title||(ctx.deskTheory?.topicId===r.topicId?ctx.deskTheory?.title:undefined)||r.topicId||'Теория';
-   const ch=r.chapter&&r.chapter>0?` · гл. ${r.chapter+1}`:'';
-   return {kind:'Теория',label:title+ch};
-  }
-  if(r.bank)return {kind:'Банк',label:'Банк задач'};
-  if(ctx.attempt&&(!r.attemptId||ctx.attempt.id===r.attemptId)){
-   return {kind:'Задача',label:`${ctx.attempt.problem.id} · ${ctx.attempt.problem.title}`};
-  }
-  return {kind:'Задача',label:r.attemptId||'Стол · Задача'};
- }
- if(r.page==='today')return {kind:'План',label:'Сегодня'};
- if(r.page==='contest')return {kind:'Контест',label:r.contestId?`Контест ${r.contestId}`:'Контест'};
- if(r.page==='library'){
-  if(r.notes)return {kind:'Пометы',label:'Пометы на полях'};
-  const d=atlasDisciplines.find(item=>item.id===r.atlasDiscipline);
-  const t=d?.topics.find(item=>item.id===r.atlasTopic);
-  if(t&&d)return {kind:'Атлас',label:`${t.title} · ${d.title}`};
-  if(d)return {kind:'Атлас',label:d.title};
-  return {kind:'Раздел',label:'Библиотека'};
- }
- if(r.page==='side-quests')return {kind:'Раздел',label:'Сайд-квесты'};
- if(r.page==='review'){
-  return {kind:'Разбор',label:r.reviewTab==='questions'?'Вопросы':r.reviewTab==='history'?'История попыток':'Журнал ошибок'};
- }
- return {kind:'Герой',label:r.characterTab==='path'?'Путь':r.characterTab==='collection'?'Коллекция':'Атлас героя'};
-}
 
 function App(){
  const visible=useSyncExternalStore(subscribeVisibility,isVisible);
@@ -260,14 +83,7 @@ function App(){
  const [attemptError,setAttemptError]=useState(false);
  const [dataLoading,setDataLoading]=useState(true),[catalogError,setCatalogError]=useState(false);
  const [problemDialog,setProblemDialog]=useState<{kind:'preview'|'conflict';problem:Obj}|null>(null);
- const problemDialogRef=useRef<HTMLDialogElement>(null),dialogClose=useRef<HTMLButtonElement>(null),loadGeneration=useRef(0);
- useEffect(()=>{
-  const dialog=problemDialogRef.current;
-  if(problemDialog&&dialog){
-   if(dialog.open)dialogClose.current?.focus();
-   else dialog.showModal();
-  }else dialog?.close();
- },[problemDialog]);
+ const {dialogRef:problemDialogRef,closeRef:dialogClose}=useModalDialog(problemDialog),loadGeneration=useRef(0);
  useEffect(()=>setProblemDialog(null),[routeHref(route)]);
  const [logged,setLogged]=useState(false),[loading,setLoading]=useState(true),[password,setPassword]=useState(''),[error,setError]=useState('');
  const character=useCharacter(logged,api);
@@ -276,32 +92,19 @@ function App(){
  useEffect(()=>{if(hasSearch&&searchDetails.current)searchDetails.current.open=true;},[logged,page,route.material,hasSearch]);
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
- const [theoryNotesList,setTheoryNotesList]=useState<TheoryNote[]>([]),[notesLoading,setNotesLoading]=useState(false),[notesBusy,setNotesBusy]=useState(false),[notesError,setNotesError]=useState('');
- const [theoryCodeList,setTheoryCodeList]=useState<SavedTheoryCodeBlock[]>([]),[codeLoading,setCodeLoading]=useState(false),[codeError,setCodeError]=useState('');
- const theoryCodeRef=useRef<SavedTheoryCodeBlock[]>([]),codeQueueRef=useRef<Promise<any>>(Promise.resolve());
- theoryCodeRef.current=theoryCodeList;
  const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[verdicts,setVerdicts]=useState<Obj>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<string|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<Obj|null>(null),[beforeSummary,setBeforeSummary]=useState<Obj|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
- const [errorNotesList,setErrorNotesList]=useState<ErrorNote[]>([]),[errorSummary,setErrorSummary]=useState<ErrorSummary|null>(null),[errorNotesLoading,setErrorNotesLoading]=useState(false),[errorNotesLoaded,setErrorNotesLoaded]=useState(false);
+ const errorNotes=useErrorNotes(setError);
+ const contests=useContests(routeRef);
+ const reportPendingCommand=()=>setPendingCommand(unknownCommand());
+ const theoryNotes=useTheoryNotes(reportPendingCommand);
+ const theoryCode=useTheoryCode(reportPendingCommand);
  const [paletteOpen,setPaletteOpen]=useState(false),[showAllSkills,setShowAllSkills]=useState(false);
  const [deskTheory,setDeskTheory]=useState<DeskTheoryState|null>(readDeskTheory);
  const [deskLastMode,setDeskLastMode]=useState<'task'|'theory'>(readDeskMode);
- const [historyMenuOpen,setHistoryMenuOpen]=useState(false);
- const historyMenuRef=useRef<HTMLDivElement>(null);
- useEffect(()=>setHistoryMenuOpen(false),[routeHref(route)]);
- useEffect(()=>{
-  if(!historyMenuOpen)return;
-  function onPointerDown(e:PointerEvent){
-   if(historyMenuRef.current&&!historyMenuRef.current.contains(e.target as Node))setHistoryMenuOpen(false);
-  }
-  function onKeyDown(e:KeyboardEvent){if(e.key==='Escape')setHistoryMenuOpen(false);}
-  document.addEventListener('pointerdown',onPointerDown);
-  window.addEventListener('keydown',onKeyDown);
-  return()=>{document.removeEventListener('pointerdown',onPointerDown);window.removeEventListener('keydown',onKeyDown);};
- },[historyMenuOpen]);
+ const {open:historyMenuOpen,setOpen:setHistoryMenuOpen,ref:historyMenuRef}=useDismissableMenu<HTMLDivElement>(routeHref(route));
  const [freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
  const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyNewCount,setDailyNewCount]=useState(3),[dailyReviewCap,setDailyReviewCap]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
  const [trackDialogOpen,setTrackDialogOpen]=useState(false),[trackSaving,setTrackSaving]=useState(false),[trackChangedHint,setTrackChangedHint]=useState(false);
- const [contestsList,setContestsList]=useState<Obj[]>([]),[activeContest,setActiveContest]=useState<Obj|null>(null),[selectedContest,setSelectedContest]=useState<Obj|null>(null);
  const aRef=useRef<Obj|null>(null),draftAttempt=useRef<string|null>(null),savedDraft=useRef(''),draftRef=useRef(''),chain=useRef(Promise.resolve(true)),seqRef=useRef(0),autoSolutionRef=useRef<string|null>(null);
  function cacheSolution(attemptId:string,text:string){
   setSolutionText(text);
@@ -357,63 +160,10 @@ function App(){
   setDataLoading(false);
   if(missing.length)setError('Временно недоступны: '+missing.join(', ')+'. Сохранение текущей попытки не требует планировщика.');
  }
- useEffect(()=>{api('practice/auth/session').then(s=>{csrf=s.csrf;setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}).catch(()=>{}).finally(()=>setLoading(false));},[]);
- async function refreshTheoryNotes(){
-  setNotesLoading(true);
-  try{
-   const data=await api('practice/theory-notes');
-   setTheoryNotesList(Array.isArray(data?.notes)?data.notes:[]);
-   setNotesError('');
-  }catch(e){
-   setNotesError((e as Error).message||'Не удалось загрузить пометы');
-  }finally{
-   setNotesLoading(false);
-  }
- }
- async function refreshContests(selectId?:string){
-  try{
-   const data=await api('practice/contests');
-   if(routeRef.current.page==='contest'&&routeRef.current.contestId!==selectId)return;
-   const items:Obj[]=Array.isArray(data?.contests)?data.contests:[];
-   setContestsList(items);
-   setActiveContest(data?.active_contest||null);
-   if(selectId){
-    setSelectedContest(items.find(c=>c.id===selectId)||null);
-   }else{
-    setSelectedContest(null);
-   }
-  }catch{/* Контесты могут быть временно недоступны */}
- }
- async function refreshTheoryCode(){
-  setCodeLoading(true);
-  try{
-   const data=await api('practice/theory-code');
-   const rows:SavedTheoryCodeBlock[]=Array.isArray(data?.blocks)?data.blocks:[];
-   theoryCodeRef.current=rows;
-   setTheoryCodeList(rows);
-   setCodeError('');
-  }catch(e){
-   setCodeError((e as Error).message||'Не удалось загрузить сохранённый код');
-  }finally{
-   setCodeLoading(false);
-  }
- }
- useEffect(()=>{if(logged){load();void refreshTheoryNotes();void refreshTheoryCode();void refreshContests(route.contestId);}},[logged]);
- useEffect(()=>{if(logged&&page==='contest')void refreshContests(route.contestId);},[logged,page,route.contestId]);
- async function refreshErrorNotes(){
-  setErrorNotesLoading(true);
-  try{
-   const data=await api('practice/error-notes');
-   setErrorNotesList(Array.isArray(data?.notes)?data.notes:[]);
-   setErrorSummary(data?.summary||null);
-   setErrorNotesLoaded(true);
-  }catch(e){
-   setError((e as Error).message||'Не удалось загрузить журнал ошибок');
-  }finally{
-   setErrorNotesLoading(false);
-  }
- }
- useEffect(()=>{if(logged&&page==='review'&&(route.reviewTab||'errors')==='errors')void refreshErrorNotes();},[logged,page,route.reviewTab]);
+ useEffect(()=>{api('practice/auth/session').then(s=>{setCsrf(s.csrf);setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}).catch(()=>{}).finally(()=>setLoading(false));},[]);
+ useEffect(()=>{if(logged){load();void theoryNotes.refresh();void theoryCode.refresh();void contests.refresh(route.contestId);}},[logged]);
+ useEffect(()=>{if(logged&&page==='contest')void contests.refresh(route.contestId);},[logged,page,route.contestId]);
+ useEffect(()=>{if(logged&&page==='review'&&(route.reviewTab||'errors')==='errors')void errorNotes.refresh();},[logged,page,route.reviewTab]);
  useEffect(()=>{
   if(!logged||!attempt||attempt.state!=='verifying'||solutionText)return;
   let cached='';
@@ -423,123 +173,8 @@ function App(){
   autoSolutionRef.current=attempt.id;
   void loadSolution();
  },[logged,attempt?.id,attempt?.state,solutionText]);
- useEffect(()=>{
-  if(!logged)return;
-  function onKey(event:KeyboardEvent){
-   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
-    event.preventDefault();
-    setPaletteOpen(prev=>!prev);
-   }
-  }
-  window.addEventListener('keydown',onKey);
-  return ()=>window.removeEventListener('keydown',onKey);
- },[logged]);
- useEffect(()=>{if(logged&&paletteOpen&&!errorNotesLoaded)void refreshErrorNotes();},[logged,paletteOpen,errorNotesLoaded]);
- const theoryNotes:TheoryNotesController={
-  notes:theoryNotesList,
-  loading:notesLoading,
-  busy:notesBusy,
-  error:notesError,
-  clearError:()=>setNotesError(''),
-  refresh:refreshTheoryNotes,
-  create:async(input:CreateTheoryNoteInput)=>{
-   setNotesBusy(true);setNotesError('');
-   try{
-    const created:TheoryNote=await send('practice/theory-notes','POST',input);
-    setTheoryNotesList(prev=>[created,...prev.filter(item=>item.id!==created.id)]);
-    return created;
-   }catch(e){
-    setPendingCommand(unknownCommand());
-    setNotesError((e as Error).message||'Не удалось сохранить помету');
-    throw e;
-   }finally{setNotesBusy(false);}
-  },
-  update:async(target:TheoryNote,patch:UpdateTheoryNoteInput)=>{
-   setNotesBusy(true);setNotesError('');
-   try{
-    const updated:TheoryNote=await send('practice/theory-notes/'+encodeURIComponent(target.id),'PATCH',{expected_revision:target.revision,...patch});
-    setTheoryNotesList(prev=>prev.map(item=>item.id===updated.id?updated:item));
-    return updated;
-   }catch(e){
-    setPendingCommand(unknownCommand());
-    setNotesError((e as Error).message||'Не удалось обновить помету');
-    throw e;
-   }finally{setNotesBusy(false);}
-  },
-  remove:async(target:TheoryNote)=>{
-   setNotesBusy(true);setNotesError('');
-   try{
-    await send('practice/theory-notes/'+encodeURIComponent(target.id)+'/delete','POST',{expected_revision:target.revision});
-    setTheoryNotesList(prev=>prev.filter(item=>item.id!==target.id));
-   }catch(e){
-    setPendingCommand(unknownCommand());
-    setNotesError((e as Error).message||'Не удалось удалить помету');
-    throw e;
-   }finally{setNotesBusy(false);}
-  },
- };
- const enqueueCode=<T,>(work:()=>Promise<T>):Promise<T>=>{
-  const next=codeQueueRef.current.then(work,work);
-  codeQueueRef.current=next.catch(()=>{});
-  return next;
- };
- const theoryCode:TheoryCodeController={
-  blocks:theoryCodeList,
-  loading:codeLoading,
-  error:codeError,
-  find:(topicId,materialKind,blockId)=>theoryCodeList.find(b=>b.topic_id===topicId&&b.material_kind===materialKind&&b.block_id===blockId),
-  run:async(code,stdinText,timeLimitMs)=>{
-   const data=await api('practice/theory-code/run','POST',{code,stdin_text:stdinText,time_limit_ms:timeLimitMs??2000});
-   return data.run;
-  },
-  save:(input:SaveTheoryCodeInput)=>enqueueCode(async()=>{
-   const path='practice/theory-code/'+encodeURIComponent(input.topicId)+'/'+input.materialKind+'/'+encodeURIComponent(input.blockId);
-   const findCurrent=(list:SavedTheoryCodeBlock[])=>list.find(b=>b.topic_id===input.topicId&&b.material_kind===input.materialKind&&b.block_id===input.blockId);
-   const attemptSave=async(expectedRevision:number)=>{
-    const saved:SavedTheoryCodeBlock=await send(path,'PUT',{
-     expected_revision:expectedRevision,
-     code:input.code,
-     stdin_text:input.stdinText,
-     last_run:input.lastRun,
-    });
-    const nextList=[saved,...theoryCodeRef.current.filter(b=>!(b.topic_id===saved.topic_id&&b.material_kind===saved.material_kind&&b.block_id===saved.block_id))];
-    theoryCodeRef.current=nextList;
-    setTheoryCodeList(nextList);
-    setCodeError('');
-    return saved;
-   };
-   const current=findCurrent(theoryCodeRef.current);
-   try{
-    return await attemptSave(current?.revision??0);
-   }catch(e){
-    if((e as any).status===409){
-     await refreshTheoryCode();
-     const refreshed=findCurrent(theoryCodeRef.current);
-     return await attemptSave(refreshed?.revision??0);
-    }
-    setPendingCommand(unknownCommand());
-    setCodeError((e as Error).message||'Не удалось сохранить кодовый блок');
-    throw e;
-   }
-  }),
-  reset:(topicId,materialKind,blockId)=>enqueueCode(async()=>{
-   const current=theoryCodeRef.current.find(b=>b.topic_id===topicId&&b.material_kind===materialKind&&b.block_id===blockId);
-   if(!current)return;
-   const path='practice/theory-code/'+encodeURIComponent(topicId)+'/'+materialKind+'/'+encodeURIComponent(blockId)+'/reset';
-   try{
-    await send(path,'POST',{expected_revision:current.revision});
-    const nextList=theoryCodeRef.current.filter(b=>!(b.topic_id===topicId&&b.material_kind===materialKind&&b.block_id===blockId));
-    theoryCodeRef.current=nextList;
-    setTheoryCodeList(nextList);
-    setCodeError('');
-   }catch(e){
-    setPendingCommand(unknownCommand());
-    setCodeError((e as Error).message||'Не удалось сбросить кодовый блок');
-    throw e;
-   }
-  }),
-  refresh:refreshTheoryCode,
- };
+ useCommandShortcut(logged,()=>setPaletteOpen(prev=>!prev));
+ useEffect(()=>{if(logged&&paletteOpen&&!errorNotes.loaded)void errorNotes.refresh();},[logged,paletteOpen,errorNotes.loaded]);
  useEffect(()=>{
   if(!logged||page!=='practice'||!route.attemptId)return;
   if(aRef.current?.id===route.attemptId&&draftAttempt.current===route.attemptId)return;
@@ -593,7 +228,7 @@ function App(){
  async function persist(extra:Obj={}){const a=aRef.current;if(!a||draftAttempt.current!==a.id||!['running','paused'].includes(a.state))return;setSaveState('saving');const text=draftRef.current;const result=await send('practice/attempts/'+a.id,'PATCH',{expected_revision:a.revision,draft:text,...extra});receive(result);setPendingCommand(unknownCommand());savedDraft.current=text;setSaveState(draftRef.current===text?'saved':'unsaved');if(draftRef.current===text)localStorage.removeItem('crucible-emergency-'+a.id);}
  useEffect(()=>{if(!attempt||draft===savedDraft.current)return;setSaveState('unsaved');const id=setTimeout(()=>enqueue(()=>persist()),1200);return()=>clearTimeout(id);},[draft]);
  useEffect(()=>{if(!logged||attempt?.state!=='running')return;const id=setInterval(()=>{if(aRef.current?.state==='running'&&document.visibilityState==='visible'&&document.hasFocus())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[logged,attempt?.state]);
- async function login(e:React.FormEvent){e.preventDefault();setError('');try{const s=await api('practice/auth/login','POST',{password});csrf=s.csrf;setPassword('');setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}catch(e){setError((e as Error).message);}}
+ async function login(e:React.FormEvent){e.preventDefault();setError('');try{const s=await api('practice/auth/login','POST',{password});setCsrf(s.csrf);setPassword('');setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}catch(e){setError((e as Error).message);}}
  async function run(work:()=>Promise<void>){setError('');setBusy(true);try{await work();}catch(e){setError((e as Error).message);}finally{setBusy(false);setPendingCommand(unknownCommand());}}
  function atlasContext(){return {atlasDiscipline:routeRef.current.atlasDiscipline,atlasTopic:routeRef.current.atlasTopic,bank:routeRef.current.bank};}
  function rememberAtlasPosition(){if(page==='library')rememberAtlasReturn();}
@@ -666,7 +301,7 @@ function App(){
    ...extra,
   };
  }
- async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/complete','POST',completePayload(a));receive(result);setAdminPassword('');setSaveState('saved');if(routeRef.current.attemptId!==result.id)go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);if(result.part_outcomes?.some((p:Obj)=>['correct','minor_gap'].includes(p.verdict)))api('learning/next-harder?problem_id='+encodeURIComponent(a.problem.id)).then(setNextHarder).catch(()=>{});if(errorNotesLoaded)void refreshErrorNotes();await load();});}
+ async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/complete','POST',completePayload(a));receive(result);setAdminPassword('');setSaveState('saved');if(routeRef.current.attemptId!==result.id)go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);if(result.part_outcomes?.some((p:Obj)=>['correct','minor_gap'].includes(p.verdict)))api('learning/next-harder?problem_id='+encodeURIComponent(a.problem.id)).then(setNextHarder).catch(()=>{});if(errorNotes.loaded)void errorNotes.refresh();await load();});}
  async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load();});}
  const completedIds=new Set(history.filter(h=>h.state==='completed'&&today?.plan&&h.completed_at>=today.plan.generated_at).map(h=>h.problem_id));
  const plan=today?.plan;
@@ -704,7 +339,7 @@ function App(){
  const tracksMap=(progress?.tracks||catalog?.tracks||today?.tracks||{}) as Record<string,TrackMeta>;
  const activeTrackId=today?.settings?.active_track_id||progress?.active_track_id||'mml-2027';
  const activeTrack=tracksMap[activeTrackId]||null;
- const viewedContest=selectedContest?.state==='finished'?selectedContest:activeContest||selectedContest;
+ const viewedContest=contests.selected?.state==='finished'?contests.selected:contests.active||contests.selected;
  const trackList=Object.values(tracksMap);
  const trackButton=trackList.length>0&&today&&<TrackButton track={activeTrack} onClick={()=>setTrackDialogOpen(true)}/>;
  async function saveTrack(trackId:string, applyDefaults:boolean){
@@ -745,7 +380,7 @@ function App(){
  const hasOpenAttempt=!!(active||verifying);
 
 
- async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);if(pending.path.startsWith('practice/contests'))await refreshContests(routeRef.current.contestId);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
+ async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);if(pending.path.startsWith('practice/contests'))await contests.refresh(routeRef.current.contestId);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
  function openTheoryOnDesk(next:Route,fromAtlas=false){
   const currentAttempt=aRef.current;
   go({...next,page:'practice',attemptId:currentAttempt?.id,standaloneTheory:true},false,fromAtlas);
@@ -945,7 +580,7 @@ function App(){
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
  const handwriting={
-   api,send,csrf,openAttempt,start,
+   api,send,csrf:getCsrf(),openAttempt,start,
    reportPending:()=>setPendingCommand(unknownCommand()),
    saveText:async(id:string)=>{
      await chain.current;
@@ -1017,7 +652,7 @@ function App(){
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotesList.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotesList.filter(n=>n.status==='open').length}</small>}{id==='contest'&&activeContest?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
    </aside>
    <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола">
      <div className="desk-history-controls" ref={historyMenuRef}>
@@ -1074,7 +709,7 @@ function App(){
          <p className="muted">Чтобы изменить сохранённый план, обновите его отдельно.</p>
          <details><summary>Почему эти задачи</summary>{plan?.items?.map((item:Obj)=><p key={item.id}>{item.id} · {item.reason}</p>)}</details>
          {[['rpg_visible','Показывать карточку героя'],['focus_mode','Фокус']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!character.data.preferences?.preferences[key]} disabled={character.busy} onChange={e=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:e.target.checked});await character.refresh();})}/>{label}</label>)}
-         <button onClick={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);csrf='';})}>Выйти</button>
+         <button onClick={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);setCsrf('');})}>Выйти</button>
        </section>}
        <div className="dashboard"><section>
          <TodayStats
@@ -1174,7 +809,7 @@ function App(){
        onToggleResolvedError={(id:string)=>setResolvedErrorIds(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}
        onSetFreshnessAll={setFreshness} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}
        onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load();})}
-       onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotesLoaded)void refreshErrorNotes();await load();})}
+       onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load();})}
        onStartHarder={(problem:Obj)=>void start(problem)}
        onStartNext={()=>void startNextDaily()}
        onOpenInventory={(slot?:string)=>{if(slot)character.setSlot(slot);navigateRoute({page:'character',characterTab:'character'});}}
@@ -1193,35 +828,35 @@ function App(){
      {page==='contest'&&<ContestWorkspace key={viewedContest?.id||'contest-list'}
        catalog={catalog}
        activeTrack={activeTrack}
-       contests={contestsList}
+       contests={contests.list}
        viewedContest={viewedContest}
        busy={busy}
        sections={sections}
-       onSelectContest={contestId=>{setSelectedContest(contestId?contestsList.find(item=>item.id===contestId)||null:null);go({page:'contest',contestId});}}
-       onStartContest={async payload=>{await run(async()=>{const created=await send('practice/contests','POST',payload);setActiveContest(created);setSelectedContest(created);go({page:'contest',contestId:created.id});});}}
+       onSelectContest={contestId=>{contests.setSelected(contestId?contests.list.find(item=>item.id===contestId)||null:null);go({page:'contest',contestId});}}
+       onStartContest={async payload=>{await run(async()=>{const created=await send('practice/contests','POST',payload);contests.setActive(created);contests.setSelected(created);go({page:'contest',contestId:created.id});});}}
        onSaveAnswer={async(contest,patch)=>{
          try{
            const updated=await send('practice/contests/'+contest.id,'PATCH',{expected_revision:contest.revision,...patch});
-           setActiveContest(updated);
+           contests.setActive(updated);
            return updated;
          }catch(error){
-           if((error as any).status===409)await refreshContests(routeRef.current.contestId);
+           if((error as any).status===409)await contests.refresh(routeRef.current.contestId);
            throw error;
          }finally{setPendingCommand(unknownCommand());}
        }}
-       onSampleRun={async(contest,problemId,code)=>{await run(async()=>{const res=await send('practice/contests/'+contest.id+'/sample-run','POST',{expected_revision:contest.revision,problem_id:problemId,code});setActiveContest(res.contest);});}}
+       onSampleRun={async(contest,problemId,code)=>{await run(async()=>{const res=await send('practice/contests/'+contest.id+'/sample-run','POST',{expected_revision:contest.revision,problem_id:problemId,code});contests.setActive(res.contest);});}}
        onFinishContest={async(contest,record)=>{await run(async()=>{
          const finished=await send('practice/contests/'+contest.id+'/finish','POST',{expected_revision:contest.revision,record_to_learning:record});
-         setActiveContest(null);
-         setSelectedContest(finished);
+         contests.setActive(null);
+         contests.setSelected(finished);
          go({page:'contest',contestId:finished.id});
          window.scrollTo({top:0});
          await load();
        });}}
        onAbandonContest={async contest=>{await run(async()=>{
          await send('practice/contests/'+contest.id+'/abandon','POST',{expected_revision:contest.revision});
-         setActiveContest(null);
-         setSelectedContest(null);
+         contests.setActive(null);
+         contests.setSelected(null);
          go({page:'contest'});
        });}}
        onLoadSolution={async(contestId,problemId,signal)=>{
@@ -1231,10 +866,10 @@ function App(){
        onSaveReview={async(contest,problemId,review)=>{
          try{
            const updated=await send('practice/contests/'+contest.id+'/problems/'+encodeURIComponent(problemId)+'/self-review','PATCH',{expected_revision:contest.revision,...review});
-           setSelectedContest(current=>current?.id===updated.id?updated:current);
-           setContestsList(current=>current.map(item=>item.id===updated.id?updated:item));
+           contests.setSelected(current=>current?.id===updated.id?updated:current);
+           contests.setList(current=>current.map(item=>item.id===updated.id?updated:item));
          }catch(error){
-           if((error as any).status===409)await refreshContests(routeRef.current.contestId);
+           if((error as any).status===409)await contests.refresh(routeRef.current.contestId);
            throw error;
          }finally{setPendingCommand(unknownCommand());}
        }}
@@ -1257,93 +892,9 @@ function App(){
        </>}
      </>)}
      {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
-     {page==='review'&&(()=>{
-       const tab=route.reviewTab||'errors';
-       const completedHistory=history.filter(h=>h.state==='completed'&&(!route.section||h.section===route.section));
-       return <>
-         <ChoiceButtons
-           label="Раздел разбора"
-           value={tab}
-           onChange={nextTab=>go({page:'review',reviewTab:nextTab as any,section:route.section,status:route.status},true)}
-           options={[
-             {value:'errors',label:`Журнал ошибок${errorNotesList.filter(n=>n.status==='open').length?` (${errorNotesList.filter(n=>n.status==='open').length})`:''}`},
-             {value:'questions',label:`Вопросы${questions.length?` (${questions.length})`:''}`},
-             {value:'history',label:`История попыток (${history.filter(h=>h.state==='completed').length})`},
-           ]}
-         />
-         {tab==='errors'&&<ErrorLog
-           notes={errorNotesList}
-           summary={errorSummary}
-           loading={errorNotesLoading}
-           busy={busy}
-           section={route.section||''}
-           status={route.status||'open'}
-           sections={sections}
-           onSection={section=>go({...route,section},true)}
-           onStatus={status=>go({...route,status},true)}
-           onOpenAttempt={openAttempt}
-           onUpdate={async(note,patch)=>{await run(async()=>{const updated=await send('practice/error-notes/'+encodeURIComponent(note.id),'PATCH',{expected_revision:note.revision,...patch});setErrorNotesList(prev=>prev.map(item=>item.id===updated.id?updated:item));void refreshErrorNotes();});}}
-         />}
-         {tab==='questions'&&<>
-           <div className="page-heading"><div><h1>Вопросы по задачам</h1><p>Вопросы связаны с попытками. После разбора их можно закрыть вручную.</p></div></div>
-           {questions.length===0?<section className="card empty">Открытых вопросов нет.</section>:questions.map(q=><section className="card question" key={q.id}><MathText text={q.text}/><button onClick={()=>openAttempt(q.attempt_id)}>Открыть попытку →</button></section>)}
-         </>}
-         {tab==='history'&&(()=>{
-           const classifyMatch=(h:Obj)=>{
-             const vs:string[]=Array.isArray(h.verdicts)?h.verdicts:[];
-             const supp=h.effective_support||'closed_book';
-             const allClean=vs.length>0&&vs.every(v=>v==='correct'||v==='independent');
-             const allGood=vs.length>0&&vs.every(v=>['correct','minor_gap','independent','assisted'].includes(v));
-             const anyPositive=vs.some(v=>['correct','minor_gap','partial','independent','assisted'].includes(v));
-             if(allClean&&supp!=='saw_solution')return {kind:'win',badge:'Верно',glyph:'✓'};
-             if(allGood&&supp!=='saw_solution')return {kind:'solid',badge:'Мелкий пробел',glyph:'✓'};
-             if(anyPositive)return {kind:'partial',badge:'Частично',glyph:'◐'};
-             return {kind:'loss',badge:vs.includes('reviewed')||supp==='saw_solution'?'Разбор':'Неверно',glyph:'✕'};
-           };
-           const recent10=completedHistory.slice(0,10);
-           return <>
-             <div className="page-heading"><div><h1>История попыток</h1><p>Завершённые попытки в формате ленты результатов.</p></div></div>
-             <ChoiceButtons
-               label="Раздел"
-               className="section-choices"
-               value={route.section||''}
-               onChange={section=>go({...route,section},true)}
-               options={[{value:'',label:'Все разделы'},...[...new Set<string>(history.map(h=>h.section).filter(Boolean))].map(id=>({value:id,label:sections[id]||id}))]}
-             />
-             {recent10.length>0&&<div className="match-form-strip" aria-label="Последние результаты">
-               <span className="muted">Последние {recent10.length}:</span>
-               <div className="match-form-dots">
-                 {recent10.map(h=>{const m=classifyMatch(h);return <span key={h.id} className={'match-dot match-dot-'+m.kind} title={`${h.problem_id} · ${m.badge}`}>{m.glyph}</span>;})}
-               </div>
-             </div>}
-             {completedHistory.length===0?<section className="card empty">Завершённых попыток по этому фильтру пока нет.</section>:
-               <div className="match-history-list">
-                 {completedHistory.map(h=>{
-                   const m=classifyMatch(h);
-                   const mins=h.active_seconds>=60?`${Math.round(h.active_seconds/60)} мин`:h.active_seconds>0?`${h.active_seconds} с`:'';
-                   return <button className={'match-row match-'+m.kind} key={h.id} onClick={()=>openAttempt(h.id)}>
-                     <span className="match-status-mark" aria-hidden="true">{m.glyph}</span>
-                     <div className="match-main">
-                       <div className="match-title-line">
-                         <span className={'match-badge match-badge-'+m.kind}>{m.badge}</span>
-                         <strong>{h.problem_id}</strong>
-                         <span className="match-title"><MathText text={h.title} inline/></span>
-                       </div>
-                       <small className="history-meta-pills">
-                         {h.level&&<span>Ур. {h.level}</span>}
-                         {h.effective_support&&<span> · {SUPPORT_LABELS[h.effective_support]||h.effective_support}</span>}
-                         {h.verdicts?.length>0&&<span> · {h.verdicts.map((v:string)=>VERDICT_LABELS[v]||v).join(', ')}</span>}
-                         {mins&&<span> · {mins}</span>}
-                       </small>
-                     </div>
-                     <small className="match-date">{h.completed_at?new Date(h.completed_at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):''} →</small>
-                   </button>;
-                 })}
-               </div>}
-           </>;
-         })()}
-       </>;
-     })()}
+     {page==='review'&&<ReviewPage route={route} go={go} history={history} questions={questions} errorNotes={errorNotes} busy={busy}
+       onOpenAttempt={openAttempt}
+       onUpdateErrorNote={async(note,patch)=>{await run(async()=>{const updated=await send<Practice.UpdateErrorNote>('practice/error-notes/'+encodeURIComponent(note.id),'PATCH',{expected_revision:note.revision,...patch});errorNotes.replace(updated);void errorNotes.refresh();});}}/>}
      {page==='character'&&<>
        <ChoiceButtons
          label="Атлас героя"
@@ -1362,8 +913,8 @@ function App(){
        onClose={()=>setPaletteOpen(false)}
        problems={catalog?.problems||[]}
        topics={catalog?.topics||[]}
-       theoryNotes={theoryNotesList}
-       errorNotes={errorNotesList}
+       theoryNotes={theoryNotes.notes}
+       errorNotes={errorNotes.notes}
        onOpenProblem={p=>previewProblem(catalogProblem(p))}
        onOpenTopic={t=>readMaterial(t.id)}
        onOpenTheoryNote={n=>openTheoryOnDesk({page:'practice',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}

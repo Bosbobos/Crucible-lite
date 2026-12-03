@@ -179,7 +179,22 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'systems', title:'Системы и фазовая картина', description:'Линейные системы и качественный анализ.', skills:['v2.OD.06','OD-07'], materials:[]},
     {id:'conditions', title:'Начальные условия и область решения', description:'Уравнения Эйлера, начальные условия и область решения.', skills:['v2.OD.07','OD-04'], materials:[]},
   ]},
+  // Курс классического ML ЦУ (12 недель): главы повторяют блоки курса.
+  {id:'ml', title:'Машинное обучение', hall:'Зал Моделей', color:'#9A6A1F', sections:['ml_interview'], topics:[
+    {id:'ml-foundations', title:'Основы, метрики и валидация', description:'Недели 1–2. Постановка ML-задач, функции потерь, кросс-валидация и метрические методы.', skills:['SQ.ML.01','SQ.ML.02'], materials:['sq-ml-01-intro','sq-ml-01-metrics','sq-ml-02-validation','sq-ml-02-metric-algos']},
+    {id:'ml-linear', title:'Линейные модели и SVM', description:'Недели 3–5. МНК и регуляризация, градиентные методы, логистическая регрессия, SVM и калибровка.', skills:['SQ.ML.03','SQ.ML.04','SQ.ML.05'], materials:['sq-ml-03-linreg-1','sq-ml-04-linreg-2','sq-ml-05-logreg-svm']},
+    {id:'ml-ensembles', title:'Деревья, сложность и ансамбли', description:'Недели 6–9. Решающие деревья, Bias–Variance, бэггинг, случайный лес и градиентный бустинг.', skills:['SQ.ML.06','SQ.ML.07','SQ.ML.08','SQ.ML.09'], materials:['sq-ml-06-trees','sq-ml-07-complexity-ensembles','sq-ml-08-rf-gbdt-1','sq-ml-09-gbdt-2']},
+    {id:'ml-unsupervised', title:'Прикладные и unsupervised-методы', description:'Недели 10–12. Аплифт-моделирование, понижение размерности, кластеризация и обнаружение аномалий.', skills:['SQ.ML.10','SQ.ML.11','SQ.ML.12'], materials:['sq-ml-10-uplift','sq-ml-11-unsupervised','sq-ml-12-anomalies']},
+  ]},
 ];
+
+// Курс ML исторически хранится под префиксом sq-ml-, но живёт в Атласе, а не в Сайд-квестах.
+export function isLibraryCourseId(id?: string | null): boolean {
+  return Boolean(id?.startsWith('sq-ml-'));
+}
+export function isSideQuestId(id?: string | null): boolean {
+  return Boolean(id?.startsWith('sq-')) && !isLibraryCourseId(id);
+}
 
 // Учебный порядок тем по основным источникам (Strang 18.06SC, Apostol Vol. 1 & 2,
 // Blitzstein–Hwang гл. 1–10, MIT 18.05 / STAT 415, Lehman–Leighton–Meyer / MIT 6.042J + 6.006,
@@ -230,7 +245,7 @@ const TOPIC_ORDER: Record<string, number> = {
   'ode-reduction': 1170, 'ode-systems': 1180, 'OD-C03': 1185, 'ode-initial-value-domains': 1190, 'OD-C02': 1200,
   // Междисциплинарные мосты и сводные материалы
   'X-C01': 1300, 'X-C02': 1310, 'vault-methods': 1320,
-  // Сайд-квесты · Машинное обучение (Курс ЦУ)
+  // Машинное обучение (Курс ЦУ)
   'sq-ml-01-intro': 2000, 'sq-ml-01-metrics': 2010,
   'sq-ml-02-validation': 2020, 'sq-ml-02-metric-algos': 2030,
   'sq-ml-03-linreg-1': 2040, 'sq-ml-04-linreg-2': 2050, 'sq-ml-05-logreg-svm': 2060,
@@ -338,9 +353,9 @@ export function nextOrderedMaterial(
   materials: AtlasMaterial[],
   currentKind?: 'core' | 'theory',
 ): {material: AtlasMaterial; kind: 'core' | 'theory'} | undefined {
-  const isSideQuest = currentId.startsWith('sq-');
+  const isSideQuest = isSideQuestId(currentId);
   const published = sortMaterials(
-    materials.filter(m => (m.id.startsWith('sq-') === isSideQuest) && (m.materials?.core || m.materials?.theory)),
+    materials.filter(m => (isSideQuestId(m.id) === isSideQuest) && (m.materials?.core || m.materials?.theory)),
     materials,
   );
   const idx = published.findIndex(m => m.id === currentId);

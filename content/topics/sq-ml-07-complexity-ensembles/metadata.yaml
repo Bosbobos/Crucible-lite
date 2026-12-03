@@ -6,9 +6,8 @@ skill_ids:
 prerequisites:
 - sq-ml-06-trees
 provenance:
-  kind: side_quest_source
-  side_quest: ml-interview
-  shelf: ml-cu-2026
+  kind: library_course
+  course: ml-cu-2026
   week: 7
   content_language: ru
   sources:

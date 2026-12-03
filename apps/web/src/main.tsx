@@ -37,6 +37,7 @@ import {
   atlasDisciplines,
   findAtlasLocation,
   isDigestMaterial,
+  isSideQuestId,
   materialProblems,
   nextOrderedMaterial,
   sortMaterials,
@@ -394,7 +395,7 @@ function App(){
   const fromStandalone=page!=='practice'||!!route.standaloneTheory||!attempt;
   if(isAttemptMaterial(id)&&attempt){void help(material,id,anchor,undefined,release===attempt.problem.content_release_id?undefined:release,fromStandalone);return;}
   rememberAtlasPosition();
-  const sq=(isSideQuestTopic(topic)||id.startsWith('sq-'))?{sideQuest:routeRef.current.sideQuest,sideQuestBlock:routeRef.current.sideQuestBlock}:{};
+  const sq=(isSideQuestTopic(topic)||isSideQuestId(id))?{sideQuest:routeRef.current.sideQuest,sideQuestBlock:routeRef.current.sideQuestBlock}:{};
   openTheoryOnDesk({page:'practice',topicId:id,material,releaseId:release,anchor,...atlasContext(),...sq});
  }
  function navigateRoute(next:Route){
@@ -517,7 +518,7 @@ function App(){
  const currentMaterialId=route.topicId||((visiblePanel as Obj|null)?.id as string|undefined);
  const currentCatalogTopic=catalog?.topics?.find((t:Obj)=>t.id===currentMaterialId);
  const currentTopicProblems=materialProblems(currentCatalogTopic,catalog?.problems||[],catalog?.topics||[]);
- const isSideQuestMaterial=!!currentMaterialId&&(isSideQuestTopic(currentCatalogTopic)||currentMaterialId.startsWith('sq-'));
+ const isSideQuestMaterial=!!currentMaterialId&&(isSideQuestTopic(currentCatalogTopic)||isSideQuestId(currentMaterialId));
  const nextTopicTarget=(page==='library'||page==='side-quests'||(page==='practice'&&!inBank&&(route.material==='core'||route.material==='theory')))&&currentMaterialId
   ? (isSideQuestMaterial||page==='side-quests'
      ? nextSideQuestMaterial(currentMaterialId,catalog?.topics||[],route.material==='core'?'core':'theory')

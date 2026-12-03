@@ -1,7 +1,7 @@
 import {useMemo, useState} from 'react';
 import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
-import {atlasDisciplines} from './LibraryAtlasModel';
+import {atlasDisciplines, isSideQuestId} from './LibraryAtlasModel';
 import type {AtlasMaterial, AtlasProblem} from './LibraryAtlasModel';
 import {activateRoute, routeHref} from './BrowserNavigation';
 import type {Route} from './BrowserNavigation';
@@ -138,7 +138,7 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
   const totalTreatises = new Set(controller.notes.map(n => `${n.topic_id}:${n.material_kind}`)).size;
 
   function noteTargetRoute(note: TheoryNote, disciplineId?: string, atlasTopicId?: string): Route {
-    if (disciplineId === 'side-quests' || note.topic_id.startsWith('sq-')) {
+    if (disciplineId === 'side-quests' || isSideQuestId(note.topic_id)) {
       return {
         page: 'side-quests',
         topicId: note.topic_id,
@@ -161,7 +161,7 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
   }
 
   function treatiseRoute(topicId: string, materialKind: 'core' | 'theory', disciplineId?: string, atlasTopicId?: string): Route {
-    if (disciplineId === 'side-quests' || topicId.startsWith('sq-')) {
+    if (disciplineId === 'side-quests' || isSideQuestId(topicId)) {
       return {
         page: 'side-quests',
         topicId,

@@ -1,5 +1,5 @@
 import {createContext} from 'react';
-import {atlasDisciplines, topicMaterials} from './LibraryAtlasModel';
+import {atlasDisciplines, isSideQuestId, topicMaterials} from './LibraryAtlasModel';
 import type {AtlasDiscipline, AtlasMaterial, AtlasProblem, AtlasTopic} from './LibraryAtlasModel';
 import {headingId} from './MarkdownView';
 import {isSideQuestTopic, sideQuestTopicMeta} from './SideQuestsModel';
@@ -134,7 +134,7 @@ export function locateTopicInAtlas(
   problems: AtlasProblem[],
 ): {discipline?: AtlasDiscipline; topic?: AtlasTopic; material?: AtlasMaterial} {
   const material = materials.find(item => item.id === topicId);
-  if (isSideQuestTopic(material) || topicId.startsWith('sq-')) {
+  if (isSideQuestTopic(material) || isSideQuestId(topicId)) {
     const meta = sideQuestTopicMeta(topicId);
     return {
       discipline: SIDE_QUEST_VIRTUAL_DISCIPLINE,

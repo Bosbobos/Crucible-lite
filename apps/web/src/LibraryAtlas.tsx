@@ -59,8 +59,9 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
   const atlasPath=routeHref({...route,query:undefined,section:undefined});
   const trackFilterActive=Boolean(activeTrack&&atlasScope==='track');
   const mapHasAlgorithms=Boolean(trackFilterActive&&activeTrack?.sections?.includes('algorithms'));
-  const mapDisciplines=atlasDisciplines.filter(d=>d.id!==(mapHasAlgorithms?'ode':'algorithms'));
-  const extraDiscipline=atlasDisciplines.find(d=>d.id===(mapHasAlgorithms?'ode':'algorithms'))!;
+  const footerDisciplineIds=[mapHasAlgorithms?'ode':'algorithms','ml'];
+  const mapDisciplines=atlasDisciplines.filter(d=>!footerDisciplineIds.includes(d.id));
+  const footerDisciplines=footerDisciplineIds.map(id=>atlasDisciplines.find(d=>d.id===id)!);
   const notesCountByMaterial=new Map<string,number>();
   for(const item of notes.notes){
     const key=item.topic_id+':'+item.material_kind;
@@ -223,7 +224,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       })}</nav>
     </div>}
     <div className="atlas-footer-rooms">
-      {!chosen&&<a className="atlas-bank-link" href={routeHref(atlasRoute(extraDiscipline.id))} onClick={e=>activateRoute(e,atlasRoute(extraDiscipline.id),onNavigate)}>{extraDiscipline.title} ↗</a>}
+      {!chosen&&footerDisciplines.map(d=><a key={d.id} className={'atlas-bank-link'+(trackFilterActive&&!isDisciplineInTrack(d,activeTrack)?' is-outside-track':'')} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title} ↗</a>)}
       <a className="atlas-bank-link" href={routeHref({page:'practice',bank:true})} onClick={e=>activateRoute(e,{page:'practice',bank:true},onNavigate)}>Банк задач ↗</a>
       <a className="atlas-sidequest-room" href={routeHref({page:'side-quests'})} onClick={e=>activateRoute(e,{page:'side-quests'},onNavigate)}>
         <span className="atlas-sidequest-mark" aria-hidden="true">⌒</span>

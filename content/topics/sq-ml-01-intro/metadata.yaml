@@ -5,9 +5,8 @@ skill_ids:
 - SQ.ML.01
 prerequisites: []
 provenance:
-  kind: side_quest_source
-  side_quest: ml-interview
-  shelf: ml-cu-2026
+  kind: library_course
+  course: ml-cu-2026
   week: 1
   content_language: ru
   sources:

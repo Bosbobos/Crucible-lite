@@ -1,14 +1,14 @@
 import {useMemo} from 'react';
 import {MathText} from './MarkdownView';
 import {ChoiceButtons} from './Choice';
-import {readingMarks} from './LibraryAtlasModel';
+import {isSideQuestId, readingMarks} from './LibraryAtlasModel';
 import type {AtlasMaterial, AtlasProblem} from './LibraryAtlasModel';
 import {activateRoute, routeHref} from './BrowserNavigation';
 import type {Route} from './BrowserNavigation';
 import {pluralNotes} from './TheoryNotesModel';
 import type {TheoryNotesController} from './TheoryNotesModel';
-import {ML_COURSE_BLOCKS, SIDE_QUESTS, isSideQuestTopic} from './SideQuestsModel';
-import type {SideQuestBlock, SideQuestDef, SideQuestTopicMeta, SideQuestTrackModule} from './SideQuestsModel';
+import {SIDE_QUESTS, isSideQuestTopic} from './SideQuestsModel';
+import type {SideQuestDef, SideQuestTrackModule} from './SideQuestsModel';
 import './side-quests.css';
 
 type Props = {
@@ -34,7 +34,6 @@ export function SideQuests({
 }: Props) {
   const materials = catalog?.topics || [];
   const marks = readingMarks(catalog?.content_release_id || '');
-  const query = route.query || '';
   const selectedBlock = route.sideQuestBlock || '';
   const activeQuest = route.sideQuest ? SIDE_QUESTS.find(q => q.id === route.sideQuest) : undefined;
 
@@ -46,7 +45,7 @@ export function SideQuests({
   const notesCountByTopic = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of notes.notes) {
-      if (item.topic_id.startsWith('sq-')) {
+      if (isSideQuestId(item.topic_id)) {
         map.set(item.topic_id, (map.get(item.topic_id) || 0) + 1);
       }
     }
@@ -54,38 +53,8 @@ export function SideQuests({
   }, [notes.notes]);
 
   const totalSqNotes = useMemo(
-    () => notes.notes.filter(item => item.topic_id.startsWith('sq-')).length,
+    () => notes.notes.filter(item => isSideQuestId(item.topic_id)).length,
     [notes.notes],
-  );
-
-  const filteredBlocks = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const isLibraryBlock = ML_COURSE_BLOCKS.some(block => block.id === selectedBlock);
-    return ML_COURSE_BLOCKS
-      .filter(block => !isLibraryBlock || block.id === selectedBlock)
-      .map(block => ({
-        ...block,
-        topics: block.topics.filter(topic => {
-          if (!needle) return true;
-          const hay = [
-            topic.id,
-            `неделя ${topic.week}`,
-            topic.title,
-            topic.summary,
-            ...topic.tags,
-          ].join(' ').toLowerCase();
-          return hay.includes(needle);
-        }),
-      }))
-      .filter(block => block.topics.length > 0);
-  }, [query, selectedBlock]);
-
-  const publishedCount = useMemo(
-    () => ML_COURSE_BLOCKS.flatMap(b => b.topics).filter(t => {
-      const mat = catalogById.get(t.id);
-      return Boolean(mat?.materials?.theory || mat?.materials?.core);
-    }).length,
-    [catalogById],
   );
 
   function topicRoute(id: string, questId?: string): Route {
@@ -168,78 +137,6 @@ export function SideQuests({
     );
   }
 
-  function renderTopicCard(meta: SideQuestTopicMeta) {
-    const mat = catalogById.get(meta.id);
-    const available = Boolean(mat?.materials?.theory || mat?.materials?.core);
-    const mark = marks[meta.id];
-    const noteCount = notesCountByTopic.get(meta.id) || 0;
-    const body = (
-      <>
-        <div className="sq-topic-meta">
-          <span className="sq-week-pill">Неделя {meta.week}</span>
-          <span className="sq-source-pill" data-mode={meta.sourceMode}>{meta.sourceLabel}</span>
-        </div>
-        <h3><MathText text={mat?.title || meta.title} inline /></h3>
-        <p className="sq-topic-summary">{meta.summary}</p>
-        <div className="sq-tags" aria-label="Ключевые понятия">
-          {meta.tags.map(tag => <span key={tag} className="sq-tag">{tag}</span>)}
-        </div>
-        <div className="sq-topic-foot">
-          <span className="sq-topic-status">
-            {loading
-              ? 'Загрузка…'
-              : available
-                ? (mark ? 'Чтение начато' : 'Открыть трактат')
-                : 'Материал готовится'}
-          </span>
-          <span className="sq-topic-right">
-            {noteCount > 0 && <span className="atlas-leaf-notes" title={pluralNotes(noteCount)}>{noteCount}</span>}
-            {available && <span aria-hidden="true">→</span>}
-          </span>
-        </div>
-      </>
-    );
-
-    if (!available) {
-      return (
-        <article key={meta.id} className="sq-topic-card sq-topic-card-disabled" id={'sq-topic-' + meta.id}>
-          {body}
-        </article>
-      );
-    }
-
-    const next = topicRoute(meta.id);
-    return (
-      <a
-        key={meta.id}
-        id={'sq-topic-' + meta.id}
-        className="sq-topic-card"
-        href={routeHref(next)}
-        onClick={event => activateRoute(event, next, target => onNavigate(target))}
-      >
-        {body}
-      </a>
-    );
-  }
-
-  function renderBlock(block: SideQuestBlock) {
-    return (
-      <section key={block.id} className="sq-block" aria-labelledby={'sq-block-title-' + block.id}>
-        <header className="sq-block-head">
-          <span className="sq-block-roman" aria-hidden="true">{block.roman}</span>
-          <div>
-            <h3 id={'sq-block-title-' + block.id}>{block.title}</h3>
-            <p>{block.subtitle}</p>
-          </div>
-          <span className="sq-block-count">{block.topics.length} тем</span>
-        </header>
-        <div className="sq-topics-grid">
-          {block.topics.map(renderTopicCard)}
-        </div>
-      </section>
-    );
-  }
-
   const activeQuestModules = useMemo(() => {
     if (!activeQuest?.modules?.length) return [];
     if (!selectedBlock) return activeQuest.modules;
@@ -290,6 +187,13 @@ export function SideQuests({
         </div>
       </header>
 
+      {catalogError && (
+        <p className="atlas-catalog-message" role="status">
+          Не удалось загрузить каталог материалов.{' '}
+          <button type="button" onClick={onRetry}>Повторить загрузку</button>
+        </p>
+      )}
+
       {activeQuest ? (
         <>
           <section className="atlas-folio sq-quest-detail" aria-label="Дорожная карта сайд-квеста">
@@ -301,7 +205,7 @@ export function SideQuests({
                 <span className="muted">
                   {activeQuest.modules?.length
                     ? `Модулей в каталоге: ${activeQuestPublishedCount} / ${activeQuest.modules.length}${activeQuest.timeBudget ? ' · ' + activeQuest.timeBudget : ''}`
-                    : `Опорных трактатов в каталоге: ${publishedCount} / 14`}
+                    : activeQuest.timeBudget}
                 </span>
               </div>
               <p className="sq-quest-summary">{activeQuest.summary}</p>
@@ -329,7 +233,7 @@ export function SideQuests({
                   <span className="eyebrow">Программа трека · {activeQuest.timeBudget || 'Прицельная подготовка'}</span>
                   <h2>Модули программы ({activeQuest.modules.length})</h2>
                   <p>
-                    Проходите модули по порядку. Ссылки на базовый 12-недельный курс ML встроены внутрь глав только там, где нужно освежить теорию.
+                    Проходите модули по порядку. Ссылки на 12-недельный курс ML из Атласа встроены внутрь глав только там, где нужно освежить теорию.
                   </p>
                 </div>
               </header>
@@ -419,11 +323,7 @@ export function SideQuests({
                       >
                         {progress.started > 0 ? `Продолжить: модуль ${progress.resumeModule.order} →` : 'Начать с модуля 1 →'}
                       </a>
-                    ) : (
-                      <a className="sq-action-link" href="#sq-ml-library">
-                        К библиотеке ML ({publishedCount}/14) ↓
-                      </a>
-                    )}
+                    ) : null}
                   </div>
                 </article>
               );
@@ -431,68 +331,6 @@ export function SideQuests({
           </div>
         </section>
       )}
-
-      <section id="sq-ml-library" className="sq-library-section" aria-label="Библиотека сайд-квестов">
-        <header className="sq-library-head">
-          <div>
-            <span className="eyebrow">Опорная библиотека · Курс ML ЦУ (12 недель)</span>
-            <h2>Библиотека классического ML</h2>
-            <p>
-              Полный перенос базового курса машинного обучения: используйте как справочник при подготовке или открывайте по точечным ссылкам из прикладных модулей.
-            </p>
-          </div>
-        </header>
-
-        {catalogError && (
-          <p className="atlas-catalog-message" role="status">
-            Не удалось загрузить каталог материалов.{' '}
-            <button type="button" onClick={onRetry}>Повторить загрузку</button>
-          </p>
-        )}
-
-        <div className="atlas-folio sq-library-folio">
-          <div className="sq-filters">
-            <label className="sq-search-label">
-              <span>Поиск по темам, неделям и терминам</span>
-              <input
-                type="search"
-                value={query}
-                onChange={event => onNavigate({...route, query: event.target.value}, true)}
-                placeholder="Например: Huber, кросс-валидация, SVM, XGBoost, Неделя 8…"
-              />
-            </label>
-            <ChoiceButtons
-              label="Блок курса"
-              className="sq-block-choices"
-              value={selectedBlock}
-              onChange={block => onNavigate({...route, sideQuestBlock: block || undefined}, true)}
-              options={[
-                {value: '', label: 'Все блоки (14)'},
-                ...ML_COURSE_BLOCKS.map(b => ({
-                  value: b.id,
-                  label: `${b.roman}. ${b.title} (${b.topics.length})`,
-                })),
-              ]}
-            />
-          </div>
-
-          <div className="sq-blocks-list">
-            {filteredBlocks.length > 0 ? (
-              filteredBlocks.map(renderBlock)
-            ) : (
-              <div className="sq-empty">
-                <p>По запросу «{query}» тем не найдено.</p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({...route, query: '', sideQuestBlock: undefined}, true)}
-                >
-                  Сбросить фильтры
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
     </section>
   );
 }

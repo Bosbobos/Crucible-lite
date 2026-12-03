@@ -133,6 +133,6 @@
 }
 .atlas-sidequest-mark{font-size:15px;line-height:1;color:var(--atlas-gold-ink);opacity:.8}
 .atlas-track-bar{margin-bottom:14px}
-.atlas-chapter.is-outside-track,.atlas-district-label.is-outside-track,.atlas-discipline-rail a.is-outside-track{opacity:.52}
+.atlas-chapter.is-outside-track,.atlas-district-label.is-outside-track,.atlas-bank-link.is-outside-track,.atlas-discipline-rail a.is-outside-track{opacity:.52}
 .atlas-outside-pill{margin-left:auto;font-size:11px;padding:2px 8px;border:1px solid var(--atlas-line);border-radius:999px;color:var(--atlas-muted)}
 .atlas-leaf-list .is-track-digest .atlas-leaf{font-weight:600}

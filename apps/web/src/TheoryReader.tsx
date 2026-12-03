@@ -1,3 +1,4 @@
+import {ToolbarIcon} from './ToolbarIcon';
 import {useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import {MathText, headingId} from './MarkdownView';
@@ -668,7 +669,7 @@ export function TheoryReader({
           aria-pressed={notesOpen}
           aria-controls="reader-notes-panel"
           onClick={toggleNotesPanel}
-        >Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
+        ><ToolbarIcon name="bookmark"/>Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
         {!contentsInRail&&<button className={'outline-toggle'+(contentsOpen?' selected-control':'')} aria-label="Содержание" aria-expanded={contentsOpen} aria-controls="reader-outline" onClick={()=>setContentsOpen(!contentsOpen)}>Содержание</button>}
         {!lab&&chapters.length>1&&<nav className="reader-turner" aria-label="Перелистывание разделов"><button aria-label="Предыдущий раздел" title="Предыдущий раздел · ← / ↑" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button><span>{String(index+1).padStart(2,'0')} <span>/ {String(chapters.length).padStart(2,'0')}</span></span><button aria-label="Следующий раздел" title="Следующий раздел · → / ↓" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button></nav>}
         {editor&&<button aria-pressed={alongside} className={alongside?'selected-control':''} onClick={toggleAlongside}>{alongside?'Скрыть черновик':'Черновик рядом'}</button>}

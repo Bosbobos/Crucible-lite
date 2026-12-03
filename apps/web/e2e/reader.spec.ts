@@ -55,6 +55,7 @@ test.beforeEach(async ({page}) => {
     else if (path === 'practice/worksheets' || path === 'practice/worksheets/imports') data = [];
     else if (path === 'practice/worksheets/attempt/reader-attempt') data = null;
     else if (path === 'practice/review-queue') data = {questions: []};
+    else if (path === 'practice/error-notes') data = {notes: [], summary: {days: 30, by_tag: {}, untagged: 0, total: 0}};
     else if (path === 'practice/attempts/reader-attempt') data = restoredAttempt;
     else if (path === 'content/catalog') data = {content_release_id: 'synthetic', problems: [], topics: [0,1,2].map(i => ({id: 'reader-' + i, title: i ? ['','Линейность и суммы','Вероятности событий'][i] : material.title, materials: {core: true}}))};
     else if (path.startsWith('content/topics/')) data = material;
@@ -331,30 +332,41 @@ test('прямые ссылки на раздел и лабораторию от
 test('список материалов, поиск и экран вопросов сохраняются после обновления', async ({page}) => {
   await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
   await page.locator('.atlas-catalog > summary').first().click();
-  await page.getByLabel('Поиск по задачам').fill('fixed points');
+  const search = page.getByLabel('Поиск по задачам', {exact: true});
+  await search.fill('fixed points');
   await page.reload();
   await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
-  await expect(page.getByLabel('Поиск по задачам')).toHaveValue('fixed points');
-  await page.getByRole('button', {name: 'Вопросы', exact: true}).click();
+  await expect(search).toHaveValue('fixed points');
+  await page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('button', {name: 'Разбор'}).click();
+  await page.getByRole('radio', {name: 'Вопросы', exact: true}).click();
   await expect(page).toHaveURL(/\/questions$/);
   await page.reload();
-  await expect(page.getByRole('heading', {name: 'Вопросы и разбор', exact: true})).toBeVisible();
+  await expect(page.getByRole('radio', {name: 'Вопросы', exact: true})).toBeChecked();
+  await expect(page.getByRole('heading', {name: 'Вопросы по задачам', exact: true})).toBeVisible();
 });
 
 test('экраны персонажа сохраняются после обновления и в истории браузера', async ({page}) => {
-  for (const [path, label] of [['character', 'Персонаж'], ['path', 'Путь'], ['collection', 'Коллекция']]) {
-    const navigation = page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('button', {name: label, exact: true});
-    await navigation.click();
+  const nav = page.getByRole('navigation', {name: 'Основная навигация'});
+  const atlas = nav.getByRole('button', {name: 'Атлас героя'});
+  await atlas.click();
+  for (const [path, label, title] of [['character', 'Персонаж', 'Ученик'], ['path', 'Путь', 'Путь'], ['collection', 'Коллекция', 'Коллекция']]) {
+    const section = page.getByRole('radio', {name: label, exact: true});
+    await section.click();
     await expect(page).toHaveURL(new RegExp('/' + path + '$'));
-    await expect(label==='Персонаж'?page.locator('#character-title'):page.getByRole('heading', {name: label, exact: true})).toBeVisible();
+    const heading = page.getByRole('heading', {name: title, level: 1, exact: true});
+    await expect(heading).toBeVisible();
     await page.reload();
-    await expect(navigation).toHaveAttribute('aria-current', 'page');
-    await expect(label==='Персонаж'?page.locator('#character-title'):page.getByRole('heading', {name: label, exact: true})).toBeVisible();
+    await expect(atlas).toHaveAttribute('aria-current', 'page');
+    await expect(section).toBeChecked();
+    await expect(heading).toBeVisible();
   }
+  await nav.getByRole('button', {name: 'Библиотека'}).click();
+  await expect(page).toHaveURL(/\/materials$/);
   await page.goBack();
-  await expect(page.getByRole('heading', {name: 'Путь', exact: true})).toBeVisible();
-  await page.goForward();
+  await expect(page).toHaveURL(/\/collection$/);
   await expect(page.getByRole('heading', {name: 'Коллекция', exact: true})).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
 });
 
 test('обновление попытки и её конспекта восстанавливает серверный черновик без изменяющих команд', async ({page}) => {
@@ -600,16 +612,17 @@ test('заголовок и иконка вкладки отражают тек�
   await page.goto('/practice/reader-attempt');
   await expect(page).toHaveTitle('P-READER · Count fixed points · Crucible');
 
-  await page.locator('.sidebar nav').getByRole('button', {name: 'Вопросы', exact: true}).click();
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Разбор', exact: true}).click();
+  await page.getByRole('radio', {name: 'Вопросы', exact: true}).click();
   await expect(page).toHaveTitle('Вопросы · Crucible');
 
-  await page.locator('.sidebar nav').getByRole('button', {name: 'Персонаж', exact: true}).click();
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Атлас героя', exact: true}).click();
   await expect(page).toHaveTitle('Персонаж · Crucible');
 
-  await page.locator('.sidebar nav').getByRole('button', {name: 'Путь', exact: true}).click();
+  await page.getByRole('radio', {name: 'Путь', exact: true}).click();
   await expect(page).toHaveTitle('Путь · Crucible');
 
-  await page.locator('.sidebar nav').getByRole('button', {name: 'Коллекция', exact: true}).click();
+  await page.getByRole('radio', {name: 'Коллекция', exact: true}).click();
   await expect(page).toHaveTitle('Коллекция · Crucible');
 });
 

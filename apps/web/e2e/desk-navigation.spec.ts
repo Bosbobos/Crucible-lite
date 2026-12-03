@@ -105,7 +105,8 @@ test('открытие теории без активной задачи пер�
   await expect(page).toHaveURL(/\/practice\?.*material=core.*topic=prob-intro/);
   await expect(page.locator('.reading-heading h1')).toContainText('Вероятность');
   await expect(page.getByRole('tab', {name: /Теория/})).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tab', {name: /Задача/})).toContainText('нет');
+  await expect(page.getByRole('tab', {name: 'Практика'})).toBeEnabled();
+  await expect(page.locator('.desk-tab-meta')).toContainText('Вероятность');
 });
 
 test('переключение Задача/Теория, кнопки Назад/Вперёд и история переходов на «Столе»', async ({page}) => {
@@ -113,7 +114,7 @@ test('переключение Задача/Теория, кнопки Наза�
   await page.goto('/practice/' + activeAttempt.id);
 
   await expect(page.locator('.workspace-heading h1')).toContainText('Eigenvalues');
-  const taskTab = page.getByRole('tab', {name: /Задача/});
+  const taskTab = page.getByRole('tab', {name: 'Практика'});
   const theoryTab = page.getByRole('tab', {name: /Теория/});
   await expect(taskTab).toHaveAttribute('aria-selected', 'true');
   await expect(theoryTab).toBeDisabled();
@@ -125,7 +126,18 @@ test('переключение Задача/Теория, кнопки Наза�
 
   await expect(page).toHaveURL(/\/practice\/desk-attempt-1\?.*material=core.*topic=prob-intro.*desk=theory/);
   await expect(theoryTab).toHaveAttribute('aria-selected', 'true');
-  await expect(theoryTab).toContainText('Вероятность');
+  await expect(page.locator('.desk-tab-meta')).toContainText('P-DESK · Вероятность');
+  const panelGap = () => page.locator('.reader-toolbar').evaluate(toolbar =>
+    toolbar.getBoundingClientRect().top - document.querySelector('.topbar')!.getBoundingClientRect().bottom);
+  await expect.poll(panelGap).toBe(0);
+  await page.setViewportSize({width: 1100, height: 360});
+  await page.evaluate(() => window.scrollTo(0, 80));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect.poll(panelGap).toBe(0);
+  await page.setViewportSize({width: 390, height: 844});
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(panelGap).toBe(0);
+  await page.setViewportSize({width: 1440, height: 1100});
   // Отдельно открытая теория рендерится на весь экран, вне .study-workspace
   await expect(page.locator('.study-workspace')).toHaveCount(0);
   await expect(page.locator('.reading-heading h1')).toContainText('Вероятность');

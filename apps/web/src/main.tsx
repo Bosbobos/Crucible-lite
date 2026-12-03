@@ -1,3 +1,4 @@
+import {ToolbarIcon} from './ToolbarIcon';
 import React, {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import 'katex/dist/katex.min.css';
@@ -965,7 +966,9 @@ function App(){
  const inPracticeTask=page==='practice'&&!inBank&&!routePending&&!!attempt&&!attemptUnavailable;
  const practiceEmbeddedNav=page==='practice'&&!inBank;
  const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану';
- const activeTheoryTitle=(standaloneTheoryReading?(visiblePanel?.title||currentCatalogTopic?.title):undefined)||deskTheory?.title||(standaloneTheoryReading?route.topicId:undefined);
+ const deskContextTitle=standaloneTheoryReading
+   ? visiblePanel?.title||currentCatalogTopic?.title||deskTheory?.title||route.topicId
+   : attempt?.problem.title;
  useEffect(()=>{
   if(page==='practice'&&!inBank){
    const nextMode:'task'|'theory'=standaloneTheoryReading?'theory':'task';
@@ -1037,16 +1040,17 @@ function App(){
        </div>}
      </div>
      <div className="desk-mode-tabs" role="tablist" aria-label="Переключение между задачей и теорией">
-       <button type="button" role="tab" aria-selected={!standaloneTheoryReading} className={'desk-mode-tab'+(!standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTask}>
-         <span className="desk-tab-title">Задача</span>
-         <span className="desk-tab-meta">{attempt?attempt.problem.id:'нет'}</span>
-       </button>
        <button type="button" role="tab" aria-selected={standaloneTheoryReading} disabled={!deskTheory&&!standaloneTheoryReading} title={!deskTheory&&!standaloneTheoryReading?'Откройте теорию из библиотеки или задачи':undefined} className={'desk-mode-tab'+(standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTheory}>
-         <span className="desk-tab-title">Теория</span>
-         {activeTheoryTitle&&<span className="desk-tab-meta"><MathText text={activeTheoryTitle} inline/></span>}
+         <ToolbarIcon name="theory"/>Теория
+       </button>
+       <button type="button" role="tab" aria-selected={!standaloneTheoryReading} className={'desk-mode-tab'+(!standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTask}>
+         <ToolbarIcon name="practice"/>Практика
        </button>
      </div>
-   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" onClick={()=>setPaletteOpen(true)}>Поиск ⌘K</button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+     {(attempt||deskContextTitle)&&<span className="desk-tab-meta">
+       {attempt?.problem.id}{attempt&&deskContextTitle&&' · '}{deskContextTitle&&<MathText text={deskContextTitle} inline/>}
+     </span>}
+   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}

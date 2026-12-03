@@ -1287,8 +1287,8 @@ html[data-ui=plain] :is(.body:before,.session-banner:after,.reading-paper:after)
 
 /* Compact top chrome on practice task page so card top aligns near viewport top */
 @media (min-width: 768px) {
-  .shell-practice .topbar {
-    height: 52px;
+  .shell-practice {
+    --atlas-topbar: 52px;
   }
 }
 .shell-practice .topbar .workspace-navigation {
@@ -2015,65 +2015,74 @@ html[data-ui=plain] .width-control.is-custom {
   font-size: 10px;
   flex-shrink: 0;
 }
-.desk-mode-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px;
-  background: var(--atlas-paper);
-  border: 1px solid var(--atlas-line);
-  border-radius: 8px;
-  min-width: 0;
-}
-.desk-mode-tab {
+/* Верхние вкладки и инструменты чтения. */
+.desk-mode-tabs, .topbar .topbar-search-btn, .reader-actions .theory-pdf-action button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+}
+.desk-mode-tabs { flex-shrink: 0; gap: 2px; }
+.desk-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  min-height: 44px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 0;
   background: transparent;
   color: var(--atlas-muted);
-  font-size: 13px;
-  min-width: 0;
-  max-width: 260px;
-}
-.desk-mode-tab:hover:not(:disabled) {
-  color: var(--atlas-ink);
-  background: var(--atlas-soft);
 }
 .desk-mode-tab.is-active {
-  background: #e7ebe2;
-  color: var(--atlas-ink);
+  color: var(--atlas-pr);
   font-weight: 600;
-  box-shadow: inset 0 -2px var(--atlas-gold);
-}
-.desk-mode-tab:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.desk-tab-title {
-  flex-shrink: 0;
+  box-shadow: inset 0 -2px currentColor;
 }
 .desk-tab-meta {
-  font-size: 12px;
-  color: var(--atlas-muted);
-  font-weight: 400;
+  padding-inline: 12px;
+  border-inline-start: 1px solid var(--atlas-gold);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
 }
+.topbar .topbar-search-btn, .topbar .hero-launcher, .reader-actions button,
+.reader-actions .text-size, .reader-actions .width-control, .topbar-actions .width-control {
+  border: 0;
+  background: transparent;
+}
+.topbar .hero-launcher {
+  width: auto;
+  border-inline-start: 1px solid var(--atlas-line);
+  border-radius: 0;
+  padding-inline-start: 14px;
+}
+.topbar-search-btn kbd {
+  background: var(--atlas-soft);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font: inherit;
+}
+.reader-actions :is(.reader-turner,.reader-width-control,.text-size) {
+  border-inline-start: 1px solid var(--atlas-line);
+  padding-inline-start: 8px;
+  border-radius: 0;
+}
+.reader-actions .text-size button { border: 0; }
+.reader-actions .selected-control, .reader-actions button:hover:not(:disabled),
+.topbar :is(.desk-mode-tab,.hero-launcher,.topbar-search-btn):hover:not(:disabled) {
+  background: var(--atlas-soft);
+}
+.reader-actions .selected-control { color: var(--atlas-pr); }
+.main:has(> .theory-view) { padding-top: 0; }
+
 @media (max-width: 767px) {
-  .desk-topbar-nav {
-    gap: 6px;
-  }
-  .desk-mode-tab {
-    max-width: 140px;
-    padding: 0 8px;
-  }
-  .desk-tab-meta {
-    display: none;
-  }
+  .desk-topbar-nav { gap: 4px; }
+  .desk-mode-tab { padding-inline: 5px; gap: 3px; }
+  .desk-tab-meta, .topbar-search-btn span, .topbar-search-btn kbd { display: none; }
+  .topbar .hero-launcher { padding-inline-start: 5px; }
+}
+@media (max-width: 480px) {
+  .desk-mode-tab svg { display: none; }
+  .shell-practice .topbar { padding-inline: 4px; }
+  .shell-practice .desk-nav-btn { min-width: 24px; padding-inline: 3px; }
 }

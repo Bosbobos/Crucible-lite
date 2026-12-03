@@ -1,3 +1,4 @@
+import {ToolbarIcon} from './ToolbarIcon';
 import {useState} from 'react';
 
 export function TheoryPdfButton({topicId, section, releaseId}: {
@@ -34,8 +35,8 @@ export function TheoryPdfButton({topicId, section, releaseId}: {
   }
 
   return <div className="theory-pdf-action">
-    <button type="button" disabled={pending} onClick={() => void download()}>
-      {pending ? 'Готовим PDF…' : 'Скачать PDF'}
+    <button type="button" aria-label={pending ? 'Готовим PDF…' : 'Скачать PDF'} disabled={pending} onClick={() => void download()}>
+      <ToolbarIcon name="download"/>{pending ? 'Готовим PDF…' : 'PDF'}
     </button>
     {error && <p className="error" role="alert">{error}</p>}
   </div>;

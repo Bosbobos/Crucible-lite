@@ -15,8 +15,25 @@ export function setCsrf(value:string){csrf=value;}
 /** Есть ли сохранённая команда, исход которой клиент не узнал (сеть оборвалась после отправки). */
 export const unknownCommand=()=>!commandInFlight&&!!localStorage.getItem(PENDING_KEY);
 
+const SESSION_PATH='/api/v1/practice/auth/session';
+let refreshing:Promise<boolean>|null=null;
+
+/** Cookie доступа живёт минуты; сессия practice обновляет её. Параллельные 401 ждут одного обновления. */
+function refreshAccess():Promise<boolean>{
+  refreshing??=fetch(SESSION_PATH).then(async r=>{if(!r.ok)return false;csrf=(await r.json()).csrf||'';return true;}).catch(()=>false).finally(()=>{refreshing=null;});
+  return refreshing;
+}
+
+/** fetch с одним повтором после обновления cookie доступа; тело запроса должно быть пригодно для повтора. */
+export async function authFetch(url:string,init:RequestInit={}):Promise<Response>{
+  const response=await fetch(url,init);
+  if(response.status!==401||url.startsWith('/api/v1/practice/auth/')||!await refreshAccess())return response;
+  return fetch(url,init);
+}
+
 export async function api(path:string,method='GET',body?:Obj,signal?:AbortSignal):Promise<any>{
-  const response=await fetch(path.startsWith('/')?path:'/api/v1/'+path,{method,signal,headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},body:body?JSON.stringify(body):undefined});
+  const url=path.startsWith('/')?path:'/api/v1/'+path;
+  const response=await authFetch(url,{method,signal,headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},body:body?JSON.stringify(body):undefined});
   if(!response.ok){
     let data;
     try{data=await response.json();}catch{data={detail:'Сервис временно недоступен'};}

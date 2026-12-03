@@ -1,3 +1,4 @@
+import {authFetch} from './api';
 import {useEffect,useRef,useState,type ChangeEvent} from 'react';
 import {ChoiceButtons} from './Choice';
 import {MathText} from './MarkdownView';
@@ -37,7 +38,7 @@ async function responseError(response:Response) {
 async function download(entry:Obj) {
   const wid=entry.worksheet_id || entry.id;
   const path=url(reports+'/'+wid+'/pdf')+(entry.item_id ? '?item_id='+entry.item_id : '');
-  const response=await fetch(path);
+  const response=await authFetch(path);
   if(!response.ok)throw await responseError(response);
   const object=URL.createObjectURL(await response.blob());
   const anchor=document.createElement('a');
@@ -113,7 +114,7 @@ export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransp
     const context=uploadScope.current || (plan&&!plan.items.length ? null : await getIssue());
     const params=new URLSearchParams(context ? {worksheet_id:context.worksheet_id || context.id,
       ...(context.item_id ? {item_id:context.item_id} : {})} : {});
-    const response=await fetch(url(practice+'/imports')+'?'+params,{method:'POST',
+    const response=await authFetch(url(practice+'/imports')+'?'+params,{method:'POST',
       headers:{'Content-Type':'application/pdf','X-CSRF-Token':csrf,'Idempotency-Key':crypto.randomUUID()},body:file});
     if(!response.ok)throw await responseError(response);
     showPreview(await response.json());
@@ -296,7 +297,7 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
     const context=uploadScope.current || (plan&&!plan.items.length ? null : await getIssue());
     const params=new URLSearchParams(context ? {worksheet_id:context.worksheet_id || context.id,
       ...(context.item_id ? {item_id:context.item_id} : {})} : {});
-    const response=await fetch(url(practice+'/imports')+'?'+params,{method:'POST',
+    const response=await authFetch(url(practice+'/imports')+'?'+params,{method:'POST',
       headers:{'Content-Type':'application/pdf','X-CSRF-Token':csrf,'Idempotency-Key':crypto.randomUUID()},body:file});
     if(!response.ok)throw await responseError(response);
     showPreview(await response.json());

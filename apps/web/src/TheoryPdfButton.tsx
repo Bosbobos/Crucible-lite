@@ -1,3 +1,4 @@
+import {authFetch} from './api';
 import {ToolbarIcon} from './ToolbarIcon';
 import {useState} from 'react';
 
@@ -14,7 +15,7 @@ export function TheoryPdfButton({topicId, section, releaseId}: {
     setError('');
     try {
       const path = '/api/v1/reports/theory/' + encodeURIComponent(topicId) + '/' + section + '/pdf';
-      const response = await fetch(path + '?' + new URLSearchParams({release_id: releaseId}));
+      const response = await authFetch(path + '?' + new URLSearchParams({release_id: releaseId}));
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(typeof body?.detail === 'string' ? body.detail : 'Не удалось скачать PDF конспекта');

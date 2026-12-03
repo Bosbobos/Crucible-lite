@@ -2,28 +2,45 @@ import Markdown, {defaultUrlTransform} from 'react-markdown';
 import type {Components} from 'react-markdown';
 import remarkMath from 'remark-math';
 import remarkGfm from 'remark-gfm';
+import remarkDisplayMath from './remarkDisplayMath';
 import rehypeKatex from 'rehype-katex';
 import {Children, cloneElement, isValidElement, useContext, useMemo, useRef} from 'react';
-import type {ReactNode, ReactElement} from 'react';
+import type {ReactNode, ReactElement, RefObject} from 'react';
 import {parseTheoryReference, StudyNavigation} from './StudyNavigation';
 import {VaultExercise} from './VaultExercises';
 import {AntifraudWidget} from './AntifraudWidgets';
 import {AsdWidget} from './AsdWidgets';
 import {InteractiveCodeBlock} from './InteractiveCodeBlock';
+import {useMathFit} from './mathLayout';
 
 function Callout({children}:{children:ReactNode}){
   const nodes=Children.toArray(children),index=nodes.findIndex(child=>isValidElement(child));
   const first=nodes[index] as ReactElement<{children:ReactNode}>|undefined;
   if(!first)return <blockquote>{children}</blockquote>;
-  const contents=Children.toArray(first.props.children),start=String(contents[0]||'');
-  const marker=start.match(/^\[!([\w-]+)\]([+-]?)\s*([^\n]*)\n?/);
+  const contents=Children.toArray(first.props.children),start=typeof contents[0]==='string'?contents[0]:'';
+  const marker=start.match(/^\[!([\w-]+)\]([+-]?)[ \t]*/);
   if(!marker)return <blockquote>{children}</blockquote>;
-  const rest=start.slice(marker[0].length);
-  const body=[...nodes];body[index]=cloneElement(first,{},rest,...contents.slice(1));
-  const title=marker[3]||marker[1];
+  // Заголовок — вся первая строка, включая `код`, формулы и выделение, а не только текст до них.
+  const titleParts:ReactNode[]=[],rest:ReactNode[]=[];
+  let headingDone=false;
+  for(const item of [start.slice(marker[0].length),...contents.slice(1)]){
+    if(headingDone){rest.push(item);continue;}
+    if(typeof item!=='string'){titleParts.push(item);continue;}
+    const lineEnd=item.indexOf('\n');
+    if(lineEnd<0){titleParts.push(item);continue;}
+    titleParts.push(item.slice(0,lineEnd));
+    rest.push(item.slice(lineEnd+1));
+    headingDone=true;
+  }
+  const trimmed=titleParts.map((item,i)=>typeof item!=='string'?item:i===0?item.trimStart():i===titleParts.length-1?item.trimEnd():item).filter(item=>item!=='');
+  const body=[...nodes];
+  if(rest.some(item=>typeof item!=='string'||item.trim()))body[index]=cloneElement(first,{},...rest);
+  else body.splice(index,1);
+  // Одна обёртка: заголовок callout — flex-строка, и куски вокруг `кода` иначе разъезжаются в колонки.
+  const heading=<span className="source-callout-title">{trimmed.length?trimmed:marker[1]}</span>;
   // Вопросы — содержимое страницы; отдельно скрываются только вложенные ответы.
   const collapsible=marker[2]&&marker[1].toLowerCase()!=='quiz';
-  return collapsible?<details className={'source-callout '+marker[1]} open={marker[2]==='+'}><summary>{title}</summary>{body}</details>:<aside className={'source-callout '+marker[1]}><strong>{title}</strong>{body}</aside>;
+  return collapsible?<details className={'source-callout '+marker[1]} open={marker[2]==='+'}><summary>{heading}</summary>{body}</details>:<aside className={'source-callout '+marker[1]}><strong>{heading}</strong>{body}</aside>;
 }
 
 function SourceFlow({text}:{text:string}){
@@ -93,11 +110,13 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
     [spaciousMath],
   );
   const rendered=useMemo(()=><Markdown
-    remarkPlugins={[remarkMath,remarkGfm]}
+    remarkPlugins={[remarkMath,remarkDisplayMath,remarkGfm]}
     rehypePlugins={[[rehypeKatex, katexOptions]]}
     skipHtml
     urlTransform={url=>/^study-(material|problem|lab):/.test(url)?url:defaultUrlTransform(url)}
     components={components}
   >{text}</Markdown>,[text,components,katexOptions]);
-  return inline?<span className="inline-markdown">{rendered}</span>:<div className="markdown">{rendered}</div>;
+  const box=useRef<HTMLElement>(null);
+  useMathFit(box,rendered);
+  return inline?<span ref={box} className="inline-markdown">{rendered}</span>:<div ref={box as RefObject<HTMLDivElement>} className="markdown">{rendered}</div>;
 }

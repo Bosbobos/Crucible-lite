@@ -68,6 +68,14 @@ button,input,textarea{font:inherit;color:inherit}button{min-height:44px;border:1
 .study-workspace .markdown p>.katex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:3px;vertical-align:middle}
 .study-workspace .markdown{min-width:0;max-width:100%}
 .study-workspace .markdown .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:10px}
+/* Строчная формула не рвётся переносом; перенос по знакам отношения — только для не влезающих в колонку (mathLayout.ts). */
+:is(.markdown,.inline-markdown) .katex{white-space:nowrap}
+:is(.markdown,.inline-markdown) :is(code,pre){font-family:var(--atlas-mono)}
+/* Блок кода — одна плашка; фон строчного `code` внутри него давал полосы по строкам и сдвиг первой строки. */
+.markdown pre{margin:12px 0;padding:12px 16px;background:#f6f3ec;border:1px solid var(--atlas-line);border-radius:4px;font-size:.88em;line-height:1.6;tab-size:4}
+.markdown pre>code{display:block;padding:0;background:none;border-radius:0;font-size:inherit;white-space:pre}
+:is(.markdown,.inline-markdown) .katex.katex-wrap{display:inline;white-space:normal}
+:is(.markdown,.inline-markdown) .katex.katex-scroll{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding-block:2px}
 .study-resources{padding-top:22px;border-top:1px solid var(--desk-line);min-width:0}
 .resource-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .resource-heading h2{font:600 14px/21px var(--atlas-ui);letter-spacing:0;margin:0;color:var(--atlas-gold-ink)}
@@ -314,6 +322,8 @@ html[data-ui=plain] .study-workspace{--desk-condition:var(--atlas-paper);--desk-
   letter-spacing:.01em;
   color:var(--callout-title);
 }
+.source-callout-title{min-width:0;overflow-wrap:break-word}
+.source-callout-title code{font-size:.8em;padding:1px 5px;border-radius:3px;background:color-mix(in srgb,var(--atlas-paper) 70%,transparent)}
 .theory-text .source-callout:is(.definition,.formula,.theorem,.trap,.steps,.tip,.pros,.cons,.example,.summary)>strong::before{
   content:var(--callout-glyph);
   font:400 13px/1 var(--atlas-ui);

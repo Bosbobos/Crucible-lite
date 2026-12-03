@@ -37,6 +37,8 @@
   --atlas-sq-soft: #F5EFE6;
   --atlas-ui: "Onest", system-ui, sans-serif;
   --atlas-display: "Cormorant Garamond", Georgia, serif;
+  /* Моноширинные с кириллицей: у generic monospace (Courier) её нет, и русский текст в коде падает в засечки. */
+  --atlas-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --atlas-nav: 96px;
   --atlas-topbar: 64px;
   --atlas-page-padding: 32px;

@@ -1,44 +1,44 @@
 /* Читалка теории — «Разворот».
-   Только отдельная читалка (Библиотека, Свод, сайд-квесты); лист теории на Столе не трогаем.
-   1) Типографика: гротеск в заголовках, текст 18/1.67, формулы чуть крупнее, подписи к рисункам по центру.
-   2) Разворот: слева колонка полей с заголовками подразделов «N.1, N.2…»,
+   1) Типографика — во всех читалках, включая лист теории на Столе: гротеск в заголовках,
+      межстрочный 1.67, формулы чуть крупнее, подписи к рисункам по центру.
+   2) Разворот — только отдельная читалка (Библиотека, Свод, сайд-квесты): слева колонка полей с заголовками подразделов «N.1, N.2…»,
       в начале раздела — римская цифра и план из этих заголовков.
       Включается, только когда колонке текста хватает ширины. */
 
 /* ---------- Типографика ---------- */
 
-.reader-editorial .theory-text {
+.theory-view .theory-text {
   line-height: 1.67;
   container: reader-text / inline-size;
 }
-.reader-editorial .theory-text h2 {
+.theory-view .theory-text h2 {
   font: 600 27px/34px var(--atlas-ui);
   letter-spacing: -.015em;
   color: #141D25;
   margin: 4px 0 18px;
 }
-.reader-editorial .theory-text h3 {
+.theory-view .theory-text h3 {
   font: 600 20px/28px var(--atlas-ui);
   letter-spacing: -.005em;
   color: #141D25;
   margin: 38px 0 12px;
   scroll-margin-top: 140px;
 }
-.reader-editorial .theory-text .katex { font-size: 1.1em; }
-.reader-editorial .theory-text .katex-display > .katex { font-size: 1.16em; }
-.reader-editorial .theory-text .markdown li { margin: 4px 0; }
-.reader-editorial .theory-text p:has(> img) {
+.theory-view .theory-text .katex { font-size: 1.1em; }
+.theory-view .theory-text .katex-display > .katex { font-size: 1.16em; }
+.theory-view .theory-text .markdown li { margin: 4px 0; }
+.theory-view .theory-text p:has(> img) {
   margin: 26px 0 8px;
   text-align: center;
 }
-.reader-editorial .theory-text p:has(> img) + p:has(> em:only-child) {
+.theory-view .theory-text p:has(> img) + p:has(> em:only-child) {
   text-align: center;
   font-size: 13px;
   line-height: 20px;
   color: var(--atlas-muted);
   margin: 0 0 26px;
 }
-.reader-editorial .theory-text p:has(> img) + p:has(> em:only-child) em { font-style: normal; }
+.theory-view .theory-text p:has(> img) + p:has(> em:only-child) em { font-style: normal; }
 
 /* ---------- Ширина: разворот добавляет колонку полей (150px + 26px) ---------- */
 

@@ -784,7 +784,7 @@ export function TheoryReader({
                   {spread.head&&<MathText text={spread.head} anchors spaciousMath/>}
                   <ChapterOpener number={i+1} plan={spread.plan}/>
                   <MathText text={spread.body} anchors spaciousMath/>
-                </>:<MathText text={chapterItem.text} anchors spaciousMath={editorial}/>}
+                </>:<MathText text={chapterItem.text} anchors spaciousMath/>}
               </div>;
             })}
           </TheoryMaterialContext.Provider>

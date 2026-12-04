@@ -1,4 +1,5 @@
 import {useLayoutEffect,useRef,useState} from 'react';
+import {ErrorNotice} from './Feedback';
 import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
 import {
@@ -160,7 +161,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         const inTrack=isDisciplineInTrack(d,activeTrack);
         return <a key={d.id} className={trackFilterActive&&!inTrack?'is-outside-track':undefined} aria-current={d.id===chosen.id?'page':undefined} style={{'--discipline-color':accent(d)} as CSSProperties} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title}</a>;
       })}</nav>
-      {catalogError&&<p className="atlas-catalog-message" role="status">Не удалось загрузить каталог. <button onClick={onRetry}>Повторить загрузку</button></p>}
+      {catalogError&&<ErrorNotice className="atlas-catalog-message" message="Не удалось загрузить каталог." onRetry={onRetry} retryLabel="Повторить загрузку"/>}
       <div className="atlas-chapters" style={{'--discipline-color':accent(chosen)} as CSSProperties}>
         {chosen.topics.map((topic,index)=>{
           const topicInTrack=isDisciplineInTrack(chosen,activeTrack)&&isTopicInTrack(topic,activeTrack);

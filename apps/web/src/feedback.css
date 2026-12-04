@@ -1,0 +1,57 @@
+/* Ожидание, ошибки, уведомления, появление экранов (Feedback.tsx, docs/crucible/design/PRINCIPLES.md). */
+
+.feedback-eyebrow{display:block;font:700 10.5px/1.4 var(--atlas-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--v8-gold-text)}
+.feedback-eyebrow::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;background:var(--v8-gold);transform:rotate(45deg) translateY(-1px)}
+
+/* Заглушка-лист: бумага, золотая полоса сверху, бледные строки. */
+.sheet-skeleton{position:relative;display:flex;flex-direction:column;gap:12px;padding:26px 28px 30px;background:var(--v8-paper);box-shadow:var(--v8-card-shadow);
+  opacity:0;animation:feedback-appear var(--atlas-panel-time) ease-out 160ms forwards}
+.sheet-skeleton::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--v8-gold),transparent)}
+.sheet-skeleton-heading{display:block;width:46%;height:22px;margin:4px 0 6px;background:var(--v8-rule)}
+.sheet-skeleton-line{display:block;height:10px;background:linear-gradient(90deg,var(--v8-rule) 0%,var(--v8-paper-shade) 50%,var(--v8-rule) 100%);background-size:200% 100%;animation:feedback-shimmer 1.6s linear infinite}
+
+.inline-loading{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--v8-text-3);font:500 13px/1.4 var(--atlas-ui);opacity:0;animation:feedback-appear var(--atlas-panel-time) ease-out 160ms forwards}
+.inline-loading-scale{display:inline-flex;gap:3px}
+.inline-loading-scale i{width:14px;height:3px;background:rgba(31,42,49,.16);animation:feedback-segment 1.2s ease-in-out infinite}
+.inline-loading-scale i:nth-child(2){animation-delay:.2s}
+.inline-loading-scale i:nth-child(3){animation-delay:.4s}
+
+/* Плашка ошибки: лист с тонкой кромкой цвета ошибки слева и действием рядом с текстом. */
+.error-notice{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 44px 12px 18px;background:var(--v8-paper);box-shadow:var(--v8-card-shadow);color:var(--v8-ink);font:500 14px/1.45 var(--atlas-ui)}
+.error-notice-mark{position:absolute;inset:0 auto 0 0;width:3px;background:var(--atlas-error)}
+.error-notice-text{flex:1 1 260px;margin:0}
+.error-notice-actions{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
+.error-notice-actions button{min-height:0;padding:0;border:0;background:none;color:var(--v8-gold-text);font:600 13px/1.4 var(--atlas-ui);cursor:pointer}
+.error-notice-actions button:hover{color:var(--v8-gold-darkest);text-decoration:underline;text-underline-offset:3px}
+.error-notice-close{position:absolute;top:50%;right:8px;width:28px;height:28px;min-height:0;padding:0;transform:translateY(-50%);border:0;background:none;color:var(--v8-text-3);font-size:18px;line-height:1;cursor:pointer}
+.error-notice-close:hover{color:var(--v8-ink)}
+.empty.card .error-notice{text-align:left;margin-bottom:20px}
+
+/* Уведомления у нижнего края: не зависят от прокрутки, не перекрывают нижнюю навигацию телефона. */
+.toaster{position:fixed;left:50%;bottom:24px;z-index:80;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(560px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:none}
+.toaster>*{pointer-events:auto;margin:0;box-shadow:var(--v8-sheet-shadow);animation:feedback-rise var(--atlas-panel-time) ease-out}
+.toast{position:relative;display:flex;align-items:center;gap:12px;padding:12px 44px 12px 18px;background:var(--v8-paper);color:var(--v8-ink);font:500 14px/1.45 var(--atlas-ui)}
+.toast-mark{position:absolute;inset:0 auto 0 0;width:3px;background:var(--v8-gold)}
+.toast-ok .toast-mark{background:var(--atlas-ok)}
+.toast-error .toast-mark{background:var(--atlas-error)}
+@media(max-width:767px){.toaster{bottom:calc(72px + env(safe-area-inset-bottom))}}
+
+/* Загрузка всего приложения: знак мира по центру, без пустого белого экрана. */
+.boot-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100dvh;padding:24px;background:var(--atlas-stone);opacity:0;animation:feedback-appear 240ms ease-out 200ms forwards}
+.boot-loading .brandmark{color:var(--v8-gold);animation:feedback-breathe 1.8s ease-in-out infinite}
+
+/* Смена экрана: лист «ложится» на стол. Только прозрачность и короткий сдвиг — без смены раскладки. */
+.main.is-entering{animation:feedback-enter 200ms cubic-bezier(.2,.7,.2,1)}
+
+@keyframes feedback-appear{to{opacity:1}}
+@keyframes feedback-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes feedback-segment{0%,100%{background:rgba(31,42,49,.16)}40%{background:var(--v8-gold)}}
+@keyframes feedback-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes feedback-enter{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes feedback-breathe{50%{opacity:.55}}
+
+/* Системная настройка «уменьшить движение» действует на всё приложение, а не только на атлас. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+  .sheet-skeleton,.inline-loading,.boot-loading{opacity:1}
+}

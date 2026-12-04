@@ -90,6 +90,14 @@ function App(){
  useEffect(()=>setProblemDialog(null),[routeHref(route)]);
  const [logged,setLogged]=useState(false),[loading,setLoading]=useState(true),[password,setPassword]=useState(''),[error,setError]=useState('');
  // Повтор доступен только для той ошибки, которую вернула именно эта работа.
+ // Смена раздела: лист коротко «ложится» на стол (feedback.css).
+ // При первом рендере main ещё нет (экран загрузки): анимируется только смена раздела после входа.
+ const mainRef=useRef<HTMLElement>(null);
+ React.useLayoutEffect(()=>{
+  const el=mainRef.current;
+  if(!el)return;
+  el.classList.remove('is-entering');void el.offsetWidth;el.classList.add('is-entering');
+ },[page]);
  const [errorRetry,setErrorRetry]=useState<{message:string;work:()=>Promise<void>}|null>(null);
  const character=useCharacter(logged,api);
  const heroPanel=useHeroPanel(page,!!route.material&&!['h1','h2','h3'].includes(route.material)),[moreOpen,setMoreOpen]=useState(false);
@@ -691,7 +699,7 @@ function App(){
        {attempt?.problem.id}{attempt&&deskContextTitle&&' · '}{deskContextTitle&&<MathText text={deskContextTitle} inline/>}
      </span>}
    </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
-   <main className={'main '+(page==='practice'?'practice-main':'')}>
+   <main ref={mainRef} onAnimationEnd={e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('is-entering');}} className={'main '+(page==='practice'?'practice-main':'')}>
      
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
      {trackDialogOpen&&today&&<TrackDialog tracks={trackList} activeId={activeTrackId} problems={catalog?.problems||[]}

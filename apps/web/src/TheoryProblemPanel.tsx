@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {ErrorNotice, InlineLoading} from './Feedback';
 import {MathText} from './MarkdownView';
 import type {AtlasProblem} from './LibraryAtlasModel';
 
@@ -61,15 +62,11 @@ export function ProblemStatementView({
     return () => controller.abort();
   }, [problemId, releaseId, pool, retry, fetchProblem]);
 
-  if (!result) return <p role="status">Загрузка условия…</p>;
+  if (!result) return <InlineLoading label="Загрузка условия"/>;
   if ('error' in result) {
     return (
-      <div className="reader-problem-error">
-        <p role="status">Не удалось загрузить условие.</p>
-        <button type="button" onClick={() => setRetry(value => value + 1)}>
-          Повторить загрузку
-        </button>
-      </div>
+      <ErrorNotice className="reader-problem-error" message="Не удалось загрузить условие."
+        onRetry={() => setRetry(value => value + 1)} retryLabel="Повторить загрузку"/>
     );
   }
   return <MathText text={result.statement} />;

@@ -1,4 +1,5 @@
 import {useMemo} from 'react';
+import {ErrorNotice} from './Feedback';
 import {MathText} from './MarkdownView';
 import {ChoiceButtons} from './Choice';
 import {isSideQuestId, readingMarks} from './LibraryAtlasModel';
@@ -187,10 +188,8 @@ export function SideQuests({
       </header>
 
       {catalogError && (
-        <p className="atlas-catalog-message" role="status">
-          Не удалось загрузить каталог материалов.{' '}
-          <button type="button" onClick={onRetry}>Повторить загрузку</button>
-        </p>
+        <ErrorNotice className="atlas-catalog-message" message="Не удалось загрузить каталог материалов."
+          onRetry={onRetry} retryLabel="Повторить загрузку"/>
       )}
 
       {activeQuest ? (

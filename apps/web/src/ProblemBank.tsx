@@ -1,5 +1,6 @@
 // Банк задач: фильтр по разделу и поиску, предпросмотр условия и задачи уровня C.
 import React, {useEffect, useState} from 'react';
+import {ErrorNotice, InlineLoading} from './Feedback';
 import {api} from './api';
 import type {Obj} from './api';
 import {ChoiceButtons} from './Choice';
@@ -39,11 +40,8 @@ export function ProblemPreview({problemId,releaseId,pool}:{problemId:string;rele
    .catch(()=>{if(!controller.signal.aborted)setResult({error:true});});
   return ()=>controller.abort();
  },[problemId,releaseId,pool,retry]);
- if(!result)return <p role="status">Загрузка условия…</p>;
- if('error' in result)return <>
-  <p role="status">Не удалось загрузить условие.</p>
-  <button onClick={()=>{setResult(null);setRetry(retry+1);}}>Повторить загрузку</button>
- </>;
+ if(!result)return <InlineLoading label="Загрузка условия"/>;
+ if('error' in result)return <ErrorNotice message="Не удалось загрузить условие." onRetry={()=>{setResult(null);setRetry(retry+1);}} retryLabel="Повторить загрузку"/>;
  return <MathText text={result.statement}/>;
 }
 
@@ -62,8 +60,8 @@ export function ExtensionBank({releaseId,busy,onPreview,onStart}:{
  },[open,releaseId,retry]);
  return <details className="atlas-catalog" onToggle={event=>setOpen(event.currentTarget.open)}>
    <summary>Продвинутые задачи · уровень C</summary>
-   {open&&(error?<p role="status">Не удалось загрузить задачи уровня C. <button onClick={()=>{setError(false);setRetry(retry+1);}}>Повторить</button></p>:
+   {open&&(error?<ErrorNotice message="Не удалось загрузить задачи уровня C." onRetry={()=>{setError(false);setRetry(retry+1);}}/>:
      data?<ProblemBank problems={data} busy={busy} query={query} section={section} onQuery={setQuery} onSection={setSection}
-       onPreview={onPreview} onStart={onStart}/>:<p role="status">Загрузка задач уровня C…</p>)}
+       onPreview={onPreview} onStart={onStart}/>:<InlineLoading label="Загрузка задач уровня C"/>)}
  </details>;
 }

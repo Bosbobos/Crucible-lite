@@ -136,6 +136,27 @@ export type NavHistoryEntry = {
   subtitle?: string;
 };
 
+/** Возврат «назад» ставит страницу туда, где её оставили. Данные приходят асинхронно,
+ *  поэтому ждём, пока документ дорастёт до сохранённой высоты (не дольше полутора секунд). */
+let scrollGeneration = 0;
+function restoreScroll(target: number) {
+  const generation = ++scrollGeneration;
+  const started = performance.now();
+  const step = () => {
+    if (generation !== scrollGeneration) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max >= target || performance.now() - started > 1500) {
+      window.scrollTo(0, Math.min(target, Math.max(0, max)));
+      return;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function cancelScrollRestore() {
+  scrollGeneration++;
+}
+
 export function useBrowserNavigation() {
   const [route, setRoute] = useState(readRoute);
   const navRef = useRef<{entries: NavHistoryEntry[]; index: number} | null>(null);
@@ -145,6 +166,10 @@ export function useBrowserNavigation() {
   const [navState, setNavState] = useState(navRef.current);
 
   useEffect(() => {
+    // Прокрутку восстанавливаем сами: браузер делает это до того, как React отрисует прежний экран.
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.addEventListener('wheel', cancelScrollRestore, {passive: true});
+    window.addEventListener('touchstart', cancelScrollRestore, {passive: true});
     if (typeof window.history.state?.navIndex !== 'number') {
       window.history.replaceState({...window.history.state, navIndex: navRef.current!.index}, '');
     }
@@ -161,9 +186,16 @@ export function useBrowserNavigation() {
       }
       setNavState(navRef.current);
       setRoute(next);
+      // Атлас возвращает позицию и фокус по своей записи atlasPosition.
+      const saved = event.state?.scrollY;
+      if (typeof saved === 'number' && !event.state?.atlasPosition) restoreScroll(saved);
     };
     window.addEventListener('popstate', restore);
-    return () => window.removeEventListener('popstate', restore);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      window.removeEventListener('wheel', cancelScrollRestore);
+      window.removeEventListener('touchstart', cancelScrollRestore);
+    };
   }, []);
 
   const go = useCallback((next: Route, replace = false, fromAtlas = false) => {
@@ -176,6 +208,8 @@ export function useBrowserNavigation() {
         window.history.replaceState({...window.history.state, navIndex: cur.index}, '', href);
         navRef.current = {entries, index: cur.index};
       } else {
+        cancelScrollRestore();
+        window.history.replaceState({...window.history.state, scrollY: window.scrollY}, '');
         const base = cur.entries.slice(0, cur.index + 1);
         const nextIndex = base.length;
         const entries = [...base, {route: next, href}];

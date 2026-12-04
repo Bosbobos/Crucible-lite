@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'react';
+import {InlineLoading} from './Feedback';
 import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
 import {atlasDisciplines, isSideQuestId} from './LibraryAtlasModel';
@@ -320,7 +321,7 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
 
         <div className="atlas-notes-content">
           {controller.loading ? (
-            <p className="atlas-notes-empty" role="status">Загрузка помет…</p>
+            <InlineLoading label="Загрузка помет"/>
           ) : controller.notes.length === 0 ? (
             <div className="atlas-notes-empty">
               <h2>Поля трактатов пока чисты</h2>

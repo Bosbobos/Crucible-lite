@@ -1,4 +1,5 @@
 import {MathText} from './MarkdownView';
+import {ErrorNotice, SheetSkeleton} from './Feedback';
 import {DailyWorksheetPanels, useDailyWorksheet, type HandwrittenTransport} from './Handwritten';
 import {discipline} from './disciplines';
 
@@ -165,11 +166,14 @@ export function TodayPlan({
           </p>
         )}
 
-        {!plan && (
-          <div className="v8-empty">
-            <p>{dataLoading ? 'Загрузка плана…' : catalogAvailable ? 'План создаётся…' : 'План недоступен. Задачу можно выбрать в материалах.'}</p>
-            <button type="button" className="v8-secondary" onClick={onReload}>Повторить загрузку</button>
-          </div>
+        {!plan && (dataLoading
+          ? <SheetSkeleton label="Загрузка плана" heading={false} lines={3}/>
+          : catalogAvailable
+            ? <div className="v8-empty">
+                <p>План создаётся…</p>
+                <button type="button" className="v8-secondary" onClick={onReload}>Повторить загрузку</button>
+              </div>
+            : <ErrorNotice message="План недоступен. Задачу можно выбрать в материалах." onRetry={onReload} retryLabel="Повторить загрузку"/>
         )}
 
         {plan && planTotal > 0 && (

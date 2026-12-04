@@ -14,7 +14,8 @@
   --atlas-primary: #293D48;
   --atlas-primary-hover: #1F303A;
   --atlas-primary-active: #182831;
-  --atlas-focus: #3A58B7;
+  /* Кольцо фокуса — золото действия (PRINCIPLES.md), тёмный тон ради контраста ≥3:1 на бумаге. */
+  --atlas-focus: #8A6624;
   --atlas-error: #A03638;
   --atlas-ok: #24684B;
   --atlas-pending: #805A16;

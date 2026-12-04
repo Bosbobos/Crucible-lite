@@ -248,3 +248,30 @@ test('контест сохраняет последние черновики п
   await page.getByRole('button', {name: 'Самопроверка P-049 · сохранена'}).click();
   await expect(review.getByLabel('Что стоит запомнить?')).toHaveValue('Вернуться к переходу');
 });
+
+test('библиотека с активным треком: лепестки трека, пометы на полке, ничего не скрыто', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await uiFixture(page, null);
+  const settings = {active_track_id: 'mml-2027', daily_count: 3, daily_new_count: 3, daily_review_cap: 3, revision: 1, timezone: 'Europe/Moscow'};
+  await page.route('**/api/v1/learning/today?**', route => route.fulfill({json: {settings, tracks, plan: {items: []}, catalog_available: true}}));
+  await page.goto('/materials');
+  const sheet = page.getByRole('region', {name: 'ММО 2027 · Полный курс'});
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText('Твой трек');
+  await expect(page.getByRole('radio', {name: 'Весь архив'})).toHaveCount(0);
+  const archive = page.getByRole('region', {name: 'Архив Белого Атласа'});
+  await expect(archive).toContainText('7 дисциплин · 5 в треке');
+  await expect(archive.locator('.is-in-track')).toHaveCount(5);
+  await expect(archive.getByText('Вне трека', {exact: true})).toHaveCount(2);
+  await expect(archive.getByRole('link', {name: /Машинное обучение/})).toContainText('Вне трека');
+  const shots = new URL('../../../.private/evidence/ui-v7/', import.meta.url).pathname;
+  await page.evaluate(() => document.fonts.ready);
+  await sheet.screenshot({path: shots + 'track-sheet-1440.png'});
+  await archive.screenshot({path: shots + 'track-archive-1440.png'});
+  await archive.getByRole('link', {name: /Алгоритмы и структуры данных/}).click();
+  await expect(page).toHaveURL(/discipline=algorithms/);
+  const chapters = page.locator('.atlas-chapter');
+  await expect(chapters.first()).toBeVisible();
+  await expect(page.locator('.atlas-chapter.is-outside-track')).toHaveCount(await chapters.count());
+  await page.screenshot({path: shots + 'track-outside-discipline-1440.png'});
+});

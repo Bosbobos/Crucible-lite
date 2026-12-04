@@ -44,6 +44,15 @@ const archiveLayout=[
   {title:'Машинное обучение',ids:['ml']},
 ];
 const disciplineCode:Record<string,string>={calculus:'МА',linalg:'ЛА',ode:'ДУ',probability:'ТВ',discrete:'ДМ',algorithms:'АС',ml:'ML'};
+// Палитра дисциплин — токены --disc-* из tokens.css (общие с «Сегодня»); второе значение — запасное.
+const disciplinePalette:Record<string,[string,string,string]>={
+  calculus:['ca','#0F5A75','#1E86A8'],ode:['od','#0C6359','#1B9886'],linalg:['la','#2A4597','#4A6BD0'],
+  probability:['pr','#5B3D8C','#7F5DB8'],discrete:['ds','#8A3634','#B5524F'],algorithms:['ds','#8A3634','#B5524F'],ml:['ml','#5E4A2C','#8C6E3E'],
+};
+const disciplineColors=(d:AtlasDiscipline):CSSProperties=>{
+  const [key,a,b]=disciplinePalette[d.id]||['',d.color,d.color];
+  return (key?{'--da':`var(--disc-${key}-a, ${a})`,'--db':`var(--disc-${key}-b, ${b})`}:{'--da':a,'--db':b}) as CSSProperties;
+};
 const pluralDisciplines=(n:number)=>n%10===1&&n%100!==11?'дисциплина':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дисциплины':'дисциплин';
 // Сегментированная шкала: один сегмент — одна тема.
 const segments=(total:number,done:number):CSSProperties=>({'--segment-size':`${100/Math.max(total,1)}%`,'--segment-done':`${total?done/total*100:0}%`} as CSSProperties);
@@ -147,7 +156,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       {catalogError&&<p className="atlas-catalog-message" role="status">Не удалось загрузить каталог. <button onClick={onRetry}>Повторить загрузку</button></p>}
       <div className="atlas-chapters" style={{'--discipline-color':chosen.color} as CSSProperties}>
         {chosen.topics.map((topic,index)=>{
-          const topicInTrack=isTopicInTrack(topic,activeTrack);
+          const topicInTrack=isDisciplineInTrack(chosen,activeTrack)&&isTopicInTrack(topic,activeTrack);
           const published=topicMaterials(topic,materials,problems).filter(m=>m.materials.core||m.materials.theory);
           const isSummary=(m:AtlasMaterial)=>
             isDigestMaterial(m)
@@ -246,7 +255,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         <div className="atlas-archive-group-label"><h3>{group.title}</h3><span>{group.items.length} {pluralDisciplines(group.items.length)}{activeTrack?` · в треке ${group.items.filter(d=>isDisciplineInTrack(d,activeTrack)).length}`:''}</span></div>
         <ul className="atlas-archive-shelf">{group.items.map(d=>{
           const inTrack=Boolean(activeTrack&&isDisciplineInTrack(d,activeTrack)),done=doneTopics(d),next=atlasRoute(d.id);
-          return <li key={d.id}><a className="atlas-archive-card" href={routeHref(next)} onClick={e=>activateRoute(e,next,onNavigate)} style={{'--discipline-color':d.color} as CSSProperties}>
+          return <li key={d.id}><a className="atlas-archive-card" href={routeHref(next)} onClick={e=>activateRoute(e,next,onNavigate)} style={disciplineColors(d)}>
             <span className="atlas-archive-card-head"><span className="atlas-sigil" aria-hidden="true"><span>{disciplineCode[d.id]||d.title.slice(0,2).toUpperCase()}</span></span><span className="atlas-brow">{d.hall}</span></span>
             <span className="atlas-archive-card-title">{d.title}</span>
             <span className="atlas-district-progress"><span className="atlas-segments" style={segments(d.topics.length,done)} aria-hidden="true"/>{done} / {d.topics.length} тем</span>

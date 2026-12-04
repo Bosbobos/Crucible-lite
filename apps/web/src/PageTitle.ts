@@ -65,11 +65,6 @@ export function buildPageTitle({
         route.reviewTab === 'questions' ? 'Вопросы' : route.reviewTab === 'history' ? 'История' : 'Журнал ошибок',
         BRAND,
       );
-    case 'character':
-      return joinTitle(
-        route.characterTab === 'path' ? 'Путь' : route.characterTab === 'collection' ? 'Коллекция' : 'Персонаж',
-        BRAND,
-      );
     case 'practice': {
       if (route.bank && !route.attemptId) {
         if (atlasTopic) return joinTitle(atlasTopic.title, 'Банк задач', BRAND);

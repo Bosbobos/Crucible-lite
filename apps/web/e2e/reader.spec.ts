@@ -345,28 +345,58 @@ test('список материалов, поиск и экран вопросо
   await expect(page.getByRole('heading', {name: 'Вопросы по задачам', exact: true})).toBeVisible();
 });
 
-test('экраны персонажа сохраняются после обновления и в истории браузера', async ({page}) => {
+test('атласа героя нет: шесть пунктов навигации, старые адреса ведут в оверлей и Библиотеку', async ({page}) => {
   const nav = page.getByRole('navigation', {name: 'Основная навигация'});
-  const atlas = nav.getByRole('button', {name: 'Атлас героя'});
-  await atlas.click();
-  for (const [path, label, title] of [['character', 'Персонаж', 'Ученик'], ['path', 'Путь', 'Путь'], ['collection', 'Коллекция', 'Коллекция']]) {
-    const section = page.getByRole('radio', {name: label, exact: true});
-    await section.click();
-    await expect(page).toHaveURL(new RegExp('/' + path + '$'));
-    const heading = page.getByRole('heading', {name: title, level: 1, exact: true});
-    await expect(heading).toBeVisible();
-    await page.reload();
-    await expect(atlas).toHaveAttribute('aria-current', 'page');
-    await expect(section).toBeChecked();
-    await expect(heading).toBeVisible();
+  await expect(nav.getByRole('button')).toHaveText(['Сегодня', 'Стол', 'Контест', 'Библиотека', 'Разбор', 'Сайд-квесты']);
+  for (const old of ['/character', '/collection']) {
+    await page.goto(old);
+    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
+    await expect(page.getByRole('dialog', {name: 'Экипировка персонажа'})).toBeVisible();
+    await page.getByRole('button', {name: 'Закрыть персонажа'}).click();
   }
-  await nav.getByRole('button', {name: 'Библиотека'}).click();
+  await page.goto('/path');
   await expect(page).toHaveURL(/\/materials$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/collection$/);
-  await expect(page.getByRole('heading', {name: 'Коллекция', exact: true})).toBeVisible();
-  await page.goForward();
   await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
+});
+
+test('оверлей героя показывает следующий рубеж и журнал пути', async ({page}) => {
+  await page.getByRole('button', {name: /Открыть персонажа/}).click();
+  const dock = page.getByRole('dialog', {name: 'Экипировка персонажа'});
+  await expect(dock.getByText('Следующий рубеж')).toBeVisible();
+  await expect(dock.getByText('Хроники Белого Атласа')).toBeVisible();
+  await dock.getByText('Журнал пути').click();
+  await expect(dock.getByText('Записей пока нет.')).toBeVisible();
+});
+
+test('печати пути видны в своде дисциплины, пробники — на карте Атласа', async ({page}) => {
+  const path = {
+    ranks: [], disciplines: [{id: 'LA', name: 'Линейная алгебра'}],
+    volumes: [{id: 'LA-01', discipline_id: 'LA', name: 'Системы и пространства'}, {id: 'LA-02', discipline_id: 'LA', name: 'Ортогональность и проекции'}],
+    trials: [
+      {id: 'K-LA', seal: 'K', discipline_id: 'LA', problem_count: 4, min_score: 80, min_C_fraction: .5, requires_E: 5, requires_R: 3, suggested_minutes: 120},
+      {id: 'M-01', seal: 'M', discipline_id: null, problem_count: 6, min_score: 80, min_C_fraction: .5, suggested_minutes: 150},
+    ],
+    seals: {'V-LA-01': {current_qualified: true, status: 'qualified'}, 'E-LA-01': {current_qualified: true, status: 'qualified'}, 'R-LA-01': {current_qualified: false, status: 'not_qualified'},
+      'E-LA-02': {current_qualified: false, status: 'BLOCKED_CONTENT'}, 'K-LA': {current_qualified: false, status: 'BLOCKED_CONTENT'}, 'M-01': {current_qualified: false, status: 'not_qualified'}},
+  };
+  await page.route('**/api/character/v1/me/path', route => route.fulfill({json: path}));
+  await page.goto('/materials?discipline=linalg');
+  const seals = page.getByRole('region', {name: 'Печати пути'});
+  await expect(seals.getByText('Системы и пространства')).toBeVisible();
+  await expect(seals.getByLabel('Трактат: Подтверждено')).toHaveCount(1);
+  await expect(seals.getByLabel('Закалка: Условия ещё не выполнены')).toHaveCount(2);
+  await expect(seals.getByLabel('Испытание: Испытание ещё не опубликовано')).toHaveCount(1);
+  await expect(seals.getByText('4 задач · результат ≥ 80% · задача C ≥ 50%')).toBeVisible();
+  await expect(seals.getByText('1 / 5')).toBeVisible();
+  await page.goto('/materials');
+  await expect(page.getByRole('region', {name: 'Пробники'}).getByText('Пробник · M-01')).toBeVisible();
+});
+
+test('без сервиса персонажа Библиотека работает, а печати помечены недоступными', async ({page}) => {
+  await page.route('**/api/character/v1/me/path', route => route.fulfill({status: 503, json: {code: 'character_unavailable'}}));
+  await page.goto('/materials?discipline=linalg');
+  await expect(page.getByRole('heading', {name: 'Линейная алгебра', level: 1})).toBeVisible();
+  await expect(page.getByRole('region', {name: 'Печати пути'}).getByText('Печати пути сейчас недоступны')).toBeVisible();
 });
 
 test('обновление попытки и её конспекта восстанавливает серверный черновик без изменяющих команд', async ({page}) => {
@@ -616,14 +646,6 @@ test('заголовок и иконка вкладки отражают тек�
   await page.getByRole('radio', {name: 'Вопросы', exact: true}).click();
   await expect(page).toHaveTitle('Вопросы · Crucible');
 
-  await page.locator('.sidebar nav').getByRole('button', {name: 'Атлас героя', exact: true}).click();
-  await expect(page).toHaveTitle('Персонаж · Crucible');
-
-  await page.getByRole('radio', {name: 'Путь', exact: true}).click();
-  await expect(page).toHaveTitle('Путь · Crucible');
-
-  await page.getByRole('radio', {name: 'Коллекция', exact: true}).click();
-  await expect(page).toHaveTitle('Коллекция · Crucible');
 });
 
 test('слайдер ширины теории сохраняется и сбрасывается, а таблицы не сжимают текстовые колонки', async ({page}) => {

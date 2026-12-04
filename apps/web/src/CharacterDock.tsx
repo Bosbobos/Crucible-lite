@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {CharacterState} from './Character';
 import {CharacterWorkbench} from './CharacterWorkbench';
+import {HeroPathPanel} from './PathSeals';
 
 export function useHeroPanel(page:string,reading:boolean){
  const [open,setOpen]=useState(false),[preferPinned,setPreferPinned]=useState(()=>localStorage.getItem('crucible-hero-mode')==='pinned');
@@ -11,10 +12,10 @@ export function useHeroPanel(page:string,reading:boolean){
  const remaining=width-nav-2*padding-440-24;
  const minimum=reading?(alongside?1040:720):page==='practice'?960:640;
  const canPin=width>=768&&remaining>=minimum;
- const pinned=open&&preferPinned&&canPin&&page!=='character';
- function launch(source:HTMLElement){if(page==='character'){document.getElementById('character-title')?.focus({preventScroll:true});return;}if(!open)opener.current=source;setOpen(true);}
+ const pinned=open&&preferPinned&&canPin;
+ function launch(source:HTMLElement){if(!open)opener.current=source;setOpen(true);}
  function pin(){if(!canPin)return;setPreferPinned(value=>{localStorage.setItem('crucible-hero-mode',value?'overlay':'pinned');return !value;});}
- return {open:open&&page!=='character',pinned,canPin,launch,pin,opener,close:()=>setOpen(false)};
+ return {open,pinned,canPin,launch,pin,opener,close:()=>setOpen(false)};
 }
 export type HeroPanelState=ReturnType<typeof useHeroPanel>;
 export function HeroLauncher({character,onOpen}:{character:CharacterState;onOpen:(opener:HTMLElement)=>void}){
@@ -51,6 +52,7 @@ export function CharacterDock({character,panel}:{character:CharacterState;panel:
    <header className="dock-header"><div><strong>{character.data.summary?.rank.name||'Персонаж'}</strong><span>{character.data.summary?'Уровень '+character.data.summary.level:'Загружаем путь…'}</span></div><button className="pin-button" aria-disabled={!panel.canPin} aria-pressed={panel.pinned} aria-describedby={!panel.canPin?'pin-explanation':undefined} onClick={panel.pin}>{panel.pinned?'Открепить':'Закрепить'}</button><button ref={close} aria-label="Закрыть персонажа" onClick={panel.close}>×</button></header>
    {!panel.canPin&&<p id="pin-explanation" className="pin-explanation">Для закрепления нужно больше места. Персонаж доступен поверх страницы.</p>}
    <CharacterWorkbench character={character} compact/>
+   <HeroPathPanel character={character}/>
   </aside>
  </div>;
 }

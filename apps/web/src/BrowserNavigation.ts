@@ -1,14 +1,14 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MouseEvent} from 'react';
 
-export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'character';
+export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review';
 export type ReviewTab = 'errors' | 'questions' | 'history';
-export type CharacterTab = 'character' | 'path' | 'collection';
 
 export type Route = {
   page: Page;
   reviewTab?: ReviewTab;
-  characterTab?: CharacterTab;
+  /** Старые адреса /character и /collection открывают оверлей героя; в URL не сохраняется. */
+  heroOpen?: boolean;
   attemptId?: string;
   contestId?: string;
   topicId?: string;
@@ -36,24 +36,21 @@ export function readRoute(): Route {
   let parts: string[];
   try {parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);} catch {return {page: 'today'};}
   const head = parts[0];
-  const page: Page = head === 'materials' ? 'library'
+  const page: Page = (head === 'materials' || head === 'path') ? 'library'
     : head === 'side-quests' ? 'side-quests'
     : head === 'contest' ? 'contest'
     : head === 'practice' ? 'practice'
     : (head === 'errors' || head === 'questions' || head === 'history' || head === 'review') ? 'review'
-    : (head === 'character' || head === 'path' || head === 'collection') ? 'character'
     : 'today';
   const reviewTab: ReviewTab | undefined = page === 'review'
     ? (head === 'questions' ? 'questions' : head === 'history' ? 'history' : 'errors')
     : undefined;
-  const characterTab: CharacterTab | undefined = page === 'character'
-    ? (head === 'path' ? 'path' : head === 'collection' ? 'collection' : 'character')
-    : undefined;
+  const heroOpen = head === 'character' || head === 'collection';
   const chapter = Number(params.get('chapter'));
   return {
     page,
     ...(reviewTab ? {reviewTab} : {}),
-    ...(characterTab ? {characterTab} : {}),
+    ...(heroOpen ? {heroOpen} : {}),
     ...(page === 'practice' ? {
       attemptId: parts[1] || undefined,
       material: params.get('material') || undefined,
@@ -64,11 +61,11 @@ export function readRoute(): Route {
     } : {}),
     ...(page === 'contest' && parts[1] ? {contestId: parts[1]} : {}),
     ...(page === 'library' ? {
-      topicId: parts[1],
-      material: parts[1] ? params.get('part') === 'theory' ? 'theory' : 'core' : undefined,
+      topicId: head === 'path' ? undefined : parts[1],
+      material: head !== 'path' && parts[1] ? params.get('part') === 'theory' ? 'theory' : 'core' : undefined,
       query: params.get('q') || '',
       section: params.get('section') || '',
-      notes: !parts[1] && params.get('notes') === '1',
+      notes: (head === 'path' || !parts[1]) && params.get('notes') === '1',
     } : {}),
     ...(page === 'side-quests' ? {
       topicId: parts[1],
@@ -96,7 +93,6 @@ export function routeHref(route: Route) {
     : route.page === 'contest' ? '/contest' + (route.contestId ? '/' + encodeURIComponent(route.contestId) : '')
     : route.page === 'practice' ? '/practice' + (route.attemptId ? '/' + encodeURIComponent(route.attemptId) : '')
     : route.page === 'review' ? '/' + (route.reviewTab || 'errors')
-    : route.page === 'character' ? '/' + (route.characterTab || 'character')
     : '/';
   const params = new URLSearchParams();
   if (['library', 'practice'].includes(route.page)) {

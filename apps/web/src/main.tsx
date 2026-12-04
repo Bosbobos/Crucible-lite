@@ -27,7 +27,7 @@ import {migrateBrowserStorage} from './BrowserStorage';
 import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
 import type {NavHistoryEntry, Page, Route} from './BrowserNavigation';
 import {buildPageTitle} from './PageTitle';
-import {useCharacter,CharacterDashboard,CharacterScreen} from './Character';
+import {useCharacter,CharacterDashboard} from './Character';
 import {TodayStats} from './TodayStats';
 import {Emblem} from './Emblem';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
@@ -91,6 +91,8 @@ function App(){
  const character=useCharacter(logged,api);
  const heroPanel=useHeroPanel(page,!!route.material&&!['h1','h2','h3'].includes(route.material)),[moreOpen,setMoreOpen]=useState(false);
  const focusMode=!!character.data.preferences?.preferences?.focus_mode;
+ useEffect(()=>{if(!route.heroOpen)return;go({page:'today'},true);requestAnimationFrame(()=>heroPanel.launch(document.querySelector<HTMLElement>('.hero-launcher')||document.body));},[route.heroOpen]);
+ useEffect(()=>{if(window.location.pathname==='/path')go({page:'library'},true);},[]);
  useEffect(()=>{if(hasSearch&&searchDetails.current)searchDetails.current.open=true;},[logged,page,route.material,hasSearch]);
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
@@ -654,7 +656,7 @@ function App(){
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['character','character','Атлас героя'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
    </aside>
    <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола">
      <div className="desk-history-controls" ref={historyMenuRef}>
@@ -687,7 +689,7 @@ function App(){
      {(attempt||deskContextTitle)&&<span className="desk-tab-meta">
        {attempt?.problem.id}{attempt&&deskContextTitle&&' · '}{deskContextTitle&&<MathText text={deskContextTitle} inline/>}
      </span>}
-   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='character'?'Белый Атлас':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      {error&&<div className="alert" role="alert">{error}<button onClick={()=>setError('')} aria-label="Закрыть ошибку">×</button></div>}
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -814,7 +816,7 @@ function App(){
        onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load();})}
        onStartHarder={(problem:Obj)=>void start(problem)}
        onStartNext={()=>void startNextDaily()}
-       onOpenInventory={(slot?:string)=>{if(slot)character.setSlot(slot);navigateRoute({page:'character',characterTab:'character'});}}
+       onOpenInventory={(slot?:string)=>{if(slot)character.setSlot(slot);heroPanel.launch((document.activeElement as HTMLElement|null)||document.body);}}
        onApprove={(id:string)=>run(async()=>{receive(await send('practice/proposals/'+id+'/approve','POST',{}));await load();})}
        onRestore={()=>{changeDraft(restore!.draft);setRestore(null);}} onKeepServer={()=>{localStorage.removeItem('crucible-emergency-'+attempt.id);setRestore(null);}}
      />)}
@@ -897,19 +899,6 @@ function App(){
      {page==='review'&&<ReviewPage route={route} go={go} history={history} questions={questions} errorNotes={errorNotes} busy={busy}
        onOpenAttempt={openAttempt}
        onUpdateErrorNote={async(note,patch)=>{await run(async()=>{const updated=await send<Practice.UpdateErrorNote>('practice/error-notes/'+encodeURIComponent(note.id),'PATCH',{expected_revision:note.revision,...patch});errorNotes.replace(updated);void errorNotes.refresh();});}}/>}
-     {page==='character'&&<>
-       <ChoiceButtons
-         label="Атлас героя"
-         value={route.characterTab||'character'}
-         onChange={nextTab=>go({page:'character',characterTab:nextTab as any},true)}
-         options={[
-           {value:'character',label:'Персонаж'},
-           {value:'path',label:'Путь'},
-           {value:'collection',label:'Коллекция'},
-         ]}
-       />
-       <CharacterScreen character={character} page={route.characterTab||'character'}/>
-     </>}
      <CommandPalette
        open={paletteOpen}
        onClose={()=>setPaletteOpen(false)}
@@ -952,11 +941,11 @@ function App(){
        {character.recentRewards.length>0&&<div className="reward-toast-list">{character.recentRewards.map((item:Obj)=><article className="reward-toast-card" key={item.id}>
          {item.icon_path&&<img className="reward-toast-thumb" src={item.icon_path} alt=""/>}
          <div className="reward-toast-body"><small>Получен новый предмет · не надет автоматически</small><strong>{item.name}</strong><span>{item.requirement_text}</span></div>
-         <div className="reward-toast-actions">{item.slot&&<button className="text-button" onClick={()=>{character.setSlot(item.slot);navigate('character');character.dismissRewards();}}>Открыть в инвентаре →</button>}<button aria-label="Скрыть уведомление о награде" onClick={character.dismissRewards}>×</button></div>
+         <div className="reward-toast-actions">{item.slot&&<button className="text-button" onClick={e=>{character.setSlot(item.slot);heroPanel.launch(e.currentTarget);character.dismissRewards();}}>Открыть в инвентаре →</button>}<button aria-label="Скрыть уведомление о награде" onClick={character.dismissRewards}>×</button></div>
        </article>)}</div>}
      </div>
      <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Стол'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigate('character');}}>Атлас героя</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Стол'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {CharacterScene} from './CharacterScene';
 import {Emblem} from './Emblem';
 import {LoadoutController} from './LoadoutController';
-import {CharacterWorkbench,LevelProgress} from './CharacterWorkbench';
+import {LevelProgress} from './CharacterWorkbench';
 type Obj=Record<string,any>;
 type API=(path:string,method?:string,body?:Obj)=>Promise<any>;
 const prefix='/api/character/v1/';
@@ -21,7 +21,7 @@ export function useCharacter(logged:boolean,api:API){
  }
  async function refresh(full=false){
   const token=++generation.current;
-  const keys=['summary','catalog','preferences','inventory',...(full?['path','collection','journal']:[])];
+  const keys=['summary','catalog','preferences','inventory','path',...(full?['journal']:[])];
   const results=await Promise.allSettled(keys.map(k=>k==='inventory'?inventory():api(prefix+(k==='catalog'?k:'me/'+k))));
   if(token!==generation.current)return;
   const nextEntries=Object.fromEntries(results.flatMap((r,i)=>r.status==='fulfilled'?[[keys[i],r.value]]:[]));
@@ -82,7 +82,7 @@ export function useCharacter(logged:boolean,api:API){
 }
 export type CharacterState=ReturnType<typeof useCharacter>;
 
-function rewardCriteria(reward:Obj,summary:Obj){
+export function rewardCriteria(reward:Obj,summary:Obj){
  const labels:Record<string,string>={'level':'Уровень','seals.V':'Печати трактатов','seals.E':'Печати испытаний','seals.R':'Печати закалки','seals.K':'Печати дисциплин','seals.M':'Печати пробников'};
  const conditions=reward?.unlock?.all;if(!conditions?.length)return reward?.requirement_text;
  return conditions.map((c:Obj)=>{const name=labels[c.metric];if(!name||c.discipline_id)return reward.requirement_text;const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];return name+': '+(typeof value==='number'?Math.min(value,c.gte)+' из '+c.gte:'нужно '+c.gte);}).join(' · ');
@@ -97,28 +97,4 @@ export function CharacterDashboard({character,onOpen}:{character:CharacterState;
    {s.level===60&&<p className="rhythm">Хроники · {s.chronicles}</p>}<div className="next-reward">{reward?.icon_path?<img src={reward.icon_path} alt=""/>:<Emblem/>}<div><small>Следующий рубеж</small><strong>{s.next_reward?.name||'Хроники Белого Атласа'}</strong><p>{rewardCriteria(s.next_reward,s)}</p></div></div>
    {status==='stale'&&<p className="pending-text">Связь с путём временно недоступна</p>}</>:<p className="muted">{status==='loading'?'Загружаем путь…':'Путь временно недоступен'}</p>}
  </section>;
-}
-
-export function CharacterScreen({character,page}:{character:CharacterState;page:string}){
- const {data,status,error,busy,run,refresh,mutate}=character;
- const [position,setPosition]=useState(0);
- useEffect(()=>{refresh(true);},[page]);
- const items:Obj[]=data.inventory?.items||data.catalog?.items||[];
-  const pending=!!localStorage.getItem('crucible-character-command')&&!character.controller.inFlight;
- if(!data.summary&&!data.catalog)return <section className="card empty"><h1>Путь персонажа</h1><p>{status==='loading'?'Загрузка…':'Путь временно недоступен. Учебные материалы и попытки доступны.'}</p><button onClick={()=>refresh(true)}>Обновить</button></section>;
- return <>
-  {page!=='character'&&<div className="page-heading"><h1>{page==='path'?'Путь':'Коллекция'}</h1></div>}
-  {error&&<div className="alert" role="alert">{error}{error.includes('вкладке')||error.includes('409')?<button onClick={()=>refresh(true)}>Загрузить актуальный образ</button>:null}</div>}
-  {pending&&<div className="alert">Надевание не подтверждено.<button disabled={busy} onClick={character.retry}>Повторить прежнюю команду образа</button></div>}
-  {status==='stale'&&<p className="pending-text">Связь с путём временно недоступна. Сохранено последнее подтверждённое состояние.</p>}
-  {page==='character'&&<CharacterWorkbench character={character}/>}
-  {page==='path'&&data.path&&<>
-   <div className="rank-track">{data.path.ranks.map((r:Obj)=><section className="card" key={r.id}><Emblem name="path"/><h2>{r.name}</h2><p>{r.requirement_text}</p><strong>{data.summary?.rank.id===r.id?'Текущий ранг':''}</strong></section>)}</div>
-   <div className="hall-list">{data.path.disciplines.map((d:Obj)=><section className="card" key={d.id} style={{borderTopColor:d.color}}><span className="eyebrow">{d.hall}</span><h2>{d.name}</h2>{data.path.volumes.filter((v:Obj)=>v.discipline_id===d.id).map((v:Obj)=><article className="volume-row" key={v.id}><strong>{v.name}</strong><div>{[['V','Трактат'],['E','Испытание'],['R','Закалка']].map(([kind,label])=>{const seal=data.path.seals[kind+'-'+v.id];return <span className={seal?.current_qualified?'qualified':'unbound'} key={kind} title={seal?.status==='BLOCKED_CONTENT'?'Нет подготовленного испытания':seal?.current_qualified?'Подтверждено':'Условия ещё не выполнены'}>{label} · {seal?.current_qualified?'✓':seal?.status==='BLOCKED_CONTENT'?'нет испытания':'ожидает'}</span>;})}</div></article>)}</section>)}</div>
-   <p className="muted">Испытания без опубликованных условий отмечены отдельно. Учебный банк доступен независимо от печатей.</p>
-   <h2>Проверки дисциплин и пробники</h2><div className="rank-track">{data.path.trials?.map((trial:Obj)=><section className="card trial-card" key={trial.id}><h3>{trial.seal==='K'?'Печать дисциплины · '+data.path.disciplines.find((d:Obj)=>d.id===trial.discipline_id)?.name:'Пробник · '+trial.id}</h3><p>{trial.problem_count} задач · результат ≥ {trial.min_score}% · задача C ≥ {trial.min_C_fraction*100}%</p>{trial.requires_E&&<p>Печати испытаний: {trial.requires_E}. Закалки: {trial.requires_R}.</p>}<p>Новые условия, самостоятельное решение. Ориентир: {trial.suggested_minutes} мин, без обязательного ограничения времени.</p><strong>{data.path.seals[trial.id]?.current_qualified?'Подтверждено':data.path.seals[trial.id]?.status==='BLOCKED_CONTENT'?'Испытание ещё не опубликовано':'Условия ещё не подтверждены'}</strong></section>)}</div>
-  </>}
-  {page==='collection'&&<><div className="collection-grid" aria-label="Девять мест коллекции">{Array.from({length:9},(_,i)=>{const id=data.collection?.positions[i],item=items.find(x=>x.id===id);return <button className={position===i?'selected':''} key={i} onClick={()=>setPosition(i)} aria-pressed={position===i}><Emblem name="collection"/><span>Место {i+1}</span><strong>{item?.name||'Свободно'}</strong></button>;})}</div><section className="card"><h2>Место {position+1}</h2><div className="button-row"><button disabled={busy} onClick={()=>run(async()=>{const positions=[...data.collection.positions];positions[position]=null;await mutate('me/collection','PUT',{expected_revision:data.collection.revision,positions});await refresh(true);})}>Освободить</button>{items.filter(i=>i.kind==='relic'&&i.owned).map(i=><button key={i.id} disabled={busy} onClick={()=>run(async()=>{const positions=data.collection.positions.map((x:string|null)=>x===i.id?null:x);positions[position]=i.id;await mutate('me/collection','PUT',{expected_revision:data.collection.revision,positions});await refresh(true);})}>{i.name}</button>)}</div><p className="muted">Реликвии открываются по достижениям. Одна реликвия занимает одно место.</p></section></>}
-  <details className="card reward-history"><summary>Журнал пути</summary>{data.journal?.chapters?.map((chapter:Obj)=><details key={chapter.id}><summary>{chapter.title} · {chapter.text.split('. ')[0]}.</summary><p>{chapter.text}</p></details>)}{data.journal?.entries.length?data.journal.entries.map((e:Obj)=><p key={e.id}>{new Date(e.created_at).toLocaleDateString('ru-RU')} · {e.delta>0?'+':''}{e.delta} XP{e.items.length?' · новые предметы: '+e.items.map((id:string)=>items.find(i=>i.id===id)?.name||id).join(', '):''}</p>):<p>Новые подтверждённые результаты появятся здесь.</p>}</details>
- </>;
 }

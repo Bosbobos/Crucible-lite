@@ -19,6 +19,7 @@ import {AtlasFlower} from './AtlasFlower';
 import {CharacterCanvas} from './CharacterScene';
 import {Emblem} from './Emblem';
 import {TheoryNotesAtlas} from './TheoryNotesAtlas';
+import {DisciplineSeals,MockExamSeals} from './PathSeals';
 import {pluralNotes} from './TheoryNotesModel';
 import type {TheoryNotesController} from './TheoryNotesModel';
 import './library-atlas.css';
@@ -206,6 +207,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
           </section>;
         })}
       </div>
+      <DisciplineSeals character={character} disciplineId={chosen.id}/>
     </div>:<div className="atlas-folio atlas-map" data-highlight={highlight}>
       <AtlasFlower districts={mapDisciplines.map(d=>atlasRoute(d.id))} go={onNavigate} highlight={setHighlight}/>
       {heroVisible&&confirmed&&character.data.catalog?<button className="atlas-owner" aria-label="Открыть экипировку персонажа" onClick={e=>onHero(e.currentTarget)}>
@@ -223,6 +225,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         </a>;
       })}</nav>
     </div>}
+    {!chosen&&<MockExamSeals character={character}/>}
     <div className="atlas-footer-rooms">
       {!chosen&&footerDisciplines.map(d=><a key={d.id} className={'atlas-bank-link'+(trackFilterActive&&!isDisciplineInTrack(d,activeTrack)?' is-outside-track':'')} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title} ↗</a>)}
       <a className="atlas-bank-link" href={routeHref({page:'practice',bank:true})} onClick={e=>activateRoute(e,{page:'practice',bank:true},onNavigate)}>Банк задач ↗</a>

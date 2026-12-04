@@ -85,5 +85,5 @@ export function describeNavRoute(
  if(r.page==='review'){
   return {kind:'Разбор',label:r.reviewTab==='questions'?'Вопросы':r.reviewTab==='history'?'История попыток':'Журнал ошибок'};
  }
- return {kind:'Герой',label:r.characterTab==='path'?'Путь':r.characterTab==='collection'?'Коллекция':'Атлас героя'};
+ return {kind:'Раздел',label:'Сегодня'};
 }

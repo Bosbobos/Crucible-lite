@@ -1,5 +1,5 @@
 // Код и цветовая пара дисциплины для сигилов и полос (язык v8, docs/crucible/design/PRINCIPLES.md).
-export type DisciplineKey = 'ca' | 'od' | 'la' | 'pr' | 'ds' | 'ml';
+export type DisciplineKey = 'ca' | 'od' | 'la' | 'pr' | 'ds' | 'al' | 'ml';
 
 const SECTION_DISCIPLINE: Record<string, {key: DisciplineKey; code: string}> = {
   calculus: {key: 'ca', code: 'МА'},
@@ -13,8 +13,8 @@ const SECTION_DISCIPLINE: Record<string, {key: DisciplineKey; code: string}> = {
   discrete: {key: 'ds', code: 'ДМ'},
   combinatorics: {key: 'ds', code: 'КБ'},
   logic: {key: 'ds', code: 'ЛГ'},
-  algorithms: {key: 'ds', code: 'АС'},
-  ml_interview: {key: 'ml', code: 'ML'},
+  algorithms: {key: 'al', code: 'АЛ'},
+  ml_interview: {key: 'ml', code: 'МО'},
 };
 
 export function discipline(section?: string): {key: DisciplineKey; code: string} {

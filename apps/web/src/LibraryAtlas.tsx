@@ -43,11 +43,11 @@ const archiveLayout=[
   {title:'Информатика',ids:['algorithms']},
   {title:'Машинное обучение',ids:['ml']},
 ];
-const disciplineCode:Record<string,string>={calculus:'МА',linalg:'ЛА',ode:'ДУ',probability:'ТВ',discrete:'ДМ',algorithms:'АС',ml:'ML'};
+const disciplineCode:Record<string,string>={calculus:'МА',linalg:'ЛА',ode:'ДУ',probability:'ТВ',discrete:'ДМ',algorithms:'АЛ',ml:'МО'};
 // Палитра дисциплин — токены --disc-* из tokens.css (общие с «Сегодня»); второе значение — запасное.
 const disciplinePalette:Record<string,[string,string,string]>={
   calculus:['ca','#0F5A75','#1E86A8'],ode:['od','#0C6359','#1B9886'],linalg:['la','#2A4597','#4A6BD0'],
-  probability:['pr','#5B3D8C','#7F5DB8'],discrete:['ds','#8A3634','#B5524F'],algorithms:['ds','#8A3634','#B5524F'],ml:['ml','#5E4A2C','#8C6E3E'],
+  probability:['pr','#553A85','#7A5BB8'],discrete:['ds','#8A3533','#B55A55'],algorithms:['al','#3B4F63','#5A7690'],ml:['ml','#7A3560','#A8578A'],
 };
 const disciplineColors=(d:AtlasDiscipline):CSSProperties=>{
   const [key,a,b]=disciplinePalette[d.id]||['',d.color,d.color];

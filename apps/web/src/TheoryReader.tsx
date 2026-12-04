@@ -108,14 +108,7 @@ function chaptersOf(body:string):Chapter[]{
   return [{title:'Материал',text:fallback.text,sources:fallback.sources}];
 }
 
-const ROMAN:[number,string][]=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
-function roman(value:number):string{
-  let rest=value,out='';
-  for(const [n,s] of ROMAN)while(rest>=n){out+=s;rest-=n;}
-  return out;
-}
-
-// Разворот раздела: ведущий заголовок `## …` отдельно, план из `### …` вне кода и цитат.
+// Структура раздела: ведущий заголовок `## …` отдельно, план из `### …` вне кода и цитат.
 function chapterSpread(text:string):{head:string;body:string;plan:string[]}{
   const lines=text.split('\n'),lead=lines[0]?.startsWith('## ')?1:0;
   const plan:string[]=[];let fence='';
@@ -135,7 +128,6 @@ function ChapterOpener({number,plan}:{number:number;plan:string[]}){
     target?.scrollIntoView({behavior:'smooth',block:'start'});
   };
   return <div className="chapter-opener" data-theory-ui>
-    <span className="chapter-opener-number" aria-hidden="true">{roman(number)}</span>
     <nav aria-label="В этом разделе">
       <p className="chapter-opener-label">В этом разделе</p>
       <ol>{plan.map((title,i)=><li key={i}><button type="button" onClick={event=>jump(event,title)}><span className="chapter-opener-index">{number}.{i+1}</span><MathText text={title} inline/></button></li>)}</ol>

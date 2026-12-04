@@ -671,14 +671,15 @@ test('слайдер ширины теории сохраняется и сбр�
   await page.goto('/materials/reader-0?part=core&release=synthetic');
   await expect(page.locator('.reading-paper h1')).toHaveText('Классический ML под антифрод');
 
-  // Ширина текста — колонка прозы; на широком экране слева от неё колонка полей с заголовками подразделов.
+  // Заголовки подразделов находятся в общей колонке текста над контентом, без сдвига теории вправо.
   const theoryText = page.locator('.reader-chapter:not([hidden]) > .markdown > .table-scroll');
-  const margin = await page.evaluate(() => {
+  const flow = await page.evaluate(() => {
     const heading = document.querySelector('.reader-chapter:not([hidden]) > .markdown > h3')!.getBoundingClientRect();
     const prose = document.querySelector('.reader-chapter:not([hidden]) > .markdown > .table-scroll')!.getBoundingClientRect();
-    return {headingRight: heading.right, proseLeft: prose.left};
+    return {headingLeft: heading.left, headingBottom: heading.bottom, proseLeft: prose.left, proseTop: prose.top};
   });
-  expect(margin.headingRight).toBeLessThan(margin.proseLeft);
+  expect(Math.abs(flow.headingLeft - flow.proseLeft)).toBeLessThanOrEqual(1);
+  expect(flow.headingBottom).toBeLessThanOrEqual(flow.proseTop);
   const defaultProseWidth = await theoryText.evaluate(el => el.getBoundingClientRect().width);
   expect(defaultProseWidth).toBeLessThanOrEqual(720);
   expect(defaultProseWidth).toBeGreaterThan(580);

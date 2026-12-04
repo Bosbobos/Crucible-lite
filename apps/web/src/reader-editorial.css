@@ -1,9 +1,8 @@
-/* Читалка теории — «Разворот».
+/* Читалка теории — типографика и структура раздела.
    1) Типографика — во всех читалках, включая лист теории на Столе: гротеск в заголовках,
       межстрочный 1.67, формулы чуть крупнее, подписи к рисункам по центру.
-   2) Разворот — только отдельная читалка (Библиотека, Свод, сайд-квесты): слева колонка полей с заголовками подразделов «N.1, N.2…»,
-      в начале раздела — римская цифра и план из этих заголовков.
-      Включается, только когда колонке текста хватает ширины. */
+   2) Структура раздела — в отдельной читалке (Библиотека, Свод, сайд-квесты): план «В этом разделе»
+      и стилизованные нумерованные заголовки подразделов «N.1, N.2…» в общей колонке текста. */
 
 /* ---------- Типографика ---------- */
 
@@ -40,30 +39,12 @@
 }
 .theory-view .theory-text p:has(> img) + p:has(> em:only-child) em { font-style: normal; }
 
-/* ---------- Ширина: разворот добавляет колонку полей (150px + 26px) ---------- */
-
-@media (min-width: 1024px) {
-  .theory-view.reader-editorial:not(.theory-with-draft, .theory-compact-contents) {
-    max-width: max(1120px, calc(var(--theory-width, 720px) + 528px));
-  }
-  .theory-view.reader-editorial:not(.theory-with-draft, .theory-compact-contents):not(.shell-pinned *) .reader-layout {
-    grid-template-columns: 208px minmax(0, calc(var(--theory-width, 720px) + 288px));
-  }
-  .theory-view.reader-editorial:not(.theory-with-draft) .theory-text {
-    max-width: calc(var(--theory-width, 720px) + 176px);
-  }
-}
-.main:has(> .theory-view.reader-editorial:not(.theory-with-draft)) {
-  max-width: min(100%, max(1424px, calc(var(--theory-width, 720px) + 696px)));
-}
-
-/* Опенер раздела в узкой колонке: план под заголовком, без цифры. */
+/* Опенер раздела: план под заголовком. */
 .reader-editorial .chapter-opener {
   margin: 0 0 28px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--v8-sheet-line);
 }
-.reader-editorial .chapter-opener-number { display: none; }
 .reader-editorial .chapter-opener-label {
   margin: 0 0 6px;
   font: 700 10px/1.4 var(--atlas-ui);
@@ -102,55 +83,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Разворот (широкая колонка) ---------- */
+/* ---------- Стилизованные заголовки подразделов ---------- */
 
-@container reader-text (min-width: 760px) {
-  .reader-editorial .reader-chapter > .markdown {
-    display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    column-gap: 26px;
-    grid-auto-flow: row;
-    counter-reset: subsection;
-  }
-  .reader-editorial .reader-chapter > .markdown > * { grid-column: 2; }
-  .reader-editorial .reader-chapter > .markdown > h2 { grid-column: 1 / -1; margin: 0 0 18px; }
-  .reader-editorial .reader-chapter > .markdown > h3 {
-    grid-column: 1;
-    align-self: start;
-    margin: 6px 0 0;
-    padding-top: 12px;
-    border-top: 1.5px solid var(--v8-ink-strong);
-    font: 600 15px/22px var(--atlas-ui);
-    letter-spacing: 0;
-    overflow-wrap: break-word;
-    hyphens: auto;
-  }
-  .reader-editorial .reader-chapter > .markdown > h3::before {
-    counter-increment: subsection;
-    content: var(--section, "") counter(subsection);
-    display: block;
-    margin-bottom: 4px;
-    font: 600 12px/18px var(--atlas-ui);
-    letter-spacing: .08em;
-    color: var(--v8-gold);
-  }
-  .reader-editorial .reader-chapter > .markdown > h3 + * {
-    margin-top: 6px;
-    padding-top: 12px;
-  }
-  .reader-editorial .reader-chapter > .markdown > h3 + :is(.katex-display, .source-callout, details) { padding-top: 0; margin-top: 18px; }
-  .reader-editorial .chapter-intro-title { margin-bottom: 18px; }
-
-  .reader-editorial .chapter-opener {
-    display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    column-gap: 26px;
-    margin: 4px 0 30px;
-    padding-bottom: 22px;
-  }
-  .reader-editorial .chapter-opener-number {
-    display: block;
-    font: 600 64px/.9 var(--atlas-display);
-    color: var(--v8-gold);
-  }
+.reader-editorial .reader-chapter > .markdown {
+  counter-reset: subsection;
 }
+.reader-editorial .reader-chapter > .markdown > h2 {
+  margin: 0 0 18px;
+}
+.reader-editorial .reader-chapter > .markdown > h3 {
+  padding-top: 14px;
+  border-top: 1px solid var(--v8-sheet-line);
+}
+.reader-editorial .reader-chapter > .markdown > h3::before {
+  counter-increment: subsection;
+  content: var(--section, "") counter(subsection);
+  margin-right: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--v8-gold);
+}
+.reader-editorial .chapter-intro-title { margin-bottom: 18px; }

@@ -536,3 +536,21 @@
     grid-column: 2;
   }
 }
+
+/* Главное действие карточки — золотая кнопка (docs/crucible/design/PRINCIPLES.md). */
+.sq-action-btn.primary {
+  min-height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #8A6624, #6A4C17);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+  white-space: nowrap;
+}
+
+.sq-action-btn.primary:hover {
+  background: linear-gradient(180deg, #8A6624, #6A4C17);
+  filter: brightness(1.08);
+}

@@ -19,7 +19,8 @@ type Props = {
   notes: TheoryNotesController;
   onNavigate: (route: Route, replace?: boolean) => void;
   onRetry: () => void;
-  onSearch: () => void;
+  /** Поиск живёт в верхней полосе (⌘K); проп оставлен для совместимости вызова. */
+  onSearch?: () => void;
 };
 
 export function SideQuests({
@@ -30,7 +31,6 @@ export function SideQuests({
   notes,
   onNavigate,
   onRetry,
-  onSearch,
 }: Props) {
   const materials = catalog?.topics || [];
   const marks = readingMarks(catalog?.content_release_id || '');
@@ -183,7 +183,6 @@ export function SideQuests({
               Пометы на полях<span className="notes-count-pill">{totalSqNotes}</span>
             </a>
           )}
-          <button type="button" onClick={onSearch}>Поиск ⌘K</button>
         </div>
       </header>
 
@@ -313,7 +312,7 @@ export function SideQuests({
                       href={routeHref(questRoute)}
                       onClick={event => activateRoute(event, questRoute, target => onNavigate(target))}
                     >
-                      {isTrack ? `Открыть программу (${quest.modules!.length} модулей) →` : 'Дорожная карта квеста →'}
+                      {isTrack ? 'Открыть программу →' : 'Дорожная карта квеста →'}
                     </a>
                     {resumeRoute && progress.resumeModule ? (
                       <a

@@ -1,0 +1,122 @@
+/* Конструктор контеста по docs/crucible/design/PRINCIPLES.md: лист, золотое выделение, одна главная кнопка. */
+.contest-builder.card{
+  position:relative;
+  border:0;
+  border-radius:0;
+  background:#FFFDF8;
+  padding:28px 32px 24px;
+  box-shadow:0 1px 0 #D9D3C6,0 18px 40px rgba(31,42,49,.10);
+  background-image:linear-gradient(90deg,#B8892E,rgba(184,137,46,0));
+  background-size:100% 3px;
+  background-repeat:no-repeat;
+}
+.contest-builder.card::before,
+.contest-builder.card::after{
+  content:'';
+  position:absolute;
+  top:9px;
+  width:14px;
+  height:14px;
+  border-top:1.5px solid #C9A25A;
+  pointer-events:none;
+}
+.contest-builder.card::before{left:9px;border-left:1.5px solid #C9A25A}
+.contest-builder.card::after{right:9px;border-right:1.5px solid #C9A25A}
+
+.contest-builder h2{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 6px;
+  font:700 12px var(--atlas-ui);
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:#141D25;
+}
+.contest-builder h2::before{
+  content:'';
+  width:7px;
+  height:7px;
+  background:#B8892E;
+  transform:rotate(45deg);
+}
+
+.contest-builder .choice-buttons{margin:20px 0 0}
+.contest-builder .choice-buttons legend{
+  margin-bottom:8px;
+  font:600 11px var(--atlas-ui);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#76551D;
+}
+.contest-builder .choice-buttons [role=radiogroup]{gap:8px}
+.contest-builder .choice-buttons [role=radio]{
+  position:relative;
+  flex:0 0 auto;
+  min-width:104px;
+  min-height:40px;
+  padding:8px 16px;
+  border:1px solid #DCD6C8;
+  border-radius:4px;
+  background:#fff;
+  color:#1F2A31;
+  font:500 14px var(--atlas-ui);
+  text-align:left;
+  box-shadow:none;
+}
+.contest-builder .choice-buttons [role=radio]:hover:not(:disabled){border-color:#C9A25A;background:#fff}
+.contest-builder .choice-buttons [role=radio][aria-checked=true]{
+  padding-left:28px;
+  border-color:#B8892E;
+  background:rgba(184,137,46,.08);
+  color:#141D25;
+  font-weight:600;
+}
+.contest-builder .choice-buttons [role=radio][aria-checked=true]::before{
+  content:'';
+  position:absolute;
+  left:12px;
+  top:50%;
+  width:7px;
+  height:7px;
+  margin-top:-3.5px;
+  background:#B8892E;
+  transform:rotate(45deg);
+}
+.contest-builder .choice-buttons [role=radio] small{
+  display:block;
+  margin-top:2px;
+  font:400 12px var(--atlas-ui);
+  color:#5F6A6E;
+}
+.contest-builder .choice-buttons [role=radio]:has(small){min-width:200px}
+.contest-builder .choice-buttons [role=radio]:has(small)[aria-checked=true]::before{top:21px;margin-top:-3.5px}
+
+.contest-builder-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:24px;
+  padding-top:18px;
+  border-top:1px solid #E6DFD0;
+}
+.contest-builder-summary{
+  margin:0;
+  font:13px var(--atlas-ui);
+  color:#4F5A5E;
+  font-variant-numeric:tabular-nums;
+}
+.contest-builder-footer .primary{
+  min-height:40px;
+  padding:0 20px;
+  border:0;
+  border-radius:4px;
+  background:linear-gradient(180deg,#8A6624,#6A4C17);
+  color:#fff;
+  font:500 14px var(--atlas-ui);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  white-space:nowrap;
+}
+.contest-builder-footer .primary:hover:not(:disabled){background:linear-gradient(180deg,#8A6624,#6A4C17);filter:brightness(1.08)}
+.contest-builder-footer .primary:disabled{opacity:.5;cursor:not-allowed}

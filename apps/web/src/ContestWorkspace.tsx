@@ -7,6 +7,7 @@ import {ContestSelfReview} from './ContestSelfReview';
 import {Emblem} from './Emblem';
 import {isProblemInTrack} from './LibraryAtlasModel';
 import type {AtlasProblem, TrackMeta} from './LibraryAtlasModel';
+import './contest.css';
 
 type Obj = Record<string, any>;
 
@@ -483,8 +484,8 @@ export function ContestWorkspace({
           value={pickMode}
           onChange={v => setPickMode(v === 'manual' ? 'manual' : 'track')}
           options={[
-            {value: 'track', label: `Из активного трека (${Math.min(countMode, trackProblems.length)})`},
-            {value: 'manual', label: `Выбрать вручную (${manualIds.length})`},
+            {value: 'track', label: <><span>Из активного трека</span><small>{Math.min(countMode, trackProblems.length)} задач готовы</small></>},
+            {value: 'manual', label: <><span>Выбрать вручную</span><small>{manualIds.length ? `выбрано ${manualIds.length}` : 'пока 0'}</small></>},
           ]}
         />
 
@@ -509,7 +510,10 @@ export function ContestWorkspace({
           </div>
         )}
 
-        <div className="button-row">
+        <div className="contest-builder-footer">
+          <p className="contest-builder-summary">
+            {durationMinutes} мин · {chosenIds.length} задач · {pickMode === 'manual' ? 'выбраны вручную' : 'из активного трека'}
+          </p>
           <button
             type="button"
             className="primary"
@@ -523,7 +527,7 @@ export function ContestWorkspace({
               pass_threshold_percent: activeTrack?.pass_threshold_percent ?? 50,
             })}
           >
-            Начать контест ({chosenIds.length} задач) →
+            Начать контест →
           </button>
         </div>
       </section>

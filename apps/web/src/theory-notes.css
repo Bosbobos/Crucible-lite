@@ -897,7 +897,7 @@
 }
 
 .reader-appendix {
-  background: linear-gradient(180deg, #faf8f2 0%, #f5f2e9 100%);
+  background: linear-gradient(180deg, var(--v8-paper-shade) 0%, #f5f2e9 100%);
   border: 1px solid var(--atlas-line);
   border-top: 2px solid var(--reader-accent, var(--atlas-gold));
   border-radius: 10px;

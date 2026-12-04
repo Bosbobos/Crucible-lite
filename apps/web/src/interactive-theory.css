@@ -2,7 +2,7 @@
 .theory-interactive {
   --interactive-accent: var(--atlas-od);
   --interactive-tint: color-mix(in srgb, var(--interactive-accent) 10%, var(--atlas-paper));
-  --interactive-paper: #faf8f2;
+  --interactive-paper: var(--v8-paper-shade);
   --interactive-line: #dad5c9;
   --scene-axis: color-mix(in srgb, var(--atlas-muted) 68%, white);
   --scene-grid: var(--interactive-line);

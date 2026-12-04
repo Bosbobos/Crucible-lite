@@ -56,7 +56,8 @@ test('цветок, пять направлений и адаптивные гл
  await page.mouse.click(point.x,point.y);
  await expect(page).toHaveURL(/discipline=probability/);
  await expect(page.locator('.atlas-engraving,.atlas-owner')).toHaveCount(0);
- await expect(page.locator('.atlas-chapter')).toHaveCount(5);
+ // Пять глав курса и шестая — «База ML к собеседованию» из секции ml_interview.
+ await expect(page.locator('.atlas-chapter')).toHaveCount(6);
  for(const [i,size] of sizes.entries()){
   await page.setViewportSize(size);
   const count=await page.locator('.atlas-chapters').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
@@ -81,7 +82,8 @@ test('PR02 открывает три опубликованные статьи �
  await page.setViewportSize(sizes[3]);
  await uiFixture(page,null);
  await page.goto('/materials?discipline=probability');
- const links=chapter(page,'distributions').locator('.atlas-chapter-materials a');
+ // Ядро главы (PR-C02) живёт отдельной группой; здесь проверяются статьи учебника.
+ const links=chapter(page,'distributions').locator('.atlas-material-group-textbook a');
  await expect(links).toHaveCount(3);
  const expected=['bh-random-variables','bh-continuous-distributions','bh-transformations'];
  const paths=await links.evaluateAll(elements=>elements.map(e=>(e as HTMLAnchorElement).pathname.split('/').at(-1)));
@@ -94,7 +96,8 @@ test('PR02 открывает три опубликованные статьи �
   const before=await page.evaluate(()=>scrollY);
   await link.press('Enter');
   await expect(page.locator('.reading-paper h1')).toHaveText(topics.find(t=>t.id===paths[index])!.title);
-  await expect(page).toHaveURL(new RegExp('/materials/'+paths[index]+'\\?.*node=distributions'));
+  // Теория из Атласа открывается на Столе отдельным листом.
+  await expect(page).toHaveURL(url=>url.pathname==='/practice'&&url.searchParams.get('topic')===paths[index]&&url.searchParams.get('node')==='distributions'&&url.searchParams.get('desk')==='theory');
   await shot(page,'reader-'+paths[index]);
   if(index===0)await page.goBack();
   else await page.locator('.reader-toolbar .back-button').click();
@@ -172,7 +175,8 @@ test('из банка запускается выбранная опублико
  const start=trace.find(t=>t.path==='practice/attempts')!;
  expect(start.body).toMatchObject({problem_id:'P-055',content_release_id:'v5-fixture'});
  expect(start.body.command_id).toBeTruthy();
- await page.getByRole('button',{name:'← К задачам',exact:true}).click();
+ // Выход со Стола — кнопка «Назад» встроенной навигации в шапке.
+ await page.getByRole('navigation',{name:'Навигация стола'}).getByRole('button',{name:'Назад',exact:true}).click();
  await expect(page.getByRole('button',{name:'Начать попытку P-055'})).toBeVisible();
  await page.getByRole('link',{name:'← К Атласу'}).click();
  const resume=chapter(page,'determinants').getByRole('link',{name:'Продолжить P-055'});
@@ -190,10 +194,11 @@ test('состояния каталога различаются, поздний
  state.catalogFailure=false;state.catalogDelay=600;
  await atlas(page).getByRole('button',{name:'Повторить загрузку'}).click();
  await expect(atlas(page).getByText('Загрузка…').first()).toBeVisible();
- await overview(page).getByText('Дифференциальные уравнения',{exact:true}).click();
- await expect(chapter(page,'second-order')).toContainText('Материалы пока не опубликованы.');
- await expect(chapter(page,'reduction')).toContainText('Задачи пока не опубликованы.');
- await expect(chapter(page,'first-order').getByRole('link').first()).toHaveAttribute('href',/vault-first-order/);
+ // В ДУ у всех глав уже есть материалы; пустая глава без теории и задач — «Олимпиадная логика».
+ await overview(page).getByText('Дискретная математика',{exact:true}).click();
+ await expect(chapter(page,'olympiad-logic')).toContainText('Материалы пока не опубликованы.');
+ await expect(chapter(page,'recurrence')).toContainText('Задачи пока не опубликованы.');
+ await expect(chapter(page,'counting').getByRole('link').first()).toHaveAttribute('href',/\/DS-C01\?/);
  await noOverflow(page);await shot(page,'catalog-recovered');
 });
 
@@ -276,7 +281,7 @@ test('скрытая RPG-оболочка сохраняет знак и нав�
  await expect(page.locator('.atlas-center-mark')).toBeVisible();
  await expect(hero(page)).toHaveCount(0);
  await overview(page).filter({hasText:'Вероятности'}).press('Enter');
- await expect(chapter(page,'distributions').locator('.atlas-chapter-materials a')).toHaveCount(3);
+ await expect(chapter(page,'distributions').locator('.atlas-material-group-textbook a')).toHaveCount(3);
 });
 
 test('Свод АСД распределяет материалы по темам и показывает короткие названия',async({page})=>{
@@ -302,7 +307,9 @@ test('Свод АСД распределяет материалы по тема�
  const search=chapter(page,'asd-search').getByRole('link',{name:'Бинарный поиск и поиск по ответу',exact:true});
  await search.click();
  await expect(page).toHaveURL(url=>url.pathname==='/practice' && url.searchParams.get('node')==='asd-search' && url.searchParams.get('topic')==='asd-05-binary-search');
- await expect(page.getByRole('tab',{name:'Теория Бинарный поиск и поиск по ответу'})).toBeVisible();
+ const deskNav=page.getByRole('navigation',{name:'Навигация стола'});
+ await expect(deskNav.getByRole('tab',{name:'Теория',exact:true})).toHaveAttribute('aria-selected','true');
+ await expect(deskNav).toContainText('Бинарный поиск и поиск по ответу');
  await expect(page.getByRole('heading',{name:'Бинарный, вещественный и троичный поиск',level:1})).toBeVisible();
  await page.goBack();
  await expect(search).toBeFocused();

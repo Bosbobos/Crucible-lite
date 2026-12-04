@@ -14,6 +14,8 @@
   border: 1px solid var(--interactive-line);
   border-radius: 5px;
   font-size: 15px;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .asd-svg {

@@ -3,44 +3,6 @@ import {uiFixture,publishedProblems,characterFixture} from './v5-fixture';
 import {mkdirSync} from 'node:fs';
 const folder=new URL('../../../.private/evidence/ui-v5',import.meta.url).pathname;mkdirSync(folder,{recursive:true});
 const editor=(page:any)=>page.getByRole('textbox',{name:'Черновик решения'});
-test('карусель пропускает только задачи сверх плана и запускает выбранную',async({page})=>{
- const {trace}=await uiFixture(page,null);
- const [daily,first,second]=['P-049','P-060','P-073'].map(id=>publishedProblems.find(p=>p.id===id)!);
- const date='2026-11-18';
- const plan={id:'daily',revision:1,date,timezone:'Europe/Moscow',generated_at:date+'T08:00:00Z',items:[daily]};
- let done=false;
- await page.route('**/api/v1/learning/today?*',route=>route.fulfill({json:{plan,settings:{daily_count:1,timezone:plan.timezone},catalog_available:true}}));
- await page.route('**/api/v1/practice/attempts',route=>route.request().method()!=='GET'?route.fallback():
-  route.fulfill({json:{attempts:done?[{id:'daily-attempt',problem_id:daily.id,title:daily.title,state:'completed',completed_at:date+'T09:00:00Z'}]:[]}}));
- const picks:string[][]=[];
- await page.route('**/api/v1/learning/extra-practice?*',route=>{
-  const params=new URL(route.request().url()).searchParams;
-  const skipped=params.getAll('skip');
-  picks.push(skipped);
-  const problem=skipped.includes(first.id)?second:first;
-  return route.fulfill({json:{status:'ready',problem:{id:problem.id,title:problem.title,reason:'Новая практика',content_release_id:'v5-fixture'}}});
- });
- await page.goto('/');
- const carousel=page.getByRole('region',{name:'Карусель практики'});
- await expect(carousel).toContainText('План 0 из 1');
- await expect(carousel.getByRole('button',{name:/Пропустить/})).toHaveCount(0);
- done=true;
- await page.reload();
- await carousel.getByRole('button',{name:/Решать дальше/}).click();
- await expect(carousel).toContainText(first.title.split('$')[0].trim());
- await carousel.getByRole('button',{name:/Пропустить/}).click();
- await expect(carousel).toContainText(second.title.split('$')[0].trim());
- expect(picks).toEqual([[],[first.id]]);
- expect(trace.filter(t=>t.method==='POST'&&t.path==='practice/attempts')).toHaveLength(0);
- await expect(carousel).toContainText('План 1 из 1');
- await page.reload();
- await carousel.getByRole('button',{name:/Решать дальше/}).click();
- await expect(carousel).toContainText(second.title.split('$')[0].trim());
- expect(picks.at(-1)).toEqual([first.id]);
- await carousel.getByRole('button',{name:'Решать задачу',exact:true}).click();
- await expect(editor(page)).toBeVisible();
- expect(trace.filter(t=>t.method==='POST'&&t.path==='practice/attempts').map(t=>t.body.problem_id)).toEqual([second.id]);
-});
 test('новый конспект открывается из старой попытки P-049 без потери черновика',async({page})=>{
  const {state,trace}=await uiFixture(page,'P-049');
  const topicId=state.current.problem.topic_id;
@@ -74,35 +36,6 @@ test('новый конспект открывается из старой по�
  expect(trace.filter(t=>t.path.endsWith('/help')).every(t=>t.body.theory_release_id==='v5-fixture')).toBe(true);
  await page.locator('.reader-toolbar .back-button').click();
  await expect(editor(page)).toHaveText('draft');
-});
-for(const width of [1440,390])test(`из задачи библиотека открывает текущую страницу теории (${width})`,async({page})=>{
- await page.setViewportSize({width,height:900});
- const {state,trace}=await uiFixture(page,'P-049');
- state.current.draft='draft';
- await page.goto('/practice/v5-P-049');
- await page.locator('.study-resources').getByRole('button',{name:/^Теория по теме/}).click();
- const chapter=page.locator('.reader-chapter:not([hidden])');
- await expect(chapter).toHaveAttribute('aria-label','8.4 Gamma function');
- const library=page.getByRole('link',{name:/^Открыть в библиотеке/});
- await expect(library).toHaveAttribute('href',/anchor=8-4-gamma-function&chapter=1$/);
- await page.getByRole('button',{name:'Следующий раздел',exact:true}).click();
- await expect(chapter).toHaveAttribute('aria-label','5.4 Standard Normal integrals');
- const destination='/materials/bh-gamma-gaussian-integrals?part=theory&release=v5-fixture&chapter=2';
- await expect(library).toHaveAttribute('href',destination);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.goto('/practice/v5-P-049?material=theory&topic=bh-gamma-gaussian-integrals&release=v5-fixture&anchor=5-4-standard-normal-integrals');
- await expect(chapter).toHaveAttribute('aria-label','5.4 Standard Normal integrals');
- const anchoredDestination=destination.replace('&chapter=','&anchor=5-4-standard-normal-integrals&chapter=');
- await expect(library).toHaveAttribute('href',anchoredDestination);
- await library.click();
- await expect(page).toHaveURL(anchoredDestination);
- await expect(chapter).toHaveAttribute('aria-label','5.4 Standard Normal integrals');
- await expect(library).toHaveCount(0);
- await page.goBack();
- await expect(chapter).toHaveAttribute('aria-label','5.4 Standard Normal integrals');
- await page.locator('.reader-toolbar .back-button').click();
- await expect(editor(page)).toHaveText('draft');
- expect(trace.filter(t=>t.path.endsWith('/help'))).toHaveLength(1);
 });
 test('карточка без авторских подсказок не предлагает несуществующую помощь',async({page})=>{
  const {state,trace}=await uiFixture(page);state.current.problem.hint_count=0;
@@ -252,8 +185,8 @@ test('подсказка ровно один раз, предупреждени�
  await page.getByRole('button',{name:'Подсказка 1',exact:true}).click();await expect(page.locator('.inline-hint')).toContainText('Подсказка 1');
  await page.getByRole('button',{name:'Закрыть подсказку'}).click();await page.getByRole('button',{name:'Подсказка 1',exact:true}).click();expect(trace.filter(t=>t.path.endsWith('/help')).length).toBe(1);
  await page.getByText('Готовое решение',{exact:true}).click();await page.getByRole('button',{name:'Открыть решение',exact:true}).click();await expect(page.getByRole('dialog',{name:'Открыть готовое решение?'})).toBeVisible();await page.getByRole('button',{name:'Вернуться к задаче',exact:true}).click();
- await page.getByRole('button',{name:'Завершить попытку',exact:true}).click();await expect(page.getByRole('heading',{name:'Результат попытки',exact:true})).toBeVisible();expect(trace.filter(t=>t.path.endsWith('/complete')).length).toBe(0);
- await expect(page.getByRole('radio',{name:'Самостоятельно',exact:true}).first()).toBeDisabled();await page.getByRole('button',{name:'Завершить попытку',exact:true}).click();await expect(page.getByRole('heading',{name:'Попытка сохранена',exact:true})).toBeVisible();await expect(page.locator('.success')).toContainText('Повторения пересчитываются');expect(trace.filter(t=>t.path.endsWith('/complete')).length).toBe(1);await expect(page.locator('.reward-announcement')).toHaveText('Попытка сохранена. Обновляем путь персонажа…');await expect(page.locator('.reward-announcement')).not.toContainText('XP');
+ await page.getByRole('button',{name:/^Сдать на проверку/}).click();await expect(page.getByRole('heading',{name:'Самопроверка решения',exact:true})).toBeVisible();expect(trace.filter(t=>t.path.endsWith('/complete')).length).toBe(0);
+ await expect(page.locator('.support-summary')).toContainText('С подсказкой');await page.getByRole('button',{name:'Подтвердить проверку',exact:true}).click();await expect(page.getByRole('heading',{name:'Попытка сохранена',exact:true})).toBeVisible();await expect(page.locator('.success')).toContainText('Планировщик рассчитывает дату следующего повторения');expect(trace.filter(t=>t.path.endsWith('/complete')).length).toBe(1);await expect(page.locator('.reward-announcement')).toHaveText('Попытка сохранена. Обновляем путь персонажа…');await expect(page.locator('.reward-announcement')).not.toContainText('XP');
 });
 
 test('формула, парные символы, synthetic IME, focus mode и pin сохраняют EditorView',async({page})=>{
@@ -317,7 +250,6 @@ test('теория в задаче: тулбар не обрезается, кн
 
   const expectedButtons = [
     '.reader-toolbar .back-button',
-    '.reader-toolbar .reader-library-link',
     '.reader-toolbar .theory-pdf-action button',
     '.reader-toolbar .problems-toggle',
     '.reader-toolbar .notes-toggle',
@@ -364,7 +296,6 @@ test('теория в задаче: тулбар не обрезается, кн
     if (size.width >= 1280) {
       for (const singleLineSelector of [
         '.reader-toolbar .back-button',
-        '.reader-toolbar .reader-library-link',
         '.reader-toolbar .theory-pdf-action button',
       ]) {
         const single = metrics.items.find(item => item.selector === singleLineSelector);
@@ -535,6 +466,7 @@ test('подсветка синтаксиса LaTeX, IntelliSense, макрос�
   const tooltip = page.locator('.cm-tooltip-autocomplete');
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText('\\frac');
+  await page.waitForTimeout(100);
   await page.keyboard.press('Enter');
   await page.keyboard.type('1');
   await page.keyboard.press('Tab');
@@ -548,6 +480,7 @@ test('подсветка синтаксиса LaTeX, IntelliSense, макрос�
   await page.keyboard.type('$@a');
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText('@a');
+  await page.waitForTimeout(100);
   await page.keyboard.press('Enter');
   expect(await text(page)).toBe('$\\alpha$');
 

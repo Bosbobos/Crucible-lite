@@ -55,7 +55,7 @@
   padding: 8px 12px;
   margin-bottom: 14px;
   border: 1px solid var(--atlas-line);
-  background: #fcfaf4;
+  background: var(--v8-paper-soft);
   font-size: 13px;
 }
 
@@ -167,7 +167,7 @@
   min-width: 0;
   padding: 24px;
   border: 1px dashed var(--atlas-control-line);
-  background: #faf8f2;
+  background: var(--v8-paper-shade);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -243,7 +243,7 @@
 .sq-step {
   min-width: 0;
   border: 1px solid var(--atlas-line);
-  background: #fcfaf4;
+  background: var(--v8-paper-soft);
   padding: 18px;
 }
 
@@ -371,7 +371,7 @@
 
 .sq-block-roman {
   font: 400 34px/1 var(--atlas-display);
-  color: #a28c63;
+  color: var(--v8-gold-dust);
   min-width: 28px;
 }
 
@@ -543,14 +543,14 @@
   padding: 0 20px;
   border: 0;
   border-radius: 4px;
-  background: linear-gradient(180deg, #8A6624, #6A4C17);
-  color: #fff;
+  background: linear-gradient(180deg, var(--v8-gold-deep), var(--v8-gold-dark));
+  color: var(--atlas-white);
   font-weight: 500;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
   white-space: nowrap;
 }
 
 .sq-action-btn.primary:hover {
-  background: linear-gradient(180deg, #8A6624, #6A4C17);
+  background: linear-gradient(180deg, var(--v8-gold-deep), var(--v8-gold-dark));
   filter: brightness(1.08);
 }

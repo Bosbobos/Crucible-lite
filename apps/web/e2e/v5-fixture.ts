@@ -101,6 +101,7 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
   if(path==='practice/auth/session')data={csrf:'v5-fixture',demo_profile:true};
   else if(path==='practice/current')data={attempt:state.current,learning_input_seq:0};
   else if(path.startsWith('practice/worksheets/attempt/'))data=null;
+  else if(path==='practice/worksheets')data={worksheets:[]};
   else if(path.startsWith('practice/attempts/'))data=state.current;
   else if(path==='practice/attempts')data={attempts:[]};
   else if(path==='practice/theory-code')data={blocks:[]};

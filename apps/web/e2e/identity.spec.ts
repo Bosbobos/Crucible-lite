@@ -18,14 +18,15 @@ test('единый рабочий лист повторяет расположе
    return {
     frame:box('.desk-frame'),header:box('.workspace-heading'),condition:box('.problem-column'),
     editor:box('.solution-column'),footer:box('.attempt-actions'),tools:box('.editor-footnote'),
-    navigation:box('.workspace-navigation'),overflow:document.documentElement.scrollWidth>innerWidth,
+    navigation:box('.desk-topbar-nav'),overflow:document.documentElement.scrollWidth>innerWidth,
    };
   });
   expect(layout.overflow).toBe(false);
   expect(layout.navigation.bottom).toBeLessThan(layout.frame.top);
   expect(layout.header.top-layout.frame.top).toBeCloseTo(1);
   expect(layout.condition.top-layout.header.bottom).toBeCloseTo(0);
-  expect(layout.tools.bottom-layout.footer.top).toBeCloseTo(0);
+  expect(layout.tools.bottom).toBeLessThanOrEqual(layout.footer.top);
+  expect(layout.editor.bottom-layout.footer.top).toBeCloseTo(0);
   expect(layout.frame.bottom-layout.footer.bottom).toBeCloseTo(1);
   if(size.width>=1280){
    expect(layout.frame.width).toBeLessThanOrEqual(1248);

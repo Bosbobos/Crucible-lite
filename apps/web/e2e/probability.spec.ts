@@ -24,6 +24,7 @@ async function mockCatalog(page: Page) {
     else if (path === 'practice/theory-notes') data = {notes: []};
     else if (path === 'practice/theory-code') data = {blocks: []};
     else if (path === 'practice/contests') data = {contests: [], active_contest: null};
+    else if (path === 'practice/worksheets') data = {worksheets: []};
     else if (path === 'practice/review-queue') data = {questions: []};
     else if (path === 'content/catalog') data = {
       content_release_id: 'synthetic-probability', problems: [],
@@ -73,7 +74,7 @@ for (const width of [1440, 390]) {
         }
         if (i + 1 < topic.chapters.length) await page.getByRole('button', {name: 'Следующий раздел', exact: true}).click();
       }
-      await page.locator('.reader-toolbar .back-button').click();
+      await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
     }
     expect(questions).toBe(11);
     await expect(page.locator('select')).toHaveCount(0);

@@ -24,9 +24,9 @@ test('выбор программы общий для Сегодня и библ
     await route.fulfill({json: settings});
   });
   await page.goto('/');
-  const actions = page.locator('.today-page-heading .atlas-heading-actions');
+  const hero = page.getByRole('region', {name: 'Сводка дня и персонаж'});
   await expect(page.getByRole('region', {name: 'Активный трек подготовки'})).toHaveCount(0);
-  await actions.getByRole('button', {name: /Трек подготовки · ММО/}).click();
+  await hero.getByRole('button', {name: /Трек подготовки · ММО/}).click();
   const dialog = page.getByRole('dialog', {name: 'Трек подготовки'});
   await expect(dialog.getByRole('radio', {name: 'ММО'})).toBeChecked();
   expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -45,7 +45,7 @@ test('выбор программы общий для Сегодня и библ
   await expect(map.getByRole('link', {name: /Дифференциальные уравнения/})).toHaveCount(0);
   await map.getByRole('link', {name: /Алгоритмы и структуры данных/}).click();
   await expect(page).toHaveURL(/discipline=algorithms/);
-  await expect(page.locator('.atlas-chapter')).toHaveCount(1);
+  await expect(page.locator('.atlas-chapter')).toHaveCount(5);
 });
 
 test('код, интерактивная сцена и вложенное решение из опубликованного лонгрида АСД', async ({page}, testInfo) => {

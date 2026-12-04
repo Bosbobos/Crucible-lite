@@ -422,6 +422,8 @@ function App(){
    return;
   }
   rememberAtlasReturn(link);
+  // Банк задач и «Продолжить» — не теория: их маршрут открывается как есть.
+  if(!next.material){go(next,false,true);window.scrollTo(0,0);return;}
   openTheoryOnDesk({...next,atlasReturn:true},true);
  }
  function navigateFromAtlas(next:Route){

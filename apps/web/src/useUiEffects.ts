@@ -38,13 +38,27 @@ export function useCommandShortcut(enabled:boolean,onToggle:()=>void){
 
 /** Синхронизирует нативный модальный <dialog> с состоянием: открыт, пока value не null. */
 export function useModalDialog(value:unknown){
-  const dialogRef=useRef<HTMLDialogElement>(null),closeRef=useRef<HTMLButtonElement>(null);
+  const dialogRef=useRef<HTMLDialogElement>(null),closeRef=useRef<HTMLButtonElement>(null),opener=useRef<HTMLElement|null>(null);
+  // Последний фокус вне окна: кнопка-открыватель могла стать disabled на время запроса и потерять фокус до showModal.
+  useEffect(()=>{
+    function onFocusIn(event:FocusEvent){
+      if(event.target instanceof HTMLElement&&!dialogRef.current?.contains(event.target))opener.current=event.target;
+    }
+    document.addEventListener('focusin',onFocusIn);
+    return()=>document.removeEventListener('focusin',onFocusIn);
+  },[]);
   useEffect(()=>{
     const dialog=dialogRef.current;
     if(value&&dialog){
       if(dialog.open)closeRef.current?.focus();
       else dialog.showModal();
-    }else dialog?.close();
+    }else if(dialog){
+      // Окно могло закрыться само (Escape, form method=dialog) раньше, чем value стал null.
+      if(dialog.open)dialog.close();
+      const target=opener.current;
+      const active=document.activeElement;
+      if((!active||active===document.body||dialog.contains(active))&&target?.isConnected)target.focus();
+    }
   },[value]);
   return {dialogRef,closeRef};
 }

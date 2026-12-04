@@ -84,6 +84,7 @@ export function TheoryProblemPanel({
   onStartProblem,
   onResumeAttempt,
   onClose,
+  solvedIds,
 }: {
   problems: AtlasProblem[];
   allProblems: AtlasProblem[];
@@ -96,6 +97,8 @@ export function TheoryProblemPanel({
   onStartProblem: (problem: EmbeddedProblemTarget) => void;
   onResumeAttempt: (attemptId: string) => void;
   onClose: () => void;
+  /** Задачи, решённые раньше (засчитанные попытки). */
+  solvedIds?: Set<string>;
 }) {
   const isAttemptActive = Boolean(
     activeAttempt && ['running', 'paused'].includes(activeAttempt.state),
@@ -186,11 +189,12 @@ export function TheoryProblemPanel({
                 <MathText text={selectedProblem.title} inline />
               </h3>
             )}
-            {(selectedProblem.section || selectedProblem.primary_skill_id) && (
+            {(selectedProblem.section || selectedProblem.level) && (
               <small>
                 {[
                   SECTION_LABELS[selectedProblem.section] || selectedProblem.section,
-                  selectedProblem.primary_skill_id,
+                  selectedProblem.level && `уровень ${selectedProblem.level}`,
+                  solvedIds?.has(selectedProblem.id) && '✓ решена',
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -259,7 +263,8 @@ export function TheoryProblemPanel({
                     <span className="reader-problem-level">{problem.level}</span>
                     <div className="reader-problem-item-info">
                       <small>
-                        {problem.id} · {problem.primary_skill_id}
+                        {problem.id}
+                        {solvedIds?.has(problem.id) && <span className="reader-problem-solved">✓ решена</span>}
                       </small>
                       <h3>
                         <MathText text={problem.title} inline />
@@ -275,7 +280,7 @@ export function TheoryProblemPanel({
                     </button>
                     <button
                       type="button"
-                      className="primary"
+                      className="v8-link"
                       disabled={busy}
                       onClick={() => handleStart(problem)}
                     >

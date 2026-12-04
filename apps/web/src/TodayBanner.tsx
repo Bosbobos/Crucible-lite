@@ -2,6 +2,7 @@ import type React from 'react';
 import {MathText} from './MarkdownView';
 import {CharacterCanvas} from './CharacterScene';
 import type {CharacterState} from './Character';
+import {rewardCriteria, rewardProgressShort} from './Character';
 import {discipline} from './disciplines';
 
 type Obj = Record<string, any>;
@@ -21,6 +22,8 @@ const BLUEPRINT = (() => {
   return {pil, flutes, arch};
 })();
 
+export type DayDone = {solved: number; clean: number; minutes: number; streak: number};
+
 export type BannerTask = {
   kind: 'attempt' | 'next';
   state?: string;
@@ -39,6 +42,10 @@ function HeroInNiche({character, onOpen}: {character: CharacterState; onOpen: (o
   if (!s) return null;
   const xp = levelXp(s);
   const xpText = s.level === 60 ? 'Хроники' : `${xp.value} / ${xp.max} XP`;
+  // Живой прогресс до следующей награды: условие из каталога, а не только название.
+  const reward = data.catalog?.items.find((i: Obj) => i.id === s.next_reward?.id) || s.next_reward;
+  const goalProgress = reward ? rewardProgressShort(reward, s) : null;
+  const goalTitle = reward ? `Следующая награда: ${s.next_reward?.name} — ${rewardCriteria(reward, s) || ''}` : undefined;
   return <div className="character-dashboard today-hero">
     <span className="today-hero-shadow" aria-hidden="true"/>
     {data.loadout && data.catalog && <button type="button" className="today-hero-figure" aria-label="Открыть экипировку" onClick={e => onOpen(e.currentTarget)}>
@@ -48,7 +55,7 @@ function HeroInNiche({character, onOpen}: {character: CharacterState; onOpen: (o
       <span className="v8-level-sigil" aria-hidden="true"><i/><b>{s.level}</b></span>
       <span className="today-hero-name">{s.rank.name}</span>
       <span className="xp-label"><strong className="sr-only">Уровень {s.level}</strong><span className="today-hero-xpbar" aria-hidden="true"><i style={{width: `${Math.round((xp.value / xp.max) * 100)}%`}}/></span><span>{xpText}</span></span>
-      {s.next_reward?.name && <><span className="today-hero-sep" aria-hidden="true"/><span className="today-hero-goal">{s.next_reward.name}</span></>}
+      {s.next_reward?.name && <><span className="today-hero-sep" aria-hidden="true"/><span className="today-hero-goal" title={goalTitle}>{s.next_reward.name}{goalProgress && <small> · {goalProgress}</small>}</span></>}
     </button>
   </div>;
 }
@@ -65,6 +72,8 @@ export function TodayBanner({
   character,
   showHero,
   onOpenHero,
+  dayDone,
+  onExtra,
 }: {
   dateLabel: string;
   subtitle: string;
@@ -77,6 +86,9 @@ export function TodayBanner({
   character: CharacterState;
   showHero: boolean;
   onOpenHero: (opener: HTMLElement) => void;
+  /** Все контракты закрыты: спокойная итоговая плашка вместо пустоты. */
+  dayDone?: DayDone | null;
+  onExtra?: () => void;
 }) {
   const problem = task?.problem;
   const disc = discipline(problem?.section);
@@ -110,6 +122,14 @@ export function TodayBanner({
           <strong><MathText text={problem.title || problem.id} inline/></strong>
         </div>
         <button type="button" className="v8-primary" disabled={busy} onClick={onTask}>{cta}</button>
+      </div>}
+      {!problem && dayDone && <div className="today-task-plate is-complete" aria-label="Итог дня">
+        <span className="v8-corner-sm" aria-hidden="true"/>
+        <div className="today-task-text">
+          <span className="v8-eyebrow">✦ Контракты дня закрыты</span>
+          <strong>Решено {dayDone.solved}{dayDone.clean ? ` · чисто ${dayDone.clean}` : ''}{dayDone.minutes >= 1 ? ` · ${Math.round(dayDone.minutes)} мин` : ''}{dayDone.streak > 1 ? ` · серия ${dayDone.streak} дн` : ''}</strong>
+        </div>
+        {onExtra && <button type="button" className="v8-secondary" disabled={busy} onClick={onExtra}>Сверх плана →</button>}
       </div>}
     </div>
 

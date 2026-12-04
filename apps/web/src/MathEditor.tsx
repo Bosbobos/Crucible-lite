@@ -300,8 +300,8 @@ export const MathEditor = forwardRef<
     <div className="math-editor">
       <div ref={host} className="cm-host" />
       <div
-        hidden={hideFormulaPeek || !formula}
-        className={'formula-peek' + (formula ? ' formula-active' : '')}
+        hidden={hideFormulaPeek}
+        className={'formula-peek' + (formula ? ' formula-active' : ' formula-idle')}
         role="region"
         aria-label="Предпросмотр формулы"
       >

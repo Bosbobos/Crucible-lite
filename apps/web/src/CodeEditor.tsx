@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {PythonEditor} from './LazyModules';
+import type {PythonEditorApi} from './PythonEditor';
 
 type Obj = Record<string, any>;
 
@@ -70,6 +71,8 @@ export function CodeEditor({
   const [showSamples, setShowSamples] = useState(false);
   const [working, setWorking] = useState(false);
   const [judgeError, setJudgeError] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const editorApi = useRef<PythonEditorApi | null>(null);
   const loadingRef = useRef(false);
   const request = judge?.request;
   const path = judge?.path;
@@ -153,11 +156,16 @@ export function CodeEditor({
     });
   }
 
+  function replaceCode(text: string) {
+    if (editorApi.current) editorApi.current.replaceAll(text);
+    else onChange(text);
+  }
+
   function restoreCode(id: string) {
     if (!judge) return;
     void judgeAction(async () => {
       const item: Submission = await judge.request(judge.path + '/code-submissions/' + id);
-      onChange(item.code || '');
+      replaceCode(item.code || '');
       setShowSamples(false);
       setSubmission(item);
     });
@@ -201,19 +209,30 @@ export function CodeEditor({
             {typeof codeMeta?.hidden_test_count === 'number' && ` · скрытых тестов: ${codeMeta.hidden_test_count}`}
           </small>
         </div>
-        {!readOnly && codeMeta?.starter_code && (
-          <button
+        {!readOnly && codeMeta?.starter_code && value !== codeMeta.starter_code && (
+          confirmReset ? <span className="code-reset-confirm" role="group" aria-label="Подтверждение сброса">
+            <span>Заменить код шаблоном?</span>
+            <button type="button" className="text-button" disabled={disabled} onClick={() => {setConfirmReset(false); replaceCode(codeMeta.starter_code);}}>Да, сбросить</button>
+            <button type="button" className="text-button" onClick={() => setConfirmReset(false)}>Нет</button>
+          </span> : <button
             type="button"
             className="text-button"
             disabled={disabled}
-            onClick={() => onChange(codeMeta.starter_code)}
+            title="Код можно вернуть через Ctrl+Z"
+            onClick={() => setConfirmReset(true)}
           >
             Сбросить шаблон
           </button>
         )}
       </div>
 
-      <PythonEditor value={value} onChange={onChange} readOnly={readOnly}/>
+      <PythonEditor value={value} onChange={onChange} readOnly={readOnly} apiRef={editorApi}
+        onRun={readOnly ? undefined : () => {
+          if (disabled || !value.trim()) return;
+          if (onRunSamples) {setTab('samples'); setShowSamples(true); onRunSamples();}
+          else if (onSubmitCode || judge) submitCode();
+        }}/>
+      {!readOnly && <small className="code-shortcuts muted">{onRunSamples ? '⌘/Ctrl+Enter — запустить на примерах' : (onSubmitCode || judge) ? '⌘/Ctrl+Enter — отправить' : ''}{(onRunSamples || onSubmitCode || judge) ? ' · ' : ''}⌘/Ctrl+/ — комментарий · Ctrl+Z — отменить</small>}
 
       {!readOnly && (onRunSamples || onSubmitCode || judge) && (
         <div className="button-row code-actions">

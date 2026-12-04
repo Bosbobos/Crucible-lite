@@ -242,7 +242,7 @@ test('complete vault catalog, missing theory, source hints and preserved Obsidia
   await page.getByRole('button',{name:'Завершить попытку',exact:false}).click();
   await assisted(page,3);
   await page.getByRole('button',{name:'Завершить попытку',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Попытка сохранена',exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Итоги проверки',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Библиотека',exact:true}).click();
   await page.locator('.atlas-catalog > summary').click();
   await page.locator('.topic-grid .card').filter({hasText:'Уравнения первого порядка'}).getByRole('button').click();

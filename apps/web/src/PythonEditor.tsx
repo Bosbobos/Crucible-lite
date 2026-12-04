@@ -1,4 +1,6 @@
 import {useEffect, useMemo, useRef} from 'react';
+import type {MutableRefObject} from 'react';
+import {closeBrackets, closeBracketsKeymap} from '@codemirror/autocomplete';
 import {Annotation, Compartment, EditorState, Transaction} from '@codemirror/state';
 import {EditorView, highlightActiveLine, keymap, lineNumbers, placeholder} from '@codemirror/view';
 import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands';
@@ -34,6 +36,8 @@ const PY_BUILTINS = new Set([
 ]);
 
 const pythonHighlight = StreamLanguage.define({
+  // Нужен для Cmd+/ (toggleComment из defaultKeymap).
+  languageData: {commentTokens: {line: '#'}, closeBrackets: {brackets: ['(', '[', '{', "'", '"']}},
   token(stream) {
     if (stream.eatSpace()) return null;
     if (stream.peek() === '#') {
@@ -74,11 +78,15 @@ const pythonHighlight = StreamLanguage.define({
 
 const externalChange = Annotation.define<boolean>();
 
-export function PythonEditor({value, onChange, readOnly = false, onRun}: {
+/** Замена текста как правка пользователя: попадает в историю, Ctrl+Z возвращает прежний код. */
+export type PythonEditorApi = {replaceAll: (text: string) => void};
+
+export function PythonEditor({value, onChange, readOnly = false, onRun, apiRef}: {
   value: string;
   onChange: (value: string) => void;
   readOnly?: boolean;
   onRun?: () => void;
+  apiRef?: MutableRefObject<PythonEditorApi | null>;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -99,6 +107,7 @@ export function PythonEditor({value, onChange, readOnly = false, onRun}: {
           highlightActiveLine(),
           history(),
           bracketMatching(),
+          closeBrackets(),
           indentUnit.of('    '),
           pythonHighlight,
           syntaxHighlighting(atlasPythonHighlight),
@@ -108,7 +117,7 @@ export function PythonEditor({value, onChange, readOnly = false, onRun}: {
               onRunRef.current();
               return true;
             }},
-            indentWithTab, ...defaultKeymap, ...historyKeymap,
+            ...closeBracketsKeymap, indentWithTab, ...defaultKeymap, ...historyKeymap,
           ]),
           EditorView.contentAttributes.of({'aria-label': 'Редактор Python-кода', spellcheck: 'false'}),
           placeholder('# Напишите решение на Python…'),
@@ -126,9 +135,14 @@ export function PythonEditor({value, onChange, readOnly = false, onRun}: {
       parent: host,
     });
     viewRef.current = view;
+    if (apiRef) apiRef.current = {replaceAll: text => {
+      view.dispatch({changes: {from: 0, to: view.state.doc.length, insert: text}, userEvent: 'input.replace'});
+      view.focus();
+    }};
     return () => {
       view.destroy();
       viewRef.current = null;
+      if (apiRef) apiRef.current = null;
     };
   }, [readOnlyCompartment]);
 

@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {InlineLoading} from './Feedback';
 import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
@@ -27,12 +27,22 @@ type Props = {
   onOpenNote: (route: Route) => void;
 };
 
+const NOTES_FILTERS_KEY = 'crucible-notes-filters';
+function readNotesFilters(): {query?: string; discipline?: string; topic?: string; kind?: KindFilter; tone?: NoteTone | ''} {
+  try {return JSON.parse(sessionStorage.getItem(NOTES_FILTERS_KEY) || '{}') || {};} catch {return {};}
+}
+
 export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack, onOpenNote}: Props) {
-  const [query, setQuery] = useState('');
-  const [disciplineFilter, setDisciplineFilter] = useState(initialDiscipline || '');
-  const [topicFilter, setTopicFilter] = useState('');
-  const [kindFilter, setKindFilter] = useState<KindFilter>('all');
-  const [toneFilter, setToneFilter] = useState<NoteTone | ''>('');
+  // Фильтры переживают переход к помете и возврат назад (в пределах вкладки).
+  const saved = useMemo(readNotesFilters, []);
+  const [query, setQuery] = useState(saved.query ?? '');
+  const [disciplineFilter, setDisciplineFilter] = useState(initialDiscipline ?? saved.discipline ?? '');
+  const [topicFilter, setTopicFilter] = useState(saved.topic ?? '');
+  const [kindFilter, setKindFilter] = useState<KindFilter>(saved.kind ?? 'all');
+  const [toneFilter, setToneFilter] = useState<NoteTone | ''>(saved.tone ?? '');
+  useEffect(() => {
+    try {sessionStorage.setItem(NOTES_FILTERS_KEY, JSON.stringify({query, discipline: disciplineFilter, topic: topicFilter, kind: kindFilter, tone: toneFilter}));} catch { /* Фильтры — удобство. */ }
+  }, [query, disciplineFilter, topicFilter, kindFilter, toneFilter]);
 
   const materials = catalog?.topics || [];
   const problems = catalog?.problems || [];
@@ -183,7 +193,7 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
   return (
     <section className="atlas-notes-view" aria-label="Свод помет на полях">
       <button type="button" className="atlas-back text-button" onClick={onBack}>
-        {initialDiscipline ? '← К Своду дисциплины' : '← Весь Атлас'}
+        {initialDiscipline ? '← К своду дисциплины' : '← Вся библиотека'}
       </button>
 
       <header className="atlas-heading atlas-notes-heading">
@@ -329,7 +339,7 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
                 Откройте любой трактат Библиотеки, выделите фразу в тексте или отметьте страницу целиком —
                 все выделения и заметки соберутся в этом своде.
               </p>
-              <button type="button" onClick={onBack}>Открыть Атлас знаний</button>
+              <button type="button" onClick={onBack}>Открыть библиотеку</button>
             </div>
           ) : groups.length === 0 ? (
             <div className="atlas-notes-empty">

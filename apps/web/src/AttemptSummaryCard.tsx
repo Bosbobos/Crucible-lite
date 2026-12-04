@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {CharacterScene} from './CharacterScene';
 import {Emblem} from './Emblem';
 import {SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
@@ -108,33 +108,83 @@ function estimateLocalBreakdown(attempt: Obj, effectiveSupport: string, hasNote:
   };
 }
 
+// Реплики героя. Подбор не повторяет недавние фразы (см. pickFresh).
 const LORE_QUOTES = {
   levelUp: [
     '«Клинок стал легче в руке — значит, рука запомнила верную меру. Продолжим путь».',
     '«Ещё один рубеж Белого Атласа позади. На полях рукописи прибавилось уверенности».',
+    '«Архивариусы переписывают твоё имя в новый свиток. Чернила ещё не высохли — идём дальше».',
+    '«Новая ступень. Отсюда видно чуть дальше, чем вчера, и это не случайность».',
+    '«Доспех сел плотнее. Так бывает, когда растёт не броня, а тот, кто её носит».',
+    '«Башня Атласа выше, чем кажется снизу. Но этот пролёт лестницы теперь твой».',
+    '«Уровень — это просто запись в хронике. Важнее то, что ты теперь делаешь без раздумий».',
+    '«Звон колокола на шпиле — по тебе. Короткий, но заслуженный».',
   ],
   cleanClosed: [
     '«Безупречный довод без единой подпорки. Так закаляется настоящая сталь».',
     '«Чистое решение — лучший ответ сомнению. Отличная работа!»',
     '«Ты прошёл этот ход сам, от первой посылки до точки. В Хрониках это запишут ярко».',
+    '«Ни одной заплаты на рассуждении. Такие листы вешают в зале у входа».',
+    '«Трактат остался закрытым, а ответ — верным. Это и есть мастерство».',
+    '«Идея пришла, проверка выдержала. Белый камень помнит такие шаги».',
+    '«Ровно, без суеты, до последней строки. Именно так и учат в Атласе».',
+    '«Ты сам нашёл дверь и сам её открыл. Следующая будет тяжелее — тем интереснее».',
+    '«Довод держится без подпорок, как хорошая арка. Можно ставить следующий камень».',
   ],
   steadyGood: [
     '«Хорошая, твёрдая работа. Опора на трактат превратилась в твой собственный ход».',
     '«Заметить тонкость вовремя — половина мастерства. Ещё шаг, и приём станет твоим».',
+    '«Мелкая шероховатость на полях не портит клинка. Отполируешь при следующем подходе».',
+    '«Суть схвачена верно. Осталось довести формулировку до блеска».',
+    '«Карта прочитана правильно, хоть и с подсказкой на полях. Дорогу ты уже знаешь».',
+    '«Хороший шаг. Через пару повторений он станет привычкой».',
+    '«Решение крепкое. Запиши для себя одно слово — то, что помогло, — и оно останется».',
+    '«Ход верный. В следующий раз попробуй дойти до него, не открывая свитка».',
   ],
   assisted: [
     '«Подсказка лишь указала дверь — порог ты переступил сам. Следующую возьмёшь чище».',
     '«Даже часть верного пути укрепляет хватку. Через паузу эта идея вернётся без подсказок».',
+    '«Половина моста лучше, чем ни одного. Остальное достроим при повторе».',
+    '«Ты подошёл близко. В Атласе ценят и тех, кто честно отмечает, где споткнулся».',
+    '«Часть довода уже стоит. Вернись к ней завтра — стены за ночь не рушатся».',
+    '«Подсказка — это фонарь, а не носилки. Ты шёл сам, просто в полутьме».',
+    '«Неполный ответ — тоже карта. На ней уже видно, куда идти дальше».',
+    '«Сегодня с опорой, через неделю — без. Так и растёт хватка».',
   ],
   notedError: [
     '«Сформулированная ошибка уже наполовину побеждена. Урок записан в Атлас».',
     '«Неудача, у которой названа причина, работает на тебя. В следующий раз не попадёшься».',
+    '«Записанное правило — щит на следующий бой. Тяжёлый, но твой».',
+    '«Ты не просто ошибся — ты понял, где. Это дорогого стоит».',
+    '«В летописи появилась честная строка. Из таких строк и складывается мастерство».',
+    '«Ловушка помечена на карте. Второй раз в неё не наступишь».',
+    '«Разбор — тоже победа, просто тихая. Правило уже работает на тебя».',
+    '«Хорошие рыцари помнят свои шрамы. Ты свой подписал».',
   ],
   unnoted: [
     '«Короткая заметка на полях превратит этот разбор в реальный опыт. Стоит дописать строку».',
     '«Остановиться и разобрать — тоже часть ремесла. Закрепи вывод в правиле».',
+    '«Одна строка — и эта неудача станет уроком. Без неё она просто пройдёт мимо».',
+    '«Ошибка без имени вернётся. Назови её — и она потеряет силу».',
+    '«Что именно сбило с пути? Ответ на полях стоит больше, чем кажется».',
+    '«Разбор открыт, но не закрыт. Запиши, что понял, пока свежо».',
+    '«Эталон прочитан. Теперь одно правило своими словами — и можно идти дальше».',
+    '«Тень этой задачи ещё вернётся. Оставь себе подсказку на будущее».',
   ],
 };
+
+const RECENT_QUOTES_KEY = 'crucible-recent-lore';
+/** Фраза, стабильная для попытки, но не из последних показанных. */
+function pickFresh(arr: string[], seed: number): string {
+  let recent: string[] = [];
+  try {recent = JSON.parse(localStorage.getItem(RECENT_QUOTES_KEY) || '[]');} catch { /* Без истории — просто по seed. */ }
+  const ordered = arr.map((_, i) => arr[(seed + i) % arr.length]);
+  const quote = ordered.find(q => !recent.includes(q)) || ordered[0];
+  if (!recent.includes(quote)) {
+    try {localStorage.setItem(RECENT_QUOTES_KEY, JSON.stringify([quote, ...recent].slice(0, 12)));} catch { /* Удобство. */ }
+  }
+  return quote;
+}
 
 function pickLoreQuote(attempt: Obj, effectiveSupport: string, leveledUp: boolean, hasNote: boolean): {title: string; quote: string} {
   const parts: Obj[] = attempt.part_outcomes || [];
@@ -146,26 +196,31 @@ function pickLoreQuote(attempt: Obj, effectiveSupport: string, leveledUp: boolea
 
   if (leveledUp) {
     const arr = LORE_QUOTES.levelUp;
-    return {title: 'Новый уровень мастерства', quote: arr[seed % arr.length]};
+    return {title: 'Новый уровень мастерства', quote: pickFresh(arr, seed)};
   }
   if (allClean && effectiveSupport === 'closed_book') {
     const arr = LORE_QUOTES.cleanClosed;
-    return {title: 'Отличная работа', quote: arr[seed % arr.length]};
+    return {title: 'Отличная работа', quote: pickFresh(arr, seed)};
   }
   if (allGood && (effectiveSupport === 'closed_book' || effectiveSupport === 'with_theory')) {
     const arr = LORE_QUOTES.steadyGood;
-    return {title: 'Уверенный ход', quote: arr[seed % arr.length]};
+    return {title: 'Уверенный ход', quote: pickFresh(arr, seed)};
   }
   if (!anyError || verdicts.some(v => v === 'partial')) {
     const arr = LORE_QUOTES.assisted;
-    return {title: 'Шаг вперёд', quote: arr[seed % arr.length]};
+    return {title: 'Шаг вперёд', quote: pickFresh(arr, seed)};
   }
   if (hasNote) {
     const arr = LORE_QUOTES.notedError;
-    return {title: 'Урок усвоен', quote: arr[seed % arr.length]};
+    return {title: 'Урок усвоен', quote: pickFresh(arr, seed)};
   }
   const arr = LORE_QUOTES.unnoted;
-  return {title: 'Разбор попытки', quote: arr[seed % arr.length]};
+  return {title: 'Разбор попытки', quote: pickFresh(arr, seed)};
+}
+
+function remainingLabel(n: number) {
+  const word = n % 10 === 1 && n % 100 !== 11 ? 'задача' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'задачи' : 'задач';
+  return `${n % 10 === 1 && n % 100 !== 11 ? 'осталась' : 'осталось'} ${n} ${word}`;
 }
 
 export function AttemptSummaryCard({
@@ -186,6 +241,8 @@ export function AttemptSummaryCard({
   onStartHarder,
   onStartNext,
   onOpenInventory,
+  dayProgress,
+  onAddRule,
 }: {
   attempt: Obj;
   skillState?: Obj | null;
@@ -204,7 +261,12 @@ export function AttemptSummaryCard({
   onStartHarder: (problem: Obj) => void;
   onStartNext?: () => void;
   onOpenInventory: (slot?: string) => void;
+  /** Контракты дня: сколько закрыто из плана. */
+  dayProgress?: {closed: number; total: number} | null;
+  /** Записать правило ошибки прямо из итогов (без формы исправления). */
+  onAddRule?: (rule: string) => void;
 }) {
+  const [rule, setRule] = useState('');
   const effectiveSupport = attempt.effective_support || deriveObservedSupport(attempt.help);
   const parts: Obj[] = attempt.part_outcomes || [];
   const hasNote = !!(attempt.reflection?.trim() || attempt.error_tag || attempt.error_rule?.trim());
@@ -276,14 +338,14 @@ export function AttemptSummaryCard({
     id => catalogItems.find(item => item.id === id) || {id, name: id, requirement_text: 'Новое достижение'},
   );
   const verdictLabelsSummary = parts.map(p => VERDICT_LABELS[p.verdict] || p.outcome).join(' · ');
-  const heroMessage = pickLoreQuote(attempt, effectiveSupport, leveledUp || showLevelBanner, hasNote);
+  const heroMessage = useMemo(() => pickLoreQuote(attempt, effectiveSupport, leveledUp || showLevelBanner, hasNote), [attempt.id, attempt.revision, effectiveSupport, leveledUp, showLevelBanner, hasNote]);
   const rankName = afterSummary?.rank?.name || beforeSummary?.rank?.name || 'Рыцарь архива';
 
   return <section className="card success atlas-reward-breakdown" aria-label="Итоги проверки">
     <div className="reward-breakdown-head">
       <div>
-        <span className="eyebrow">Самопроверка завершена</span>
-        <h2>Попытка сохранена</h2>
+        <span className="eyebrow">✦ {attempt.problem?.id} · итоги</span>
+        <h2>{heroMessage.title}</h2>
       </div>
       <div className="reward-outcome-pills">
         <span className="reward-pill">{SUPPORT_LABELS[effectiveSupport] || effectiveSupport}</span>
@@ -292,6 +354,17 @@ export function AttemptSummaryCard({
       </div>
     </div>
 
+    {dayProgress && dayProgress.total > 0 && <p className={'reward-day-progress' + (dayProgress.closed >= dayProgress.total ? ' is-complete' : '')}>
+      {dayProgress.closed >= dayProgress.total
+        ? <>✦ Контракты дня закрыты · {dayProgress.total} из {dayProgress.total}</>
+        : <>Контракт {dayProgress.closed} из {dayProgress.total} закрыт · {remainingLabel(dayProgress.total - dayProgress.closed)}</>}
+    </p>}
+    {breakdown.mode === 'note_required' && onAddRule && !hasNote && <form className="reward-rule-inline" onSubmit={event => {event.preventDefault(); if (rule.trim()) onAddRule(rule.trim());}}>
+      <label>Правило на будущее <small>· даст +{Math.floor(breakdown.base_xp * 3.5)} XP</small>
+        <input value={rule} onChange={event => setRule(event.target.value)} placeholder="Например: перед делением проверять, что знаменатель не ноль"/>
+      </label>
+      <button type="submit" className="v8-secondary" disabled={busy || !rule.trim()}>Записать</button>
+    </form>}
     <div className="reward-scheduler-strip">
       {pending ? (
         <span className="sync-state pending">Планировщик рассчитывает дату следующего повторения…</span>
@@ -397,7 +470,7 @@ export function AttemptSummaryCard({
             )}
             {breakdown.mode === 'note_required' && (
               <div className="xp-breakdown-note">
-                <span>Сохраните заметку или правило ошибки — это даст +{Math.floor(breakdown.base_xp * 3.5)} XP</span>
+                <span>Заметка или правило ошибки даст +{Math.floor(breakdown.base_xp * 3.5)} XP</span>
                 <span>0 XP</span>
               </div>
             )}
@@ -465,7 +538,7 @@ export function AttemptSummaryCard({
         </button>
       )}
       <button onClick={onToday}>Вернуться к плану</button>
-      <button onClick={onCorrect}>Исправить самооценку</button>
+      <button className="text-button" onClick={onCorrect}>Исправить самооценку</button>
     </div>
   </section>;
 }

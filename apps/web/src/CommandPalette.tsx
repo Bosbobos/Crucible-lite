@@ -6,13 +6,47 @@ import {isSideQuestTopic} from './SideQuestsModel';
 
 type Obj = Record<string, any>;
 
+type PaletteGroup = 'Переход' | 'Недавнее' | 'Задача' | 'Теория' | 'Сайд-квест' | 'Помета' | 'Ошибка';
+
 type PaletteItem = {
   id: string;
-  group: 'Задача' | 'Теория' | 'Сайд-квест' | 'Помета' | 'Ошибка';
+  group: PaletteGroup;
   title: string;
   subtitle: string;
   run: () => void;
 };
+
+/** Быстрая команда палитры: разделы и частые действия. */
+export type PaletteCommand = {
+  id: string;
+  title: string;
+  subtitle: string;
+  keywords?: string;
+  run: () => void;
+};
+
+const RECENT_KEY = 'crucible-palette-recent';
+function readRecent(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string').slice(0, 8) : [];
+  } catch {return [];}
+}
+function rememberRecent(id: string) {
+  if (id.startsWith('cmd:')) return;
+  try {localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...readRecent().filter(x => x !== id)].slice(0, 8)));} catch { /* Недавнее — удобство. */ }
+}
+
+/** Совпадение в начале ID или слова ранжируется выше, чем совпадение в середине. */
+function score(hay: string, q: string) {
+  const at = hay.indexOf(q);
+  if (at < 0) return -1;
+  if (at === 0) return 3;
+  return /[\s·.:_-]/.test(hay[at - 1]) ? 2 : 1;
+}
+
+// На широком запросе каждая группа получает свою квоту: задачи не вытесняют теорию, пометы и команды.
+const QUOTA: Record<Exclude<PaletteGroup, 'Недавнее'>, number> = {'Переход': 4, 'Задача': 6, 'Теория': 5, 'Сайд-квест': 3, 'Помета': 3, 'Ошибка': 3};
 
 export function CommandPalette({
   open,
@@ -21,6 +55,7 @@ export function CommandPalette({
   topics,
   theoryNotes,
   errorNotes,
+  commands = [],
   onOpenProblem,
   onOpenTopic,
   onOpenTheoryNote,
@@ -32,6 +67,7 @@ export function CommandPalette({
   topics: Obj[];
   theoryNotes: TheoryNote[];
   errorNotes: ErrorNote[];
+  commands?: PaletteCommand[];
   onOpenProblem: (problem: Obj) => void;
   onOpenTopic: (topic: Obj) => void;
   onOpenTheoryNote: (note: TheoryNote) => void;
@@ -39,6 +75,7 @@ export function CommandPalette({
 }) {
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
+  const [recent, setRecent] = useState<string[]>(readRecent);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -48,6 +85,7 @@ export function CommandPalette({
     if (open) {
       setQuery('');
       setCursor(0);
+      setRecent(readRecent());
       if (!dialog.open) dialog.showModal();
       requestAnimationFrame(() => inputRef.current?.focus());
     } else if (dialog.open) {
@@ -57,66 +95,44 @@ export function CommandPalette({
 
   const items = useMemo<PaletteItem[]>(() => {
     const q = query.trim().toLowerCase();
-    const out: PaletteItem[] = [];
-
+    const pick = (id: string, run: () => void) => () => { rememberRecent(id); onClose(); run(); };
+    const all: (PaletteItem & {hay: string})[] = [];
+    for (const c of commands) {
+      all.push({id: 'cmd:' + c.id, group: 'Переход', title: c.title, subtitle: c.subtitle, hay: `${c.title} ${c.keywords || ''}`.toLowerCase(), run: pick('cmd:' + c.id, c.run)});
+    }
     for (const p of problems) {
-      const hay = `${p.id} ${p.title || ''} ${p.primary_skill_id || ''} ${p.skill_title || ''}`.toLowerCase();
-      if (!q || hay.includes(q)) {
-        out.push({
-          id: 'prob:' + p.id,
-          group: 'Задача',
-          title: `${p.id} · ${p.title || p.id}`,
-          subtitle: `${p.primary_skill_id || ''} · уровень ${p.level || ''}`,
-          run: () => { onClose(); onOpenProblem(p); },
-        });
-      }
-      if (out.length >= 16) break;
+      const id = 'prob:' + p.id;
+      all.push({id, group: 'Задача', title: `${p.id} · ${p.title || p.id}`, subtitle: `уровень ${p.level || '—'}${p.skill_title ? ' · ' + p.skill_title : ''}`,
+        hay: `${p.id} ${p.title || ''} ${p.primary_skill_id || ''} ${p.skill_title || ''}`.toLowerCase(), run: pick(id, () => onOpenProblem(p))});
     }
-
     for (const t of topics) {
-      const hay = `${t.id} ${t.title || ''} ${(t.skill_ids || []).join(' ')}`.toLowerCase();
-      if (!q || hay.includes(q)) {
-        out.push({
-          id: 'topic:' + t.id,
-          group: isSideQuestTopic(t) ? 'Сайд-квест' : 'Теория',
-          title: t.title || t.id,
-          subtitle: t.id,
-          run: () => { onClose(); onOpenTopic(t); },
-        });
-      }
-      if (out.length >= 24) break;
+      const id = 'topic:' + t.id;
+      all.push({id, group: isSideQuestTopic(t) ? 'Сайд-квест' : 'Теория', title: t.title || t.id, subtitle: isSideQuestTopic(t) ? 'Сайд-квест' : 'Трактат',
+        hay: `${t.id} ${t.title || ''} ${(t.skill_ids || []).join(' ')}`.toLowerCase(), run: pick(id, () => onOpenTopic(t))});
     }
-
     for (const n of theoryNotes) {
-      const hay = `${n.topic_id} ${n.chapter_title} ${n.quote} ${n.note}`.toLowerCase();
-      if (!q || hay.includes(q)) {
-        out.push({
-          id: 'tnote:' + n.id,
-          group: 'Помета',
-          title: n.note || n.quote || n.chapter_title || 'Помета на полях',
-          subtitle: `${n.topic_id} · ${n.chapter_title}`,
-          run: () => { onClose(); onOpenTheoryNote(n); },
-        });
-      }
-      if (out.length >= 30) break;
+      const id = 'tnote:' + n.id;
+      all.push({id, group: 'Помета', title: n.note || n.quote || n.chapter_title || 'Помета на полях', subtitle: n.chapter_title || n.topic_id,
+        hay: `${n.topic_id} ${n.chapter_title} ${n.quote} ${n.note}`.toLowerCase(), run: pick(id, () => onOpenTheoryNote(n))});
     }
-
     for (const err of errorNotes) {
-      const hay = `${err.problem_id} ${err.skill_id} ${err.rule_text} ${err.error_tag || ''}`.toLowerCase();
-      if (!q || hay.includes(q)) {
-        out.push({
-          id: 'err:' + err.id,
-          group: 'Ошибка',
-          title: err.rule_text || err.problem_id,
-          subtitle: `${err.problem_id} · ${err.skill_id} · ${err.status === 'open' ? 'Открыта' : 'Закрыта'}`,
-          run: () => { onClose(); onOpenAttempt(err.attempt_id); },
-        });
-      }
-      if (out.length >= 36) break;
+      const id = 'err:' + err.id;
+      all.push({id, group: 'Ошибка', title: err.rule_text || err.problem_id, subtitle: `${err.problem_id} · ${err.status === 'open' ? 'открыта' : 'закрыта'}`,
+        hay: `${err.problem_id} ${err.skill_id} ${err.rule_text} ${err.error_tag || ''}`.toLowerCase(), run: pick(id, () => onOpenAttempt(err.attempt_id))});
     }
-
-    return out.slice(0, 18);
-  }, [query, problems, topics, theoryNotes, errorNotes, onClose, onOpenProblem, onOpenTopic, onOpenTheoryNote, onOpenAttempt]);
+    if (!q) {
+      // Пустой запрос: недавнее и команды, без простыни из всех задач.
+      const byId = new Map(all.map(item => [item.id, item]));
+      const recentItems = recent.map(id => byId.get(id)).filter((x): x is PaletteItem & {hay: string} => !!x).slice(0, 5).map(item => ({...item, group: 'Недавнее' as const}));
+      return [...recentItems, ...all.filter(item => item.group === 'Переход')];
+    }
+    const scored = all.map(item => ({item, s: score(item.hay, q)})).filter(x => x.s >= 0);
+    const out: PaletteItem[] = [];
+    for (const group of Object.keys(QUOTA) as (keyof typeof QUOTA)[]) {
+      out.push(...scored.filter(x => x.item.group === group).sort((a, b) => b.s - a.s).slice(0, QUOTA[group]).map(x => x.item));
+    }
+    return out;
+  }, [query, recent, commands, problems, topics, theoryNotes, errorNotes, onClose, onOpenProblem, onOpenTopic, onOpenTheoryNote, onOpenAttempt]);
 
   useEffect(() => {
     setCursor(0);
@@ -150,14 +166,14 @@ export function CommandPalette({
         value={query}
         onChange={event => setQuery(event.target.value)}
         onKeyDown={onKeyDown}
-        placeholder="Поиск: ID задачи, тема, формула, помета или ошибка…"
+        placeholder="Поиск и переходы: задача, тема, помета, «контест», «настройки»…"
         aria-label="Поиск по задачам, теории, пометам и ошибкам"
       />
       <button type="button" className="dialog-close" aria-label="Закрыть поиск" onClick={onClose}>×</button>
     </div>
     <div className="palette-results" role="listbox" aria-label="Результаты поиска">
       {items.length === 0 ? (
-        <p className="muted palette-empty">Ничего не найдено. Попробуйте ID задачи (например, P-049) или название темы.</p>
+        <p className="muted palette-empty">Ничего не найдено. Попробуйте ID задачи (например, P-049), название темы или раздела.</p>
       ) : (
         items.map((item, idx) => (
           <button

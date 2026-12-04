@@ -34,7 +34,8 @@ type Props = {
   notes:TheoryNotesController;
   onNavigate:(route:Route)=>void;
   onOpen:(route:Route,link:HTMLAnchorElement)=>void;
-  onRetry:()=>void; onSearch:()=>void; trackButton?:React.ReactNode;
+  onRetry:()=>void; /** Поиск живёт в верхней полосе (⌘K); проп оставлен для совместимости вызова. */ onSearch?:()=>void; trackButton?:React.ReactNode;
+  /** Клик по пробнику собирает контест с его параметрами. */ onTrial?:(trial:Record<string,any>)=>void;
 };
 const positions=[[29.43,16.6],[70.57,16.6],[83.29,60.56],[50,84.45],[16.71,60.56]];
 const roman=['I','II','III','IV','V','VI','VII'];
@@ -73,7 +74,7 @@ function ChapterVault(){
   </svg>;
 }
 
-export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,activeTrack,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,onSearch,trackButton}:Props){
+export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,activeTrack,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,trackButton,onTrial}:Props){
   const [highlight,setHighlight]=useState<number>();
   const root=useRef<HTMLElement>(null);
   const chosen=atlasDisciplines.find(d=>d.id===route.atlasDiscipline);
@@ -143,9 +144,9 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
   }
 
   return <section ref={root} className="library-atlas" data-scale={chosen?'discipline':'overview'}>
-    {chosen&&<a className="atlas-back" href={routeHref(atlasRoute())} onClick={e=>activateRoute(e,atlasRoute(),onNavigate)}>← Весь Атлас</a>}
+    {chosen&&<a className="atlas-back" href={routeHref(atlasRoute())} onClick={e=>activateRoute(e,atlasRoute(),onNavigate)}>← Вся библиотека</a>}
     <header className="atlas-heading">
-      <div><span className="eyebrow">{chosen?'Свод дисциплины':'Орден Белого Атласа'}</span><h1>{chosen?.title||'Атлас знаний'}</h1>{chosen&&<p>{chosen.hall}</p>}</div>
+      <div><span className="eyebrow">{chosen?'Свод дисциплины':'Орден Белого Атласа'}</span><h1>{chosen?.title||'Библиотека'}</h1>{chosen&&<p>{chosen.hall}</p>}</div>
       <div className="atlas-heading-actions">
         {trackButton}
         <a
@@ -153,7 +154,6 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
           href={routeHref({page:'library',atlasDiscipline:chosen?.id,notes:true})}
           onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:chosen?.id,notes:true},onNavigate)}
         >Пометы на полях{totalNotes>0&&<span className="notes-count-pill">{totalNotes}</span>}</a>
-        <button className="atlas-notes-trigger" onClick={onSearch}>Поиск ↗</button>
       </div>
     </header>
     {chosen?<div className="atlas-folio">
@@ -273,7 +273,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       </div>)}
       </div>
     </section></>}
-    {!chosen&&<MockExamSeals character={character}/>}
+    {!chosen&&<MockExamSeals character={character} onStartTrial={onTrial}/>}
     <div className="atlas-footer-rooms">
       <a className="atlas-bank-link" href={routeHref({page:'practice',bank:true})} onClick={e=>activateRoute(e,{page:'practice',bank:true},onNavigate)}>Банк задач ↗</a>
       <a className="atlas-sidequest-room" href={routeHref({page:'side-quests'})} onClick={e=>activateRoute(e,{page:'side-quests'},onNavigate)}>

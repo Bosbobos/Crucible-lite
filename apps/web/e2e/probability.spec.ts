@@ -13,7 +13,8 @@ const legacyText = readFileSync(new URL(`${legacyId}/core.md`, root), 'utf8');
 async function mockCatalog(page: Page) {
   await page.route('**/api/character/v1/**', route => route.fulfill({status: 503, json: {error: 'Unavailable in synthetic reader check'}}));
   await page.route('**/api/v1/**', async route => {
-    expect(route.request().method()).toBe('GET');
+    // Единственная фоновая команда при чтении — учёт времени; прочие изменения запрещены.
+    expect(route.request().method() === 'GET' || route.request().url().endsWith('/api/v1/practice/reading-time')).toBe(true);
     const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
     let data: unknown;
     if (path === 'practice/auth/session') data = {csrf: 'synthetic'};
@@ -22,6 +23,7 @@ async function mockCatalog(page: Page) {
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
     else if (path === 'practice/theory-notes') data = {notes: []};
+    else if (path === 'practice/reading-time') data = route.request().method() === 'POST' ? {day: '2026-12-05', seconds: 15} : {days: {}};
     else if (path === 'practice/theory-code') data = {blocks: []};
     else if (path === 'practice/contests') data = {contests: [], active_contest: null};
     else if (path === 'practice/worksheets') data = {worksheets: []};
@@ -52,7 +54,7 @@ for (const width of [1440, 390]) {
     await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
     let questions = 0;
     for (const topic of topics) {
-      await page.getByText('Поиск по всем материалам и задачам', {exact: true}).click();
+      await page.getByText('Все трактаты и задачи списком', {exact: true}).click();
       await page.locator('.topic-grid .card').filter({has: page.getByRole('heading', {name: topic.title, exact: true})}).getByRole('button').click();
       await expect(page.locator('.chapter-reader')).toBeVisible();
       for (let i = 0; i < topic.chapters.length; i++) {
@@ -80,7 +82,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator('select')).toHaveCount(0);
     expect(errors).toEqual([]);
 
-    await page.getByText('Поиск по всем материалам и задачам', {exact: true}).click();
+    await page.getByText('Все трактаты и задачи списком', {exact: true}).click();
     await page.locator('.topic-grid .card').filter({hasText: 'Условная вероятность и формула Байеса'}).getByRole('button').click();
     await expect(page.locator('.reading-heading h1')).toHaveText('Условная вероятность и формула Байеса');
     const contents = page.getByRole('button', {name: 'Содержание', exact: true});

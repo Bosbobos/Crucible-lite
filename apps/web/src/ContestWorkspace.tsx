@@ -22,6 +22,16 @@ function formatRemaining(deadlineIso: string, nowMs: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+// Внутренние коды проверки и форматов показываем по-русски; исходный код остаётся в подсказке.
+const STATUS_LABELS: Record<string, string> = {
+  AC: 'Принято', WA: 'Неверный ответ', TLE: 'Превышено время', MLE: 'Превышена память', RE: 'Ошибка выполнения', CE: 'Ошибка компиляции',
+  SKIPPED: 'Ответ не отправлен', correct: 'Верно', incorrect: 'Неверно', partial: 'Частично',
+};
+const FORMAT_LABELS: Record<string, string> = {proof: 'доказательство', numeric: 'число', single_choice: 'выбор ответа', code: 'код'};
+const CONTEST_STATE: Record<string, string> = {running: 'идёт', finished: 'завершён', abandoned: 'прерван'};
+function statusLabel(status: string) {return STATUS_LABELS[status] || status;}
+function formatLabel(format?: string) {return FORMAT_LABELS[format || 'proof'] || format || 'доказательство';}
+
 export function ContestWorkspace({
   catalog,
   activeTrack,
@@ -62,12 +72,22 @@ export function ContestWorkspace({
   onLoadSolution: (contestId: string, problemId: string, signal?: AbortSignal) => Promise<string>;
   onSaveReview: (contest: Obj, problemId: string, review: {verdicts: Record<string, string>; reflection: string}) => Promise<void>;
 }) {
-  const [durationMinutes, setDurationMinutes] = useState<number>(activeTrack?.default_contest_minutes || 120);
-  const [countMode, setCountMode] = useState<number>(10);
+  // Пробник из Библиотеки передаёт свои параметры один раз через sessionStorage.
+  const [preset] = useState<{count?: number; minutes?: number; title?: string} | null>(() => {
+    try {
+      const raw = sessionStorage.getItem('crucible-contest-preset');
+      sessionStorage.removeItem('crucible-contest-preset');
+      return raw ? JSON.parse(raw) : null;
+    } catch {return null;}
+  });
+  const [durationMinutes, setDurationMinutes] = useState<number>(preset?.minutes || activeTrack?.default_contest_minutes || 120);
+  const [countMode, setCountMode] = useState<number>(preset?.count || 10);
   const [pickMode, setPickMode] = useState<'track' | 'manual'>('track');
   const [manualIds, setManualIds] = useState<string[]>([]);
   const [recordToLearning, setRecordToLearning] = useState(true);
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const abandonDialogRef = useRef<HTMLDialogElement>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const finishDialogRef = useRef<HTMLDialogElement>(null);
 
@@ -110,6 +130,10 @@ export function ContestWorkspace({
     if (confirmFinish) finishDialogRef.current?.showModal();
     else finishDialogRef.current?.close();
   }, [confirmFinish]);
+  useEffect(() => {
+    if (confirmAbandon) abandonDialogRef.current?.showModal();
+    else abandonDialogRef.current?.close();
+  }, [confirmAbandon]);
 
   const trackProblems = useMemo(() => {
     const all: Obj[] = (catalog?.problems || []).filter((p: Obj) => !p.pool || p.pool === 'train');
@@ -234,7 +258,7 @@ export function ContestWorkspace({
             <small className="muted">до окончания</small>
           </div>
           <div className="button-row">
-            <button type="button" className="quiet" disabled={locked} onClick={() => void afterSaving(onAbandonContest)}>
+            <button type="button" className="quiet" disabled={locked} onClick={() => setConfirmAbandon(true)}>
               Прервать
             </button>
             <button type="button" className="primary" disabled={locked} onClick={() => setConfirmFinish(true)}>
@@ -383,6 +407,29 @@ export function ContestWorkspace({
             </button>
           </div>
         </dialog>
+        <dialog
+          ref={abandonDialogRef}
+          className="confirm-dialog"
+          aria-labelledby="contest-abandon-title"
+          onCancel={() => setConfirmAbandon(false)}
+        >
+          <h2 id="contest-abandon-title">Прервать контест без проверки?</h2>
+          <p>Таймер остановится, ответы не будут проверены и не попадут в прогресс. Вернуться к этому контесту будет нельзя.</p>
+          <div className="button-row">
+            <button type="button" className="primary" autoFocus onClick={() => setConfirmAbandon(false)}>Продолжить контест →</button>
+            <button
+              type="button"
+              className="danger-quiet"
+              disabled={locked}
+              onClick={() => {
+                setConfirmAbandon(false);
+                void afterSaving(onAbandonContest);
+              }}
+            >
+              Прервать без проверки
+            </button>
+          </div>
+        </dialog>
       </section>
     );
   }
@@ -433,12 +480,12 @@ export function ContestWorkspace({
           {items.map((item, idx) => (
             <article className="card contest-result-row" key={item.problem_id}>
               <div>
-                <small>{idx + 1}. {item.problem_id} · {sections[item.section] || item.section} · {item.answer_format}</small>
+                <small>{idx + 1}. {item.problem_id} · {sections[item.section] || item.section} · {formatLabel(item.answer_format)}</small>
                 <h3><MathText text={item.title} inline /></h3>
               </div>
               <div className="contest-result-meta">
-                {item.status !== 'manual_review' && <span className={'code-status-pill ' + (item.passed ? 'is-ac' : 'is-wa')}>
-                  {item.status === 'SKIPPED' ? 'Ответ не отправлен' : item.status}
+                {item.status !== 'manual_review' && <span className={'code-status-pill ' + (item.passed ? 'is-ac' : 'is-wa')} title={item.status}>
+                  {statusLabel(item.status)}
                 </span>}
                 <small className="muted">{Math.round((item.time_spent_seconds || 0) / 60)} мин</small>
                 {item.attempt_id && (
@@ -471,13 +518,13 @@ export function ContestWorkspace({
           label="Длительность"
           value={String(durationMinutes)}
           onChange={v => setDurationMinutes(Number(v))}
-          options={[60, 90, 120, 180].map(m => ({value: String(m), label: `${m} мин`}))}
+          options={[...new Set([60, 90, 120, 180, durationMinutes])].sort((a, b) => a - b).map(m => ({value: String(m), label: `${m} мин`}))}
         />
         <ChoiceButtons
           label="Число задач"
           value={String(countMode)}
           onChange={v => setCountMode(Number(v))}
-          options={[5, 10].map(n => ({value: String(n), label: `${n} задач`}))}
+          options={[...new Set([5, 10, countMode])].sort((a, b) => a - b).map(n => ({value: String(n), label: `${n} задач`}))}
         />
         <ChoiceButtons
           label="Подбор задач"
@@ -503,7 +550,7 @@ export function ContestWorkspace({
                       e.target.checked ? [...prev, p.id] : prev.filter(id => id !== p.id)
                     ))}
                   />
-                  <span>{p.id} · <MathText text={p.title} inline /> <small className="muted">({p.answer_format || 'proof'})</small></span>
+                  <span>{p.id} · <MathText text={p.title} inline /> <small className="muted">({formatLabel(p.answer_format)})</small></span>
                 </label>
               );
             })}
@@ -520,7 +567,7 @@ export function ContestWorkspace({
             disabled={busy || !catalog?.content_release_id || chosenIds.length === 0}
             onClick={() => void onStartContest({
               track_id: activeTrack?.id || null,
-              title: activeTrack ? `Контест · ${activeTrack.title}` : 'Тренировочный контест',
+              title: preset?.title || (activeTrack ? `Контест · ${activeTrack.title}` : 'Тренировочный контест'),
               content_release_id: catalog!.content_release_id,
               problem_ids: chosenIds,
               duration_minutes: durationMinutes,
@@ -539,7 +586,7 @@ export function ContestWorkspace({
             {contests.map(c => (
               <article className="card contest-result-row" key={c.id}>
                 <div>
-                  <small>{new Date(c.started_at).toLocaleDateString('ru-RU')} · {c.duration_minutes} мин · {c.state}</small>
+                  <small>{new Date(c.started_at).toLocaleDateString('ru-RU')} · {c.duration_minutes} мин · {CONTEST_STATE[c.state] || c.state}</small>
                   <h3>{c.title}</h3>
                 </div>
                 <div className="contest-result-meta">

@@ -8,23 +8,12 @@ import {sections} from './studyLabels';
 import type {useErrorNotes} from './usePracticeLists';
 import {SUPPORT_LABELS, VERDICT_LABELS} from './Workspace';
 import './review-v8.css';
+import {classifyAttempt} from './attemptOutcome';
+import type {Outcome} from './attemptOutcome';
 
 type ErrorNotePatch={rule_text?:string;status?:'open'|'closed'};
 type ReviewTab='errors'|'questions'|'history';
-type Outcome={kind:'win'|'solid'|'partial'|'loss'|'reviewed';glyph:string;label:string};
-
-export function classifyAttempt(h:Obj):Outcome{
-  const vs:string[]=Array.isArray(h.verdicts)?h.verdicts:[];
-  const supp=h.effective_support||'closed_book';
-  const allClean=vs.length>0&&vs.every(v=>v==='correct'||v==='independent');
-  const allGood=vs.length>0&&vs.every(v=>['correct','minor_gap','independent','assisted'].includes(v));
-  const anyPositive=vs.some(v=>['correct','minor_gap','partial','independent','assisted'].includes(v));
-  if(allClean&&supp!=='saw_solution')return {kind:'win',glyph:'✓',label:'Верно'};
-  if(allGood&&supp!=='saw_solution')return {kind:'solid',glyph:'✓',label:'Мелкий пробел'};
-  if(anyPositive)return {kind:'partial',glyph:'',label:'Частично'};
-  return vs.includes('reviewed')||supp==='saw_solution'?{kind:'reviewed',glyph:'·',label:'Разбор решения'}:{kind:'loss',glyph:'✕',label:'Неверно'};
-}
-
+export {classifyAttempt};
 function OutcomeMark({outcome,title}:{outcome:Outcome;title?:string}){
   return <span className={'rv-outcome is-'+outcome.kind} title={title||outcome.label} aria-label={outcome.label} role="img"><b aria-hidden="true">{outcome.glyph}</b></span>;
 }
@@ -55,7 +44,8 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
   const last10=completed.slice(0,10).map(classifyAttempt);
   const clean=last10.filter(o=>o.kind==='win'||o.kind==='solid').length;
   const attemptById=new Map(history.map(h=>[h.id,h]));
-  const switchTab=(next:ReviewTab)=>go({page:'review',reviewTab:next,section:route.section,status:route.status},true);
+  // У каждой вкладки свой фильтр раздела: при переключении он не «протекает» в соседнюю.
+  const switchTab=(next:ReviewTab)=>go({page:'review',reviewTab:next,status:next==='errors'?route.status:undefined},true);
 
   const hud=[
     {label:'Ловушки',ratio:`${openNotes.length}/${notes.length}`,value:openNotes.length,unit:'открыто',total:notes.length,filled:openNotes.length,caption:notes.length?`${notes.length-openNotes.length} уже закрыты`:'Записей пока нет'},

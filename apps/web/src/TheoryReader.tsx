@@ -1,5 +1,6 @@
 import {ToolbarIcon} from './ToolbarIcon';
 import {useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {markChapterRead, readChapters, readFontSize, writeFontSize} from './readingProgress';
 import type {CSSProperties, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
 import {MathText, headingId} from './MarkdownView';
 import {VaultLab} from './VaultLab';
@@ -152,6 +153,7 @@ export function TheoryReader({
   topicProblems=[],
   allProblems=[],
   activeAttempt=null,
+  solvedProblemIds,
   busy=false,
   fetchProblem,
   onStartProblem,
@@ -175,6 +177,7 @@ export function TheoryReader({
   topicProblems?:AtlasProblem[];
   allProblems?:AtlasProblem[];
   activeAttempt?:ActiveAttemptSummary|null;
+  solvedProblemIds?:Set<string>;
   busy?:boolean;
   fetchProblem?:(path:string,signal?:AbortSignal)=>Promise<{statement:string}>;
   onStartProblem?:(problem:EmbeddedProblemTarget)=>void;
@@ -189,7 +192,7 @@ export function TheoryReader({
   const composerInputRef=useRef<HTMLTextAreaElement>(null);
   const pendingScrollNoteId=useRef<string|null>(null);
   const editorial=!problemPeek;
-  const [fontSize,setFontSize]=useState(editorial?18:19),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
+  const [fontSize,setFontSizeState]=useState(()=>readFontSize(editorial?18:19)),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
   const [notesOpen,setNotesOpen]=useState(false),[notesView,setNotesView]=useState<NotesViewMode>('page'),[notesFilter,setNotesFilter]=useState<NotesKindFilter>('all');
   const [problemsOpen,setProblemsOpen]=useState(false),[selectedProblemId,setSelectedProblemId]=useState<string|null>(null);
   const [peekOpen,setPeekOpen]=useState(false);
@@ -202,6 +205,7 @@ export function TheoryReader({
   const lab=laboratory??localLab;
   const [wideScreen,setWideScreen]=useState(()=>window.matchMedia('(min-width: 1120px)').matches);
   const [reading,setReading]=useState({text:material.text,index:0,seen:[0]});
+  function setFontSize(value:number){setFontSizeState(value);writeFontSize(value);}
   const title=material.text.match(/^# (.+)$/m)?.[1]||material.title||'Материал';
   const body=material.text.replace(/^# .+\n?/,'').trim(),chapters=useMemo(()=>chaptersOf(body),[body]);
   const index=Math.max(0,Math.min(chapter??(reading.text===material.text?reading.index:0),chapters.length-1));
@@ -214,6 +218,12 @@ export function TheoryReader({
       ? material.kind
       : undefined;
   const notesEnabled=!!notesController&&!!material.id&&!!materialKind;
+  // Прочитанные разделы: уход вперёд со страницы или доскролл последнего раздела до конца.
+  const progressKey=material.id&&materialKind?material.id+':'+materialKind:'';
+  const [readSet,setReadSet]=useState<Set<number>>(()=>progressKey?readChapters(progressKey):new Set());
+  useEffect(()=>{setReadSet(progressKey?readChapters(progressKey):new Set());},[progressKey]);
+  const markRead=(chapterIndex:number)=>{if(progressKey&&!readSet.has(chapterIndex))setReadSet(markChapterRead(progressKey,chapterIndex));};
+  const treatiseRead=chapters.length>0&&chapters.every((_,i)=>readSet.has(i));
 
   const treatiseNotes=useMemo(
     ()=>notesEnabled?notesForMaterial(notesController!.notes,material.id,materialKind):[],
@@ -360,9 +370,20 @@ export function TheoryReader({
     };
   },[notesEnabled,lab,index,selectionAnchor]);
 
+  // Последний раздел засчитывается, когда его конец показался на экране.
+  const endSentinel=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const node=endSentinel.current;
+    if(!node||lab||index!==chapters.length-1)return;
+    const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))markRead(index);},{rootMargin:'0px 0px -10% 0px'});
+    observer.observe(node);
+    return ()=>observer.disconnect();
+  });
+
   function visit(next:number){
     if(next<0||next>=chapters.length||next===index&&!lab)return;
     turnDirection.current=next<index?-1:1;
+    if(next>index)markRead(index);
     if(text.current?.contains(document.activeElement))text.current.focus({preventScroll:true});
     setSelectionAnchor(null);
     setComposer(null);
@@ -701,7 +722,7 @@ export function TheoryReader({
           onClick={toggleNotesPanel}
         ><ToolbarIcon name="bookmark"/>Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
         {!contentsInRail&&<button className={'outline-toggle'+(contentsOpen?' selected-control':'')} aria-label="Содержание" aria-expanded={contentsOpen} aria-controls="reader-outline" onClick={()=>setContentsOpen(!contentsOpen)}>Содержание</button>}
-        {!lab&&chapters.length>1&&<nav className="reader-turner" aria-label="Перелистывание разделов"><button aria-label="Предыдущий раздел" title="Предыдущий раздел · ← / ↑" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button><span>{String(index+1).padStart(2,'0')} <span>/ {String(chapters.length).padStart(2,'0')}</span></span><button aria-label="Следующий раздел" title="Следующий раздел · → / ↓" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button></nav>}
+        {!lab&&chapters.length>1&&<nav className="reader-turner" aria-label="Перелистывание разделов"><button aria-label="Предыдущий раздел" title="Предыдущий раздел · ←" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button><span>{String(index+1).padStart(2,'0')} <span>/ {String(chapters.length).padStart(2,'0')}</span></span><button aria-label="Следующий раздел" title="Следующий раздел · →" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button></nav>}
         {editor&&<button aria-pressed={alongside} className={alongside?'selected-control':''} onClick={toggleAlongside}>{alongside?'Скрыть черновик':'Черновик рядом'}</button>}
         {showWidthControl&&<WidthSlider className="reader-width-control" label="Ширина текста теории" value={theoryWidth.value} min={THEORY_WIDTH.min} max={THEORY_WIDTH.max} step={THEORY_WIDTH.step} defaultValue={THEORY_WIDTH.defaultValue} isCustom={theoryWidth.isCustom} onChange={theoryWidth.setValue} onReset={theoryWidth.reset}/>}
         <div className="text-size" aria-label="Размер текста"><button aria-label="Уменьшить текст" disabled={fontSize<=17} onClick={()=>setFontSize(fontSize-1)}>A−</button><button aria-label="Увеличить текст" disabled={fontSize>=23} onClick={()=>setFontSize(fontSize+1)}>A+</button></div>
@@ -718,6 +739,7 @@ export function TheoryReader({
               return <button key={i} aria-label={chapterItem.title} className={i===index&&!lab?'current':''} aria-current={i===index&&!lab?'step':undefined} onClick={()=>visit(i)}>
                 <span className="chapter-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
                 <MathText text={chapterItem.title} inline/>
+                {readSet.has(i)&&<span className="outline-read-mark" aria-label="прочитано" title="Раздел прочитан">✓</span>}
                 {count>0&&<span className="outline-note-badge" aria-hidden="true" title={pluralNotes(count)}>{count}</span>}
               </button>;
             })}
@@ -749,7 +771,7 @@ export function TheoryReader({
             {material.widget&&<div className="reader-tabs" role="tablist" aria-label="Содержание материала"><button role="tab" aria-selected={!lab} onClick={()=>selectLab(false)}>Конспект</button><button role="tab" aria-selected={lab} onClick={()=>selectLab(true)}>Лаборатория</button></div>}
           </div>
           <progress className="chapter-progress" aria-label="Положение в конспекте" max={chapters.length} value={index+1}/>
-          {!lab&&chapters.length>1&&<p className="reader-gesture-hint"><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> или жест в сторону</span><span>Жест вверх и вниз — с усилием у края</span></p>}
+          {!lab&&chapters.length>1&&<p className="reader-gesture-hint"><span><kbd>←</kbd> <kbd>→</kbd> или жест в сторону</span><span>Жест вверх и вниз — с усилием у края</span></p>}
           {notesEnabled&&!lab&&currentChapterPageNotes.length>0&&<div className="reader-page-marks-banner" data-theory-ui="true">
             <button type="button" className="text-button" onClick={()=>{setNotesOpen(true);setAlongside(false);setNotesView('page');setActiveNoteId(currentChapterPageNotes[0].id);}}>
               <span className="marginalia-tone-dot" data-tone={currentChapterPageNotes[0].tone} aria-hidden="true"/>
@@ -786,10 +808,11 @@ export function TheoryReader({
         {material.widget==='curriculum-lab'&&material.id&&<div hidden={!lab} className="theory-lab"><CurriculumLab topicId={material.id}/></div>}
 
         {!lab&&<nav className="chapter-navigation" aria-label="Переходы по конспекту"><button disabled={index===0} onClick={()=>visit(index-1)}>← Назад<span>{index>0?<MathText text={chapters[index-1].title} inline/>:'Начало конспекта'}</span></button><span>{index+1} / {chapters.length}</span><button disabled={index===chapters.length-1} onClick={()=>visit(index+1)}>Далее →<span>{index<chapters.length-1?<MathText text={chapters[index+1].title} inline/>:'Конец конспекта'}</span></button></nav>}
-        {!lab&&index===chapters.length-1&&(nextTopic||(problemsEnabled&&topicProblems.length>0))&&<section className="reader-topic-completion" aria-label="Завершение темы">
+        {!lab&&index===chapters.length-1&&<div ref={endSentinel} className="reader-end-sentinel" aria-hidden="true"/>}
+        {!lab&&index===chapters.length-1&&(nextTopic||(problemsEnabled&&topicProblems.length>0)||treatiseRead)&&<section className="reader-topic-completion" aria-label="Завершение темы">
           <div className="reader-topic-completion-head">
-            <span className="eyebrow">Конец темы</span>
-            <h2>Что дальше</h2>
+            <span className="eyebrow">{treatiseRead?'✦ Трактат прочитан':'Конец темы'}</span>
+            <h2>{treatiseRead?`Все ${chapters.length} ${chapters.length%10===1&&chapters.length%100!==11?'раздел':chapters.length%10>=2&&chapters.length%10<=4&&(chapters.length%100<10||chapters.length%100>=20)?'раздела':'разделов'} позади`:'Что дальше'}</h2>
           </div>
           <div className="reader-topic-completion-actions">
             {problemsEnabled&&topicProblems.length>0&&<button type="button" className="reader-practice-topic-btn" onClick={openTopicProblemsList}>
@@ -996,6 +1019,7 @@ export function TheoryReader({
         onStartProblem={onStartProblem!}
         onResumeAttempt={onResumeAttempt!}
         onClose={()=>{setProblemsOpen(false);setSelectedProblemId(null);}}
+        solvedIds={solvedProblemIds}
       />}
 
       {editor&&alongside&&<aside className="reader-draft" aria-label="Черновик рядом с теорией">{editor}</aside>}

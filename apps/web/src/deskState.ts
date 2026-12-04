@@ -1,4 +1,4 @@
-// Состояние «стола»: последняя открытая теория и режим (задача/теория) в пределах вкладки,
+// Состояние «стола»: последняя открытая теория и режим (задача/теория) — между вкладками и сессиями,
 // видимость страницы и подписи маршрутов для истории переходов.
 import type {Obj} from './api';
 import type {Route} from './BrowserNavigation';
@@ -30,16 +30,16 @@ const DESK_THEORY_KEY='crucible-desk-theory';
 const DESK_MODE_KEY='crucible-desk-mode';
 
 export function readDeskMode():'task'|'theory'{
- try{return sessionStorage.getItem(DESK_MODE_KEY)==='theory'?'theory':'task';}catch{return 'task';}
+ try{return localStorage.getItem(DESK_MODE_KEY)==='theory'?'theory':'task';}catch{return 'task';}
 }
 
 export function writeDeskMode(mode:'task'|'theory'){
- try{sessionStorage.setItem(DESK_MODE_KEY,mode);}catch{/* Игнорируем ошибки storage */}
+ try{localStorage.setItem(DESK_MODE_KEY,mode);}catch{/* Игнорируем ошибки storage */}
 }
 
 export function readDeskTheory():DeskTheoryState|null{
  try{
-  const raw=sessionStorage.getItem(DESK_THEORY_KEY);
+  const raw=localStorage.getItem(DESK_THEORY_KEY);
   if(!raw)return null;
   const parsed=JSON.parse(raw);
   if(parsed&&typeof parsed.topicId==='string'&&(parsed.material==='core'||parsed.material==='theory'))return parsed;
@@ -49,8 +49,8 @@ export function readDeskTheory():DeskTheoryState|null{
 
 export function writeDeskTheory(value:DeskTheoryState|null){
  try{
-  if(value)sessionStorage.setItem(DESK_THEORY_KEY,JSON.stringify(value));
-  else sessionStorage.removeItem(DESK_THEORY_KEY);
+  if(value)localStorage.setItem(DESK_THEORY_KEY,JSON.stringify(value));
+  else localStorage.removeItem(DESK_THEORY_KEY);
  }catch{/* Игнорируем ошибки storage */}
 }
 
@@ -82,6 +82,7 @@ export function describeNavRoute(
   return {kind:'Раздел',label:'Библиотека'};
  }
  if(r.page==='side-quests')return {kind:'Раздел',label:'Сайд-квесты'};
+ if(r.page==='settings')return {kind:'Раздел',label:'Настройки'};
  if(r.page==='review'){
   return {kind:'Разбор',label:r.reviewTab==='questions'?'Вопросы':r.reviewTab==='history'?'История попыток':'Журнал ошибок'};
  }

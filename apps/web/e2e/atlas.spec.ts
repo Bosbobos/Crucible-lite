@@ -155,7 +155,7 @@ test('банк доступен при другой попытке, фильтр
  await expect(page).toHaveURL(/q=P-055/);
  expect(trace).toEqual([]);
  await shot(page,'bank-other-attempt');
- await page.getByRole('link',{name:'← К Атласу'}).click();
+ await page.getByRole('link',{name:'← В библиотеку'}).click();
  await expect(bank).toBeFocused();
 });
 
@@ -178,7 +178,7 @@ test('из банка запускается выбранная опублико
  // Выход со Стола — кнопка «Назад» встроенной навигации в шапке.
  await page.getByRole('navigation',{name:'Навигация стола'}).getByRole('button',{name:'Назад',exact:true}).click();
  await expect(page.getByRole('button',{name:'Начать попытку P-055'})).toBeVisible();
- await page.getByRole('link',{name:'← К Атласу'}).click();
+ await page.getByRole('link',{name:'← В библиотеку'}).click();
  const resume=chapter(page,'determinants').getByRole('link',{name:'Продолжить P-055'});
  await resume.click();
  await expect(page).toHaveURL(/practice\/v5-P-055/);

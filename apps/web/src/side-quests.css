@@ -95,7 +95,7 @@
   align-items: center;
   padding: 3px 10px;
   border: 1px solid #cdb998;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--atlas-sq-soft);
   color: var(--atlas-sq);
   font-size: 12px;
@@ -271,7 +271,7 @@
 .sq-step-pill {
   font-size: 11px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid var(--atlas-line);
   color: var(--atlas-muted);
   background: var(--atlas-paper);

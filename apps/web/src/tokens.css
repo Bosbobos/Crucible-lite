@@ -11,9 +11,13 @@
   --atlas-control-line: #78817F;
   --atlas-gold: #BA9554;
   --atlas-gold-ink: #76551D;
-  --atlas-primary: #293D48;
-  --atlas-primary-hover: #1F303A;
-  --atlas-primary-active: #182831;
+  /* Цвет действия — золото v8 (PRINCIPLES.md). Прежний сланец #293D48 остался только в выносках теории. */
+  /* Выноски теории остаются в прежнем сланце: листы теории утверждены владельцем. */
+  --atlas-callout-slate: #293D48;
+  --atlas-callout-slate-ink: #1F303A;
+  --atlas-primary: #8A6624;
+  --atlas-primary-hover: #6A4C17;
+  --atlas-primary-active: #4F3911;
   /* Кольцо фокуса — золото действия (PRINCIPLES.md), тёмный тон ради контраста ≥3:1 на бумаге. */
   --atlas-focus: #8A6624;
   --atlas-error: #A03638;

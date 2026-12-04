@@ -206,11 +206,12 @@ export function TodayPlan({
                   </div>
                   <div className="v8-deck-actions">
                     {deckPreview && (
-                      <button type="button" className="v8-link" aria-label={'Решать ' + deckPreview.id} disabled={busy} onClick={() => onStart(deckPreview)}>
-                        Взять досрочно →
+                      <button type="button" className={allDone ? 'v8-secondary' : 'v8-link'} aria-label={'Решать ' + deckPreview.id} disabled={busy} onClick={() => onStart(deckPreview)}>
+                        {allDone ? 'Решать →' : 'Взять досрочно →'}
                       </button>
                     )}
-                    {!hasOpenAttempt && (
+                    {/* После контрактов одна понятная кнопка: карта колоды; «Взять ещё» — только если карты нет. */}
+                    {!hasOpenAttempt && !(allDone && deckPreview) && (
                       <button type="button" className="v8-secondary" disabled={busy} onClick={() => onTakeExtra(deckKind)}>
                         Взять ещё
                       </button>

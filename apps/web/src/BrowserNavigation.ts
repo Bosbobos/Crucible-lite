@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MouseEvent} from 'react';
 
-export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review';
+export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'settings';
 export type ReviewTab = 'errors' | 'questions' | 'history';
 
 export type Route = {
@@ -29,7 +29,14 @@ export type Route = {
   sideQuest?: string;
   sideQuestBlock?: string;
   standaloneTheory?: boolean;
+  /** Откуда теорию положили на Стол: туда ведёт «закрыть», даже в новой вкладке. */
+  from?: Page;
 };
+
+const PAGES: Page[] = ['today', 'practice', 'contest', 'library', 'side-quests', 'review', 'settings'];
+function readPage(value: string | null): Page | undefined {
+  return PAGES.includes(value as Page) && value !== 'practice' ? value as Page : undefined;
+}
 
 export function readRoute(): Route {
   const url = new URL(window.location.href), params = url.searchParams;
@@ -40,6 +47,7 @@ export function readRoute(): Route {
     : head === 'side-quests' ? 'side-quests'
     : head === 'contest' ? 'contest'
     : head === 'practice' ? 'practice'
+    : head === 'settings' ? 'settings'
     : (head === 'errors' || head === 'questions' || head === 'history' || head === 'review') ? 'review'
     : 'today';
   const reviewTab: ReviewTab | undefined = page === 'review'
@@ -58,6 +66,7 @@ export function readRoute(): Route {
       sideQuest: params.get('quest') || undefined,
       sideQuestBlock: params.get('block') || undefined,
       standaloneTheory: params.get('desk') === 'theory',
+      from: readPage(params.get('from')),
     } : {}),
     ...(page === 'contest' && parts[1] ? {contestId: parts[1]} : {}),
     ...(page === 'library' ? {
@@ -93,6 +102,7 @@ export function routeHref(route: Route) {
     : route.page === 'contest' ? '/contest' + (route.contestId ? '/' + encodeURIComponent(route.contestId) : '')
     : route.page === 'practice' ? '/practice' + (route.attemptId ? '/' + encodeURIComponent(route.attemptId) : '')
     : route.page === 'review' ? '/' + (route.reviewTab || 'errors')
+    : route.page === 'settings' ? '/settings'
     : '/';
   const params = new URLSearchParams();
   if (['library', 'practice'].includes(route.page)) {
@@ -109,6 +119,7 @@ export function routeHref(route: Route) {
     params.set(route.page === 'library' || route.page === 'side-quests' ? 'part' : 'material', route.material);
     if (route.page === 'practice' && route.topicId) params.set('topic', route.topicId);
     if (route.page === 'practice' && route.standaloneTheory) params.set('desk', 'theory');
+    if (route.page === 'practice' && route.standaloneTheory && route.from) params.set('from', route.from);
     if (route.releaseId) params.set('release', route.releaseId);
     if (route.anchor) params.set('anchor', route.anchor);
     if (route.noteId) params.set('note', route.noteId);
@@ -157,13 +168,30 @@ function cancelScrollRestore() {
   scrollGeneration++;
 }
 
+const NAV_HISTORY_KEY = 'crucible-nav-history';
+/** История «← → ▾» переживает перезагрузку вкладки: браузер хранит navIndex в history.state, а записи — sessionStorage. */
+function restoredNavHistory(): {entries: NavHistoryEntry[]; index: number} | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(NAV_HISTORY_KEY) || 'null');
+    const index = window.history.state?.navIndex;
+    const href = window.location.pathname + window.location.search;
+    if (saved && Array.isArray(saved.entries) && typeof index === 'number' && saved.entries[index]?.href === href) {
+      return {entries: saved.entries.slice(0, 80), index: Math.min(index, 79)};
+    }
+  } catch { /* Без сохранённой истории начинаем с текущей страницы. */ }
+  return null;
+}
+
 export function useBrowserNavigation() {
   const [route, setRoute] = useState(readRoute);
   const navRef = useRef<{entries: NavHistoryEntry[]; index: number} | null>(null);
   if (!navRef.current) {
-    navRef.current = {entries: [{route, href: routeHref(route)}], index: 0};
+    navRef.current = restoredNavHistory() || {entries: [{route, href: routeHref(route)}], index: 0};
   }
   const [navState, setNavState] = useState(navRef.current);
+  useEffect(() => {
+    try {sessionStorage.setItem(NAV_HISTORY_KEY, JSON.stringify(navState));} catch { /* История — удобство, не данные. */ }
+  }, [navState]);
 
   useEffect(() => {
     // Прокрутку восстанавливаем сами: браузер делает это до того, как React отрисует прежний экран.

@@ -9,7 +9,9 @@
 .sidebar nav button.nav-side-quest{border-top-color:var(--v8-frame-line);border-radius:0}
 .topbar{background:var(--v8-frame);border-bottom:1px solid var(--v8-frame-line)}
 .topbar>span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--v8-text-2);font-weight:600}
-.topbar-search-btn{background:var(--atlas-white);border:1px solid var(--v8-line-mute);border-radius:4px;color:var(--v8-ink)}
+.topbar .topbar-search-btn{min-height:34px;padding:0 10px;background:var(--atlas-white);border:1px solid var(--v8-line-mute);border-radius:4px;color:var(--v8-ink)}
+.topbar .topbar-search-btn:hover:not(:disabled){background:var(--atlas-white);border-color:var(--v8-control-line)}
+.sidebar nav button:hover:not(.selected){color:var(--v8-ink);background:linear-gradient(90deg,rgba(184,137,46,.07),rgba(184,137,46,0))}
 
 /* Примитивы */
 .v8-eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--v8-gold-text);font-weight:700}
@@ -53,7 +55,8 @@
 .v8-panel-head>span{font-size:12px;color:var(--v8-text-3)}
 
 /* Баннер «Сегодня» */
-.today-banner{position:relative;container-type:inline-size;aspect-ratio:3/1;overflow:hidden;background:#F2E9D9;box-shadow:var(--v8-sheet-shadow);margin-bottom:24px}
+/* Пропорция 3:1 — минимум: при узком экране плашка задачи растит баннер, а не обрезается (overflow:hidden отключает авто-минимум aspect-ratio). */
+.today-banner{position:relative;container-type:inline-size;min-height:calc(100cqw / 3);overflow:hidden;background:#F2E9D9;box-shadow:var(--v8-sheet-shadow);margin-bottom:24px}
 .today-banner-wall{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
 .today-banner-paper,.today-banner-blueprint{position:absolute;inset:0;width:100%;height:100%;clip-path:polygon(0 0,60% 0,54% 100%,0 100%)}
 .today-banner-paper{background:linear-gradient(90deg,#FBF8F2,#F8F3EA)}
@@ -137,7 +140,7 @@
 .recent-attempts-card .recent-all-btn{color:var(--v8-gold-text);font-weight:600}
 .checkin-toast{border-radius:0;margin-bottom:16px}
 @container (max-width:1240px){.today-banner h1{font-size:48px;line-height:50px}.today-banner-content{padding-top:20px}.today-hud{margin-top:14px}.hud-cell{padding-top:9px;padding-bottom:9px}.hud-value{font-size:32px;line-height:38px}.hud-segs{margin-top:7px}.hud-note{margin-top:5px}.today-task-plate{margin-top:10px;padding-top:9px;padding-bottom:9px}.today-task-text strong{font-size:20px;line-height:24px}}
-@container (max-width:1000px){.today-banner-content{width:100%;padding-right:34px}.today-banner-paper,.today-banner-blueprint{clip-path:none}.today-banner-cut,.today-hero{display:none}.today-banner{aspect-ratio:auto}}
+@container (max-width:1000px){.today-banner-content{width:100%;padding-right:34px}.today-banner-paper,.today-banner-blueprint{clip-path:none}.today-banner-cut,.today-hero{display:none}.today-banner{min-height:0}}
 @media (max-width:1180px){.today-v8{grid-template-columns:minmax(0,1fr)}}
 .v8-tool,.v8-secondary,.v8-link,.v8-primary,.today-hero-plaque,.today-hero-figure,.today-banner-actions .atlas-notes-trigger{min-height:0}
 .v8-section-head{flex-wrap:wrap}
@@ -160,3 +163,50 @@
 
 /* Заглушка на время подгрузки отдельного чанка (редактор, виджет, редкий экран). */
 .lazy-fallback{display:flex;align-items:center;justify-content:center;color:var(--atlas-muted);font:500 13px/1.4 var(--atlas-ui);border:1px dashed var(--atlas-line);border-radius:8px}
+
+/* Подвал сайдбара: «Настройки» отдельно от разделов. */
+@media(min-width:768px){.sidebar{display:flex;flex-direction:column}}
+.sidebar-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--v8-frame-line)}
+.sidebar-foot button{border:0;border-radius:0;background:transparent;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:58px;padding:5px 6px;color:var(--v8-text-3)}
+.sidebar-foot button:hover:not(.selected){color:var(--v8-ink);background:linear-gradient(90deg,rgba(184,137,46,.07),rgba(184,137,46,0))}
+.sidebar-foot button.selected{color:var(--v8-ink);font-weight:600;background:linear-gradient(90deg,rgba(184,137,46,.14),rgba(184,137,46,0))}
+.sidebar-foot button.selected:before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--v8-gold)}
+
+/* Настройки: колонка листов. */
+.settings-page{max-width:820px;margin:0 auto 40px;display:flex;flex-direction:column;gap:18px}
+.settings-head h1{margin:6px 0 4px;font:700 40px/44px var(--atlas-display);color:var(--v8-ink-strong)}
+.settings-head p{margin:0;font-size:14px;color:var(--v8-text-3)}
+.settings-saved{margin-left:8px;color:var(--atlas-ok);font-weight:600}
+.settings-sheet .choice-buttons{margin:10px 0 14px}
+.settings-sheet .choice-buttons legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--v8-text-2)}
+.settings-sheet .choice-buttons [role=radio]{min-height:34px;padding:0 14px}
+.settings-note{margin:0;font-size:13px;line-height:1.55;color:var(--v8-text-3);max-width:62ch}
+.settings-chip-note{font-size:11px;opacity:.8}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.settings-zone-custom{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.settings-zone-custom label{flex:1;min-width:220px;margin:0;font-size:12px}
+.settings-zone-custom input{min-height:34px;padding:6px 10px}
+.settings-zone-custom input[aria-invalid=true]{border-color:var(--atlas-error)}
+.settings-zone-custom .v8-secondary{height:34px}
+@media (max-width:767px){.sidebar-foot{display:none}}
+.danger-quiet{border:0;background:transparent;color:var(--atlas-error);font-weight:500}.danger-quiet:hover:not(:disabled){background:var(--atlas-error-soft)}
+.code-reset-confirm{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--v8-text-2)}.code-reset-confirm .text-button{min-height:0}.code-shortcuts{display:block;margin:6px 0 0;font-size:11px;letter-spacing:.02em}
+.verify-optional{margin:12px 0;border-top:1px solid var(--v8-rule);padding-top:4px}.verify-optional>summary{font-size:13px;color:var(--v8-gold-text);font-weight:600;min-height:36px;padding:8px 0}.handwritten-done{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:var(--v8-paper);box-shadow:var(--v8-card-shadow);border-left:3px solid var(--atlas-ok)}
+.reward-day-progress{margin:6px 0 12px;font-size:13px;font-weight:600;color:var(--v8-gold-text);letter-spacing:.02em}
+.reward-day-progress.is-complete{color:var(--atlas-ok)}
+.reward-rule-inline{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;background:var(--v8-paper-shade);border-left:3px solid var(--v8-gold)}
+.reward-rule-inline label{flex:1;min-width:240px;margin:0;font-size:13px;color:var(--v8-text-2)}
+.reward-rule-inline label small{color:var(--v8-gold-text);font-weight:600}
+.reward-rule-inline input{min-height:36px;padding:6px 10px}
+.reward-rule-inline .v8-secondary{height:36px}
+.today-task-plate.is-complete:before{background:var(--atlas-ok)}.today-task-plate.is-complete .v8-eyebrow{color:var(--atlas-ok)}.today-hero-goal small{font-weight:500;color:var(--v8-text-mid);font-size:11px}
+.outline-read-mark{margin-left:auto;color:var(--atlas-ok);font-size:12px;font-weight:700;padding-left:6px}.reader-end-sentinel{height:1px}.reader-problem-solved{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--atlas-ok);letter-spacing:.04em}
+
+/* Предпросмотр формулы всегда занимает место: без скачка высоты при входе в $…$. */
+.formula-peek.formula-idle{color:var(--v8-text-3)}
+.formula-peek.formula-idle p{opacity:.8}
+/* Комплекты в Доке героя: одна прокручиваемая строка чипов, чтобы не съедать сетку вещей. */
+.workbench-compact .set-controls{margin:0 0 10px;gap:6px}
+.workbench-compact .set-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.workbench-compact .set-chip{flex-shrink:0;font-size:12px;padding:3px 9px}
+.workbench-compact .set-actions button{min-height:32px}

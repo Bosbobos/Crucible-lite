@@ -1,13 +1,13 @@
 import {useMemo, useState} from 'react';
 import type React from 'react';
 import {MathText} from './MarkdownView';
+import {readingSecondsByDay, useReadingVersion} from './focusTime';
 
 type Obj = Record<string, any>;
 
 const WEEK_COUNT = 20;
 const STREAK_BASE = 5;
 const ACCURACY_THRESHOLD = 85;
-const FOCUS_WEEKLY_MINUTES = 20 * 60;
 
 function localDateKey(dateValue: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -73,6 +73,8 @@ type DayEntry = {
   clean: number;
   solved: number;
   minutes: number;
+  /** Минуты чтения теории вне попыток (practice/reading-time + ещё не доставленная очередь). */
+  readingMinutes: number;
   score: number;
   checkin: boolean;
   items: {id: string; problem_id: string; title: string; minutes: number; statusKind: 'ok' | 'hint' | 'loss'; statusLabel: string}[];
@@ -85,12 +87,15 @@ type StatsArgs = {
   completedTodayCount: number;
   summary?: Obj | null;
   timezone: string;
+  /** Недельная норма «В фокусе» из настроек планировщика, часы. */
+  focusNormHours: number;
 };
 
 export type TodayStatsModel = ReturnType<typeof useTodayStats>;
 
 /** Расчёт статистики «Сегодня»: используется полосой HUD в баннере и листом «Ритм». */
-export function useTodayStats({history, progress, plan, completedTodayCount, summary, timezone}: StatsArgs) {
+export function useTodayStats({history, progress, plan, completedTodayCount, summary, timezone, focusNormHours}: StatsArgs) {
+  const readingVersion = useReadingVersion();
   const stats = useMemo(() => {
     const todayIso = localDateKey(new Date(), timezone);
     const checkinDates = new Set<string>(summary?.daily_checkin?.dates || []);
@@ -103,7 +108,7 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
     const ensure = (iso: string): DayEntry => {
       let entry = byDay.get(iso);
       if (!entry) {
-        entry = {attempts: 0, clean: 0, solved: 0, minutes: 0, score: 0, checkin: false, items: []};
+        entry = {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
         byDay.set(iso, entry);
       }
       return entry;
@@ -144,6 +149,19 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
         statusLabel: res.statusLabel,
       });
     }
+
+    let readingLast7 = 0;
+    for (const [iso, seconds] of Object.entries(readingSecondsByDay())) {
+      const mins = Number(seconds) / 60;
+      if (!(mins > 0)) continue;
+      const e = ensure(iso);
+      e.readingMinutes += mins;
+      // Вечер с теорией тоже заметен в Ритме: до 2 очков за час чтения.
+      e.score += Math.min(2, mins / 30);
+      if (iso >= sevenDaysAgo && iso <= todayIso) readingLast7 += mins;
+    }
+    const solvingLast7 = minutesLast7;
+    minutesLast7 += readingLast7;
 
     const activeDays = [...byDay.keys()].filter(k => {
       const v = byDay.get(k)!;
@@ -189,7 +207,7 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
       for (let r = 0; r < 7; r++) {
         const dIso = addDays(startMonday, w * 7 + r);
         const future = dIso > todayIso;
-        const data = byDay.get(dIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, score: 0, checkin: false, items: []};
+        const data = byDay.get(dIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
         const level = future ? 0 : heatLevel(data.score);
         if (r === 0) {
           const [yy, mm] = dIso.split('-').map(Number);
@@ -206,7 +224,7 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
     }
 
     const activeMinutes = Number(progress?.active_minutes || completed.reduce((acc, h) => acc + Number(h.active_seconds || 0) / 60, 0));
-    const todayData = byDay.get(todayIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, score: 0, checkin: false, items: []};
+    const todayData = byDay.get(todayIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
 
     return {
       todayIso,
@@ -215,6 +233,8 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
       solvedTotal,
       solvedLast7,
       minutesLast7,
+      solvingLast7,
+      readingLast7,
       currentStreak,
       bestStreak,
       cleanRate,
@@ -224,12 +244,13 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
       weeks,
       monthLabels,
     };
-  }, [history, progress, summary?.daily_checkin?.date, summary?.daily_checkin?.claimed_today, summary?.daily_checkin?.dates, timezone]);
+  }, [history, progress, summary?.daily_checkin?.date, summary?.daily_checkin?.claimed_today, summary?.daily_checkin?.dates, timezone, readingVersion]);
 
   const planTotal = plan?.items?.length || 0;
   const solvedTarget = planTotal > 0 ? planTotal : 3;
-  const doneToday = Math.max(completedTodayCount, stats.todayData.attempts);
-  return {...stats, solvedTarget, doneToday};
+  // «Решено» — только засчитанные задачи; закрытые контракты (любой исход) идут в пояснение.
+  const doneToday = stats.todayData.solved;
+  return {...stats, solvedTarget, doneToday, planTotal, contractsClosed: completedTodayCount, focusNormHours};
 }
 
 /** Сегментированная шкала: число сегментов равно норме, заполнение — доля нормы. */
@@ -240,7 +261,9 @@ function Segments({count, fill}: {count: number; fill: number}) {
 
 export function TodayHud({model: stats}: {model: TodayStatsModel}) {
   const {doneToday, solvedTarget} = stats;
-  const focusPct = Math.round((stats.minutesLast7 / FOCUS_WEEKLY_MINUTES) * 100);
+  const focusNormMinutes = stats.focusNormHours * 60;
+  const focusPct = Math.round((stats.minutesLast7 / focusNormMinutes) * 100);
+  const contractsNote = stats.planTotal > 0 ? `Контракты ${Math.min(stats.contractsClosed, stats.planTotal)}/${stats.planTotal}` : `Всего ${stats.solvedTotal}`;
   const focusMinutes = Math.round(stats.minutesLast7);
   const focusValue = focusMinutes < 60 ? {value: String(focusMinutes), unit: 'мин'} : {value: (focusMinutes / 60).toFixed(focusMinutes % 60 ? 1 : 0).replace('.', ','), unit: 'ч'};
   const cells = [
@@ -254,7 +277,7 @@ export function TodayHud({model: stats}: {model: TodayStatsModel}) {
     {
       idx: '02', label: 'Решено', ratio: `${doneToday}/${solvedTarget}`,
       value: String(doneToday), unit: `из ${solvedTarget}`,
-      note: `Всего ${stats.solvedTotal}${doneToday > solvedTarget ? ` · +${doneToday - solvedTarget} сверх плана` : stats.solvedLast7 > 0 ? ` · +${stats.solvedLast7} / 7д` : ''}`,
+      note: `${contractsNote}${doneToday > solvedTarget ? ` · +${doneToday - solvedTarget} сверх плана` : stats.solvedLast7 > 0 ? ` · ${stats.solvedLast7} за 7 дн` : ''}`,
       segs: Math.min(12, solvedTarget), fill: doneToday / solvedTarget,
       title: `Решено сегодня: ${doneToday} из ${solvedTarget}`,
     },
@@ -268,9 +291,9 @@ export function TodayHud({model: stats}: {model: TodayStatsModel}) {
     {
       idx: '04', label: 'В фокусе', ratio: `${Math.min(999, focusPct)}%`,
       value: focusValue.value, unit: focusValue.unit,
-      note: `Норма 20 ч/нед · всего ${formatDurationPlain(stats.activeMinutes)}`,
-      segs: 7, fill: stats.minutesLast7 / FOCUS_WEEKLY_MINUTES,
-      title: `В фокусе за 7 дней: ${formatDurationPlain(stats.minutesLast7)} (норма 20 ч/нед)`,
+      note: `Норма ${stats.focusNormHours} ч/нед · чтение ${formatDurationPlain(stats.readingLast7)}`,
+      segs: 7, fill: stats.minutesLast7 / focusNormMinutes,
+      title: `В фокусе за 7 дней: ${formatDurationPlain(stats.minutesLast7)} — решение ${formatDurationPlain(stats.solvingLast7)}, чтение ${formatDurationPlain(stats.readingLast7)} (норма ${stats.focusNormHours} ч/нед). Время без действий дольше 5 минут не засчитывается.`,
     },
   ];
   return <div className="today-hud" aria-label="Ключевые показатели">
@@ -298,18 +321,20 @@ export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsMod
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const inspectIso = hoveredDay || selectedDay || stats.todayIso;
-  const inspectData = stats.byDay.get(inspectIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, score: 0, checkin: false, items: []};
+  const inspectData = stats.byDay.get(inspectIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
   const formatDayShort = (iso: string) => {
     const short = new Date(iso + 'T12:00:00Z').toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'}).replace('.', '');
     return iso === stats.todayIso ? `Сегодня (${short})` : short;
   };
   const daySummary = (d: DayEntry) => {
-    if (d.attempts > 0) return `${d.attempts} зад.${d.minutes >= 1 ? ` · ${Math.round(d.minutes)} мин` : ''}`;
+    const reading = d.readingMinutes >= 1 ? ` · чтение ${Math.round(d.readingMinutes)} мин` : '';
+    if (d.attempts > 0) return `${d.attempts} зад.${d.minutes >= 1 ? ` · ${Math.round(d.minutes)} мин` : ''}${reading}`;
+    if (reading) return reading.slice(3);
     if (d.checkin) return 'визит дня (+15 XP)';
     return 'без записей';
   };
   const selectedData = selectedDay
-    ? (stats.byDay.get(selectedDay) || {attempts: 0, clean: 0, solved: 0, minutes: 0, score: 0, checkin: false, items: []})
+    ? (stats.byDay.get(selectedDay) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []})
     : null;
 
   return <section className="v8-panel today-rhythm" aria-label="Ритм">

@@ -39,7 +39,7 @@ test('выбор программы общий для Сегодня и библ
   await dialog.getByRole('button', {name: 'Выбрать трек'}).click();
   await expect(dialog).toBeHidden();
   await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
-  await expect(page.locator('.atlas-heading-actions > *')).toHaveText(['CU', 'Пометы на полях', 'Поиск ↗']);
+  await expect(page.locator('.atlas-heading-actions > *')).toHaveText(['CU', 'Пометы на полях']);
   const map = page.getByRole('navigation', {name: 'Дисциплины', exact: true});
   await expect(map.getByRole('link', {name: /Алгоритмы и структуры данных/})).toBeVisible();
   await expect(map.getByRole('link', {name: /Дифференциальные уравнения/})).toHaveCount(0);

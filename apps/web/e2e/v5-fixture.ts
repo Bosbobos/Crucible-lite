@@ -95,6 +95,7 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
     }
    }else if(path.endsWith('/complete')){Object.assign(state.current,{state:'completed',part_outcomes:body.part_outcomes,reflection:body.reflection,effective_support:body.effective_support||state.current.effective_support,support_override_reason:body.support_override_reason||''});data=state.current;}
    else if(method==='PATCH'){Object.assign(state.current,body,{revision:state.current.revision+1});data=state.current;}
+   else if(path==='practice/reading-time')data={day:body.day,seconds:body.seconds};
    else throw Error('Неожиданная команда '+path);
    const saved=structuredClone(data);if(path.endsWith('/help')&&state.helpDelay)await new Promise(resolve=>setTimeout(resolve,state.helpDelay));receipts.set(body.command_id,saved);await route.fulfill({json:saved});return;
   }
@@ -105,6 +106,7 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
   else if(path.startsWith('practice/attempts/'))data=state.current;
   else if(path==='practice/attempts')data={attempts:[]};
   else if(path==='practice/theory-code')data={blocks:[]};
+  else if(path==='practice/reading-time')data={days:{}};
   else if(path==='practice/contests')data={contests:[],active_contest:null};
   else if(path==='practice/theory-notes'){
    const url=new URL(route.request().url());

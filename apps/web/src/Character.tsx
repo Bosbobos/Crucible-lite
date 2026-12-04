@@ -87,6 +87,14 @@ export function rewardCriteria(reward:Obj,summary:Obj){
  const conditions=reward?.unlock?.all;if(!conditions?.length)return reward?.requirement_text;
  return conditions.map((c:Obj)=>{const name=labels[c.metric];if(!name||c.discipline_id)return reward.requirement_text;const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];return name+': '+(typeof value==='number'?Math.min(value,c.gte)+' из '+c.gte:'нужно '+c.gte);}).join(' · ');
 }
+/** Короткий прогресс до награды для таблички героя: «3/5» по первому числовому условию. */
+export function rewardProgressShort(reward:Obj,summary:Obj):string|null{
+ const labels:Record<string,string>={'level':'ур.','seals.V':'печ. трактатов','seals.E':'печ. испытаний','seals.R':'печ. закалки','seals.K':'печ. дисциплин','seals.M':'печ. пробников'};
+ const c=(reward?.unlock?.all||[]).find((x:Obj)=>labels[x.metric]&&!x.discipline_id);
+ if(!c)return null;
+ const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];
+ return typeof value==='number'?`${Math.min(value,c.gte)}/${c.gte} ${labels[c.metric]}`:null;
+}
 export function CharacterDashboard({character,onOpen}:{character:CharacterState;onOpen:(opener:HTMLElement)=>void}){
  const {data,status}=character,s=data.summary;
  if(data.preferences?.preferences?.rpg_visible===false||data.preferences?.preferences?.focus_mode)return null;

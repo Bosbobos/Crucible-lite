@@ -35,7 +35,8 @@ test.beforeEach(async ({page}) => {
   });
   await page.route('**/api/v1/**', async route => {
     const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
-    expect(route.request().method()).toBe('GET');
+    // Единственная фоновая команда при чтении — учёт времени; прочие изменения запрещены.
+    expect(route.request().method() === 'GET' || route.request().url().endsWith('/api/v1/practice/reading-time')).toBe(true);
     let data: unknown;
     if (path === 'practice/auth/session') data = {csrf: 'synthetic'};
     else if (path === 'practice/current') data = {attempt: null, learning_input_seq: 0};
@@ -44,6 +45,7 @@ test.beforeEach(async ({page}) => {
     else if (path === 'practice/attempts') data = {attempts};
     else if (path === 'practice/attempts/att-gamma') data = {id: 'att-gamma', state: 'completed', problem: {id: 'P-049', title: 'Synthetic integral problem', statement: 'Synthetic statement: compute $\\int_0^1 x\\,dx$.'}};
     else if (path === 'practice/theory-notes') data = {notes: []};
+    else if (path === 'practice/reading-time') data = route.request().method() === 'POST' ? {day: '2026-12-05', seconds: 15} : {days: {}};
     else if (path === 'practice/theory-code') data = {blocks: []};
     else if (path === 'practice/contests') data = {contests: [], active_contest: null};
     else if (path === 'practice/worksheets' || path === 'practice/worksheets/imports') data = [];

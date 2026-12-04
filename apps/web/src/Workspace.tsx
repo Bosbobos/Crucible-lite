@@ -195,12 +195,14 @@ export function deriveObservedSupport(help: Obj[] = []): string {
   return 'closed_book';
 }
 
+const AUTO_STATUS: Record<string, string> = {AC: 'все тесты пройдены', WA: 'неверный ответ', TLE: 'превышено время', MLE: 'превышена память', RE: 'ошибка выполнения', CE: 'ошибка компиляции', correct: 'верно', incorrect: 'неверно', partial: 'частично'};
+
 export function AutoGradeBanner({grade}: {grade?: Obj | null}) {
   return grade ? (
     <section className={'auto-grade-banner ' + (grade.passed ? 'is-pass' : 'is-fail')} role="status">
       <div className="auto-grade-head">
-        <strong>Автопроверка: {grade.overall_status || (grade.passed ? 'Верно' : 'Неверно')}</strong>
-        <span>Рекомендованный вердикт: {VERDICT_LABELS[grade.verdict] || grade.verdict}</span>
+        <strong title={grade.overall_status || undefined}>{grade.passed ? '✓' : '✕'} Автопроверка: {AUTO_STATUS[grade.overall_status] || (grade.passed ? 'верно' : 'неверно')}</strong>
+        <span>Вердикт: {VERDICT_LABELS[grade.verdict] || grade.verdict}</span>
       </div>
       {grade.format === 'numeric' && grade.parsed_value != null && (
         <p>Введённое значение: <code>{String(grade.parsed_value)}</code></p>
@@ -282,10 +284,12 @@ export function Workspace({
   onFinish, onAbandon, onToday, onVerdict, onEffectiveSupport, onOverrideReason, onAdminPassword,
   onErrorTag, onErrorRule, onToggleResolvedError, onSetFreshnessAll, onFreshness, onReflection, onQuestion,
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer, onCorrect, onStartHarder, onOpenInventory,
+  dayProgress, onAddRule,
   embeddedNavigation = false,
 }: Obj) {
   const [editorMode, setEditorMode] = useState<EditorMode>(() => attempt.state === 'verifying' ? 'preview' : preferredEditorMode());
   const [editingSupport, setEditingSupport] = useState(false);
+  const [autoVerdictEdited, setAutoVerdictEdited] = useState(false);
   const [confirmSolution, setConfirmSolution] = useState(false);
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
   const [correcting, setCorrecting] = useState(false);
@@ -470,6 +474,8 @@ export function Workspace({
   const needsAdmin = overrideChanged && ((observedSupport === 'saw_solution' && effectiveSupport !== 'saw_solution') || !!attempt.assessment_context);
   const hasErrorVerdict = attempt.problem.parts.some((p: Obj) => ['minor_gap', 'partial', 'incorrect', 'reviewed'].includes(verdicts[p.id] || 'correct'));
   const hasCleanVerdict = attempt.problem.parts.some((p: Obj) => ['correct', 'minor_gap'].includes(verdicts[p.id] || 'correct'));
+  // Быстрый путь: вердикт уже вынесла автопроверка (число, выбор, код) — эталон и правка вердикта свёрнуты.
+  const autoChecked = !!attempt.auto_grade && answerFormat !== 'proof' && !correcting;
   const verificationBlocked = busy
     || (overrideChanged && !overrideReason.trim())
     || (needsAdmin && !adminPassword)
@@ -553,16 +559,34 @@ export function Workspace({
       )}
     </div>}
 
-    {(verifying || correcting) && <div ref={completion} className="card completion verify-panel">
+    {(verifying || correcting) && <div ref={completion} className={'card completion verify-panel' + (autoChecked ? ' is-auto' : '')}>
       <div className="section-heading">
-        <h2>{correcting ? 'Исправление самооценки' : 'Самопроверка решения'}</h2>
+        <h2>{correcting ? 'Исправление самооценки' : autoChecked ? 'Итог автопроверки' : 'Самопроверка решения'}</h2>
         {correcting && <button className="text-button" onClick={() => setCorrecting(false)}>Вернуться к карточке</button>}
       </div>
 
       <AutoGradeBanner grade={attempt.auto_grade}/>
-      <SolutionComparison mine={draft.trim() ? <MathText text={draft} spaciousMath/> : null}
+      {/* Автопроверка уже вынесла вердикт: эталон и ручная правка доступны, но не обязательны. */}
+      {autoChecked ? <details className="verify-optional">
+        <summary>Сравнить с эталоном</summary>
+        <SolutionComparison mine={draft.trim() ? <MathText text={draft} spaciousMath/> : null}
+          emptyLabel="Ответ не сохранён в черновике."
+          solutionText={solutionText} busy={busy} onLoadSolution={onLoadSolution}/>
+      </details> : <SolutionComparison mine={draft.trim() ? <MathText text={draft} spaciousMath/> : null}
         emptyLabel="Черновик пуст — сверка с решением на бумаге."
-        solutionText={solutionText} busy={busy} onLoadSolution={onLoadSolution}/>
+        solutionText={solutionText} busy={busy} onLoadSolution={onLoadSolution}/>}
+
+      {autoChecked ? <details className="verify-optional" open={autoVerdictEdited || undefined}>
+        <summary>Вердикт: {attempt.problem.parts.map((part: Obj) => VERDICT_LABELS[verdicts[part.id] || 'correct']).join(' · ')} · изменить</summary>
+        <PartVerdicts parts={attempt.problem.parts} verdicts={verdicts} defaultVerdict="correct" onVerdict={(id, value) => {setAutoVerdictEdited(true); onVerdict(id, value);}}/>
+      </details> : <PartVerdicts parts={attempt.problem.parts} verdicts={verdicts} defaultVerdict="correct" onVerdict={onVerdict}/>}
+
+      <FreshnessBar
+        freshness={freshness}
+        showSealHint={effectiveSupport === 'closed_book' && hasCleanVerdict}
+        onSetAll={onSetFreshnessAll}
+        onSetKey={onFreshness}
+      />
 
       <div className="support-bar">
         <div className="support-summary">
@@ -610,8 +634,6 @@ export function Workspace({
         </div>}
       </div>
 
-      <PartVerdicts parts={attempt.problem.parts} verdicts={verdicts} defaultVerdict="correct" onVerdict={onVerdict}/>
-
       {attempt.open_skill_errors?.length > 0 && <div className="open-errors-check">
         <h3>Открытые ошибки по этому навыку</h3>
         {attempt.open_skill_errors.map((item: Obj) => (
@@ -648,20 +670,13 @@ export function Workspace({
             placeholder="Например: перед делением проверять det A = 0 отдельно"
           />
         </label>
+        <p className="muted">Правило или заметка к неверному решению засчитывается в прогресс.</p>
       </div>}
 
-      <FreshnessBar
-        freshness={freshness}
-        showSealHint={effectiveSupport === 'closed_book' && hasCleanVerdict}
-        onSetAll={onSetFreshnessAll}
-        onSetKey={onFreshness}
-      />
-
-      <p className="muted">При неверном решении или разборе эталона сохранённая заметка или правило ошибки засчитывается в прогресс.</p>
       <ReflectionField reflection={reflection} onReflection={onReflection}/>
       {correcting && <label>Причина исправления<input value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} required/></label>}
       <button className="primary" disabled={verificationBlocked} onClick={() => correcting ? onCorrect(correctionReason) : onFinish()}>
-        {correcting ? 'Подтвердить исправление' : 'Подтвердить проверку'}
+        {correcting ? 'Подтвердить исправление' : autoChecked ? 'Подтвердить и получить опыт' : 'Подтвердить проверку'} <span aria-hidden="true">→</span>
       </button>
     </div>}
 
@@ -685,6 +700,8 @@ export function Workspace({
           onStartHarder={onStartHarder}
           onStartNext={onStartNext}
           onOpenInventory={onOpenInventory}
+          dayProgress={dayProgress}
+          onAddRule={onAddRule}
         />
       </div>
     )}

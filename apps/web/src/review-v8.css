@@ -41,6 +41,7 @@
 .rv .rv-tabs button.is-on{color:var(--v8-ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--v8-gold)}
 .rv-tab-count{margin-left:6px;font-size:12px;font-weight:500;color:var(--v8-text-3);font-variant-numeric:tabular-nums}
 .rv-tabs .is-on .rv-tab-count{color:var(--v8-gold-text)}
+.rv .rv-tabs button:hover:not(.is-on){color:var(--v8-ink);background:transparent;box-shadow:inset 0 -2px 0 var(--v8-sheet-line)}
 
 /* Фильтры: ChoiceButtons в виде текста с подчёркиванием */
 .rv-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}

@@ -20,8 +20,10 @@ const restoredAttempt = {
   help: [{kind: 'core', mathematical: true}], part_outcomes: [], questions: [], reviews: [], proposals: [],
   problem: {id: 'P-READER', title: 'Count fixed points', statement: 'Find the expected number of fixed points.', section: 'probability', primary_skill_id: 'indicators', level: 2, topic_id: 'reader-0', content_release_id: 'synthetic', materials: {core: true}, parts: [{id: 'a', title: '(a)'}]},
 };
+const readingPosts: {command_id: string; day: string; seconds: number}[] = [];
 
 test.beforeEach(async ({page}) => {
+  readingPosts.length = 0;
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   const characterData: Record<string, unknown> = {
@@ -35,14 +37,16 @@ test.beforeEach(async ({page}) => {
     'me/journal': {chapters: [], entries: []},
   };
   await page.route('**/api/character/v1/**', async route => {
-    expect(route.request().method()).toBe('GET');
+    // Единственная фоновая команда при чтении — учёт времени; прочие изменения запрещены.
+    expect(route.request().method() === 'GET' || route.request().url().endsWith('/api/v1/practice/reading-time')).toBe(true);
     const path = new URL(route.request().url()).pathname.replace('/api/character/v1/', '');
     expect(characterData).toHaveProperty(path);
     await route.fulfill({json: characterData[path]});
   });
   await page.route('**/api/v1/**', async route => {
     const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
-    expect(route.request().method()).toBe('GET');
+    // Единственная фоновая команда при чтении — учёт времени; прочие изменения запрещены.
+    expect(route.request().method() === 'GET' || route.request().url().endsWith('/api/v1/practice/reading-time')).toBe(true);
     let data: unknown;
     if (path === 'practice/auth/session') data = {csrf: 'synthetic'};
     else if (path === 'practice/current') data = {attempt: null, learning_input_seq: 0};
@@ -50,6 +54,12 @@ test.beforeEach(async ({page}) => {
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
     else if (path === 'practice/theory-notes') data = {notes: []};
+    else if (path === 'practice/reading-time' && route.request().method() === 'POST') {
+      const body = route.request().postDataJSON();
+      readingPosts.push(body);
+      data = {day: body.day, seconds: readingPosts.filter(p => p.day === body.day).reduce((sum, p) => sum + p.seconds, 0)};
+    }
+    else if (path === 'practice/reading-time') data = {days: {}};
     else if (path === 'practice/theory-code') data = {blocks: []};
     else if (path === 'practice/contests') data = {contests: [], active_contest: null};
     else if (path === 'practice/worksheets' || path === 'practice/worksheets/imports') data = [];
@@ -107,14 +117,18 @@ test('стрелки листают разделы и сохраняют отв�
   await page.keyboard.press('ArrowRight');
   await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  // ↑/↓ — обычная прокрутка страницы, раздел не меняется.
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowUp');
+  await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
+  await page.keyboard.press('ArrowLeft');
   await expect(answer).toHaveValue('7/2');
   await expect(page.getByRole('region', {name: 'reader-check'}).getByRole('status')).toHaveText('Верно.');
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
   await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
   await page.keyboard.press('ArrowLeft');
   await expect(current(page)).toHaveAttribute('aria-label', 'Введение');
-  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('button', {name: 'Предыдущий раздел', exact: true})).toBeDisabled();
   for (let i = 0; i < 3; i++) await next(page);
   await page.keyboard.press('ArrowRight');
@@ -335,7 +349,7 @@ test('список материалов, поиск и экран вопросо
   const search = page.getByLabel('Поиск по задачам', {exact: true});
   await search.fill('fixed points');
   await page.reload();
-  await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Библиотека', level: 1, exact: true})).toBeVisible();
   await expect(search).toHaveValue('fixed points');
   await page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('button', {name: 'Разбор'}).click();
   await page.getByRole('tab', {name: 'Вопросы', exact: true}).click();
@@ -356,7 +370,7 @@ test('атласа героя нет: шесть пунктов навигаци
   }
   await page.goto('/path');
   await expect(page).toHaveURL(/\/materials$/);
-  await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Библиотека', level: 1, exact: true})).toBeVisible();
 });
 
 test('оверлей героя показывает следующий рубеж и журнал пути', async ({page}) => {
@@ -519,7 +533,7 @@ test('ссылка на задачу открывает встроенную п�
 
   // 1. Клик по ссылке на задачу остаётся в теории и открывает встроенную панель с условием
   await page.getByRole('link', {name: /Задача для начала · P-060/}).click();
-  await expect(page).toHaveURL(/\/materials\/linalg-systems/);
+  await expect(page).toHaveURL(/topic=linalg-systems/);
   const panel = page.locator('#reader-problem-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByText('Find a basis for the nullspace of')).toBeVisible();
@@ -735,4 +749,23 @@ test('слайдер ширины теории сохраняется и сбр�
 
   await page.setViewportSize({width: 390, height: 844});
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('время чтения уходит в practice командой с command_id, когда вкладка скрывается', async ({page}) => {
+  await expect(current(page)).toHaveAttribute('aria-label', 'Введение');
+  await page.mouse.move(200, 300);
+  await page.waitForTimeout(2500);
+  await page.mouse.move(260, 320);
+  // Скрытие вкладки подтверждает накопленное и сразу отправляет очередь.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => 'hidden'});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(() => readingPosts.length).toBeGreaterThan(0);
+  const [post] = readingPosts;
+  expect(post.command_id).toMatch(/^[0-9a-f-]{36}$/);
+  expect(post.day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(post.seconds).toBeGreaterThanOrEqual(2);
+  expect(post.seconds).toBeLessThan(60);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('crucible-focus-outbox'))).toBeNull();
 });

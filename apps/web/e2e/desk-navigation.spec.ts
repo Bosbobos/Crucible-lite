@@ -70,6 +70,7 @@ async function mockApi(page: import('@playwright/test').Page, withAttempt: boole
     else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
     else if (path === 'practice/attempts') data = {attempts: []};
     else if (path === 'practice/theory-notes') data = {notes: []};
+    else if (path === 'practice/reading-time') data = route.request().method() === 'POST' ? {day: '2026-12-05', seconds: 15} : {days: {}};
     else if (path === 'practice/theory-code') data = {blocks: []};
     else if (path === 'practice/contests') data = {contests: [], active_contest: null};
     else if (path === 'practice/review-queue') data = {questions: []};
@@ -126,7 +127,9 @@ test('переключение Задача/Теория, кнопки Наза�
 
   await expect(page).toHaveURL(/\/practice\/desk-attempt-1\?.*material=core.*topic=prob-intro.*desk=theory/);
   await expect(theoryTab).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.desk-tab-meta')).toContainText('P-DESK · Вероятность');
+  // В режиме теории шапка называет только тему: ID задачи показывается на листе задачи.
+  await expect(page.locator('.desk-tab-meta')).toContainText('Вероятность');
+  await expect(page.locator('.desk-tab-meta')).not.toContainText('P-DESK');
   const panelGap = () => page.locator('.reader-toolbar').evaluate(toolbar =>
     toolbar.getBoundingClientRect().top - document.querySelector('.topbar')!.getBoundingClientRect().bottom);
   await expect.poll(panelGap).toBe(0);

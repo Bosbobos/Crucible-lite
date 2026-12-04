@@ -26,6 +26,8 @@ import {migrateBrowserStorage} from './BrowserStorage';
 import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
 import type {NavHistoryEntry, Page, Route} from './BrowserNavigation';
 import {buildPageTitle} from './PageTitle';
+import {classifyAttempt, isSolved} from './attemptOutcome';
+import {configureReadingSync, focusNormOf, isEngaged, takeLegacyFocusNorm, useReadingTimer} from './focusTime';
 import {useCharacter} from './Character';
 import {useTodayStats,TodayHud,TodayRhythm,CheckinToast} from './TodayStats';
 import {TodayBanner} from './TodayBanner';
@@ -52,6 +54,8 @@ import {TrackButton, TrackDialog} from './TrackDialog';
 import {ContestWorkspace, PaperDollLab, ReviewPage, SideQuests, prefetchEditors} from './LazyModules';
 import {isSideQuestTopic, nextSideQuestMaterial} from './SideQuestsModel';
 import {TheoryNotesContext} from './TheoryNotesModel';
+import {SettingsPage} from './SettingsPage';
+import type {PaletteCommand} from './CommandPalette';
 import {TheoryCodeContext} from './TheoryCodeModel';
 import {useTheoryCode, useTheoryNotes} from './useTheoryControllers';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
@@ -77,8 +81,6 @@ function App(){
  }=useBrowserNavigation(),page=route.page,locationKey=materialRouteKey(route);
  const routeRef=useRef(route);routeRef.current=route;
  const libraryQuery=route.query||'',librarySection=route.section||'';
- const searchDetails=useRef<HTMLDetailsElement>(null);
- const hasSearch=!!(libraryQuery||librarySection);
  const atlasHelpPending=useRef(false);
  const inBank=page==='practice'&&route.bank&&!route.attemptId;
  const setLibraryQuery=(query:string)=>go({...route,query},true),setLibrarySection=(section:string)=>go({...route,section},true);
@@ -104,7 +106,11 @@ function App(){
  const focusMode=!!character.data.preferences?.preferences?.focus_mode;
  useEffect(()=>{if(!route.heroOpen)return;go({page:'today'},true);requestAnimationFrame(()=>heroPanel.launch(document.querySelector<HTMLElement>('.hero-launcher')||document.body));},[route.heroOpen]);
  useEffect(()=>{if(window.location.pathname==='/path')go({page:'library'},true);},[]);
- useEffect(()=>{if(hasSearch&&searchDetails.current)searchDetails.current.open=true;},[logged,page,route.material,hasSearch]);
+ useEffect(()=>{
+  // Теория читается на Столе. Адреса /materials/… и /side-quests/… (Cmd+клик, закладки) открывают тот же Стол.
+  if(!logged||!(route.page==='library'||route.page==='side-quests')||!route.topicId||(route.material!=='core'&&route.material!=='theory'))return;
+  go({page:'practice',attemptId:aRef.current?.id,topicId:route.topicId,material:route.material,releaseId:route.releaseId,anchor:route.anchor,chapter:route.chapter,laboratory:route.laboratory,noteId:route.noteId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock,standaloneTheory:true,from:route.page},true);
+ },[logged,route.page,route.topicId,route.material]);
  const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
  const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[verdicts,setVerdicts]=useState<Obj>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<string|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<Obj|null>(null),[beforeSummary,setBeforeSummary]=useState<Obj|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
@@ -118,12 +124,22 @@ function App(){
  const [deskLastMode,setDeskLastMode]=useState<'task'|'theory'>(readDeskMode);
  const {open:historyMenuOpen,setOpen:setHistoryMenuOpen,ref:historyMenuRef}=useDismissableMenu<HTMLDivElement>(routeHref(route));
  const [freshness,setFreshness]=useState<Obj>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
- const [restore,setRestore]=useState<Obj|null>(null),[editSettings,setEditSettings]=useState(false),[dailyNewCount,setDailyNewCount]=useState(3),[dailyReviewCap,setDailyReviewCap]=useState(3),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
+ const [restore,setRestore]=useState<Obj|null>(null),[zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
  const [trackDialogOpen,setTrackDialogOpen]=useState(false),[trackSaving,setTrackSaving]=useState(false),[trackChangedHint,setTrackChangedHint]=useState(false);
  const aRef=useRef<Obj|null>(null),draftAttempt=useRef<string|null>(null),savedDraft=useRef(''),draftRef=useRef(''),chain=useRef(Promise.resolve(true)),seqRef=useRef(0),autoSolutionRef=useRef<string|null>(null);
  function cacheSolution(attemptId:string,text:string){
   setSolutionText(text);
   try{if(text)sessionStorage.setItem('crucible-verify-solution:'+attemptId,text);}catch{}
+ }
+ const historyRef=useRef<Obj[]>([]);historyRef.current=history;
+ /** Предвыбор «новизны»: сохранённый ответ; иначе первая попытка по задаче — «новая», повтор — «уже видел». */
+ function defaultFreshness(a:Obj){
+  const saved=a.reward_freshness;
+  if(saved&&Object.values(saved).some(v=>v!==null&&v!==undefined))return saved;
+  const repeat=!!a.review_obligation_id||historyRef.current.some(h=>h.problem_id===a.problem.id&&h.id!==a.id);
+  return repeat
+   ?{statement_seen_before_attempt:true,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null}
+   :{statement_seen_before_attempt:false,solution_seen_before_attempt:false,worked_example_seen_before_attempt:false};
  }
  function receive(a:Obj|null,open=false){
   const prevId=aRef.current?.id;
@@ -151,7 +167,7 @@ function App(){
     const auto=a.auto_grade?.suggested_verdicts?.[p.id];
     return [p.id,saved?.verdict||auto||(eff==='saw_solution'?'reviewed':'correct')];
    })));
-   setFreshness(a.reward_freshness||{statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
+   setFreshness(defaultFreshness(a));
    setReflection(a.reflection||'');setSaveState('saved');setRestore(null);
    const old=localStorage.getItem('crucible-emergency-'+a.id);if(old){const d=JSON.parse(old);if(d.draft!==a.draft)setRestore(d);}
   }
@@ -164,7 +180,7 @@ function App(){
   const results=await Promise.allSettled([api('practice/current'),api('learning/today?at_least_practice_seq='+seqRef.current),api('learning/progress?at_least_practice_seq='+seqRef.current),api('content/catalog'),api('practice/attempts'),api('practice/review-queue')]);
   if(generation!==loadGeneration.current)return;
   if(results[0].status==='fulfilled'){seqRef.current=Math.max(seqRef.current,results[0].value.learning_input_seq);const current=results[0].value.attempt,wanted=routeRef.current;if((wanted.page!=='practice'||!wanted.attemptId||wanted.attemptId===current?.id)&&(!aRef.current||aRef.current.state!=='completed'))receive(current);}
-  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setDailyNewCount(t.settings.daily_new_count??t.settings.daily_count??3);setDailyReviewCap(t.settings.daily_review_cap??3);setZone(t.settings.timezone);}
+  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setZone(t.settings.timezone);}
   if(results[2].status==='fulfilled')setProgress(results[2].value);
   if(generation!==loadGeneration.current)return;
   setCatalogError(results[3].status==='rejected');
@@ -242,7 +258,8 @@ function App(){
  },[logged,visible,dataLoading,progressDelay]);
  async function persist(extra:Obj={}){const a=aRef.current;if(!a||draftAttempt.current!==a.id||!['running','paused'].includes(a.state))return;setSaveState('saving');const text=draftRef.current;const result=await send('practice/attempts/'+a.id,'PATCH',{expected_revision:a.revision,draft:text,...extra});receive(result);setPendingCommand(unknownCommand());savedDraft.current=text;setSaveState(draftRef.current===text?'saved':'unsaved');if(draftRef.current===text)localStorage.removeItem('crucible-emergency-'+a.id);}
  useEffect(()=>{if(!attempt||draft===savedDraft.current)return;setSaveState('unsaved');const id=setTimeout(()=>enqueue(()=>persist()),1200);return()=>clearTimeout(id);},[draft]);
- useEffect(()=>{if(!logged||attempt?.state!=='running')return;const id=setInterval(()=>{if(aRef.current?.state==='running'&&document.visibilityState==='visible'&&document.hasFocus())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[logged,attempt?.state]);
+ useEffect(()=>{if(!logged||attempt?.state!=='running')return;const id=setInterval(()=>{// Сердцебиение попытки — только пока человек за столом: без действий дольше 5 минут таймер не тикает.
+  if(aRef.current?.state==='running'&&isEngaged())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[logged,attempt?.state]);
  async function login(e:React.FormEvent){e.preventDefault();setError('');try{const s=await api('practice/auth/login','POST',{password});setCsrf(s.csrf);setPassword('');setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}catch(e){setError((e as Error).message);}}
  async function run(work:()=>Promise<void>){setError('');setErrorRetry(null);setBusy(true);try{await work();}catch(e){const message=(e as Error).message;setError(message);setErrorRetry({message,work});}finally{setBusy(false);setPendingCommand(unknownCommand());}}
  function atlasContext(){return {atlasDiscipline:routeRef.current.atlasDiscipline,atlasTopic:routeRef.current.atlasTopic,bank:routeRef.current.bank};}
@@ -397,8 +414,11 @@ function App(){
 
  async function retryPendingCommand(){const pending=JSON.parse(localStorage.getItem('crucible-pending-command')!);const result=await api(pending.path,pending.method,pending.payload);localStorage.removeItem('crucible-pending-command');setPendingCommand(false);if(pending.path.startsWith('practice/contests'))await contests.refresh(routeRef.current.contestId);const updated=result.attempt||(result.problem?result:null);if(updated&&updated.id===aRef.current?.id){receive(updated);if(updated.draft===draftRef.current){savedDraft.current=updated.draft;setSaveState('saved');localStorage.removeItem('crucible-emergency-'+updated.id);}else setSaveState('unsaved');}await load();}
  function openTheoryOnDesk(next:Route,fromAtlas=false){
-  const currentAttempt=aRef.current;
-  go({...next,page:'practice',attemptId:currentAttempt?.id,standaloneTheory:true},false,fromAtlas);
+  const currentAttempt=aRef.current,origin=routeRef.current.page;
+  // Пришли не со Стола — запоминаем, откуда: «закрыть» вернёт туда по параметру from (работает и в новой вкладке).
+  const outside=origin!=='practice';
+  const from=outside?origin:routeRef.current.standaloneTheory?routeRef.current.from:undefined;
+  go({...next,page:'practice',attemptId:currentAttempt?.id,standaloneTheory:true,from},false,fromAtlas);
   window.scrollTo(0,0);
  }
  function readMaterial(id:string,anchor?:string,kind?:TheoryKind){
@@ -483,9 +503,12 @@ function App(){
   }
   navigateRoute({page:next,...(next==='practice'&&attempt?{attemptId:attempt.id}:{})});
  }
+ function exportStudyData(){return run(async()=>{if(!job)return;const id=job.job_id||job.id;const j=await api('reports/jobs/'+id);setJob({...j,job_id:id});if(j.status==='ready'){const data=await api('reports/jobs/'+id+'/artifact');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study-export.json';a.click();URL.revokeObjectURL(url);}});}
  function changeDraft(text:string){setDraft(text);draftRef.current=text;const a=aRef.current;if(a)localStorage.setItem('crucible-emergency-'+a.id,JSON.stringify({draft:text,revision:a.revision}));}
  function closeMaterial(){
   if(window.history.state?.fromAtlas)window.history.back();
+  else if(page==='practice'&&standaloneTheoryReading&&route.from)go(route.from==='side-quests'?{page:'side-quests',sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock}:route.from==='library'?{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic}:{page:route.from});
+  else if(page==='practice'&&standaloneTheoryReading&&!attempt)go({page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic});
   else if(page==='side-quests')go({page:'side-quests',sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock,query:route.query});
   else if(page==='practice')go({page:'practice',attemptId:attempt?.id??route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
   else go({page:route.atlasReturn?'library':page,attemptId:route.attemptId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,bank:route.bank});
@@ -522,6 +545,20 @@ function App(){
   navigate('today');
  }
  const visiblePanel:Obj|null=panel?.locationKey===locationKey?{...panel,anchor:route.anchor}:null;
+ const paletteCommands:PaletteCommand[]=[
+  ...(hasOpenAttempt&&attempt?[{id:'resume',title:`Вернуться к ${attempt.problem.id}`,subtitle:'Текущая попытка на Столе',keywords:'продолжить попытка задача стол',run:()=>openAttempt(attempt.id)}]:[]),
+  ...(!hasOpenAttempt?[{id:'next',title:nextDaily.problem?`${nextDaily.label}: ${nextDaily.problem.id}`:'Следующая задача',subtitle:nextDaily.problem?.title||'Из ленты сверх плана',keywords:'следующая задача начать план',run:()=>void startNextDaily()}]:[]),
+  {id:'today',title:'Сегодня',subtitle:'План дня и статистика',keywords:'план главная',run:()=>navigate('today')},
+  {id:'desk',title:'Стол',subtitle:'Последнее открытое: задача или теория',keywords:'стол рабочее место',run:()=>navigate('practice')},
+  {id:'library',title:'Библиотека',subtitle:'Атлас дисциплин и трактаты',keywords:'материалы теория атлас',run:()=>navigate('library')},
+  {id:'bank',title:'Банк задач',subtitle:'Все задачи с фильтрами',keywords:'задачи список фильтр поиск',run:()=>navigateRoute({page:'practice',bank:true})},
+  {id:'notes',title:'Пометы на полях',subtitle:'Все заметки к теории',keywords:'заметки пометы маргиналии',run:()=>navigateRoute({page:'library',notes:true})},
+  {id:'contest',title:'Контест',subtitle:contests.active?.state==='running'?'Идёт контест':'Собрать пробник',keywords:'контест пробник экзамен',run:()=>navigate('contest')},
+  {id:'review',title:'Разбор',subtitle:'Ошибки, вопросы и история',keywords:'ошибки вопросы история журнал',run:()=>navigate('review')},
+  {id:'side',title:'Сайд-квесты',subtitle:'Боковой флигель',keywords:'сайд квесты ml',run:()=>navigate('side-quests')},
+  {id:'hero',title:'Герой',subtitle:'Снаряжение и награды',keywords:'персонаж инвентарь награды',run:()=>heroPanel.launch(document.querySelector<HTMLElement>('.hero-launcher')||document.body)},
+  {id:'settings',title:'Настройки',subtitle:'План дня, норма фокуса, пояс, выход',keywords:'настройки выход часовой пояс норма',run:()=>navigate('settings')},
+ ];
  const libraryLink=undefined;
  const problemSections=page==='practice'&&route.releaseId===catalog?.content_release_id
   ? ((updatedCard?.theory_sections||[]) as string[]).flatMap(reference=>{
@@ -576,8 +613,9 @@ function App(){
   if(page==='practice'&&attempt?.id===attemptId){closeMaterial();return;}
   openAttempt(attemptId);
  }
+ const solvedProblemIds=new Set(history.filter(h=>h.state==='completed'&&isSolved(h)).map(h=>h.problem_id as string));
  const readerLocation={
-  closeLabel:route.atlasReturn?'К Своду':undefined,
+  closeLabel:route.atlasReturn?'В библиотеку':undefined,
   chapter:route.chapter??(route.anchor?undefined:0),
   laboratory:route.laboratory,
   focusNoteId:route.noteId,
@@ -588,6 +626,7 @@ function App(){
   topicProblems:currentTopicProblems,
   allProblems:catalog?.problems||[],
   activeAttempt:attempt as any,
+  solvedProblemIds,
   busy,
   fetchProblem:fetchProblemStatement,
   onStartProblem:startEmbeddedProblem,
@@ -617,10 +656,22 @@ function App(){
  const standaloneTheoryReading=practiceReading&&(route.material==='core'||route.material==='theory')&&(!!route.standaloneTheory||!attempt||attemptUnavailable);
  const inPracticeTask=page==='practice'&&!inBank&&!routePending&&!!attempt&&!attemptUnavailable;
  const practiceEmbeddedNav=page==='practice'&&!inBank;
- const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← К Атласу':'← К плану';
+ const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← В библиотеку':'← К плану';
+ // Банк задач живёт в Библиотеке, хотя технически это маршрут /practice.
+ const navPage:Page=inBank?'library':page;
  const deskContextTitle=standaloneTheoryReading
    ? visiblePanel?.title||currentCatalogTopic?.title||deskTheory?.title||route.topicId
    : attempt?.problem.title;
+ const deskContextId=standaloneTheoryReading?undefined:attempt?.problem.id;
+ const theoryCloseLabel=(()=>{
+  const from=route.from;
+  if(from==='side-quests')return 'К сайд-квестам';
+  if(from==='library')return 'В библиотеку';
+  if(from==='review')return 'К разбору';
+  if(from==='today')return 'К плану';
+  if(from==='contest')return 'К контесту';
+  return attempt?'К задаче':'В библиотеку';
+ })();
  useEffect(()=>{
   if(page==='practice'&&!inBank){
    const nextMode:'task'|'theory'=standaloneTheoryReading?'theory':'task';
@@ -652,20 +703,34 @@ function App(){
   const desc=describeNavRoute(route,{attempt,catalog,panel:visiblePanel,deskTheory});
   updateCurrentEntry(desc.label,desc.kind);
  },[routeHref(route),attempt?.id,attempt?.problem?.id,attempt?.problem?.title,visiblePanel?.id,visiblePanel?.title,currentCatalogTopic?.title,deskTheory?.title]);
+ // Чтение на Столе вне идущей попытки идёт в «В фокусе»; внутри попытки время уже считает её таймер.
+ useReadingTimer(logged&&standaloneTheoryReading&&!!visiblePanel&&attempt?.state!=='running');
+ // Итоговая карточка уже показывает опыт: нижняя строка о награде не дублирует её.
+ const summaryOnScreen=inPracticeTask&&!standaloneTheoryReading&&attempt?.state==='completed'&&character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode;
  const theoryWidth=useLayoutWidth(THEORY_WIDTH);
  const practiceWidth=useLayoutWidth(PRACTICE_WIDTH);
  const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
  const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt:attempt as any,panel:visiblePanel as any,catalogTopic:currentCatalogTopic as any});
  useEffect(()=>{document.title=documentTitle;},[documentTitle]);
  const materialPlaceholder=materialLoading?<SheetSkeleton label="Загрузка материала" lines={6}/>:<section className="empty card"><ErrorNotice message="Не удалось открыть материал." onRetry={()=>setMaterialRetry(value=>value+1)} retryLabel="Повторить загрузку"><button onClick={closeMaterial}>Вернуться</button></ErrorNotice></section>;
- const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow'});
+ // Учёт чтения живёт в practice: после входа отправляем накопленную очередь и считаем дни в поясе планировщика.
+ useEffect(()=>{configureReadingSync({enabled:logged,timezone:today?.settings?.timezone||zone});},[logged,today?.settings?.timezone,zone]);
+ // Норма фокуса, выбранная до серверного хранения, переносится в настройки планировщика один раз.
+ useEffect(()=>{
+  const current=today?.settings;if(!current)return;
+  const legacy=takeLegacyFocusNorm();if(legacy===null||legacy===focusNormOf(current))return;
+  void send('learning/settings','PATCH',{expected_revision:current.revision,timezone:current.timezone,weekly_focus_hours:legacy})
+   .then(settings=>setToday((t:Obj|null)=>t?{...t,settings}:t)).catch(()=>{/* Останется норма по умолчанию; её можно выбрать в настройках. */});
+ },[today?.settings?.revision]);
+ const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow',focusNormHours:focusNormOf(today?.settings)});
  if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><Emblem/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;
  if(!logged)return <LoginScreen password={password} onPassword={setPassword} onSubmit={login} error={error}/>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><Emblem/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={page===id?'page':undefined} className={(page===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>LIVE</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
+     <div className="sidebar-foot"><button aria-label="Настройки" aria-current={page==='settings'?'page':undefined} className={page==='settings'?'selected':''} onClick={()=>navigate('settings')}><span className="nav-icon" aria-hidden="true"><Emblem name="settings"/></span><span className="nav-label">Настройки</span></button></div>
    </aside>
    <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола">
      <div className="desk-history-controls" ref={historyMenuRef}>
@@ -695,10 +760,10 @@ function App(){
          <ToolbarIcon name="practice"/>Практика
        </button>
      </div>
-     {(attempt||deskContextTitle)&&<span className="desk-tab-meta">
-       {attempt?.problem.id}{attempt&&deskContextTitle&&' · '}{deskContextTitle&&<MathText text={deskContextTitle} inline/>}
+     {(deskContextId||deskContextTitle)&&<span className="desk-tab-meta">
+       {deskContextId}{deskContextId&&deskContextTitle&&' · '}{deskContextTitle&&<MathText text={deskContextTitle} inline/>}
      </span>}
-   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?'Учебные материалы':page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main ref={mainRef} onAnimationEnd={e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('is-entering');}} className={'main '+(page==='practice'?'practice-main':'')}>
      
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -714,7 +779,7 @@ function App(){
          return <TodayBanner
            dateLabel={new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
            subtitle={count?`Твой стол в Белом Атласе · план на ${count} ${word}`:'Твой стол в Белом Атласе'}
-           actions={<>{trackButton}<button type="button" className="v8-secondary atlas-notes-trigger" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></>}
+           actions={trackButton||undefined}
            hud={<TodayHud model={todayStats}/>}
            task={bannerTask}
            sections={sections}
@@ -722,6 +787,8 @@ function App(){
            onTask={()=>bannerTask&&start(bannerTask.problem)}
            character={character}
            showHero={prefs?.rpg_visible!==false&&!prefs?.focus_mode&&!heroPanel.pinned}
+           dayDone={!bannerTask&&count>0&&completedTodayCount>=count?{solved:todayStats.todayData.solved,clean:todayStats.todayData.clean,minutes:todayStats.todayData.minutes+todayStats.todayData.readingMinutes,streak:todayStats.currentStreak}:null}
+           onExtra={()=>document.querySelector('.v8-deck')?.scrollIntoView({behavior:'smooth',block:'center'})}
            onOpenHero={heroPanel.launch}
          />;
        })()}
@@ -730,20 +797,6 @@ function App(){
          <span>Трек изменён — план дня на сегодня ещё собран по прошлому треку.</span>
          <button type="button" disabled={busy} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});setTrackChangedHint(false);await load();})}>Пересобрать план дня</button>
        </div>}
-       {editSettings&&today&&<section className="card settings">
-         <ChoiceButtons label="Новых задач в день" value={String(dailyNewCount)} onChange={v=>setDailyNewCount(Number(v))} options={[1,2,3,4,5].map(n=>({value:String(n),label:String(n)}))}/>
-         <ChoiceButtons label="Лимит повторений в плане" value={String(dailyReviewCap)} onChange={v=>setDailyReviewCap(Number(v))} options={[0,1,2,3,5,8].map(n=>({value:String(n),label:String(n)}))}/>
-         <label>Учебный часовой пояс<input value={zone} onChange={e=>setZone(e.target.value)}/></label>
-         <button onClick={()=>run(async()=>{
-           await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:zone,daily_count:dailyNewCount,daily_new_count:dailyNewCount,daily_review_cap:dailyReviewCap});
-           setEditSettings(false);
-           await load();
-         })}>Сохранить настройки</button>
-         <p className="muted">Чтобы изменить сохранённый план, обновите его отдельно.</p>
-         <details><summary>Почему эти задачи</summary>{plan?.items?.map((item:Obj)=><p key={item.id}>{item.id} · {item.reason}</p>)}</details>
-         {[['rpg_visible','Показывать карточку героя'],['focus_mode','Фокус']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!character.data.preferences?.preferences[key]} disabled={character.busy} onChange={e=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:e.target.checked});await character.refresh();})}/>{label}</label>)}
-         <button onClick={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);setCsrf('');})}>Выйти</button>
-       </section>}
        <div className="dashboard today-v8"><section>
          <TodayPlan
            plan={plan}
@@ -766,17 +819,7 @@ function App(){
          <TodayRhythm model={todayStats} onOpenAttempt={openAttempt}/>
          {(()=>{
            const completedRecent=history.filter(h=>h.state==='completed');
-           const classify=(h:Obj)=>{
-             const vs:string[]=Array.isArray(h.verdicts)?h.verdicts:[];
-             const supp=h.effective_support||'closed_book';
-             const allClean=vs.length>0&&vs.every(v=>v==='correct'||v==='independent');
-             const allGood=vs.length>0&&vs.every(v=>['correct','minor_gap','independent','assisted'].includes(v));
-             const anyPos=vs.some(v=>['correct','minor_gap','partial','independent','assisted'].includes(v));
-             if(allClean&&supp!=='saw_solution')return {kind:'win',label:'чисто',glyph:'✓'};
-             if(allGood&&supp!=='saw_solution')return {kind:'solid',label:supp==='with_hint'?'с подсказкой':'мелкий недочёт',glyph:'✓'};
-             if(anyPos)return {kind:'partial',label:'частично',glyph:'~'};
-             return {kind:'loss',label:vs.includes('reviewed')||supp==='saw_solution'?'разбор':'неверно',glyph:'✕'};
-           };
+           const classify=(h:Obj)=>{const o=classifyAttempt(h);return {kind:o.kind,label:o.label.toLowerCase(),glyph:o.glyph||'~'};};
            const form7=completedRecent.slice(0,7);
            const recent4=completedRecent.slice(0,4);
            return <section className="v8-panel recent-attempts-card" aria-label="Последние попытки">
@@ -805,16 +848,12 @@ function App(){
                    </button>;
                  })}
                </div>}
-             <div className="recent-foot">
-               <span className={'sync-state '+(pending?'pending':'')}>{pending?'Повторения пересчитываются':progress?'Учтены факты до № '+progress.applied_practice_seq:'Нет связи с планировщиком'}</span>
-               <button type="button" className="text-button recent-export-link" disabled={busy} onClick={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}>JSON</button>
-             </div>
+             {pending&&<div className="recent-foot"><span className="sync-state pending">Повторения пересчитываются…</span></div>}
            </section>;
          })()}
-         {job&&<div className="card"><p>Экспорт: {job.status==='ready'?'готов':job.status==='queued'?'в очереди':job.status}</p><button onClick={()=>run(async()=>{const j=await api('reports/jobs/'+(job.job_id||job.id));setJob({...j,job_id:job.job_id||job.id});if(j.status==='ready'){const data=await api('reports/jobs/'+(job.job_id||job.id)+'/artifact');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study-export.json';a.click();URL.revokeObjectURL(url);}})}>Проверить и скачать</button></div>}
        </aside></div>
      </>}
-     {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasReturn?'К Своду':'К задаче'}/>:materialPlaceholder):routePending?<SheetSkeleton label="Загрузка попытки" lines={5}/>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
+     {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={theoryCloseLabel}/>:materialPlaceholder):routePending?<SheetSkeleton label="Загрузка попытки" lines={5}/>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
        updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution}
        codeJudge={attempt.problem.answer_format==='code' ? {path:'practice/attempts/'+attempt.id,request:api,mutate:(suffix:string,body:Obj)=>mutateCodeJudge(attempt.id,suffix,body)} : undefined} onFinish={finish}
@@ -826,6 +865,8 @@ function App(){
        onSetFreshnessAll={setFreshness} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}
        onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load();})}
        onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load();})}
+       dayProgress={plan?.items?.length?{closed:completedTodayCount,total:plan.items.length}:null}
+       onAddRule={(rule:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{error_rule:rule,reason:'Правило ошибки записано из итогов попытки'}));receive(result);setErrorRule(rule);if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load();})}
        onStartHarder={(problem:Obj)=>void start(problem)}
        onStartNext={()=>void startNextDaily()}
        onOpenInventory={(slot?:string)=>{if(slot)character.setSlot(slot);heroPanel.launch((document.activeElement as HTMLElement|null)||document.body);}}
@@ -834,7 +875,7 @@ function App(){
      />)}
      {inBank&&<section className="problem-bank">
        <a className="atlas-back" href={routeHref({page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic})}
-         onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic},next=>window.history.state?.fromAtlas?window.history.back():navigateRoute(next))}>← К Атласу</a>
+         onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic},next=>window.history.state?.fromAtlas?window.history.back():navigateRoute(next))}>← В библиотеку</a>
        <h1 className="problem-bank-heading">{bankTopic?<MathText text={bankTopic.title} inline/>:'Банк задач'}</h1>
        {dataLoading?<SheetSkeleton label="Загрузка задач" heading={false}/>:catalogError?<ErrorNotice message="Не удалось загрузить задачи." onRetry={()=>run(load)} retryLabel="Повторить загрузку"/>:
          route.atlasTopic&&!bankTopic?<p>Тема недоступна.</p>:<ProblemBank
@@ -891,12 +932,13 @@ function App(){
        }}
        onOpenAttempt={openAttempt}
      />}
-     {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={route.atlasDiscipline?'К Своду':'К материалам'}/>:materialPlaceholder):<>
+     {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="В библиотеку"/>:materialPlaceholder):<>
        <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt as any}
          character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateFromAtlas} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
-         onSearch={()=>{const search=searchDetails.current;if(search){search.open=true;search.scrollIntoView({block:'start'});search.querySelector('input')?.focus();}}}/>
+         onSearch={()=>setPaletteOpen(true)}
+         onTrial={trial=>{try{sessionStorage.setItem('crucible-contest-preset',JSON.stringify({count:trial.problem_count,minutes:trial.suggested_minutes,title:'Пробник · '+trial.id}));}catch{/* Без пресета откроется обычный конструктор. */}navigate('contest');}}/>
        {!route.notes&&<>
-         <details className="atlas-catalog" ref={searchDetails}><summary>Поиск по всем материалам и задачам</summary>
+         <details className="atlas-catalog"><summary>Все трактаты и задачи списком</summary>
          <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}>
            <div className="topic-grid">{sortMaterials((catalog?.topics||[]).filter((t:Obj)=>!isSideQuestTopic(t))).filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
@@ -908,6 +950,19 @@ function App(){
        </>}
      </>)}
      {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
+     {page==='settings'&&<SettingsPage
+       settings={today?.settings}
+       preferences={character.data.preferences?.preferences}
+       prefsBusy={character.busy}
+       busy={busy}
+       syncLabel={pending?'Повторения пересчитываются':progress?'Синхронизировано':'Нет связи с планировщиком'}
+       exportJob={job}
+       onSaveLearning={patch=>run(async()=>{if(!today)return;const settings=await send('learning/settings','PATCH',{expected_revision:today.settings.revision,timezone:today.settings.timezone,...patch});setToday((current:Obj|null)=>current?{...current,settings}:current);if(patch.timezone)setZone(patch.timezone);})}
+       onPreference={(key,value)=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:value});await character.refresh();})}
+       onExport={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}
+       onCheckExport={exportStudyData}
+       onLogout={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);setCsrf('');})}
+     />}
      {page==='review'&&<ReviewPage route={route} go={go} history={history} questions={questions} errorNotes={errorNotes} busy={busy}
        onOpenAttempt={openAttempt}
        onUpdateErrorNote={async(note,patch)=>{await run(async()=>{const updated=await send<Practice.UpdateErrorNote>('practice/error-notes/'+encodeURIComponent(note.id),'PATCH',{expected_revision:note.revision,...patch});errorNotes.replace(updated);void errorNotes.refresh();});}}/>}
@@ -922,6 +977,7 @@ function App(){
        onOpenTopic={t=>readMaterial(t.id)}
        onOpenTheoryNote={n=>openTheoryOnDesk({page:'practice',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}
        onOpenAttempt={openAttempt}
+       commands={paletteCommands}
      />
      <dialog ref={problemDialogRef} className="confirm-dialog" aria-labelledby="problem-dialog-title"
        onCancel={event=>{event.preventDefault();setProblemDialog(null);}}>
@@ -949,7 +1005,7 @@ function App(){
        </>}
      </dialog>
      <div className="reward-announcement" role="status" aria-live="polite">
-       {character.message&&<p className="reward-summary-line">{character.message}</p>}
+       {character.message&&<p className={summaryOnScreen?'sr-only':'reward-summary-line'}>{character.message}</p>}
        {character.recentRewards.length>0&&<div className="reward-toast-list">{character.recentRewards.map((item:Obj)=><article className="reward-toast-card" key={item.id}>
          {item.icon_path&&<img className="reward-toast-thumb" src={item.icon_path} alt=""/>}
          <div className="reward-toast-body"><small>Получен новый предмет · не надет автоматически</small><strong>{item.name}</strong><span>{item.requirement_text}</span></div>
@@ -958,7 +1014,7 @@ function App(){
      </div>
      <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Стол'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button></section>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Стол'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={navPage===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button><button onClick={()=>{setMoreOpen(false);navigate('settings');}}>Настройки</button></section>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);
 prefetchEditors();

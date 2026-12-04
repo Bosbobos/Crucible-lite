@@ -58,7 +58,7 @@ export function DisciplineSeals({character,disciplineId}:{character:CharacterSta
  </section>;
 }
 
-export function MockExamSeals({character}:{character:CharacterState}){
+export function MockExamSeals({character,onStartTrial}:{character:CharacterState;onStartTrial?:(trial:Obj)=>void}){
  if(!pathVisible(character))return null;
  const path=character.data.path;
  if(!path)return null;
@@ -72,7 +72,7 @@ export function MockExamSeals({character}:{character:CharacterState}){
   <ol className="path-mock-list">{trials.map(t=>{const st=sealState(path.seals[t.id]);return <li key={t.id} className={'path-trial '+st.tone}>
    <span className="path-trial-sigil" aria-hidden="true"/>
    <div className="path-trial-body"><span className="path-trial-eyebrow">Пробник · {t.id}</span><strong>{trialLine(t)}</strong><span className="path-trial-need">Ориентир {t.suggested_minutes} мин, без обязательного ограничения времени</span></div>
-   <span className="path-trial-status">{st.text}</span>
+   <span className="path-trial-status">{st.text}{onStartTrial&&st.tone!=='is-blocked'&&<button type="button" className="v8-link path-trial-start" onClick={()=>onStartTrial(t)}>{st.tone==='is-qualified'?'Пройти ещё раз →':'Собрать пробник →'}</button>}</span>
   </li>;})}</ol>
  </section>;
 }

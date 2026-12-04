@@ -63,7 +63,8 @@ export function useChapterNavigation(options: Options) {
     function keydown(event: KeyboardEvent) {
       const {enabled, index, count, visit} = latest.current;
       if (!enabled || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+      // ↑/↓ остаются обычной прокруткой страницы; главы листаются только ← и →.
+      const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
       if (!direction) return;
       const target = event.target;
       if (!(target instanceof Element) || target.closest(controls+', [data-hero-panel]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;

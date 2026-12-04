@@ -55,6 +55,11 @@ export declare namespace Content {
 }
 
 export declare namespace Practice {
+  interface AddReadingTime {
+    command_id: string;
+    day: string;
+    seconds: number;
+  }
   interface Archive {
     command_id: string;
     expected_revision: number;
@@ -343,6 +348,7 @@ export declare namespace Learning {
     daily_review_cap?: number | null;
     active_track_id?: string | null;
     apply_track_defaults?: boolean;
+    weekly_focus_hours?: 5 | 10 | 15 | 20 | null;
   }
 }
 

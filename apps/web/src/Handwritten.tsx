@@ -403,7 +403,8 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
   const [errorTag,setErrorTag]=useState<string|null>(null);
   const [errorRule,setErrorRule]=useState('');
   const [reflection,setReflection]=useState('');
-  const [extra,setExtra]=useState('');
+  // Чаще всего внешней помощи не было — предвыбор «Нет», его легко сменить.
+  const [extra,setExtra]=useState('no');
   const [seen,setSeen]=useState<Record<string,boolean|null>>({statement_seen_before_attempt:null,solution_seen_before_attempt:null,worked_example_seen_before_attempt:null});
   const [evaluating,setEvaluating]=useState(false);
   const [solutionText,setSolutionText]=useState('');
@@ -470,7 +471,10 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
         setConfirmArchive(false);
       })}>Подтвердить</button>
     </details>}
-    {entry.attempt_state==='completed'?<p role="status">Результат сохранён. Самооценку можно исправить в рабочем месте.</p>:
+    {entry.attempt_state==='completed'?<div className="handwritten-done" role="status">
+      <span className="v8-eyebrow">✦ Рукопись сверена · результат сохранён</span>
+      {entry.attempt_id&&<button type="button" className="v8-link" onClick={()=>openAttempt(entry.attempt_id)}>Итоги и опыт →</button>}
+    </div>:
       entry.attachment&&(!evaluating?<button type="button" className="primary" disabled={busy} onClick={()=>void run(async()=>{
         if(entry.attempt_id)await saveText(entry.attempt_id);
         const res=await send(practice+'/items/'+id+'/submit','POST',{expected_revision:entry.revision});

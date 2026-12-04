@@ -28,7 +28,7 @@
 .empty.card .error-notice{text-align:left;margin-bottom:20px}
 
 /* Уведомления у нижнего края: не зависят от прокрутки, не перекрывают нижнюю навигацию телефона. */
-.toaster{position:fixed;left:50%;bottom:24px;z-index:80;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(560px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:none}
+.toaster{position:fixed;left:50%;bottom:24px;z-index:110;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(560px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:none}
 .toaster>*{pointer-events:auto;margin:0;box-shadow:var(--v8-sheet-shadow);animation:feedback-rise var(--atlas-panel-time) ease-out}
 .toast{position:relative;display:flex;align-items:center;gap:12px;padding:12px 44px 12px 18px;background:var(--v8-paper);color:var(--v8-ink);font:500 14px/1.45 var(--atlas-ui)}
 .toast-mark{position:absolute;inset:0 auto 0 0;width:3px;background:var(--v8-gold)}

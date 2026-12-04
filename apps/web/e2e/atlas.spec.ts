@@ -317,3 +317,22 @@ test('привязки сохраняют реальные материалы и
  expect(bindings.find(b=>b.topic==='distributions')?.materials).toEqual(expect.arrayContaining(['bh-random-variables','bh-continuous-distributions','bh-transformations']));
  writeFileSync(evidence+'bindings.json',JSON.stringify(bindings,null,2));
 });
+
+test('архив показывает все дисциплины без переключателя трека',async({page})=>{
+ await uiFixture(page,null);await characterFixture(page);
+ await page.goto('/materials');
+ await expect(page.getByRole('radio',{name:'Весь архив'})).toHaveCount(0);
+ await expect(overview(page)).toHaveCount(5);
+ const archive=atlas(page).getByRole('region',{name:'Архив Белого Атласа'});
+ const cards=archive.locator('.atlas-archive-card');
+ await expect(cards).toHaveCount(atlasDisciplines.length);
+ for(const d of atlasDisciplines)await expect(archive.getByRole('link',{name:new RegExp(d.title)})).toHaveCount(1);
+ await page.setViewportSize({width:1440,height:900});
+ await noOverflow(page);await shot(page,'archive-1440');
+ await archive.screenshot({path:evidence+'archive-shelf-1440.png'});
+ await page.setViewportSize({width:390,height:844});
+ await noOverflow(page);await shot(page,'archive-390');
+ await archive.screenshot({path:evidence+'archive-shelf-390.png'});
+ await archive.getByRole('link',{name:/Машинное обучение/}).click();
+ await expect(page).toHaveURL(/discipline=ml/);
+});

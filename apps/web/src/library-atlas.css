@@ -132,7 +132,63 @@
   border-color:var(--atlas-gold);color:var(--atlas-ink);background:#faf8f2;
 }
 .atlas-sidequest-mark{font-size:15px;line-height:1;color:var(--atlas-gold-ink);opacity:.8}
-.atlas-track-bar{margin-bottom:14px}
 .atlas-chapter.is-outside-track,.atlas-district-label.is-outside-track,.atlas-bank-link.is-outside-track,.atlas-discipline-rail a.is-outside-track{opacity:.52}
 .atlas-outside-pill{margin-left:auto;font-size:11px;padding:2px 8px;border:1px solid var(--atlas-line);border-radius:999px;color:var(--atlas-muted)}
 .atlas-leaf-list .is-track-digest .atlas-leaf{font-weight:600}
+
+/* Обзор библиотеки: лист «Твой трек» с цветком и полка «Архив Белого Атласа» (docs/crucible/design/PRINCIPLES.md). */
+.atlas-sheet{position:relative;background:#FFFDF8;box-shadow:0 1px 0 #D9D3C6,0 18px 40px rgba(31,42,49,.10)}
+.atlas-sheet:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#B8892E,rgba(184,137,46,.35) 60%,rgba(184,137,46,0))}
+.atlas-sheet-corners:before,.atlas-sheet-corners:after{content:"";position:absolute;top:12px;width:16px;height:16px;border-top:1.5px solid #C9A25A;pointer-events:none}
+.atlas-sheet-corners:before{left:10px;border-left:1.5px solid #C9A25A}
+.atlas-sheet-corners:after{right:10px;border-right:1.5px solid #C9A25A}
+.atlas-sheet-heading{display:flex;align-items:flex-start;gap:16px;padding:22px 30px 0}
+.atlas-sheet-heading h2{margin:4px 0 2px;font:700 30px/1.13 var(--atlas-display);color:#141D25}
+.atlas-sheet-meta{margin:0;font-size:13px;color:#4F5A5E;font-variant-numeric:tabular-nums}
+.atlas-brow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#76551D}
+.atlas-track-sheet .atlas-map{border:0;background:none;box-shadow:none}
+.atlas-district-progress{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:11px;color:#5F6A6E;font-variant-numeric:tabular-nums}
+.atlas-segments{flex:0 0 64px;height:3px;background:
+  linear-gradient(90deg,#B8892E 0 var(--segment-done),transparent var(--segment-done)),
+  repeating-linear-gradient(90deg,rgba(31,42,49,.16) 0 calc(var(--segment-size) - 3px),transparent calc(var(--segment-size) - 3px) var(--segment-size))}
+
+.atlas-archive{margin-top:26px}
+.atlas-section-heading{display:flex;align-items:center;gap:12px}
+.atlas-section-heading:before{content:"";width:8px;height:8px;background:#B8892E;transform:rotate(45deg);flex:none}
+.atlas-section-heading:after{content:"";flex-grow:1;height:1px;background:linear-gradient(90deg,#D6D2C8,rgba(214,210,200,0))}
+.atlas-section-heading h2{margin:0;font:700 13px/1.4 var(--atlas-ui);letter-spacing:.18em;text-transform:uppercase;color:#1F2A31}
+.atlas-section-heading span{font-size:12px;color:#5F6A6E;font-variant-numeric:tabular-nums}
+.atlas-archive-groups{display:flex;flex-wrap:wrap;column-gap:28px}
+.atlas-archive-group{flex:0 1 calc(var(--n) * 228px + 150px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid #E2DCCF}
+.atlas-archive-group:first-child{border-top:0}
+.atlas-archive-group-label{padding-top:8px}
+.atlas-archive-group-label h3{margin:0;font:700 11px/1.4 var(--atlas-ui);letter-spacing:.18em;text-transform:uppercase;color:#3C474C}
+.atlas-archive-group-label span{display:block;margin-top:4px;font-size:12px;color:#5F6A6E;font-variant-numeric:tabular-nums}
+.atlas-archive-shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px}
+.atlas-archive-card{
+  position:relative;display:flex;flex-direction:column;gap:8px;height:100%;box-sizing:border-box;padding:18px 18px 14px 22px;
+  background:#FFFDF8;color:#1F2A31;text-decoration:none;box-shadow:0 0 0 1px #E6DFD0,0 8px 22px rgba(31,42,49,.06);
+}
+.atlas-archive-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--discipline-color),color-mix(in srgb,var(--discipline-color) 70%,#fff) 60%,transparent)}
+.atlas-archive-card:after{content:"";position:absolute;left:8px;top:12px;width:12px;height:12px;border-left:1.5px solid #C9A25A;border-top:1.5px solid #C9A25A}
+.atlas-archive-card:is(:hover,:focus-visible){box-shadow:0 0 0 1px rgba(184,137,46,.55),0 8px 22px rgba(31,42,49,.08)}
+.atlas-archive-card:focus-visible{outline:2px solid var(--cr-focus);outline-offset:2px}
+.atlas-archive-card-head{display:flex;align-items:center;gap:10px}
+.atlas-archive-card-head .atlas-brow{font-size:10px;letter-spacing:.16em}
+.atlas-sigil{position:relative;flex:0 0 34px;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.atlas-sigil:before{content:"";position:absolute;inset:6px;transform:rotate(45deg);background:linear-gradient(135deg,color-mix(in srgb,var(--discipline-color) 80%,#000),var(--discipline-color))}
+.atlas-sigil span{position:relative;font-size:9px;font-weight:700;color:#FFFFFF}
+.atlas-archive-card-title{font:700 22px/1.14 var(--atlas-display);color:#141D25;min-height:50px}
+.atlas-archive-card .atlas-district-progress{justify-content:flex-start;margin-top:0}
+.atlas-archive-card .atlas-segments{flex:1 1 auto}
+.atlas-archive-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #ECE8DF;font-size:11px;color:#8A9093}
+.atlas-archive-card-foot .is-in-track{color:#76551D;font-weight:600}
+.atlas-archive-card-foot span[aria-hidden]{font-size:13px;font-weight:600;color:#76551D}
+@container (width < 1040px){
+  .atlas-archive-shelf{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .atlas-archive-group{flex:1 1 100%}
+}
+@container (width < 720px){
+  .atlas-archive-group{grid-template-columns:minmax(0,1fr)}
+  .atlas-sheet-heading{padding:20px 18px 0}
+}

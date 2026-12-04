@@ -10,8 +10,7 @@ import {
   topicMaterials,
   topicProblems,
 } from './LibraryAtlasModel';
-import type {AtlasMaterial,AtlasProblem,AtlasSkill,TrackMeta} from './LibraryAtlasModel';
-import {ChoiceButtons} from './Choice';
+import type {AtlasDiscipline,AtlasMaterial,AtlasProblem,AtlasSkill,TrackMeta} from './LibraryAtlasModel';
 import {activateRoute,routeHref} from './BrowserNavigation';
 import type {Route} from './BrowserNavigation';
 import type {CharacterState} from './Character';
@@ -38,6 +37,16 @@ type Props = {
 };
 const positions=[[29.43,16.6],[70.57,16.6],[83.29,60.56],[50,84.45],[16.71,60.56]];
 const roman=['I','II','III','IV','V','VI','VII'];
+// Полка архива: дисциплины группами. Новая дисциплина без группы попадает в «Другие залы».
+const archiveLayout=[
+  {title:'Математика',ids:['calculus','linalg','ode','probability','discrete']},
+  {title:'Информатика',ids:['algorithms']},
+  {title:'Машинное обучение',ids:['ml']},
+];
+const disciplineCode:Record<string,string>={calculus:'МА',linalg:'ЛА',ode:'ДУ',probability:'ТВ',discrete:'ДМ',algorithms:'АС',ml:'ML'};
+const pluralDisciplines=(n:number)=>n%10===1&&n%100!==11?'дисциплина':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дисциплины':'дисциплин';
+// Сегментированная шкала: один сегмент — одна тема.
+const segments=(total:number,done:number):CSSProperties=>({'--segment-size':`${100/Math.max(total,1)}%`,'--segment-done':`${total?done/total*100:0}%`} as CSSProperties);
 const atlasRoute=(atlasDiscipline?:string):Route=>({page:'library',atlasDiscipline});
 
 function ChapterVault(){
@@ -49,7 +58,6 @@ function ChapterVault(){
 
 export function LibraryAtlas({catalog,loading,catalogError,route,skills,progressPending,activeTrack,attempt,character,notes,onHero,onNavigate,onOpen,onRetry,onSearch,trackButton}:Props){
   const [highlight,setHighlight]=useState<number>();
-  const [atlasScope,setAtlasScope]=useState<'track'|'all'>('track');
   const root=useRef<HTMLElement>(null);
   const chosen=atlasDisciplines.find(d=>d.id===route.atlasDiscipline);
   const materials=catalog?.topics||[],problems=catalog?.problems||[];
@@ -58,11 +66,17 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
   const preferences=character.data.preferences?.preferences;
   const heroVisible=document.documentElement.dataset.ui!=='plain'&&preferences?.rpg_visible!==false&&!preferences?.focus_mode;
   const atlasPath=routeHref({...route,query:undefined,section:undefined});
-  const trackFilterActive=Boolean(activeTrack&&atlasScope==='track');
-  const mapHasAlgorithms=Boolean(trackFilterActive&&activeTrack?.sections?.includes('algorithms'));
-  const footerDisciplineIds=[mapHasAlgorithms?'ode':'algorithms','ml'];
-  const mapDisciplines=atlasDisciplines.filter(d=>!footerDisciplineIds.includes(d.id));
-  const footerDisciplines=footerDisciplineIds.map(id=>atlasDisciplines.find(d=>d.id===id)!);
+  // Трек больше не фильтрует материалы: всё видно, а то, что вне трека, только приглушается.
+  const trackFilterActive=Boolean(activeTrack);
+  const mapHasAlgorithms=Boolean(activeTrack?.sections?.includes('algorithms'));
+  const offMapIds=[mapHasAlgorithms?'ode':'algorithms','ml'];
+  const mapDisciplines=atlasDisciplines.filter(d=>!offMapIds.includes(d.id));
+  const doneTopics=(d:AtlasDiscipline)=>progressPending||!skills?0:d.topics.filter(t=>skills.some(s=>t.skills.includes(s.skill_id)&&s.transfer_confirmed)).length;
+  const grouped=new Set(archiveLayout.flatMap(g=>g.ids));
+  const archiveGroups=[
+    ...archiveLayout.map(g=>({title:g.title,items:g.ids.map(id=>atlasDisciplines.find(d=>d.id===id)).filter((d):d is AtlasDiscipline=>Boolean(d))})),
+    {title:'Другие залы',items:atlasDisciplines.filter(d=>!grouped.has(d.id))},
+  ].filter(g=>g.items.length);
   const notesCountByMaterial=new Map<string,number>();
   for(const item of notes.notes){
     const key=item.topic_id+':'+item.material_kind;
@@ -125,17 +139,6 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         <button className="atlas-notes-trigger" onClick={onSearch}>Поиск ↗</button>
       </div>
     </header>
-    {activeTrack&&<div className="atlas-track-bar">
-      <ChoiceButtons
-        label="Показ материалов"
-        value={atlasScope}
-        onChange={v=>setAtlasScope(v==='all'?'all':'track')}
-        options={[
-          {value:'track',label:'Активный трек'},
-          {value:'all',label:'Весь архив'},
-        ]}
-      />
-    </div>}
     {chosen?<div className="atlas-folio">
       <nav className="atlas-discipline-rail" aria-label="Дисциплины">{atlasDisciplines.map(d=>{
         const inTrack=isDisciplineInTrack(d,activeTrack);
@@ -145,10 +148,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       <div className="atlas-chapters" style={{'--discipline-color':chosen.color} as CSSProperties}>
         {chosen.topics.map((topic,index)=>{
           const topicInTrack=isTopicInTrack(topic,activeTrack);
-          const publishedAll=topicMaterials(topic,materials,problems).filter(m=>m.materials.core||m.materials.theory);
-          const published=trackFilterActive
-            ? publishedAll.filter(m=>!isDigestMaterial(m)||(activeTrack&&m.track_ids?.includes(activeTrack.id)))
-            : publishedAll;
+          const published=topicMaterials(topic,materials,problems).filter(m=>m.materials.core||m.materials.theory);
           const isSummary=(m:AtlasMaterial)=>
             isDigestMaterial(m)
             ||(m.provenance?.kind==='curriculum_module'&&!/^X-C\d+$/.test(m.id))
@@ -208,7 +208,16 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         })}
       </div>
       <DisciplineSeals character={character} disciplineId={chosen.id}/>
-    </div>:<div className="atlas-folio atlas-map" data-highlight={highlight}>
+    </div>:<><section className="atlas-sheet atlas-track-sheet" aria-labelledby="atlas-track-title">
+      <span className="atlas-sheet-corners" aria-hidden="true"/>
+      <header className="atlas-sheet-heading">
+        <div>
+          <span className="atlas-brow">✦ {activeTrack?'Твой трек · лепестки — его дисциплины':'Пять залов Атласа'}</span>
+          <h2 id="atlas-track-title">{activeTrack?.title||'Основной курс'}</h2>
+          <p className="atlas-sheet-meta">{mapDisciplines.length} {pluralDisciplines(mapDisciplines.length)} · {mapDisciplines.reduce((n,d)=>n+d.topics.length,0)} тем · освоено {mapDisciplines.reduce((n,d)=>n+doneTopics(d),0)}</p>
+        </div>
+      </header>
+    <div className="atlas-map" data-highlight={highlight}>
       <AtlasFlower districts={mapDisciplines.map(d=>atlasRoute(d.id))} go={onNavigate} highlight={setHighlight}/>
       {heroVisible&&confirmed&&character.data.catalog?<button className="atlas-owner" aria-label="Открыть экипировку персонажа" onClick={e=>onHero(e.currentTarget)}>
         <CharacterCanvas slots={confirmed.slots} revision={confirmed.revision} items={character.data.catalog.items}/>
@@ -222,12 +231,33 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
           onClick={e=>activateRoute(e,next,onNavigate)} onPointerEnter={()=>setHighlight(index)} onPointerLeave={()=>setHighlight(undefined)}
           onFocus={()=>setHighlight(index)} onBlur={()=>setHighlight(undefined)}>
           <span className="atlas-district-title">{d.title}</span><span className="atlas-district-hall">{d.hall}</span>
+          <span className="atlas-district-progress"><span className="atlas-segments" style={segments(d.topics.length,doneTopics(d))} aria-hidden="true"/>{doneTopics(d)} из {d.topics.length} тем</span>
         </a>;
       })}</nav>
-    </div>}
+    </div>
+    </section>
+    <section className="atlas-archive" aria-labelledby="atlas-archive-title">
+      <header className="atlas-section-heading">
+        <h2 id="atlas-archive-title">Архив Белого Атласа</h2>
+        <span>{atlasDisciplines.length} {pluralDisciplines(atlasDisciplines.length)}{activeTrack?` · ${atlasDisciplines.filter(d=>isDisciplineInTrack(d,activeTrack)).length} в треке`:''}</span>
+      </header>
+      <div className="atlas-archive-groups">
+      {archiveGroups.map(group=><div className="atlas-archive-group" key={group.title} style={{'--n':group.items.length} as CSSProperties}>
+        <div className="atlas-archive-group-label"><h3>{group.title}</h3><span>{group.items.length} {pluralDisciplines(group.items.length)}{activeTrack?` · в треке ${group.items.filter(d=>isDisciplineInTrack(d,activeTrack)).length}`:''}</span></div>
+        <ul className="atlas-archive-shelf">{group.items.map(d=>{
+          const inTrack=Boolean(activeTrack&&isDisciplineInTrack(d,activeTrack)),done=doneTopics(d),next=atlasRoute(d.id);
+          return <li key={d.id}><a className="atlas-archive-card" href={routeHref(next)} onClick={e=>activateRoute(e,next,onNavigate)} style={{'--discipline-color':d.color} as CSSProperties}>
+            <span className="atlas-archive-card-head"><span className="atlas-sigil" aria-hidden="true"><span>{disciplineCode[d.id]||d.title.slice(0,2).toUpperCase()}</span></span><span className="atlas-brow">{d.hall}</span></span>
+            <span className="atlas-archive-card-title">{d.title}</span>
+            <span className="atlas-district-progress"><span className="atlas-segments" style={segments(d.topics.length,done)} aria-hidden="true"/>{done} / {d.topics.length} тем</span>
+            <span className="atlas-archive-card-foot"><span className={inTrack?'is-in-track':undefined}>{activeTrack?(inTrack?'✦ В треке':'Вне трека'):''}</span><span aria-hidden="true">Открыть →</span></span>
+          </a></li>;
+        })}</ul>
+      </div>)}
+      </div>
+    </section></>}
     {!chosen&&<MockExamSeals character={character}/>}
     <div className="atlas-footer-rooms">
-      {!chosen&&footerDisciplines.map(d=><a key={d.id} className={'atlas-bank-link'+(trackFilterActive&&!isDisciplineInTrack(d,activeTrack)?' is-outside-track':'')} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title} ↗</a>)}
       <a className="atlas-bank-link" href={routeHref({page:'practice',bank:true})} onClick={e=>activateRoute(e,{page:'practice',bank:true},onNavigate)}>Банк задач ↗</a>
       <a className="atlas-sidequest-room" href={routeHref({page:'side-quests'})} onClick={e=>activateRoute(e,{page:'side-quests'},onNavigate)}>
         <span className="atlas-sidequest-mark" aria-hidden="true">⌒</span>

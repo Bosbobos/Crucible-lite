@@ -31,6 +31,7 @@ import {useTodayStats,TodayHud,TodayRhythm,CheckinToast} from './TodayStats';
 import {TodayBanner} from './TodayBanner';
 import type {BannerTask} from './TodayBanner';
 import {Emblem} from './Emblem';
+import {LoginScreen} from './LoginScreen';
 import {ErrorNotice, SheetSkeleton, Toaster} from './Feedback';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {LibraryAtlas} from './LibraryAtlas';
@@ -651,12 +652,7 @@ function App(){
  const materialPlaceholder=materialLoading?<SheetSkeleton label="Загрузка материала" lines={6}/>:<section className="empty card"><ErrorNotice message="Не удалось открыть материал." onRetry={()=>setMaterialRetry(value=>value+1)} retryLabel="Повторить загрузку"><button onClick={closeMaterial}>Вернуться</button></ErrorNotice></section>;
  const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow'});
  if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><Emblem/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;
- if(!logged)return <main className="login">
-   <div className="brandmark" aria-hidden="true"><Emblem/></div><span className="eyebrow">Подготовка к магистратуре</span>
-   <h1>Crucible</h1><p>Задачи по математике, теория и повторение<br/>по результатам вашей работы.</p>
-   <form onSubmit={login}><label>Пароль владельца<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required autoFocus/></label><button className="primary" type="submit">Войти</button></form>
-   {error&&<p role="alert" className="error">{error}</p>}<small>Локальный учебный профиль</small>
- </main>;
+ if(!logged)return <LoginScreen password={password} onPassword={setPassword} onSubmit={login} error={error}/>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">

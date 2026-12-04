@@ -1,19 +1,13 @@
 import {useMemo, useState} from 'react';
+import type React from 'react';
 import {MathText} from './MarkdownView';
 
 type Obj = Record<string, any>;
 
-const WEEK_COUNT = 36;
+const WEEK_COUNT = 20;
 const STREAK_BASE = 5;
 const ACCURACY_THRESHOLD = 85;
 const FOCUS_WEEKLY_MINUTES = 20 * 60;
-
-const RING_PALETTES = {
-  streak:   ['#BA9554', '#C9722A', '#A13F3E', '#7B3E8C'],
-  solved:   ['#24684B', '#148D82', '#C99634', '#3A58B7', '#7450A4'],
-  accuracy: ['#166E8F', '#C89634'],
-  focus:    ['#7450A4', '#3A58B7', '#C89634', '#148D82'],
-};
 
 function localDateKey(dateValue: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -40,15 +34,6 @@ function formatDurationPlain(totalMinutes: number): string {
   const h = Math.floor(rounded / 60);
   const m = rounded % 60;
   return m ? `${h}ч ${m}м` : `${h} ч`;
-}
-
-function formatDurationNodes(totalMinutes: number): {nodes: React.ReactNode; compact: boolean} {
-  const rounded = Math.max(0, Math.round(totalMinutes));
-  if (rounded < 60) return {nodes: <>{rounded}<small>м</small></>, compact: false};
-  const h = Math.floor(rounded / 60);
-  const m = rounded % 60;
-  if (!m) return {nodes: <>{h}<small>ч</small></>, compact: false};
-  return {nodes: <>{h}<small>ч</small> {m}<small>м</small></>, compact: true};
 }
 
 function attemptScore(h: Obj): {points: number; clean: boolean; solved: boolean; statusKind: 'ok' | 'hint' | 'loss'; statusLabel: string} {
@@ -83,101 +68,6 @@ function heatLevel(score: number): number {
   return 4;
 }
 
-function AstrolabeRing({
-  progress,
-  palette,
-  badge,
-  isExtra,
-  title,
-}: {
-  progress: number;
-  palette: string[];
-  badge: string;
-  isExtra: boolean;
-  title: string;
-}) {
-  const cx = 23;
-  const cy = 23;
-  const r = 17.5;
-  const circ = 2 * Math.PI * r;
-  const clamped = Math.max(0, progress);
-  const fullLaps = Math.floor(clamped);
-  const frac = clamped - fullLaps;
-  const isExactFull = clamped > 0 && frac < 0.001;
-
-  const effectiveLapIndex = isExactFull ? fullLaps - 1 : fullLaps;
-  const topColor = palette[Math.min(effectiveLapIndex, palette.length - 1)];
-  const baseColor = effectiveLapIndex > 0 ? palette[Math.min(effectiveLapIndex - 1, palette.length - 1)] : null;
-  const topFrac = isExactFull ? 1 : frac;
-
-  const angleRad = ((-90 + topFrac * 360) * Math.PI) / 180;
-  const headX = cx + r * Math.cos(angleRad);
-  const headY = cy + r * Math.sin(angleRad);
-  const hasAura = effectiveLapIndex >= 2 || (effectiveLapIndex === 1 && isExactFull);
-  const showHeadPip = !!baseColor && topFrac > 0.02 && topFrac < 0.99;
-
-  return (
-    <div className="astrolabe-ring" title={title}>
-      <svg viewBox="0 0 46 46" aria-hidden="true">
-        {hasAura && (
-          <circle
-            cx={cx}
-            cy={cy}
-            r={r + 3.6}
-            fill="none"
-            stroke="#C89634"
-            strokeWidth="0.9"
-            strokeDasharray="2.2 2.8"
-            opacity=".65"
-          />
-        )}
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="#E7E0CF" strokeWidth="3.2"/>
-        {baseColor && (
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke={baseColor} strokeWidth="3.2" opacity=".92"/>
-        )}
-        {showHeadPip && (
-          <circle
-            cx={cx}
-            cy={cy}
-            r={r}
-            fill="none"
-            stroke="#FFFEFA"
-            strokeWidth="4.4"
-            strokeLinecap="round"
-            transform={`rotate(-90 ${cx} ${cy})`}
-            strokeDasharray={`${(circ * Math.min(1, topFrac + 0.035)).toFixed(2)} ${circ.toFixed(2)}`}
-            opacity=".85"
-          />
-        )}
-        {topFrac > 0 && (
-          <circle
-            cx={cx}
-            cy={cy}
-            r={r}
-            fill="none"
-            stroke={topColor}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            transform={`rotate(-90 ${cx} ${cy})`}
-            strokeDasharray={`${(circ * topFrac).toFixed(2)} ${circ.toFixed(2)}`}
-          />
-        )}
-        {showHeadPip && (
-          <circle
-            cx={headX.toFixed(1)}
-            cy={headY.toFixed(1)}
-            r="2.2"
-            fill={topColor}
-            stroke="#FFFEFA"
-            strokeWidth="1.2"
-          />
-        )}
-      </svg>
-      <span className={`astrolabe-badge${isExtra ? ' is-extra' : ''}`}>{badge}</span>
-    </div>
-  );
-}
-
 type DayEntry = {
   attempts: number;
   clean: number;
@@ -188,30 +78,19 @@ type DayEntry = {
   items: {id: string; problem_id: string; title: string; minutes: number; statusKind: 'ok' | 'hint' | 'loss'; statusLabel: string}[];
 };
 
-export function TodayStats({
-  history,
-  progress,
-  plan,
-  completedTodayCount,
-  summary,
-  timezone,
-  dailyCheckinBanner,
-  onDismissCheckin,
-  onOpenAttempt,
-}: {
+type StatsArgs = {
   history: Obj[];
   progress?: Obj | null;
   plan?: Obj | null;
   completedTodayCount: number;
   summary?: Obj | null;
   timezone: string;
-  dailyCheckinBanner?: {delta: number; streak: number; date: string} | null;
-  onDismissCheckin?: () => void;
-  onOpenAttempt?: (attemptId: string) => void;
-}) {
-  const [hoveredDay, setHoveredDay] = useState<string | null>(null);
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+};
 
+export type TodayStatsModel = ReturnType<typeof useTodayStats>;
+
+/** Расчёт статистики «Сегодня»: используется полосой HUD в баннере и листом «Ритм». */
+export function useTodayStats({history, progress, plan, completedTodayCount, summary, timezone}: StatsArgs) {
   const stats = useMemo(() => {
     const todayIso = localDateKey(new Date(), timezone);
     const checkinDates = new Set<string>(summary?.daily_checkin?.dates || []);
@@ -347,38 +226,77 @@ export function TodayStats({
     };
   }, [history, progress, summary?.daily_checkin?.date, summary?.daily_checkin?.claimed_today, summary?.daily_checkin?.dates, timezone]);
 
-  // Расчёт 4 переполняемых колец-астролябий
   const planTotal = plan?.items?.length || 0;
   const solvedTarget = planTotal > 0 ? planTotal : 3;
   const doneToday = Math.max(completedTodayCount, stats.todayData.attempts);
+  return {...stats, solvedTarget, doneToday};
+}
 
-  const streakProgress = stats.currentStreak / STREAK_BASE;
-  const streakExtra = stats.currentStreak > STREAK_BASE;
-  const streakBadge = streakExtra ? `×${Math.floor(stats.currentStreak / STREAK_BASE)}` : `${stats.currentStreak}/${STREAK_BASE}`;
+/** Сегментированная шкала: число сегментов равно норме, заполнение — доля нормы. */
+function Segments({count, fill}: {count: number; fill: number}) {
+  const done = Math.max(0, Math.min(1, fill));
+  return <span className="hud-segs" aria-hidden="true" style={{'--segs': count, '--fill': `${(done * 100).toFixed(1)}%`} as React.CSSProperties}/>;
+}
 
-  const solvedProgress = doneToday / solvedTarget;
-  const solvedExtra = doneToday > solvedTarget;
-  const solvedBadge = doneToday >= solvedTarget * 2 ? `×${Math.floor(doneToday / solvedTarget)}` : `${doneToday}/${solvedTarget}`;
+export function TodayHud({model: stats}: {model: TodayStatsModel}) {
+  const {doneToday, solvedTarget} = stats;
+  const focusPct = Math.round((stats.minutesLast7 / FOCUS_WEEKLY_MINUTES) * 100);
+  const focusMinutes = Math.round(stats.minutesLast7);
+  const focusValue = focusMinutes < 60 ? {value: String(focusMinutes), unit: 'мин'} : {value: (focusMinutes / 60).toFixed(focusMinutes % 60 ? 1 : 0).replace('.', ','), unit: 'ч'};
+  const cells = [
+    {
+      idx: '01', label: 'Серия', ratio: `${stats.currentStreak}/${STREAK_BASE}`,
+      value: String(stats.currentStreak), unit: 'дн',
+      note: `Норма ${STREAK_BASE} · рекорд ${stats.bestStreak}`,
+      segs: STREAK_BASE, fill: stats.currentStreak / STREAK_BASE,
+      title: `Серия: ${stats.currentStreak} дн. (норма ${STREAK_BASE})`,
+    },
+    {
+      idx: '02', label: 'Решено', ratio: `${doneToday}/${solvedTarget}`,
+      value: String(doneToday), unit: `из ${solvedTarget}`,
+      note: `Всего ${stats.solvedTotal}${doneToday > solvedTarget ? ` · +${doneToday - solvedTarget} сверх плана` : stats.solvedLast7 > 0 ? ` · +${stats.solvedLast7} / 7д` : ''}`,
+      segs: Math.min(12, solvedTarget), fill: doneToday / solvedTarget,
+      title: `Решено сегодня: ${doneToday} из ${solvedTarget}`,
+    },
+    {
+      idx: '03', label: 'Точность', ratio: stats.cleanRate !== null ? `${stats.cleanRate}%` : '—',
+      value: stats.cleanRate !== null ? String(stats.cleanRate) : '—', unit: stats.cleanRate !== null ? '%' : '',
+      note: stats.recentSample > 0 ? `Порог ${ACCURACY_THRESHOLD}% · ${stats.recentClean}/${stats.recentSample} чисто` : `Порог ${ACCURACY_THRESHOLD}% · ждёт старта`,
+      segs: 20, fill: stats.recentSample ? stats.recentClean / 20 : 0,
+      title: stats.cleanRate !== null ? `Точность: ${stats.cleanRate}% (порог ${ACCURACY_THRESHOLD}%)` : 'Нет данных по точности',
+    },
+    {
+      idx: '04', label: 'В фокусе', ratio: `${Math.min(999, focusPct)}%`,
+      value: focusValue.value, unit: focusValue.unit,
+      note: `Норма 20 ч/нед · всего ${formatDurationPlain(stats.activeMinutes)}`,
+      segs: 7, fill: stats.minutesLast7 / FOCUS_WEEKLY_MINUTES,
+      title: `В фокусе за 7 дней: ${formatDurationPlain(stats.minutesLast7)} (норма 20 ч/нед)`,
+    },
+  ];
+  return <div className="today-hud" aria-label="Ключевые показатели">
+    {cells.map(c => <article className="hud-cell" key={c.idx} title={c.title}>
+      <div className="hud-head"><span><b>{c.idx}</b>{c.label}</span><span className="hud-ratio">{c.ratio}</span></div>
+      <strong className="hud-value" aria-label={c.title}>{c.value}{c.unit && <small>{c.unit}</small>}</strong>
+      <Segments count={c.segs} fill={c.fill}/>
+      <span className="hud-note">{c.note}</span>
+    </article>)}
+  </div>;
+}
 
-  const accuracyProgress = stats.cleanRate === null
-    ? 0
-    : stats.cleanRate <= ACCURACY_THRESHOLD
-      ? stats.cleanRate / ACCURACY_THRESHOLD
-      : 1 + (stats.cleanRate - ACCURACY_THRESHOLD) / (100 - ACCURACY_THRESHOLD);
-  const accuracyExtra = stats.cleanRate !== null && stats.cleanRate > ACCURACY_THRESHOLD;
-  const accuracyBadge = stats.cleanRate === 100 ? '✦' : stats.cleanRate !== null ? String(stats.cleanRate) : '—';
+export function CheckinToast({banner, onDismiss}: {banner?: {delta: number; streak: number; date: string} | null; onDismiss?: () => void}) {
+  if (!banner) return null;
+  return <div className="checkin-toast" role="status">
+    <div>
+      <strong>✦ Первый заход дня · +{banner.delta} XP</strong>
+      <span>Серия визитов: {banner.streak} дн.</span>
+    </div>
+    {onDismiss && <button type="button" className="quiet" aria-label="Скрыть уведомление о бонусе дня" onClick={onDismiss}>×</button>}
+  </div>;
+}
 
-  const focusProgress = stats.minutesLast7 / FOCUS_WEEKLY_MINUTES;
-  const focusExtra = stats.minutesLast7 > FOCUS_WEEKLY_MINUTES;
-  const focusExtraHours = Math.max(1, Math.floor((stats.minutesLast7 - FOCUS_WEEKLY_MINUTES) / 60));
-  const focusBadge = stats.minutesLast7 >= FOCUS_WEEKLY_MINUTES * 2
-    ? `×${Math.floor(stats.minutesLast7 / FOCUS_WEEKLY_MINUTES)}`
-    : focusExtra
-      ? `+${focusExtraHours}ч`
-      : `${Math.min(99, Math.round(focusProgress * 100))}%`;
-  const focusDisplay = formatDurationNodes(stats.minutesLast7);
-
-  // Отображение в заголовке календаря и в Хронике дня
+export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsModel; onOpenAttempt?: (attemptId: string) => void}) {
+  const [hoveredDay, setHoveredDay] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const inspectIso = hoveredDay || selectedDay || stats.todayIso;
   const inspectData = stats.byDay.get(inspectIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, score: 0, checkin: false, items: []};
   const formatDayShort = (iso: string) => {
@@ -390,181 +308,78 @@ export function TodayStats({
     if (d.checkin) return 'визит дня (+15 XP)';
     return 'без записей';
   };
-
   const selectedData = selectedDay
     ? (stats.byDay.get(selectedDay) || {attempts: 0, clean: 0, solved: 0, minutes: 0, score: 0, checkin: false, items: []})
     : null;
 
-  return <section className="today-stats-wrap" aria-label="Статистика и ритм">
-    {dailyCheckinBanner && (
-      <div className="checkin-toast" role="status">
-        <div>
-          <strong>✦ Первый заход дня · +{dailyCheckinBanner.delta} XP</strong>
-          <span>Серия визитов: {dailyCheckinBanner.streak} дн.</span>
-        </div>
-        {onDismissCheckin && (
-          <button type="button" className="quiet" aria-label="Скрыть уведомление о бонусе дня" onClick={onDismissCheckin}>×</button>
-        )}
-      </div>
-    )}
-
-    <div className="c-ledger-top">
-      <div className="c-top-row">
-        <div className="c5e-matrix" aria-label="Ключевые показатели">
-          <article className="c5e-cell kpi-tile">
-            <AstrolabeRing
-              progress={streakProgress}
-              palette={RING_PALETTES.streak}
-              badge={streakBadge}
-              isExtra={streakExtra}
-              title={`Серия: ${stats.currentStreak} дн. (норма ${STREAK_BASE})`}
-            />
-            <div className="c5e-meta">
-              <div className="c5e-top">
-                <strong className="c5e-val roman-num">{stats.currentStreak}<small>дн</small></strong>
-                <span className="c5e-label">Серия</span>
-              </div>
-              <span className="c5e-sub">Норма {STREAK_BASE} · рекорд {stats.bestStreak}</span>
-            </div>
-          </article>
-
-          <article className="c5e-cell kpi-tile">
-            <AstrolabeRing
-              progress={solvedProgress}
-              palette={RING_PALETTES.solved}
-              badge={solvedBadge}
-              isExtra={solvedExtra}
-              title={`Решено сегодня: ${doneToday} из ${solvedTarget}`}
-            />
-            <div className="c5e-meta">
-              <div className="c5e-top">
-                <strong className="c5e-val roman-num">{doneToday}<small>/{solvedTarget}</small></strong>
-                <span className="c5e-label">Решено</span>
-              </div>
-              <span className="c5e-sub">
-                Всего {stats.solvedTotal}
-                {doneToday > solvedTarget
-                  ? ` · +${doneToday - solvedTarget} сверх плана`
-                  : stats.solvedLast7 > 0
-                    ? ` · +${stats.solvedLast7} / 7д`
-                    : ''}
-              </span>
-            </div>
-          </article>
-
-          <article className="c5e-cell kpi-tile">
-            <AstrolabeRing
-              progress={accuracyProgress}
-              palette={RING_PALETTES.accuracy}
-              badge={accuracyBadge}
-              isExtra={accuracyExtra}
-              title={stats.cleanRate !== null ? `Точность: ${stats.cleanRate}% (порог ${ACCURACY_THRESHOLD}%)` : 'Нет данных по точности'}
-            />
-            <div className="c5e-meta">
-              <div className="c5e-top">
-                <strong className="c5e-val roman-num">
-                  {stats.cleanRate !== null ? <>{stats.cleanRate}<small>%</small></> : '—'}
-                </strong>
-                <span className="c5e-label">Точность</span>
-              </div>
-              <span className="c5e-sub">
-                {stats.recentSample > 0
-                  ? `Порог ${ACCURACY_THRESHOLD}% · ${stats.recentClean}/${stats.recentSample} чисто`
-                  : `Порог ${ACCURACY_THRESHOLD}% · ждёт старта`}
-              </span>
-            </div>
-          </article>
-
-          <article className="c5e-cell kpi-tile">
-            <AstrolabeRing
-              progress={focusProgress}
-              palette={RING_PALETTES.focus}
-              badge={focusBadge}
-              isExtra={focusExtra}
-              title={`В фокусе за 7 дней: ${formatDurationPlain(stats.minutesLast7)} (норма 20 ч/нед)`}
-            />
-            <div className="c5e-meta">
-              <div className="c5e-top">
-                <strong className={`c5e-val roman-num${focusDisplay.compact ? ' compact' : ''}`}>
-                  {focusDisplay.nodes}
-                </strong>
-                <span className="c5e-label">В фокусе</span>
-              </div>
-              <span className="c5e-sub">
-                Норма 20ч/нед · всего {formatDurationPlain(stats.activeMinutes)}
-              </span>
-            </div>
-          </article>
-        </div>
-
+  return <section className="v8-panel today-rhythm" aria-label="Ритм">
+    <div className="v8-panel-head"><h2>Ритм</h2><span>{WEEK_COUNT} недель</span></div>
         <article className="c-rhythm-slot heatmap-card">
-          <div className="rhythm-head">
-            <p className="rhythm-status heatmap-hover-bar">
-              <strong>{formatDayShort(inspectIso)}</strong>
-              <span> · {daySummary(inspectData)}</span>
-            </p>
-            <div className="rhythm-legend heatmap-legend" aria-hidden="true">
-              <span>Тихо</span>
-              <i className="heatmap-cell heat-0"/>
-              <i className="heatmap-cell heat-1"/>
-              <i className="heatmap-cell heat-2"/>
-              <i className="heatmap-cell heat-3"/>
-              <i className="heatmap-cell heat-4"/>
-              <span>Много</span>
-            </div>
-          </div>
-
-          <div className="heatmap-scroll">
-            <div className="rhythm-grid-wrap">
-              <div className="heatmap-months" aria-hidden="true">
-                <span className="heatmap-axis-spacer"/>
-                <div className="heatmap-month-track">
-                  {stats.monthLabels.map(m => (
-                    <span key={m.weekIdx + m.label} style={{gridColumnStart: m.weekIdx + 1}}>{m.label}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="heatmap-body">
-                <div className="heatmap-weekdays" aria-hidden="true">
-                  <span>Пн</span>
-                  <span/>
-                  <span>Ср</span>
-                  <span/>
-                  <span>Пт</span>
-                  <span/>
-                  <span/>
-                </div>
-                <div className="heatmap-grid" role="grid" aria-label="Календарь активности по дням">
-                  {stats.weeks.map((week, wIdx) => (
-                    <div className="heatmap-col" key={wIdx}>
-                      {week.map(cell => {
-                        const title = `${cell.date}: задач ${cell.data.attempts}, чисто ${cell.data.clean}${cell.data.checkin ? ', визит дня' : ''}`;
-                        const isSelected = selectedDay === cell.date;
-                        return (
-                          <button
-                            type="button"
-                            key={cell.date}
-                            className={`heatmap-cell heat-${cell.level}${cell.future ? ' heat-future' : ''}${isSelected ? ' is-selected' : ''}`}
-                            disabled={cell.future}
-                            aria-pressed={isSelected}
-                            aria-label={title}
-                            title={title}
-                            onMouseEnter={() => setHoveredDay(cell.date)}
-                            onFocus={() => setHoveredDay(cell.date)}
-                            onMouseLeave={() => setHoveredDay(null)}
-                            onClick={() => setSelectedDay(prev => (prev === cell.date ? null : cell.date))}
-                          />
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
+      <div className="rhythm-head">
+        <p className="rhythm-status heatmap-hover-bar">
+          <strong>{formatDayShort(inspectIso)}</strong>
+          <span> · {daySummary(inspectData)}</span>
+        </p>
+        <div className="rhythm-legend heatmap-legend" aria-hidden="true">
+          <span>Тихо</span>
+          <i className="heatmap-cell heat-0"/>
+          <i className="heatmap-cell heat-1"/>
+          <i className="heatmap-cell heat-2"/>
+          <i className="heatmap-cell heat-3"/>
+          <i className="heatmap-cell heat-4"/>
+          <span>Много</span>
+        </div>
       </div>
 
+      <div className="heatmap-scroll">
+        <div className="rhythm-grid-wrap">
+          <div className="heatmap-months" aria-hidden="true">
+            <span className="heatmap-axis-spacer"/>
+            <div className="heatmap-month-track">
+              {stats.monthLabels.map(m => (
+                <span key={m.weekIdx + m.label} style={{gridColumnStart: m.weekIdx + 1}}>{m.label}</span>
+              ))}
+            </div>
+          </div>
+          <div className="heatmap-body">
+            <div className="heatmap-weekdays" aria-hidden="true">
+              <span>Пн</span>
+              <span/>
+              <span>Ср</span>
+              <span/>
+              <span>Пт</span>
+              <span/>
+              <span/>
+            </div>
+            <div className="heatmap-grid" role="grid" aria-label="Календарь активности по дням">
+              {stats.weeks.map((week, wIdx) => (
+                <div className="heatmap-col" key={wIdx}>
+                  {week.map(cell => {
+                    const title = `${cell.date}: задач ${cell.data.attempts}, чисто ${cell.data.clean}${cell.data.checkin ? ', визит дня' : ''}`;
+                    const isSelected = selectedDay === cell.date;
+                    return (
+                      <button
+                        type="button"
+                        key={cell.date}
+                        className={`heatmap-cell heat-${cell.level}${cell.future ? ' heat-future' : ''}${isSelected ? ' is-selected' : ''}`}
+                        disabled={cell.future}
+                        aria-pressed={isSelected}
+                        aria-label={title}
+                        title={title}
+                        onMouseEnter={() => setHoveredDay(cell.date)}
+                        onFocus={() => setHoveredDay(cell.date)}
+                        onMouseLeave={() => setHoveredDay(null)}
+                        onClick={() => setSelectedDay(prev => (prev === cell.date ? null : cell.date))}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
       {selectedDay && selectedData && (
         <div className="c-chronicle-dock" role="region" aria-label="Хроника выбранного дня">
           <div className="day-chronicle-head">
@@ -611,6 +426,5 @@ export function TodayStats({
           </div>
         </div>
       )}
-    </div>
   </section>;
 }

@@ -9,6 +9,7 @@ import './theory-notes.css';
 import './antifraud-widgets.css';
 import './asd-widgets.css';
 import './interactive-theory.css';
+import './crucible-v8.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 import {ErrorLog} from './ErrorLog';
@@ -27,8 +28,10 @@ import {migrateBrowserStorage} from './BrowserStorage';
 import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
 import type {NavHistoryEntry, Page, Route} from './BrowserNavigation';
 import {buildPageTitle} from './PageTitle';
-import {useCharacter,CharacterDashboard} from './Character';
-import {TodayStats} from './TodayStats';
+import {useCharacter} from './Character';
+import {useTodayStats,TodayHud,TodayRhythm,CheckinToast} from './TodayStats';
+import {TodayBanner} from './TodayBanner';
+import type {BannerTask} from './TodayBanner';
 import {Emblem} from './Emblem';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {PaperDollLab} from './PaperDollLab';
@@ -645,6 +648,7 @@ function App(){
  const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt:attempt as any,panel:visiblePanel as any,catalogTopic:currentCatalogTopic as any});
  useEffect(()=>{document.title=documentTitle;},[documentTitle]);
  const materialPlaceholder=<section className="empty card"><p>{materialLoading?'Загрузка материала…':'Не удалось открыть материал.'}</p>{!materialLoading&&<button onClick={()=>setMaterialRetry(value=>value+1)}>Повторить загрузку</button>}<button onClick={closeMaterial}>Вернуться</button></section>;
+ const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow'});
  if(loading)return <div className="loading">Crucible · загрузка…</div>;
  if(!logged)return <main className="login">
    <div className="brandmark" aria-hidden="true"><Emblem/></div><span className="eyebrow">Подготовка к магистратуре</span>
@@ -696,7 +700,27 @@ function App(){
      {trackDialogOpen&&today&&<TrackDialog tracks={trackList} activeId={activeTrackId} problems={catalog?.problems||[]}
        sectionNames={sections} busy={trackSaving} onClose={()=>setTrackDialogOpen(false)} onSave={saveTrack}/>}
      {page==='today'&&<>
-       <div className="page-heading today-page-heading"><div><span className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Сегодня</h1><p>Твой стол в Белом Атласе</p></div><div className="atlas-heading-actions">{trackButton}<button className="atlas-notes-trigger" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></div></div>
+       {(()=>{
+         const prefs=character.data.preferences?.preferences;
+         const nextItem=(plan?.items||[]).find((p:Obj)=>!completedIds.has(p.id));
+         const bannerTask:BannerTask|null=hasOpenAttempt&&attempt?.problem?{kind:'attempt',state:attempt.state,problem:attempt.problem}:nextItem?{kind:'next',problem:nextItem}:null;
+         const count=plan?.items?.length||0;
+         const word=count%10===1&&count%100!==11?'задачу':count%10>=2&&count%10<=4&&(count%100<10||count%100>=20)?'задачи':'задач';
+         return <TodayBanner
+           dateLabel={new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
+           subtitle={count?`Твой стол в Белом Атласе · план на ${count} ${word}`:'Твой стол в Белом Атласе'}
+           actions={<>{trackButton}<button type="button" className="v8-secondary atlas-notes-trigger" onClick={()=>setEditSettings(!editSettings)}>Настройки</button></>}
+           hud={<TodayHud model={todayStats}/>}
+           task={bannerTask}
+           sections={sections}
+           busy={busy}
+           onTask={()=>bannerTask&&start(bannerTask.problem)}
+           character={character}
+           showHero={prefs?.rpg_visible!==false&&!prefs?.focus_mode&&!heroPanel.pinned}
+           onOpenHero={heroPanel.launch}
+         />;
+       })()}
+       <CheckinToast banner={character.dailyCheckinBanner} onDismiss={character.dismissDailyCheckin}/>
        {trackChangedHint&&plan&&<div className="alert track-refresh-banner">
          <span>Трек изменён — план дня на сегодня ещё собран по прошлому треку.</span>
          <button type="button" disabled={busy} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});setTrackChangedHint(false);await load();})}>Пересобрать план дня</button>
@@ -715,25 +739,7 @@ function App(){
          {[['rpg_visible','Показывать карточку героя'],['focus_mode','Фокус']].map(([key,label])=><label key={key}><input type="checkbox" checked={!!character.data.preferences?.preferences[key]} disabled={character.busy} onChange={e=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:e.target.checked});await character.refresh();})}/>{label}</label>)}
          <button onClick={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);setCsrf('');})}>Выйти</button>
        </section>}
-       <div className="dashboard"><section>
-         <TodayStats
-           history={history}
-           progress={progress}
-           plan={plan}
-           completedTodayCount={completedTodayCount}
-           summary={character.data.summary}
-           timezone={plan?.timezone||zone||'Europe/Moscow'}
-           dailyCheckinBanner={character.dailyCheckinBanner}
-           onDismissCheckin={character.dismissDailyCheckin}
-           onOpenAttempt={openAttempt}
-         />
-         {hasOpenAttempt&&<section className={`active-attempt-strip${attempt.state==='verifying'?' is-verifying':attempt.state==='paused'?' is-paused':' is-running'}`} aria-label="Текущая попытка">
-           <div className="active-attempt-info">
-             <span className="attempt-state-tag">{attempt.state==='verifying'?'На сверке':attempt.state==='paused'?'На паузе':'В работе'}</span>
-             <strong className="attempt-title">{attempt.problem.id} · <MathText text={attempt.problem.title} inline/></strong>
-           </div>
-           <button type="button" className="attempt-resume-btn" disabled={busy} onClick={()=>start(attempt.problem)}>{verifying?'Завершить сверку →':'Продолжить →'}</button>
-         </section>}
+       <div className="dashboard today-v8"><section>
          <TodayPlan
            plan={plan}
            dataLoading={dataLoading}
@@ -741,6 +747,7 @@ function App(){
            completedIds={completedIds}
            completedTodayCount={completedTodayCount}
            hasOpenAttempt={hasOpenAttempt}
+           currentProblemId={hasOpenAttempt?attempt?.problem?.id:null}
            busy={busy}
            sections={sections}
            displayReason={displayReason}
@@ -751,7 +758,7 @@ function App(){
            handwriting={handwriting}
          />
        </section><aside className="right-column">
-         {!heroPanel.pinned&&<CharacterDashboard character={character} onOpen={heroPanel.launch}/>}
+         <TodayRhythm model={todayStats} onOpenAttempt={openAttempt}/>
          {(()=>{
            const completedRecent=history.filter(h=>h.state==='completed');
            const classify=(h:Obj)=>{
@@ -767,9 +774,9 @@ function App(){
            };
            const form7=completedRecent.slice(0,7);
            const recent4=completedRecent.slice(0,4);
-           return <section className="card recent-attempts-card" aria-label="Последние попытки">
-             <div className="recent-card-head">
-               <div><span className="eyebrow">Лента практики</span><h2>Последние попытки</h2></div>
+           return <section className="v8-panel recent-attempts-card" aria-label="Последние попытки">
+             <div className="v8-panel-head recent-card-head">
+               <h2>Последние попытки</h2>
                <button type="button" className="text-button recent-all-btn" onClick={()=>navigateRoute({page:'review',reviewTab:'history'})}>Все →</button>
              </div>
              {form7.length>0&&<div className="recent-form-strip" aria-label="Форма последних попыток">

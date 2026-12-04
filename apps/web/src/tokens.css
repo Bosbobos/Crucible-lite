@@ -1,7 +1,7 @@
 /* Единственный источник дизайн-токенов интерфейса. Цвета, отступы, радиусы и время — только через var(--atlas-*). */
 :root {
   color-scheme: light;
-  --atlas-stone: #F4F2EC;
+  --atlas-stone: #ECEAE4;
   --atlas-paper: #FFFEFA;
   --atlas-white: #FFFFFF;
   --atlas-soft: #E9ECE6;
@@ -39,19 +39,44 @@
   --atlas-display: "Cormorant Garamond", Georgia, serif;
   /* Моноширинные с кириллицей: у generic monospace (Courier) её нет, и русский текст в коде падает в засечки. */
   --atlas-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
-  --atlas-nav: 96px;
-  --atlas-topbar: 64px;
+  --atlas-nav: 84px;
+  --atlas-topbar: 56px;
   --atlas-page-padding: 32px;
   --atlas-reading-size: 19px;
   --atlas-reading-leading: 32px;
   --atlas-reading-measure: 64ch;
   --atlas-reading-max: 720px;
-  --atlas-r-control: 8px;
-  --atlas-r-item: 10px;
-  --atlas-r-panel: 16px;
+  /* Язык v8 (docs/crucible/design/PRINCIPLES.md): листы прямые, кнопки — не больше 4px. */
+  --atlas-r-control: 4px;
+  --atlas-r-item: 4px;
+  --atlas-r-panel: 0px;
   --atlas-hover-time: 120ms;
   --atlas-panel-time: 180ms;
   --atlas-frame-time: 120ms;
+  /* Рамка и листы v8 */
+  --v8-frame: #FBFAF7;
+  --v8-frame-line: #DCD8CE;
+  --v8-paper: #FFFDF8;
+  --v8-sheet-line: #E6DFD0;
+  --v8-rule: #ECE8DF;
+  --v8-ink-strong: #141D25;
+  --v8-ink: #1F2A31;
+  --v8-text-2: #3C474C;
+  --v8-text-3: #5F6A6E;
+  --v8-gold: #B8892E;
+  --v8-gold-soft: #C9A25A;
+  --v8-gold-text: #76551D;
+  --v8-control-line: #A6AAA0;
+  --v8-primary: linear-gradient(180deg, #8A6624, #6A4C17);
+  --v8-sheet-shadow: 0 1px 0 #D9D3C6, 0 18px 40px rgba(31,42,49,.10);
+  --v8-card-shadow: 0 0 0 1px #E6DFD0, 0 8px 22px rgba(31,42,49,.06);
+  /* Пары цветов дисциплин: a — глубокий, b — светлый край градиента */
+  --disc-ca-a: #0F5A75; --disc-ca-b: #1E86A8;
+  --disc-od-a: #0C6359; --disc-od-b: #1B9886;
+  --disc-la-a: #2A4597; --disc-la-b: #4A6BD0;
+  --disc-pr-a: #5B3D8C; --disc-pr-b: #7F5DB8;
+  --disc-ds-a: #8A3634; --disc-ds-b: #B5524F;
+  --disc-ml-a: #5E4A2C; --disc-ml-b: #8C6E3E;
 }
 @media (max-width: 1023px) {
   :root { --atlas-nav: 88px; --atlas-page-padding: 24px; }

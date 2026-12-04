@@ -1,26 +1,8 @@
 import {MathText} from './MarkdownView';
 import {DailyWorksheetPanels, useDailyWorksheet, type HandwrittenTransport} from './Handwritten';
+import {discipline} from './disciplines';
 
 type Obj = Record<string, any>;
-
-const SECTION_COLORS: Record<string, string> = {
-  linalg: 'var(--atlas-la)',
-  linear_algebra: 'var(--atlas-la)',
-  calculus: 'var(--atlas-ca)',
-  multivariable: 'var(--atlas-ca)',
-  optimization: 'var(--atlas-ca)',
-  probability: 'var(--atlas-pr)',
-  statistics: 'var(--atlas-pr)',
-  ml_interview: 'var(--atlas-pr)',
-  discrete: 'var(--atlas-ds)',
-  combinatorics: 'var(--atlas-ds)',
-  logic: 'var(--atlas-ds)',
-  algorithms: 'var(--atlas-ds)',
-  ode: 'var(--atlas-od)',
-};
-
-const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const toRoman = (n: number) => ROMAN_NUMERALS[n - 1] || String(n);
 
 export function TodayPlan({
   plan,
@@ -29,6 +11,7 @@ export function TodayPlan({
   completedIds,
   completedTodayCount,
   hasOpenAttempt,
+  currentProblemId,
   busy,
   sections,
   displayReason,
@@ -44,6 +27,7 @@ export function TodayPlan({
   completedIds: Set<string>;
   completedTodayCount: number;
   hasOpenAttempt: boolean;
+  currentProblemId?: string | null;
   busy: boolean;
   sections: Obj;
   displayReason: (reason: string) => string;
@@ -66,99 +50,56 @@ export function TodayPlan({
   const hiddenReviews = Math.max(0, (plan?.deferred_reviews || 0) - previewReviews.length);
   const hiddenNew = Math.max(0, plan?.remaining_new_count || 0);
 
-  const renderMandatoryRow = (p: Obj, index: number) => {
-    const done = completedIds.has(p.id);
-    const dotColor = SECTION_COLORS[p.section] || 'var(--atlas-gold)';
-    const roman = toRoman(index + 1);
+  const slotLabel = (p: Obj) => p.slot_kind === 'review' ? 'повторение' : p.slot_kind === 'active' ? 'в работе' : 'новая задача';
 
+  const renderContract = (p: Obj, index: number) => {
+    const done = completedIds.has(p.id);
+    const current = !done && p.id === currentProblemId;
+    const disc = discipline(p.section);
     return (
       <article
-        className={`quest-row quest-row-mandatory${done ? ' is-done' : ' is-active-bright'}`}
+        className={`v8-contract disc-${disc.key}${done ? ' is-done' : ''}${current ? ' is-current' : ''}`}
         key={p.id}
       >
-        <span className="quest-num roman-num" aria-hidden="true">
-          {done ? '✓' : roman}
-        </span>
-        <div className="quest-body">
-          <div className="quest-meta">
-            <i className="quest-section-dot" style={{background: dotColor}} aria-hidden="true"/>
-            <span>{sections[p.section] || p.section}</span>
-            <span className="quest-meta-id"> · {p.id} · {p.level}</span>
-          </div>
+        <span className="v8-band" aria-hidden="true"/>
+        <span className="v8-corner-pair" aria-hidden="true"/>
+        <header className="v8-contract-head">
+          <span className="v8-sigil" aria-hidden="true"><i/><b>{disc.code}</b></span>
+          <span className="v8-contract-disc">{sections[p.section] || p.section}</span>
+          <span className="v8-contract-num">{done ? '✓' : String(index + 1).padStart(2, '0')}</span>
+        </header>
+        <div className="v8-contract-body">
+          <span className="v8-contract-meta">Испытание {p.id} · уровень {p.level} · {slotLabel(p)}</span>
           <h3><MathText text={p.title} inline/></h3>
-          <p>{displayReason(p.reason)}</p>
-        </div>
-        <div className="quest-end">
-          {p.estimated_minutes && <small>{p.estimated_minutes.join('–')} мин</small>}
-          {done ? (
-            <span className="done">✓ Выполнено</span>
-          ) : (
-            <button
-              type="button"
-              className="quest-go-btn"
-              aria-label={'Решать ' + p.id}
-              disabled={busy}
-              onClick={() => onStart(p)}
-            >
-              →
-            </button>
-          )}
+          <p className={current ? 'is-current' : ''}>{current ? '✦ В работе' : displayReason(p.reason)}</p>
+          <footer>
+            <small>{p.estimated_minutes ? `${p.estimated_minutes.join('–')} мин` : ''}</small>
+            {done ? (
+              <span className="v8-done">✓ Выполнено</span>
+            ) : (
+              <button
+                type="button"
+                className="v8-link"
+                aria-label={'Решать ' + p.id}
+                disabled={busy}
+                onClick={() => onStart(p)}
+              >
+                {current ? 'За стол →' : 'Начать →'}
+              </button>
+            )}
+          </footer>
         </div>
       </article>
     );
   };
 
-  const renderShadowZone = (kind: 'review' | 'new', previews: Obj[], hiddenCount: number) => {
-    if (!previews.length && hiddenCount <= 0) return null;
-    const horizonText = kind === 'review'
-      ? (hiddenCount > 0 ? `Ещё ${hiddenCount} повторений скрыты в очереди` : 'Очередь повторений продолжается')
-      : (hiddenCount > 0 ? `И ещё ${hiddenCount} задач в программе` : 'Лента программы продолжается');
-
-    return (
-      <div className="quest-shadow-zone">
-        {previews.map((p: Obj) => {
-          const dotColor = SECTION_COLORS[p.section] || 'var(--atlas-gold)';
-          return (
-            <article className="quest-row-upcoming quest-shadow-row" key={'upcoming:' + p.id}>
-              <span className="quest-shadow-mark" aria-hidden="true">◇</span>
-              <div className="quest-shadow-main">
-                <h3 className="quest-shadow-title"><MathText text={p.title} inline/></h3>
-                <span className="quest-shadow-meta">
-                  <i style={{background: dotColor}} aria-hidden="true"/>
-                  {sections[p.section] || p.section} · {p.id} · {p.level} · {kind === 'review' ? 'следующая в очереди' : 'следующая по программе'}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="quest-shadow-action"
-                aria-label={'Решать ' + p.id}
-                disabled={busy}
-                onClick={() => onStart(p)}
-              >
-                Взять досрочно →
-              </button>
-            </article>
-          );
-        })}
-        <div className="quest-row-ellipsis quest-shadow-horizon">
-          <div className="quest-shadow-horizon-left">
-            <span className="quest-horizon-dots" aria-hidden="true">⋯</span>
-            <span>{horizonText}</span>
-          </div>
-          {!hasOpenAttempt && (
-            <button
-              type="button"
-              className="text-button quest-more-btn"
-              disabled={busy}
-              onClick={() => onTakeExtra(kind)}
-            >
-              Подобрать ещё →
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const deckKind: 'review' | 'new' = previewReviews.length > 0 || hiddenReviews > 0 ? 'review' : 'new';
+  const deckPreview: Obj | undefined = (deckKind === 'review' ? previewReviews : previewNew)[0] || previewNew[0];
+  const queueNote = [
+    (plan?.deferred_reviews || 0) > 0 ? `в очереди повторений ещё ${plan?.deferred_reviews}` : '',
+    hiddenNew > 0 ? `в программе ещё ${hiddenNew}` : '',
+  ].filter(Boolean).join(' · ');
+  const showDeck = !!plan && (previewReviews.length > 0 || previewNew.length > 0 || hiddenReviews > 0 || hiddenNew > 0);
 
   const historyCount = ws.sheets.filter((s: Obj) => s.id !== ws.issued?.id).length + ws.imports.length;
 
@@ -172,20 +113,17 @@ export function TodayPlan({
         onChange={ws.onFileInputChange}
       />
 
-      <section className="quest-scroll c-scroll" aria-label="План дня">
-        <header className="quest-scroll-head">
-          <div className="quest-scroll-title">
-            <h2>План дня</h2>
-            <span className={`quest-count${allDone ? ' is-complete' : ''}`}>
-              {planTotal > 0 ? `${completedTodayCount} / ${planTotal}` : '0'}
-            </span>
-          </div>
-
-          <div className="quest-scroll-tools">
+      <section className="v8-contracts" aria-label="Контракты дня">
+        <header className="v8-section-head">
+          <h2>Контракты дня</h2>
+          <span className={`v8-count${allDone ? ' is-complete' : ''}`}>
+            {planTotal > 0 ? `${completedTodayCount} / ${planTotal} обязательных` : 'нет обязательных'}
+          </span>
+          <div className="v8-section-tools">
             {(!plan || planTotal > 0) && (
               <button
                 type="button"
-                className="quest-tool-btn quest-tool-pdf"
+                className="v8-tool"
                 disabled={busy || !!ws.busy || !plan}
                 aria-label="Скачать PDF листа дня"
                 title={ws.issued ? 'Скачать лист дня ещё раз' : 'Скачать лист дня в PDF'}
@@ -199,7 +137,7 @@ export function TodayPlan({
             )}
             <button
               type="button"
-              className="quest-tool-btn quest-tool-quiet"
+              className="v8-tool v8-tool-quiet"
               disabled={busy || !!ws.busy || !plan}
               aria-label="Загрузить решения PDF"
               title="Загрузить скан или PDF с планшета"
@@ -212,7 +150,7 @@ export function TodayPlan({
             </button>
             <button
               type="button"
-              className="quest-tool-btn quest-tool-quiet"
+              className="v8-tool v8-tool-quiet"
               disabled={busy || !plan}
               onClick={onRefreshPlan}
             >
@@ -222,61 +160,67 @@ export function TodayPlan({
         </header>
 
         {plan?.debt_hint && (
-          <p className="quest-debt-ribbon">
+          <p className="v8-note">
             В очереди накопилось {plan.deferred_reviews} повторений — можно взять дополнительный повтор.
           </p>
         )}
 
         {!plan && (
-          <div className="quest-empty">
+          <div className="v8-empty">
             <p>{dataLoading ? 'Загрузка плана…' : catalogAvailable ? 'План создаётся…' : 'План недоступен. Задачу можно выбрать в материалах.'}</p>
-            <button type="button" onClick={onReload}>Повторить загрузку</button>
+            <button type="button" className="v8-secondary" onClick={onReload}>Повторить загрузку</button>
           </div>
         )}
 
-        {plan && (
+        {plan && planTotal > 0 && (
+          <div className="v8-contract-grid">
+            {[...activeItems, ...reviewItems, ...newItems].map((p: Obj, i: number) => renderContract(p, i))}
+          </div>
+        )}
+        {plan?.shortfall_reason && <p className="v8-note">{plan.shortfall_reason}</p>}
+
+        {showDeck && (
           <>
-            {activeItems.length > 0 && (
-              <div className="task-list quest-list">
-                {activeItems.map((p: Obj, i: number) => renderMandatoryRow(p, i))}
-              </div>
-            )}
-
-            {(reviewItems.length > 0 || previewReviews.length > 0 || (plan.deferred_reviews || 0) > 0) && (
-              <div className="quest-group">
-                <div className="quest-group-head">
-                  <span>Повторения на сегодня · {reviewItems.length}</span>
-                  {(plan.deferred_reviews || 0) > 0 && (
-                    <span className="quest-group-queue">в очереди ещё {plan.deferred_reviews}</span>
-                  )}
+            <div className="v8-section-head is-muted">
+              <h3>Сверх плана</h3>
+              <span>{allDone ? 'контракты закрыты · колода открыта' : 'откроется после контрактов · можно взять раньше'}</span>
+            </div>
+            <div className="v8-deck">
+              <span className="v8-deck-sheet" aria-hidden="true"/>
+              <span className="v8-deck-sheet" aria-hidden="true"/>
+              <article className="v8-deck-card">
+                <span className="v8-band is-dashed" aria-hidden="true"/>
+                <span className="v8-corner-pair is-muted" aria-hidden="true"/>
+                <div className="v8-deck-body">
+                  <span className="v8-sigil is-open" aria-hidden="true"><i/><b>∞</b></span>
+                  <div className="v8-deck-text">
+                    <span className="v8-eyebrow is-muted">
+                      {deckPreview ? `${deckKind === 'review' ? 'Следующее повторение' : 'Следующая по программе'} · ${sections[deckPreview.section] || deckPreview.section} · ${deckPreview.id}` : 'Следующее испытание'}
+                    </span>
+                    <strong>{deckPreview ? <MathText text={deckPreview.title} inline/> : 'Подберётся по результатам контрактов дня'}</strong>
+                    <span>Колода не кончается: каждая решённая задача сверх плана — новая карта{queueNote ? ` · ${queueNote}` : ''}</span>
+                  </div>
+                  <div className="v8-deck-actions">
+                    {deckPreview && (
+                      <button type="button" className="v8-link" aria-label={'Решать ' + deckPreview.id} disabled={busy} onClick={() => onStart(deckPreview)}>
+                        Взять досрочно →
+                      </button>
+                    )}
+                    {!hasOpenAttempt && (
+                      <button type="button" className="v8-secondary" disabled={busy} onClick={() => onTakeExtra(deckKind)}>
+                        Взять ещё
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="task-list quest-list">
-                  {reviewItems.map((p: Obj, i: number) => renderMandatoryRow(p, i))}
-                  {renderShadowZone('review', previewReviews, hiddenReviews)}
-                </div>
-              </div>
-            )}
-
-            {(newItems.length > 0 || previewNew.length > 0) && (
-              <div className="quest-group">
-                <div className="quest-group-head">
-                  <span>Новые задачи · {newItems.length}</span>
-                  {hiddenNew > 0 && <span className="quest-group-queue">в программе ещё {hiddenNew}</span>}
-                </div>
-                <div className="task-list quest-list">
-                  {newItems.map((p: Obj, i: number) => renderMandatoryRow(p, reviewItems.length + i))}
-                  {renderShadowZone('new', previewNew, hiddenNew)}
-                </div>
-              </div>
-            )}
-
-            {plan.shortfall_reason && <p className="quest-shortfall">{plan.shortfall_reason}</p>}
+              </article>
+            </div>
           </>
         )}
       </section>
 
       {plan && (ws.issued || ws.sheets.length > 0 || ws.imports.length > 0) && (
-        <div className="quest-marginalia">
+        <div className="quest-marginalia v8-marginalia">
           {ws.issued && (
             <button
               type="button"

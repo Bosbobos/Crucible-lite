@@ -24,7 +24,7 @@ function isoDaysAgo(daysAgo: number): string {
   return dt.toISOString();
 }
 
-test('Экран Сегодня: матрица C5e с переполнением, Ритм с Хроникой дня, тень доп. задач и Последние попытки', async ({page}) => {
+test('Экран Сегодня v8: баннер с HUD и героем, Контракты дня, колода Сверх плана, Ритм с Хроникой и Последние попытки', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 900});
   await uiFixture(page, 'P-049');
   await characterFixture(page);
@@ -143,12 +143,19 @@ test('Экран Сегодня: матрица C5e с переполнение�
 
   await page.goto('/');
   await expect(page.getByRole('heading', {name: 'Сегодня', exact: true})).toBeVisible();
-  await expect(page.locator('.quest-scroll')).toBeVisible();
+  await expect(page.locator('.today-banner')).toBeVisible();
+  await expect(page.locator('.v8-contracts')).toBeVisible();
   await noOverflow(page);
 
-  // 1. Матрица 2×2 с 4 переполняемыми мини-астролябиями
-  await expect(page.locator('.c5e-cell')).toHaveCount(4);
-  await expect(page.locator('.astrolabe-ring')).toHaveCount(4);
+  // 1. HUD из четырёх ячеек с сегментированными шкалами — в баннере, левее героя
+  await expect(page.locator('.today-banner .hud-cell')).toHaveCount(4);
+  await expect(page.locator('.today-banner .hud-segs')).toHaveCount(4);
+  await expect(page.locator('.today-banner .today-hero canvas')).toBeVisible();
+  const hudBox = await page.locator('.today-hud').boundingBox();
+  const heroBox = await page.locator('.today-hero-figure').boundingBox();
+  expect(hudBox!.x + hudBox!.width).toBeLessThan(heroBox!.x);
+  // Главная кнопка на экране одна
+  await expect(page.locator('.v8-primary')).toHaveCount(1);
 
   // 2. Ячейки GitHub-календаря — строгие квадраты, ширина не прыгает при наведении, крайний правый ряд не обрезается
   const cellBoxes = await page.locator('.heatmap-grid .heatmap-cell').evaluateAll(els =>
@@ -159,7 +166,7 @@ test('Экран Сегодня: матрица C5e с переполнение�
     expect(box.width).toBeLessThanOrEqual(12);
   }
 
-  const rhythmPanel = page.locator('.c-rhythm-slot');
+  const rhythmPanel = page.locator('.today-rhythm');
   const rightActiveCell = page.locator('.heatmap-col').last().locator('.heatmap-cell:not([disabled])').last();
   const beforeRhythm = await rhythmPanel.boundingBox();
   await rightActiveCell.hover();
@@ -174,17 +181,16 @@ test('Экран Сегодня: матрица C5e с переполнение�
   const cellBox = await rightActiveCell.boundingBox();
   expect(cellBox!.x + cellBox!.width + 2).toBeLessThanOrEqual(panelBox!.x + panelBox!.width + 1);
 
-  // 3. Компактная полоска паузы ниже верхней планки
-  const ledgerBox = await page.locator('.c-ledger-top').boundingBox();
-  const pauseBox = await page.locator('.active-attempt-strip').boundingBox();
-  expect(pauseBox!.y).toBeGreaterThan(ledgerBox!.y + ledgerBox!.height - 2);
-  expect(pauseBox!.height).toBeLessThanOrEqual(64);
+  // 3. Плашка текущей попытки — внутри баннера, под HUD
+  const [plateBox, hudNow] = await Promise.all([page.locator('.today-task-plate').boundingBox(), page.locator('.today-hud').boundingBox()]);
+  expect(plateBox!.y).toBeGreaterThan(hudNow!.y + hudNow!.height - 2);
+  expect(plateBox!.height).toBeLessThanOrEqual(72);
 
-  // 4. Свиток Плана C: «нависающая тень» доп. задач + многоточие + компактный PDF и микро-история
-  await expect(page.locator('.quest-shadow-zone')).toHaveCount(2);
-  await expect(page.locator('.quest-shadow-row')).toHaveCount(2);
-  await expect(page.locator('.quest-shadow-horizon')).toHaveCount(2);
-  await expect(page.locator('.task-list article')).toHaveCount(5);
+  // 4. Контракты дня карточками и одна приглушённая колода «Сверх плана»
+  await expect(page.locator('.v8-contract')).toHaveCount(3);
+  await expect(page.locator('.v8-contract .v8-sigil')).toHaveCount(3);
+  await expect(page.locator('.v8-deck')).toHaveCount(1);
+  await expect(page.locator('.v8-deck-card').getByRole('button', {name: /Решать /})).toHaveCount(1);
 
   const pdfBtn = page.getByRole('button', {name: 'Скачать PDF листа дня'});
   const historyBtn = page.getByRole('button', {name: /История листов и загрузок/});

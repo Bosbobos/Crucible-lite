@@ -8,9 +8,7 @@ import {Children, cloneElement, isValidElement, useContext, useMemo, useRef} fro
 import type {ReactNode, ReactElement, RefObject} from 'react';
 import {parseTheoryReference, StudyNavigation} from './StudyNavigation';
 import {VaultExercise} from './VaultExercises';
-import {AntifraudWidget} from './AntifraudWidgets';
-import {AsdWidget} from './AsdWidgets';
-import {InteractiveCodeBlock} from './InteractiveCodeBlock';
+import {AntifraudWidget, AsdWidget, InteractiveCodeBlock} from './LazyModules';
 import {useMathFit} from './mathLayout';
 
 function Callout({children}:{children:ReactNode}){
@@ -73,6 +71,8 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
       ...(inline?{p:({children})=><span>{children}</span>}:{}),
       table:({children})=><div className="table-scroll" role="region" aria-label="Таблица конспекта" tabIndex={0}><table>{children}</table></div>,
       blockquote:({children})=><Callout>{children}</Callout>,
+      // Иллюстрации ниже экрана грузятся по мере прокрутки и декодируются вне основного потока.
+      img:({src,alt,title})=><img src={src} alt={alt??''} title={title} loading="lazy" decoding="async"/>,
       a:({href,children})=>{
         if(href?.startsWith('study-material:'))return <a href="#" onClick={event=>{
           event.preventDefault();

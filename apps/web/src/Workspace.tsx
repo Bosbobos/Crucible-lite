@@ -3,7 +3,7 @@ import type {CSSProperties, ReactNode} from 'react';
 import {MathText} from './MarkdownView';
 import {TheoryReader} from './TheoryReader';
 import {parseTheoryReference} from './StudyNavigation';
-import {MathEditor} from './MathEditor';
+import {MathEditor} from './LazyModules';
 import type {MathEditorHandle} from './MathEditor';
 import {MaterialInfo} from './MaterialInfo';
 import {ChoiceButtons} from './Choice';

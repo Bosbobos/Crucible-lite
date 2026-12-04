@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {PythonEditor} from './PythonEditor';
+import {PythonEditor} from './LazyModules';
 
 type Obj = Record<string, any>;
 

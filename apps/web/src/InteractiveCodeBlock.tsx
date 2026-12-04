@@ -1,5 +1,5 @@
 import {useContext, useEffect, useRef, useState} from 'react';
-import {PythonEditor} from './PythonEditor';
+import {PythonEditor} from './LazyModules';
 import {TheoryCodeContext, TheoryMaterialContext} from './TheoryCodeModel';
 import type {CodeRunResult} from './TheoryCodeModel';
 

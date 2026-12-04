@@ -157,3 +157,6 @@
 .v8-deck-actions .v8-link{white-space:nowrap}
 .today-hero.character-dashboard{padding:0;border-radius:0;overflow:visible;background:none;grid-row:auto}
 .hud-head{letter-spacing:.12em;gap:4px}.hud-ratio{letter-spacing:.04em}
+
+/* Заглушка на время подгрузки отдельного чанка (редактор, виджет, редкий экран). */
+.lazy-fallback{display:flex;align-items:center;justify-content:center;color:var(--atlas-muted);font:500 13px/1.4 var(--atlas-ui);border:1px dashed var(--atlas-line);border-radius:8px}

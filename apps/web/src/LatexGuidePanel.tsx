@@ -1,7 +1,7 @@
 import {useMemo, useState} from 'react';
 import katex from 'katex';
 import {SPACIOUS_FRAC_MACROS} from './MarkdownView';
-import {LATEX_GUIDE_SECTIONS} from './latexEditorSupport';
+import {LATEX_GUIDE_SECTIONS} from './latexGuideData';
 
 function renderPreview(tex: string): string {
   try {

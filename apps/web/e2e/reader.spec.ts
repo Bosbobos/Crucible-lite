@@ -338,11 +338,11 @@ test('список материалов, поиск и экран вопросо
   await expect(page.getByRole('heading', {name: 'Атлас знаний', exact: true})).toBeVisible();
   await expect(search).toHaveValue('fixed points');
   await page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('button', {name: 'Разбор'}).click();
-  await page.getByRole('radio', {name: 'Вопросы', exact: true}).click();
+  await page.getByRole('tab', {name: 'Вопросы', exact: true}).click();
   await expect(page).toHaveURL(/\/questions$/);
   await page.reload();
-  await expect(page.getByRole('radio', {name: 'Вопросы', exact: true})).toBeChecked();
-  await expect(page.getByRole('heading', {name: 'Вопросы по задачам', exact: true})).toBeVisible();
+  await expect(page.getByRole('tab', {name: 'Вопросы', exact: true})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('region', {name: 'Вопросы по задачам', exact: true})).toBeVisible();
 });
 
 test('атласа героя нет: шесть пунктов навигации, старые адреса ведут в оверлей и Библиотеку', async ({page}) => {
@@ -643,7 +643,7 @@ test('заголовок и иконка вкладки отражают тек�
   await expect(page).toHaveTitle('P-READER · Count fixed points · Crucible');
 
   await page.locator('.sidebar nav').getByRole('button', {name: 'Разбор', exact: true}).click();
-  await page.getByRole('radio', {name: 'Вопросы', exact: true}).click();
+  await page.getByRole('tab', {name: 'Вопросы', exact: true}).click();
   await expect(page).toHaveTitle('Вопросы · Crucible');
 
 });

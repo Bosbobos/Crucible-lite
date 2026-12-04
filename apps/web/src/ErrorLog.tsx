@@ -1,5 +1,10 @@
-import {useState} from 'react';
+// Журнал ошибок экрана «Разбор»: листы-ловушки с правилом на будущее и условием задачи по клику.
+import {useEffect, useState} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
+import {api} from './api';
+import type {Obj} from './api';
 import {ChoiceButtons} from './Choice';
+import {discipline} from './disciplines';
 import {MathText} from './MarkdownView';
 
 export type ErrorTagId =
@@ -45,6 +50,44 @@ export type ErrorSummary = {
   total: number;
 };
 
+/** CSS-переменные цвета дисциплины для полосы, кромки и сигила. */
+export function disciplineStyle(section?: string): CSSProperties {
+  const key = discipline(section).key;
+  return {'--da': `var(--disc-${key}-a)`, '--db': `var(--disc-${key}-b)`} as CSSProperties;
+}
+
+export function Sigil({section, small = false}: {section?: string; small?: boolean}) {
+  return <span className={'rv-sigil' + (small ? ' is-small' : '')} style={disciplineStyle(section)} aria-hidden="true">
+    <i/><b>{discipline(section).code}</b>
+  </span>;
+}
+
+/** Фильтр по разделу: сигилы дисциплин прямо на странице, без выпадающего списка. */
+export function SectionFilter({value, ids, sections, onChange}: {
+  value: string; ids: string[]; sections: Record<string, string>; onChange: (value: string) => void;
+}) {
+  if (ids.length < 2) return null;
+  return <ChoiceButtons
+    label="Раздел"
+    className="rv-filter rv-filter-sections"
+    value={value}
+    onChange={onChange}
+    options={[
+      {value: '', label: 'Все'},
+      ...ids.map(id => ({value: id, label: <><Sigil section={id} small/>{sections[id] || id}</>})),
+    ]}
+  />;
+}
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'});
+
+function ageLabel(iso: string) {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  return days <= 0 ? 'сегодня' : days === 1 ? 'вчера' : `${days} дн`;
+}
+
+type StatementState = {status: 'loading'} | {status: 'ready'; text: string} | {status: 'error'};
+
 export function ErrorLog({
   notes,
   summary,
@@ -53,6 +96,8 @@ export function ErrorLog({
   section,
   status,
   sections,
+  attempts,
+  aside,
   onSection,
   onStatus,
   onOpenAttempt,
@@ -65,6 +110,8 @@ export function ErrorLog({
   section: string;
   status: string;
   sections: Record<string, string>;
+  attempts: Obj[];
+  aside?: ReactNode;
   onSection: (value: string) => void;
   onStatus: (value: string) => void;
   onOpenAttempt: (attemptId: string) => void;
@@ -72,130 +119,172 @@ export function ErrorLog({
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftRule, setDraftRule] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openStatements, setOpenStatements] = useState<Set<string>>(new Set());
+  const [statements, setStatements] = useState<Record<string, StatementState>>({});
 
   const visible = notes.filter(note =>
     (!section || note.section === section) && (status === 'all' || note.status === status),
   );
-  const sectionOptions = [
-    {value: '', label: 'Все разделы'},
-    ...Object.entries(sections)
-      .filter(([id]) => notes.some(note => note.section === id))
-      .map(([id, label]) => ({value: id, label})),
-  ];
+  const openVisible = visible.filter(note => note.status === 'open');
+  const currentId = openVisible.some(note => note.id === selectedId) ? selectedId : openVisible[0]?.id ?? null;
+  const attemptById = new Map(attempts.map(a => [a.id, a]));
+  const sectionIds = Object.keys(sections).filter(id => notes.some(note => note.section === id));
 
-  return <section className="error-log-page">
-    <div className="page-heading">
-      <div>
-        <h1>Журнал ошибок</h1>
-        <p>Короткие правила по следам проверок. Закрываются, когда избежите той же ловушки в следующей задаче навыка.</p>
+  useEffect(() => {
+    if (editingId && !notes.some(note => note.id === editingId)) setEditingId(null);
+  }, [notes, editingId]);
+
+  function toggleStatement(note: ErrorNote) {
+    const next = new Set(openStatements);
+    if (next.has(note.id)) next.delete(note.id);
+    else {
+      next.add(note.id);
+      const cached = statements[note.attempt_id];
+      if (!cached || cached.status === 'error') {
+        setStatements(prev => ({...prev, [note.attempt_id]: {status: 'loading'}}));
+        api('practice/attempts/' + encodeURIComponent(note.attempt_id))
+          .then(attempt => setStatements(prev => ({...prev, [note.attempt_id]: {status: 'ready', text: attempt?.problem?.statement || ''}})))
+          .catch(() => setStatements(prev => ({...prev, [note.attempt_id]: {status: 'error'}})));
+      }
+    }
+    setOpenStatements(next);
+  }
+
+  const byTag = summary?.by_tag || ({} as Record<ErrorTagId, number>);
+  const tagRows = (Object.entries(ERROR_TAG_LABELS) as [ErrorTagId, string][])
+    .map(([tag, label]) => ({tag, label, count: byTag[tag] || 0}))
+    .sort((a, b) => b.count - a.count);
+  const maxTag = Math.max(1, ...tagRows.map(row => row.count));
+
+  return <section className="rv-grid" aria-label="Журнал ошибок">
+    <div className="rv-list">
+      <div className="rv-filters">
+        <ChoiceButtons
+          label="Статус"
+          className="rv-filter"
+          value={status}
+          onChange={onStatus}
+          options={[
+            {value: 'open', label: 'Открытые'},
+            {value: 'closed', label: 'Закрытые'},
+            {value: 'all', label: 'Все'},
+          ]}
+        />
+        <SectionFilter value={section} ids={sectionIds} sections={sections} onChange={onSection}/>
       </div>
-    </div>
 
-    {summary && <section className="card error-summary" aria-label="Сводка за 30 дней">
-      <div className="section-heading">
-        <h2>Паттерны за {summary.days} дней</h2>
-        <span>{summary.total} записей</span>
-      </div>
-      <div className="error-summary-grid">
-        {(Object.entries(ERROR_TAG_LABELS) as [ErrorTagId, string][]).map(([tag, label]) => (
-          <div className="error-summary-chip" key={tag}>
-            <span>{label}</span>
-            <strong>{summary.by_tag[tag] || 0}</strong>
-          </div>
-        ))}
-      </div>
-    </section>}
-
-    <div className="error-filters">
-      <ChoiceButtons
-        label="Статус"
-        value={status}
-        onChange={onStatus}
-        options={[
-          {value: 'open', label: 'Открытые'},
-          {value: 'closed', label: 'Закрытые'},
-          {value: 'all', label: 'Все'},
-        ]}
-      />
-      {sectionOptions.length > 1 && (
-        <ChoiceButtons label="Раздел" className="section-choices" value={section} onChange={onSection} options={sectionOptions}/>
-      )}
-    </div>
-
-    {loading && <p role="status">Загрузка журнала ошибок…</p>}
-    {!loading && visible.length === 0 && (
-      <section className="card empty">
+      {loading && notes.length === 0 && <p className="rv-empty" role="status">Загрузка журнала ошибок…</p>}
+      {!loading && visible.length === 0 && <section className="rv-sheet rv-empty">
         {notes.length === 0
           ? 'Записей об ошибках пока нет. Они появляются после сверки, если отметить тип ошибки или правило на будущее.'
           : 'По выбранным фильтрам записей нет.'}
-      </section>
-    )}
+      </section>}
 
-    <div className="error-notes-list">
       {visible.map(note => {
         const isEditing = editingId === note.id;
-        return <article className={'card error-note-card ' + note.status} key={note.id}>
-          <div className="error-note-head">
-            <div>
-              <span className="eyebrow">
-                {sections[note.section] || note.section || 'Раздел'} · {note.skill_id} · {note.problem_id}
-              </span>
-              {note.error_tag && <strong className="error-tag-pill">{ERROR_TAG_LABELS[note.error_tag]}</strong>}
-            </div>
-            <span className={'error-status-pill ' + note.status}>
-              {note.status === 'open' ? 'Открыта' : 'Закрыта'}
-            </span>
-          </div>
+        const isCurrent = note.id === currentId;
+        const attempt = attemptById.get(note.attempt_id);
+        const statementOpen = openStatements.has(note.id);
+        const statement = statements[note.attempt_id];
+        const statusLabel = note.status === 'open'
+          ? `${isCurrent ? '✦ ' : ''}Открыта · ${ageLabel(note.created_at)}`
+          : `✓ Закрыта${note.closed_by_attempt_id ? ' повтором' : ' вручную'}`;
+        return <article
+          key={note.id}
+          className={'rv-sheet rv-card rv-note is-' + note.status + (isCurrent ? ' is-current' : '')}
+          style={disciplineStyle(note.section)}
+          aria-label={`${note.problem_id} · ${note.status === 'open' ? 'открыта' : 'закрыта'}`}
+          onClick={event => {
+            if (note.status === 'open' && !(event.target as HTMLElement).closest('button,textarea,a')) setSelectedId(note.id);
+          }}
+        >
+          <span className="rv-corner" aria-hidden="true"/>
+          <header className="rv-card-head">
+            <Sigil section={note.section}/>
+            <span className="rv-brow">{sections[note.section] || note.section || 'Раздел'} · {note.skill_id} · {note.problem_id}</span>
+            <span className={'rv-status' + (note.status === 'closed' ? ' is-ok' : '')}>{statusLabel}</span>
+          </header>
+          <h3 className="rv-task">{attempt?.title ? <MathText text={attempt.title} inline/> : note.problem_id}</h3>
+          {note.error_tag && <div className="rv-tag">{ERROR_TAG_LABELS[note.error_tag]}</div>}
 
-          {isEditing ? (
-            <div className="error-rule-edit">
-              <label>
-                Правило на будущее
-                <input
-                  value={draftRule}
-                  onChange={event => setDraftRule(event.target.value)}
-                  placeholder="Короткое правило, которое нужно вспомнить в следующий раз"
-                />
-              </label>
-              <div className="button-row">
-                <button
-                  className="primary"
-                  disabled={busy}
-                  onClick={() => void onUpdate(note, {rule_text: draftRule}).then(() => setEditingId(null))}
-                >
-                  Сохранить
-                </button>
-                <button onClick={() => setEditingId(null)}>Отмена</button>
-              </div>
-            </div>
-          ) : (
-            <div className="error-rule-body">
-              {note.rule_text
-                ? <MathText text={note.rule_text}/>
-                : <p className="muted">Правило не сформулировано.</p>}
-            </div>
-          )}
+          {isEditing ? <label className="rv-rule-edit">
+            <span className="rv-rule-label">Правило на будущее</span>
+            <textarea
+              value={draftRule}
+              autoFocus
+              onChange={event => setDraftRule(event.target.value)}
+              placeholder="Короткое правило, которое нужно вспомнить в следующий раз"
+            />
+          </label> : <div className={'rv-rule' + (note.rule_text ? '' : ' is-empty')}>
+            <span className="rv-rule-label">Правило на будущее</span>
+            {note.rule_text ? <MathText text={note.rule_text}/> : <p>Правило не сформулировано.</p>}
+          </div>}
 
-          <div className="button-row error-note-actions">
-            <button onClick={() => onOpenAttempt(note.attempt_id)}>Открыть попытку →</button>
-            {!isEditing && (
-              <button onClick={() => {setEditingId(note.id); setDraftRule(note.rule_text);}}>
-                Изменить правило
+          {statementOpen && <div className="rv-statement" aria-live="polite">
+            <span className="rv-rule-label">Условие задачи</span>
+            {!statement || statement.status === 'loading' ? <p className="rv-muted">Загрузка условия…</p>
+              : statement.status === 'error' ? <p className="rv-muted">Не удалось загрузить условие. Попробуйте ещё раз.</p>
+              : statement.text ? <MathText text={statement.text}/> : <p className="rv-muted">Условие в попытке не сохранено.</p>}
+          </div>}
+
+          <footer className="rv-actions">
+            {isEditing ? <>
+              <button
+                type="button"
+                className="rv-secondary"
+                disabled={busy}
+                onClick={() => void onUpdate(note, {rule_text: draftRule}).then(() => setEditingId(null))}
+              >Сохранить</button>
+              <button type="button" className="rv-link is-quiet" onClick={() => setEditingId(null)}>Отмена</button>
+            </> : <>
+              <button type="button" className={isCurrent ? 'rv-primary' : 'rv-link'} onClick={() => onOpenAttempt(note.attempt_id)}>Открыть попытку →</button>
+              <button type="button" className="rv-link is-quiet" aria-expanded={statementOpen} onClick={() => toggleStatement(note)}>
+                {statementOpen ? 'Скрыть условие' : 'Условие задачи'}
               </button>
-            )}
-            <button
-              disabled={busy}
-              onClick={() => void onUpdate(note, {status: note.status === 'open' ? 'closed' : 'open'})}
-            >
-              {note.status === 'open' ? 'Закрыть вручную' : 'Вернуть в открытые'}
-            </button>
-          </div>
-          <small className="muted">
-            Создана {new Date(note.created_at).toLocaleDateString('ru-RU')}
-            {note.closed_at ? ` · закрыта ${new Date(note.closed_at).toLocaleDateString('ru-RU')}` : ''}
-          </small>
+              <button type="button" className="rv-link is-quiet" onClick={() => {setEditingId(note.id); setDraftRule(note.rule_text);}}>
+                {note.rule_text ? 'Изменить правило' : 'Сформулировать правило'}
+              </button>
+              <button
+                type="button"
+                className="rv-link is-quiet"
+                disabled={busy}
+                onClick={() => void onUpdate(note, {status: note.status === 'open' ? 'closed' : 'open'})}
+              >{note.status === 'open' ? 'Закрыть вручную' : 'Вернуть в открытые'}</button>
+            </>}
+            <span className="rv-meta">
+              Создана {shortDate(note.created_at)}{note.closed_at ? ` · закрыта ${shortDate(note.closed_at)}` : ''}
+            </span>
+          </footer>
         </article>;
       })}
     </div>
+
+    <aside className="rv-side">
+      {summary && <section className="rv-sheet rv-panel" aria-labelledby="rv-patterns">
+        <header className="rv-panel-head">
+          <h2 id="rv-patterns">Паттерны</h2>
+          <span>{summary.total} записей · {summary.days} дн</span>
+        </header>
+        <div className="rv-patterns">
+          {tagRows.map(row => <div key={row.tag} className={'rv-pattern' + (row.count ? '' : ' is-zero')}>
+            <span>{ERROR_TAG_LABELS[row.tag]}</span>
+            <b>{row.count}</b>
+            <Segments total={maxTag} filled={row.count} thin/>
+          </div>)}
+        </div>
+        <p className="rv-side-note">Записи закрываются, когда вы избегаете той же ловушки в следующей задаче навыка.</p>
+      </section>}
+      {aside}
+    </aside>
   </section>;
+}
+
+/** Сегментированная шкала: число сегментов — норма, но не больше 12. */
+export function Segments({total, filled, thin = false}: {total: number; filled: number; thin?: boolean}) {
+  const n = Math.max(1, Math.min(12, total));
+  const lit = total > 0 ? Math.round(Math.min(filled, total) / total * n) : 0;
+  return <span className={'rv-seg' + (thin ? ' is-thin' : '')} aria-hidden="true">
+    {Array.from({length: n}, (_, i) => <i key={i} className={i < lit ? 'is-on' : ''}/>)}
+  </span>;
 }

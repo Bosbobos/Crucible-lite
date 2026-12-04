@@ -12,7 +12,6 @@ import './interactive-theory.css';
 import './crucible-v8.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
-import {ErrorLog} from './ErrorLog';
 import {useContests, useErrorNotes} from './usePracticeLists';
 import {useCommandShortcut, useDismissableMenu, useModalDialog} from './useUiEffects';
 import {ReviewPage} from './ReviewPage';

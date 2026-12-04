@@ -1,0 +1,156 @@
+/* Читалка теории — «Разворот».
+   Только отдельная читалка (Библиотека, Свод, сайд-квесты); лист теории на Столе не трогаем.
+   1) Типографика: гротеск в заголовках, текст 18/1.67, формулы чуть крупнее, подписи к рисункам по центру.
+   2) Разворот: слева колонка полей с заголовками подразделов «N.1, N.2…»,
+      в начале раздела — римская цифра и план из этих заголовков.
+      Включается, только когда колонке текста хватает ширины. */
+
+/* ---------- Типографика ---------- */
+
+.reader-editorial .theory-text {
+  line-height: 1.67;
+  container: reader-text / inline-size;
+}
+.reader-editorial .theory-text h2 {
+  font: 600 27px/34px var(--atlas-ui);
+  letter-spacing: -.015em;
+  color: #141D25;
+  margin: 4px 0 18px;
+}
+.reader-editorial .theory-text h3 {
+  font: 600 20px/28px var(--atlas-ui);
+  letter-spacing: -.005em;
+  color: #141D25;
+  margin: 38px 0 12px;
+  scroll-margin-top: 140px;
+}
+.reader-editorial .theory-text .katex { font-size: 1.1em; }
+.reader-editorial .theory-text .katex-display > .katex { font-size: 1.16em; }
+.reader-editorial .theory-text .markdown li { margin: 4px 0; }
+.reader-editorial .theory-text p:has(> img) {
+  margin: 26px 0 8px;
+  text-align: center;
+}
+.reader-editorial .theory-text p:has(> img) + p:has(> em:only-child) {
+  text-align: center;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--atlas-muted);
+  margin: 0 0 26px;
+}
+.reader-editorial .theory-text p:has(> img) + p:has(> em:only-child) em { font-style: normal; }
+
+/* ---------- Ширина: разворот добавляет колонку полей (150px + 26px) ---------- */
+
+@media (min-width: 1024px) {
+  .theory-view.reader-editorial:not(.theory-with-draft, .theory-compact-contents) {
+    max-width: max(1120px, calc(var(--theory-width, 720px) + 528px));
+  }
+  .theory-view.reader-editorial:not(.theory-with-draft, .theory-compact-contents):not(.shell-pinned *) .reader-layout {
+    grid-template-columns: 208px minmax(0, calc(var(--theory-width, 720px) + 288px));
+  }
+  .theory-view.reader-editorial:not(.theory-with-draft) .theory-text {
+    max-width: calc(var(--theory-width, 720px) + 176px);
+  }
+}
+.main:has(> .theory-view.reader-editorial:not(.theory-with-draft)) {
+  max-width: min(100%, max(1424px, calc(var(--theory-width, 720px) + 696px)));
+}
+
+/* Опенер раздела в узкой колонке: план под заголовком, без цифры. */
+.reader-editorial .chapter-opener {
+  margin: 0 0 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #E6DFD0;
+}
+.reader-editorial .chapter-opener-number { display: none; }
+.reader-editorial .chapter-opener-label {
+  margin: 0 0 6px;
+  font: 700 10px/1.4 var(--atlas-ui);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #76551D;
+}
+.reader-editorial .chapter-opener ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 15px/1.5 var(--atlas-ui);
+}
+.reader-editorial .chapter-opener li { border-bottom: 1px solid #EEE8DB; }
+.reader-editorial .chapter-opener li:last-child { border-bottom: 0; }
+.reader-editorial .chapter-opener button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 0;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atlas-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.reader-editorial .chapter-opener button:hover .inline-markdown { color: #76551D; }
+.reader-editorial .chapter-opener-index {
+  min-width: 2.4em;
+  color: #B8892E;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Разворот (широкая колонка) ---------- */
+
+@container reader-text (min-width: 760px) {
+  .reader-editorial .reader-chapter > .markdown {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 26px;
+    grid-auto-flow: row;
+    counter-reset: subsection;
+  }
+  .reader-editorial .reader-chapter > .markdown > * { grid-column: 2; }
+  .reader-editorial .reader-chapter > .markdown > h2 { grid-column: 1 / -1; margin: 0 0 18px; }
+  .reader-editorial .reader-chapter > .markdown > h3 {
+    grid-column: 1;
+    align-self: start;
+    margin: 6px 0 0;
+    padding-top: 12px;
+    border-top: 1.5px solid #141D25;
+    font: 600 15px/22px var(--atlas-ui);
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .reader-editorial .reader-chapter > .markdown > h3::before {
+    counter-increment: subsection;
+    content: var(--section, "") counter(subsection);
+    display: block;
+    margin-bottom: 4px;
+    font: 600 12px/18px var(--atlas-ui);
+    letter-spacing: .08em;
+    color: #B8892E;
+  }
+  .reader-editorial .reader-chapter > .markdown > h3 + * {
+    margin-top: 6px;
+    padding-top: 12px;
+  }
+  .reader-editorial .reader-chapter > .markdown > h3 + :is(.katex-display, .source-callout, details) { padding-top: 0; margin-top: 18px; }
+  .reader-editorial .chapter-intro-title { margin-bottom: 18px; }
+
+  .reader-editorial .chapter-opener {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 26px;
+    margin: 4px 0 30px;
+    padding-bottom: 22px;
+  }
+  .reader-editorial .chapter-opener-number {
+    display: block;
+    font: 600 64px/.9 var(--atlas-display);
+    color: #B8892E;
+  }
+}

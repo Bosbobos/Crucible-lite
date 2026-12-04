@@ -1,6 +1,6 @@
 import {ToolbarIcon} from './ToolbarIcon';
 import {useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import type {CSSProperties, ReactNode} from 'react';
+import type {CSSProperties, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
 import {MathText, headingId} from './MarkdownView';
 import {VaultLab} from './VaultLab';
 import {CurriculumLab} from './CurriculumLab';
@@ -31,6 +31,7 @@ import {TheoryProblemPanel} from './TheoryProblemPanel';
 import type {ActiveAttemptSummary, EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
 import {TheoryMaterialContext} from './TheoryCodeModel';
+import './reader-editorial.css';
 
 type TopicLink={id:string;title:string;kind:TheoryKind};
 type ProblemSection=TheoryReference & {title:string};
@@ -107,6 +108,41 @@ function chaptersOf(body:string):Chapter[]{
   return [{title:'Материал',text:fallback.text,sources:fallback.sources}];
 }
 
+const ROMAN:[number,string][]=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+function roman(value:number):string{
+  let rest=value,out='';
+  for(const [n,s] of ROMAN)while(rest>=n){out+=s;rest-=n;}
+  return out;
+}
+
+// Разворот раздела: ведущий заголовок `## …` отдельно, план из `### …` вне кода и цитат.
+function chapterSpread(text:string):{head:string;body:string;plan:string[]}{
+  const lines=text.split('\n'),lead=lines[0]?.startsWith('## ')?1:0;
+  const plan:string[]=[];let fence='';
+  for(const line of lines.slice(lead)){
+    const marker=line.match(/^\s*(`{3,}|~{3,})/);
+    if(marker){if(!fence)fence=marker[1][0];else if(marker[1][0]===fence)fence='';continue;}
+    const heading=!fence&&line.match(/^### (.+?)\s*#*\s*$/);
+    if(heading)plan.push(heading[1]);
+  }
+  return {head:lead?lines[0]:'',body:lead?lines.slice(1).join('\n').trim():text,plan};
+}
+
+function ChapterOpener({number,plan}:{number:number;plan:string[]}){
+  const jump=(event:ReactMouseEvent<HTMLButtonElement>,title:string)=>{
+    const chapter=event.currentTarget.closest('.reader-chapter');
+    const target=chapter?.querySelector<HTMLElement>('#'+CSS.escape(headingId(title)));
+    target?.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  return <div className="chapter-opener" data-theory-ui>
+    <span className="chapter-opener-number" aria-hidden="true">{roman(number)}</span>
+    <nav aria-label="В этом разделе">
+      <p className="chapter-opener-label">В этом разделе</p>
+      <ol>{plan.map((title,i)=><li key={i}><button type="button" onClick={event=>jump(event,title)}><span className="chapter-opener-index">{number}.{i+1}</span><MathText text={title} inline/></button></li>)}</ol>
+    </nav>
+  </div>;
+}
+
 export function TheoryReader({
   material,
   onClose,
@@ -160,7 +196,8 @@ export function TheoryReader({
   const toolbar=useRef<HTMLElement>(null),reader=useRef<HTMLElement>(null),paper=useRef<HTMLElement>(null),text=useRef<HTMLDivElement>(null),textPosition=useRef(0),turnDirection=useRef(1);
   const composerInputRef=useRef<HTMLTextAreaElement>(null);
   const pendingScrollNoteId=useRef<string|null>(null);
-  const [fontSize,setFontSize]=useState(19),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
+  const editorial=!problemPeek;
+  const [fontSize,setFontSize]=useState(editorial?18:19),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
   const [notesOpen,setNotesOpen]=useState(false),[notesView,setNotesView]=useState<NotesViewMode>('page'),[notesFilter,setNotesFilter]=useState<NotesKindFilter>('all');
   const [problemsOpen,setProblemsOpen]=useState(false),[selectedProblemId,setSelectedProblemId]=useState<string|null>(null);
   const [peekOpen,setPeekOpen]=useState(false);
@@ -640,6 +677,7 @@ export function TheoryReader({
     ref={reader}
     className={
       'theory-view chapter-reader'
+      +(editorial?' reader-editorial':'')
       +(alongside?' theory-with-draft':'')
       +(notesOpen&&notesEnabled?' theory-with-notes':'')
       +(problemsOpen&&problemsEnabled?' theory-with-problems':'')
@@ -737,7 +775,18 @@ export function TheoryReader({
           onKeyDown={handleHighlightActivate}
         >
           <TheoryMaterialContext.Provider value={{topicId:material.id,materialKind:material.kind==='core'?'core':'theory'}}>
-            {chapters.map((chapterItem,i)=>seen.includes(i)&&<div key={material.text+':'+i} hidden={index!==i} className="reader-chapter" aria-label={chapterItem.title}>{!chapterItem.text.startsWith('## ')&&<h2 className="chapter-intro-title">{chapterItem.title}</h2>}<MathText text={chapterItem.text} anchors/></div>)}
+            {chapters.map((chapterItem,i)=>{
+              if(!seen.includes(i))return null;
+              const spread=editorial?chapterSpread(chapterItem.text):null,opener=!!spread&&spread.plan.length>1;
+              return <div key={material.text+':'+i} hidden={index!==i} className="reader-chapter" aria-label={chapterItem.title} style={{'--section':`"${i+1}."`} as CSSProperties}>
+                {!chapterItem.text.startsWith('## ')&&<h2 className="chapter-intro-title">{chapterItem.title}</h2>}
+                {opener?<>
+                  {spread.head&&<MathText text={spread.head} anchors spaciousMath/>}
+                  <ChapterOpener number={i+1} plan={spread.plan}/>
+                  <MathText text={spread.body} anchors spaciousMath/>
+                </>:<MathText text={chapterItem.text} anchors spaciousMath={editorial}/>}
+              </div>;
+            })}
           </TheoryMaterialContext.Provider>
         </div>
 

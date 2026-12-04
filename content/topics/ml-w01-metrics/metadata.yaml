@@ -1,0 +1,68 @@
+id: ml-w01-metrics
+title: Метрики и функционалы потерь в задачах регрессии и классификации
+widget: null
+skill_ids:
+- SQ.ML.01
+prerequisites:
+- ml-w01-intro
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 1
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 1_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+    pages: 60
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, с. 4
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 1-про-курс-machine-learning
+    title: 1. Про курс machine learning
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 1, с. 5–6
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 2-machine-learning-lifecycle-рекап
+    title: 2. Machine learning lifecycle (рекап)
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 2, с. 6–7
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 3-метрика-vs-функционал-потерь
+    title: 3. Метрика vs функционал потерь
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 3, с. 8–9
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 4-задача-регрессии
+    title: 4. Задача регрессии
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 4, с. 9–17
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 4-3-регрессия-основные-метрики
+    title: '4.3. Регрессия: основные метрики'
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 4.3, с. 17–21
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 4-4-как-выбрать-метрику
+    title: 4.4. Как выбрать метрику
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 4.4, с. 22–24
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 4-5-регрессия-good-to-know-rmsle-smape-wape-mdape
+    title: '4.5. Регрессия: good-to-know — RMSLE, sMAPE, WAPE, MdAPE'
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 4.5, с. 24–25
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 5-задача-классификации
+    title: 5. Задача классификации
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 5, с. 26–31
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 5-2-классификация-основные-метрики
+    title: '5.2. Классификация: основные метрики'
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 5.2, с. 31–33
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 5-2-2-метрики-бинарной-классификации
+    title: 5.2.2. Метрики бинарной классификации
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 5.2.2, с. 33–53
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be
+  - anchor: 6-классификация-обобщение-на-многоклассовые-случаи
+    title: '6. Классификация: обобщение на многоклассовые случаи'
+    reference: Неделя 1_Машинное обучение_Лонгрид.pdf, разд. 6, с. 53–60
+    source_sha256: 21e9af1585ce5466e70130817e158fc7680c5089c527b038457c39cab11906be

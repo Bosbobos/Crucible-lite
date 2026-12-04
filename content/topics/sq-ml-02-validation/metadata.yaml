@@ -7,6 +7,7 @@ prerequisites:
 - sq-ml-01-metrics
 provenance:
   kind: library_course
+  legacy: true  # старый перенос; заменяется ml-wNN-* (scripts/course_import.py)
   course: ml-cu-2026
   week: 2
   content_language: ru

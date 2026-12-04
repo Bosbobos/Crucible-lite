@@ -7,6 +7,7 @@ prerequisites:
 - sq-ml-06-trees
 provenance:
   kind: library_course
+  legacy: true  # старый перенос; заменяется ml-wNN-* (scripts/course_import.py)
   course: ml-cu-2026
   week: 7
   content_language: ru

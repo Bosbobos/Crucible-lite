@@ -8,6 +8,7 @@ prerequisites:
 - sq-ml-02-validation
 provenance:
   kind: library_course
+  legacy: true  # старый перенос; заменяется ml-wNN-* (scripts/course_import.py)
   course: ml-cu-2026
   week: 3
   content_language: ru

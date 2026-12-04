@@ -6,6 +6,7 @@ skill_ids:
 prerequisites: []
 provenance:
   kind: library_course
+  legacy: true  # старый перенос; заменяется ml-wNN-* (scripts/course_import.py)
   course: ml-cu-2026
   week: 1
   content_language: ru

@@ -7,6 +7,7 @@ prerequisites:
 - sq-ml-03-linreg-1
 provenance:
   kind: library_course
+  legacy: true  # старый перенос; заменяется ml-wNN-* (scripts/course_import.py)
   course: ml-cu-2026
   week: 4
   content_language: ru

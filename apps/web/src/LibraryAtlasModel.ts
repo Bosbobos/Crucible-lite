@@ -179,12 +179,14 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'systems', title:'Системы и фазовая картина', description:'Линейные системы и качественный анализ.', skills:['v2.OD.06','OD-07'], materials:[]},
     {id:'conditions', title:'Начальные условия и область решения', description:'Уравнения Эйлера, начальные условия и область решения.', skills:['v2.OD.07','OD-04'], materials:[]},
   ]},
-  // Курс классического ML ЦУ (12 недель): главы повторяют блоки курса.
+  // Курс классического ML ЦУ (12 недель). Новый перенос (ml-wNN-*, scripts/course_import.py) идёт первой главой;
+  // старый перенос sq-ml-* помечен как легаси и будет убран.
   {id:'ml', title:'Машинное обучение', hall:'Зал Моделей', color:'#9A6A1F', sections:['ml_interview'], topics:[
-    {id:'ml-foundations', title:'Основы, метрики и валидация', description:'Недели 1–2. Постановка ML-задач, функции потерь, кросс-валидация и метрические методы.', skills:['SQ.ML.01','SQ.ML.02'], materials:['sq-ml-01-intro','sq-ml-01-metrics','sq-ml-02-validation','sq-ml-02-metric-algos']},
-    {id:'ml-linear', title:'Линейные модели и SVM', description:'Недели 3–5. МНК и регуляризация, градиентные методы, логистическая регрессия, SVM и калибровка.', skills:['SQ.ML.03','SQ.ML.04','SQ.ML.05'], materials:['sq-ml-03-linreg-1','sq-ml-04-linreg-2','sq-ml-05-logreg-svm']},
-    {id:'ml-ensembles', title:'Деревья, сложность и ансамбли', description:'Недели 6–9. Решающие деревья, Bias–Variance, бэггинг, случайный лес и градиентный бустинг.', skills:['SQ.ML.06','SQ.ML.07','SQ.ML.08','SQ.ML.09'], materials:['sq-ml-06-trees','sq-ml-07-complexity-ensembles','sq-ml-08-rf-gbdt-1','sq-ml-09-gbdt-2']},
-    {id:'ml-unsupervised', title:'Прикладные и unsupervised-методы', description:'Недели 10–12. Аплифт-моделирование, понижение размерности, кластеризация и обнаружение аномалий.', skills:['SQ.ML.10','SQ.ML.11','SQ.ML.12'], materials:['sq-ml-10-uplift','sq-ml-11-unsupervised','sq-ml-12-anomalies']},
+    {id:'ml-w01', title:'Неделя 1 · Задачи ML, метрики и функционалы потерь', description:'Лонгриды недели 1, перенесённые дословно: постановка ML-задач, метрики и функционалы потерь регрессии и классификации, слайды презентации — в тексте.', skills:['SQ.ML.01'], materials:['ml-w01-intro','ml-w01-metrics']},
+    {id:'ml-foundations', title:'Легаси · Основы, метрики и валидация', description:'Недели 1–2. Постановка ML-задач, функции потерь, кросс-валидация и метрические методы.', skills:['SQ.ML.01','SQ.ML.02'], materials:['sq-ml-01-intro','sq-ml-01-metrics','sq-ml-02-validation','sq-ml-02-metric-algos']},
+    {id:'ml-linear', title:'Легаси · Линейные модели и SVM', description:'Недели 3–5. МНК и регуляризация, градиентные методы, логистическая регрессия, SVM и калибровка.', skills:['SQ.ML.03','SQ.ML.04','SQ.ML.05'], materials:['sq-ml-03-linreg-1','sq-ml-04-linreg-2','sq-ml-05-logreg-svm']},
+    {id:'ml-ensembles', title:'Легаси · Деревья, сложность и ансамбли', description:'Недели 6–9. Решающие деревья, Bias–Variance, бэггинг, случайный лес и градиентный бустинг.', skills:['SQ.ML.06','SQ.ML.07','SQ.ML.08','SQ.ML.09'], materials:['sq-ml-06-trees','sq-ml-07-complexity-ensembles','sq-ml-08-rf-gbdt-1','sq-ml-09-gbdt-2']},
+    {id:'ml-unsupervised', title:'Легаси · Прикладные и unsupervised-методы', description:'Недели 10–12. Аплифт-моделирование, понижение размерности, кластеризация и обнаружение аномалий.', skills:['SQ.ML.10','SQ.ML.11','SQ.ML.12'], materials:['sq-ml-10-uplift','sq-ml-11-unsupervised','sq-ml-12-anomalies']},
   ]},
 ];
 
@@ -245,7 +247,8 @@ const TOPIC_ORDER: Record<string, number> = {
   'ode-reduction': 1170, 'ode-systems': 1180, 'OD-C03': 1185, 'ode-initial-value-domains': 1190, 'OD-C02': 1200,
   // Междисциплинарные мосты и сводные материалы
   'X-C01': 1300, 'X-C02': 1310, 'vault-methods': 1320,
-  // Машинное обучение (Курс ЦУ)
+  // Машинное обучение (Курс ЦУ): новый перенос, затем легаси sq-ml-*
+  'ml-w01-intro': 1980, 'ml-w01-metrics': 1990,
   'sq-ml-01-intro': 2000, 'sq-ml-01-metrics': 2010,
   'sq-ml-02-validation': 2020, 'sq-ml-02-metric-algos': 2030,
   'sq-ml-03-linreg-1': 2040, 'sq-ml-04-linreg-2': 2050, 'sq-ml-05-logreg-svm': 2060,

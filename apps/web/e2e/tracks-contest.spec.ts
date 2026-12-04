@@ -258,6 +258,9 @@ test('библиотека с активным треком: лепестки т
   const sheet = page.getByRole('region', {name: 'ММО 2027 · Полный курс'});
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText('Твой трек');
+  // Лепестки окрашены палитрой дисциплин: ЛА — синий, Вероятности — фиолетовый.
+  await expect(page.locator('.atlas-district-0 path')).toHaveCSS('stroke', 'rgb(42, 69, 151)');
+  await expect(page.locator('.atlas-district-2 path')).toHaveCSS('fill', 'rgb(122, 91, 184)');
   await expect(page.getByRole('radio', {name: 'Весь архив'})).toHaveCount(0);
   const archive = page.getByRole('region', {name: 'Архив Белого Атласа'});
   await expect(archive).toContainText('7 дисциплин · 5 в треке');

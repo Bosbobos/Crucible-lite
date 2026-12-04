@@ -53,6 +53,13 @@ const disciplineColors=(d:AtlasDiscipline):CSSProperties=>{
   const [key,a,b]=disciplinePalette[d.id]||['',d.color,d.color];
   return (key?{'--da':`var(--disc-${key}-a, ${a})`,'--db':`var(--disc-${key}-b, ${b})`}:{'--da':a,'--db':b}) as CSSProperties;
 };
+// Акцент дисциплины (рейка, главы, подписи лепестков) — светлый тон пары.
+const accent=(d:AtlasDiscipline)=>(disciplineColors(d) as Record<string,string>)['--db'];
+// Цвета лепестков цветка по порядку дисциплин на карте.
+const petalColors=(list:AtlasDiscipline[]):CSSProperties=>Object.fromEntries(list.flatMap((d,i)=>{
+  const c=disciplineColors(d) as Record<string,string>;
+  return [[`--petal-${i}-a`,c['--da']],[`--petal-${i}-b`,c['--db']]];
+})) as CSSProperties;
 const pluralDisciplines=(n:number)=>n%10===1&&n%100!==11?'дисциплина':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дисциплины':'дисциплин';
 // Сегментированная шкала: один сегмент — одна тема.
 const segments=(total:number,done:number):CSSProperties=>({'--segment-size':`${100/Math.max(total,1)}%`,'--segment-done':`${total?done/total*100:0}%`} as CSSProperties);
@@ -151,10 +158,10 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
     {chosen?<div className="atlas-folio">
       <nav className="atlas-discipline-rail" aria-label="Дисциплины">{atlasDisciplines.map(d=>{
         const inTrack=isDisciplineInTrack(d,activeTrack);
-        return <a key={d.id} className={trackFilterActive&&!inTrack?'is-outside-track':undefined} aria-current={d.id===chosen.id?'page':undefined} style={{'--discipline-color':d.color} as CSSProperties} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title}</a>;
+        return <a key={d.id} className={trackFilterActive&&!inTrack?'is-outside-track':undefined} aria-current={d.id===chosen.id?'page':undefined} style={{'--discipline-color':accent(d)} as CSSProperties} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title}</a>;
       })}</nav>
       {catalogError&&<p className="atlas-catalog-message" role="status">Не удалось загрузить каталог. <button onClick={onRetry}>Повторить загрузку</button></p>}
-      <div className="atlas-chapters" style={{'--discipline-color':chosen.color} as CSSProperties}>
+      <div className="atlas-chapters" style={{'--discipline-color':accent(chosen)} as CSSProperties}>
         {chosen.topics.map((topic,index)=>{
           const topicInTrack=isDisciplineInTrack(chosen,activeTrack)&&isTopicInTrack(topic,activeTrack);
           const published=topicMaterials(topic,materials,problems).filter(m=>m.materials.core||m.materials.theory);
@@ -226,7 +233,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
           <p className="atlas-sheet-meta">{mapDisciplines.length} {pluralDisciplines(mapDisciplines.length)} · {mapDisciplines.reduce((n,d)=>n+d.topics.length,0)} тем · освоено {mapDisciplines.reduce((n,d)=>n+doneTopics(d),0)}</p>
         </div>
       </header>
-    <div className="atlas-map" data-highlight={highlight}>
+    <div className="atlas-map" data-highlight={highlight} style={petalColors(mapDisciplines)}>
       <AtlasFlower districts={mapDisciplines.map(d=>atlasRoute(d.id))} go={onNavigate} highlight={setHighlight}/>
       {heroVisible&&confirmed&&character.data.catalog?<button className="atlas-owner" aria-label="Открыть экипировку персонажа" onClick={e=>onHero(e.currentTarget)}>
         <CharacterCanvas slots={confirmed.slots} revision={confirmed.revision} items={character.data.catalog.items}/>
@@ -236,7 +243,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
         const [x,y]=positions[index],next=atlasRoute(d.id);
         const inTrack=isDisciplineInTrack(d,activeTrack);
         return <a key={d.id} className={'atlas-district-label'+(trackFilterActive&&!inTrack?' is-outside-track':'')} href={routeHref(next)}
-          style={{'--district-x':x+'%','--district-y':y+'%','--discipline-color':d.color} as CSSProperties}
+          style={{'--district-x':x+'%','--district-y':y+'%','--discipline-color':accent(d)} as CSSProperties}
           onClick={e=>activateRoute(e,next,onNavigate)} onPointerEnter={()=>setHighlight(index)} onPointerLeave={()=>setHighlight(undefined)}
           onFocus={()=>setHighlight(index)} onBlur={()=>setHighlight(undefined)}>
           <span className="atlas-district-title">{d.title}</span><span className="atlas-district-hall">{d.hall}</span>

@@ -6,7 +6,15 @@ export type AsdWidgetData = {
   title?: string;
   summary?: string;
   steps?: AsdTraceStep[];
+  /** threshold-classifier-lab: объекты со score и истинным классом — данные берутся из источника */
+  objects?: ThresholdObject[];
+  /** threshold-classifier-lab: пороги, разобранные в источнике (кнопки быстрого выбора) */
+  presets?: number[];
+  threshold?: number;
+  eyebrow?: string;
 };
+
+type ThresholdObject = {id: string | number; score: number; label: 0 | 1};
 
 type AsdTraceStep = {
   label: string;
@@ -798,8 +806,108 @@ function AsdTrace({data, steps}: {data: AsdWidgetData; steps: AsdTraceStep[]}) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Порог классификации → confusion matrix, precision, recall (ML, неделя 1)
+// Параметрический: объекты, пороги и стартовое значение приходят из JSON блока.
+// ---------------------------------------------------------------------------
+function fmtShare(num: number, den: number): string {
+  return den > 0 ? (num / den).toFixed(2) : '—';
+}
+
+function ThresholdClassifierLab({data, objects}: {data: AsdWidgetData; objects: ThresholdObject[]}) {
+  const presets = data.presets || [];
+  const [t, setT] = useState(data.threshold ?? presets[0] ?? 0.5);
+  const counts = useMemo(() => {
+    let tp = 0, fp = 0, fn = 0, tn = 0;
+    for (const o of objects) {
+      const predicted = o.score >= t ? 1 : 0;
+      if (predicted === 1 && o.label === 1) tp++;
+      else if (predicted === 1) fp++;
+      else if (o.label === 1) fn++;
+      else tn++;
+    }
+    return {tp, fp, fn, tn};
+  }, [objects, t]);
+  const {tp, fp, fn, tn} = counts;
+
+  const W = 560, H = 132, L = 24, R = 24, AXIS = 78;
+  const xOf = (score: number) => L + score * (W - L - R);
+  const xt = xOf(t);
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · порог классификации'}
+      title={data.title || 'Порог $t$, confusion matrix, precision и recall'}
+      subtitle={'$\\hat{y}_i = 1$, если $a_i \\ge t$, иначе $0$.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          {presets.length > 0 && <div className="asd-toolbar" role="group" aria-label="Пороги из примера">
+            {presets.map(p => (
+              <button key={p} type="button" className="asd-pill" aria-pressed={Math.abs(p - t) < 1e-9} onClick={() => setT(p)}>
+                t = {p.toFixed(2)}
+              </button>
+            ))}
+          </div>}
+          <label className="asd-slider">
+            <span>Порог t = <strong>{t.toFixed(2)}</strong></span>
+            <input type="range" min={0} max={1} step={0.01} value={t} onChange={e => setT(Number(e.target.value))}/>
+          </label>
+          <table className="asd-confusion" aria-label="Confusion matrix">
+            <thead>
+              <tr><th/><th scope="col">Предсказание = 0</th><th scope="col">Предсказание = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Истина = 0</th><td>TN = {tn}</td><td className={fp ? 'is-error' : undefined}>FP = {fp}</td></tr>
+              <tr><th scope="row">Истина = 1</th><td className={fn ? 'is-error' : undefined}>FN = {fn}</td><td>TP = {tp}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="theory-spread-content">
+          <div className="asd-plot">
+            <div className="asd-plot-legend">
+              <span><i className="asd-class-key is-positive" aria-hidden="true"/> факт: класс 1</span>
+              <span><i className="asd-class-key" aria-hidden="true"/> факт: класс 0</span>
+            </div>
+            <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Объекты на оси score и порог t = ${t.toFixed(2)}`}>
+              <rect x={xt} y={10} width={Math.max(0, W - R - xt)} height={AXIS - 10} className="asd-threshold-zone"/>
+              <text x={Math.min(W - R - 4, xt + 6)} y={22} className="asd-threshold-zone-label" textAnchor={xt > W - 120 ? 'end' : 'start'}>ответ 1</text>
+              <line x1={L} y1={AXIS} x2={W - R} y2={AXIS} stroke="var(--scene-axis)"/>
+              {[0, .25, .5, .75, 1].map(v => <g key={v}>
+                <line x1={xOf(v)} y1={AXIS} x2={xOf(v)} y2={AXIS + 4} stroke="var(--scene-axis)"/>
+                <text x={xOf(v)} y={AXIS + 17} textAnchor="middle" className="asd-axis-label">{v}</text>
+              </g>)}
+              <text x={W - R} y={AXIS + 32} textAnchor="end" className="asd-axis-label">score a</text>
+              {objects.map(o => {
+                const predicted = o.score >= t;
+                const wrong = predicted !== (o.label === 1);
+                return <g key={o.id}>
+                  <circle cx={xOf(o.score)} cy={AXIS - 22} r={8}
+                    className={'asd-object' + (o.label === 1 ? ' is-positive' : '') + (wrong ? ' is-wrong' : '')}/>
+                  <text x={xOf(o.score)} y={AXIS - 36} textAnchor="middle" className="asd-object-id">{o.id}</text>
+                </g>;
+              })}
+              <line x1={xt} y1={8} x2={xt} y2={AXIS} stroke="var(--scene-marker)" strokeWidth={1.5} strokeDasharray="4 3"/>
+            </svg>
+          </div>
+          <div className="asd-metrics">
+            <div className="asd-metric-card"><small>Precision</small><strong>{fmtShare(tp, tp + fp)}</strong><span><MathText text={`$\\frac{TP}{TP+FP} = \\frac{${tp}}{${tp + fp}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>Recall (TPR)</small><strong>{fmtShare(tp, tp + fn)}</strong><span><MathText text={`$\\frac{TP}{TP+FN} = \\frac{${tp}}{${tp + fn}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>FPR</small><strong>{fmtShare(fp, fp + tn)}</strong><span><MathText text={`$\\frac{FP}{FP+TN} = \\frac{${fp}}{${fp + tn}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>Accuracy</small><strong>{fmtShare(tp + tn, objects.length)}</strong><span><MathText text={`$\\frac{TP+TN}{n} = \\frac{${tp + tn}}{${objects.length}}$`} inline/></span></div>
+          </div>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function AsdWidget({data}: {data: AsdWidgetData}) {
   switch (data.type) {
+    case 'threshold-classifier-lab':
+      return Array.isArray(data.objects) && data.objects.length > 0
+        ? <ThresholdClassifierLab data={data} objects={data.objects}/>
+        : <p>Не удалось отобразить данные виджета.</p>;
     case 'big-o-explorer':
       return <BigOExplorer title={data.title}/>;
     case 'nested-loop-grid':

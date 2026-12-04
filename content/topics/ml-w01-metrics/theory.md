@@ -1080,6 +1080,10 @@ Recall — ключевая метрика в сферах, в которых к
 
 ![Рис. 10. Изменение порога классификации и его влияние на precision и recall](/source-figures/ml-w01-metrics-fig10.png "Рис. 10. Изменение порога классификации и его влияние на precision и recall")
 
+```asd-widget
+{"type": "threshold-classifier-lab", "eyebrow": "Интерактивная схема · слайды 54–55", "title": "Как порог меняет precision и recall", "threshold": 0.55, "presets": [0.93, 0.75, 0.55, 0.35], "objects": [{"id": 0, "score": 0.95, "label": 1}, {"id": 1, "score": 0.90, "label": 0}, {"id": 2, "score": 0.80, "label": 1}, {"id": 3, "score": 0.70, "label": 0}, {"id": 4, "score": 0.60, "label": 1}, {"id": 5, "score": 0.50, "label": 0}, {"id": 6, "score": 0.40, "label": 1}, {"id": 7, "score": 0.30, "label": 0}, {"id": 8, "score": 0.20, "label": 0}, {"id": 9, "score": 0.10, "label": 0}]}
+```
+
 Рассмотрим пример из области медицины (медицинского скрининга):
 
 - При низком пороге модель захватывает почти все случаи заболевания (высокий recall), но она часто путает здоровых с больными (низкий precision).

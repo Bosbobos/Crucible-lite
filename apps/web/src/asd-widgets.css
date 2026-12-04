@@ -449,3 +449,72 @@
   .asd-level-bar-track {grid-column: 1 / -1; grid-row: 2}
   .asd-level-ratio {grid-column: 2; grid-row: 1}
 }
+
+/* threshold-classifier-lab: объекты на оси score, порог, confusion matrix */
+.asd-object {
+  fill: var(--atlas-white);
+  stroke: var(--atlas-ink);
+  stroke-width: 1.5;
+}
+.asd-object.is-positive {
+  fill: var(--disc-ml-a);
+  stroke: var(--disc-ml-a);
+}
+.asd-object.is-wrong {
+  stroke: var(--scene-marker);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 2;
+}
+.asd-object-id,
+.asd-axis-label,
+.asd-threshold-zone-label {
+  font-size: 11px;
+  fill: var(--atlas-muted);
+  font-variant-numeric: tabular-nums;
+}
+.asd-threshold-zone-label {
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  fill: var(--atlas-gold-ink);
+}
+.asd-threshold-zone {
+  fill: color-mix(in srgb, var(--atlas-gold) 7%, transparent);
+}
+.asd-class-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--atlas-ink);
+  background: var(--atlas-white);
+  vertical-align: -1px;
+}
+.asd-class-key.is-positive {
+  background: var(--disc-ml-a);
+  border-color: var(--disc-ml-a);
+}
+.asd-confusion {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.asd-confusion th,
+.asd-confusion td {
+  padding: 7px 8px;
+  border: 1px solid var(--interactive-line);
+  text-align: center;
+}
+.asd-confusion th {
+  font-weight: 600;
+  color: var(--atlas-muted);
+  font-size: 11px;
+}
+.asd-confusion td {
+  color: var(--atlas-ink);
+  background: var(--atlas-white);
+}
+.asd-confusion td.is-error {
+  box-shadow: inset 3px 0 0 var(--scene-marker);
+}

@@ -131,7 +131,7 @@ export declare namespace Practice {
   interface ContestSelfReview {
     command_id: string;
     expected_revision: number;
-    verdicts: Record<string, "correct" | "minor_gap" | "partial" | "incorrect" | "reviewed" | "unfinished">;
+    verdicts: Record<string, "correct" | "minor_gap" | "computation_slip" | "partial" | "incorrect" | "reviewed" | "unfinished">;
     reflection?: string;
   }
   interface CreateTheoryNote {
@@ -198,7 +198,7 @@ export declare namespace Practice {
   interface MainPart {
     part_id: string;
     outcome?: "independent" | "assisted" | "reviewed" | "unfinished" | null;
-    verdict?: "correct" | "minor_gap" | "partial" | "incorrect" | "reviewed" | "unfinished" | null;
+    verdict?: "correct" | "minor_gap" | "computation_slip" | "partial" | "incorrect" | "reviewed" | "unfinished" | null;
     quality?: number | null;
   }
   interface PaperComplete {
@@ -242,6 +242,11 @@ export declare namespace Practice {
     command_id: string;
     expected_revision: number;
     text: string;
+  }
+  interface Recheck {
+    command_id: string;
+    expected_revision: number;
+    numeric_answer: string;
   }
   interface ResetTheoryCode {
     command_id: string;

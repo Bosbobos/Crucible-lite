@@ -28,13 +28,15 @@ export const SUPPORT_LABELS: Record<string, string> = {
 export const VERDICT_LABELS: Record<string, string> = {
   correct: 'Верно',
   minor_gap: 'Мелкий пробел',
+  computation_slip: 'Ошибка в вычислении',
   partial: 'Частично',
   incorrect: 'Неверно',
   reviewed: 'Разобрал решение',
   unfinished: 'Не закончил',
 };
 
-export const VERDICT_OPTIONS = Object.entries(VERDICT_LABELS).map(([value, label]) => ({value, label}));
+// «Ошибка в вычислении» выбирается только через перепроверку исправленного ответа.
+export const VERDICT_OPTIONS = Object.entries(VERDICT_LABELS).filter(([value]) => value !== 'computation_slip').map(([value, label]) => ({value, label}));
 
 const FRESHNESS_KEYS = [
   ['statement_seen_before_attempt', 'Раньше видел это условие'],
@@ -218,6 +220,33 @@ export function AutoGradeBanner({grade}: {grade?: Obj | null}) {
   ) : null;
 }
 
+const SLIP_RULE_IDEAS = [
+  'сверять след и определитель с суммой и произведением собственных значений',
+  'подставлять найденный ответ обратно в уравнение',
+  'проверять частный случай: x = 0, x = 1, единичная матрица',
+];
+
+function SlipRecheck({attempt, busy, onRecheck}: {attempt: Obj; busy: boolean; onRecheck: (answer: string) => void}) {
+  const [answer, setAnswer] = useState('');
+  const last = attempt.slip_recheck;
+  if (last?.passed) return (
+    <section className="slip-recheck is-pass" role="status">
+      <strong>✓ Исправленный ответ {last.answer} прошёл перепроверку — засчитано как ошибка в вычислении.</strong>
+      <p className="muted">Метод засчитан частично: серия не растёт, повтор через 3 дня; печати точности нет. Запишите ниже проверку, которая поймала бы ошибку, например: {SLIP_RULE_IDEAS.join('; ')}.</p>
+    </section>
+  );
+  return (
+    <section className="slip-recheck" aria-label="Ошибка в вычислении">
+      <p><strong>Метод верный, ошиблись в счёте?</strong> Найдите ошибку по эталону и введите исправленный ответ — он будет перепроверен.</p>
+      <div className="slip-recheck-row">
+        <input type="text" inputMode="decimal" value={answer} onChange={event => setAnswer(event.target.value)} placeholder="Исправленный ответ" aria-label="Исправленный ответ"/>
+        <button type="button" disabled={busy || !answer.trim()} onClick={() => onRecheck(answer.trim())}>Перепроверить</button>
+      </div>
+      {last && !last.passed && <p className="muted" role="status">✕ {last.answer} — снова неверно. Это не ошибка в вычислении: проверьте метод.</p>}
+    </section>
+  );
+}
+
 export function SolutionComparison({mine, emptyLabel, solutionText, solutionError, busy, onLoadSolution}: {
   mine: ReactNode;
   emptyLabel: string;
@@ -280,7 +309,7 @@ export function Workspace({
   errorTag, errorRule, resolvedErrorIds, solutionText, nextHarder,
   beforeSummary, afterSummary, opResult, loadout, catalogItems, rpgVisible, nextDaily, onStartNext,
   freshness, reflection, question, restore, updatedTheory, trackDigest, activeTrackBadge, handwriting,
-  onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onCheck, onRunSamples, onLoadSolution, codeJudge,
+  onDraft, onSave, onPause, onHelp, onCloseMaterial, onSubmit, onCheck, onRecheck, onRunSamples, onLoadSolution, codeJudge,
   onFinish, onAbandon, onToday, onVerdict, onEffectiveSupport, onOverrideReason, onAdminPassword,
   onErrorTag, onErrorRule, onToggleResolvedError, onSetFreshnessAll, onFreshness, onReflection, onQuestion,
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer, onCorrect, onStartHarder, onOpenInventory,
@@ -472,7 +501,7 @@ export function Workspace({
 
   const overrideChanged = effectiveSupport !== observedSupport;
   const needsAdmin = overrideChanged && ((observedSupport === 'saw_solution' && effectiveSupport !== 'saw_solution') || !!attempt.assessment_context);
-  const hasErrorVerdict = attempt.problem.parts.some((p: Obj) => ['minor_gap', 'partial', 'incorrect', 'reviewed'].includes(verdicts[p.id] || 'correct'));
+  const hasErrorVerdict = attempt.problem.parts.some((p: Obj) => ['minor_gap', 'computation_slip', 'partial', 'incorrect', 'reviewed'].includes(verdicts[p.id] || 'correct'));
   const hasCleanVerdict = attempt.problem.parts.some((p: Obj) => ['correct', 'minor_gap'].includes(verdicts[p.id] || 'correct'));
   // Быстрый путь: вердикт уже вынесла автопроверка (число, выбор, код) — эталон и правка вердикта свёрнуты.
   const autoChecked = !!attempt.auto_grade && answerFormat !== 'proof' && !correcting;
@@ -566,6 +595,8 @@ export function Workspace({
       </div>
 
       <AutoGradeBanner grade={attempt.auto_grade}/>
+      {autoChecked && onRecheck && attempt.auto_grade?.format === 'numeric' && !attempt.auto_grade?.passed && !attempt.assessment_context
+        && <SlipRecheck attempt={attempt} busy={busy} onRecheck={onRecheck}/>}
       {/* Автопроверка уже вынесла вердикт: эталон и ручная правка доступны, но не обязательны. */}
       {autoChecked ? <details className="verify-optional">
         <summary>Сравнить с эталоном</summary>

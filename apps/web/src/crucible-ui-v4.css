@@ -1601,6 +1601,20 @@ html[data-ui=plain] .width-control.is-custom {
   border-color: var(--atlas-ds);
   background: rgba(166, 71, 68, 0.08);
 }
+.slip-recheck {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px dashed var(--atlas-line, var(--atlas-line-warm));
+}
+.slip-recheck.is-pass {
+  border-style: solid;
+  border-color: var(--atlas-line-warm);
+  background: rgba(184, 138, 54, 0.08);
+}
+.slip-recheck p { margin: 0 0 8px; }
+.slip-recheck-row { display: flex; gap: 8px; align-items: center; }
+.slip-recheck-row input { max-width: 220px; }
 .code-verdict-head,
 .auto-grade-head {
   display: flex;

@@ -587,3 +587,4 @@
 .ml-split-grid td.is-test {background: var(--disc-ml-a)}
 .ml-split-grid td.is-train {background: var(--scene-violet-soft)}
 .ml-split-grid tfoot td.is-odd {color: var(--atlas-error); font-weight: 700}
+.ml-rss-square {fill: color-mix(in srgb, var(--disc-ml-a) 18%, transparent); stroke: var(--disc-ml-a); stroke-width: 1}

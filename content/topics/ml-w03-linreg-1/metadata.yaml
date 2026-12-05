@@ -1,0 +1,84 @@
+id: ml-w03-linreg-1
+title: Линейная регрессия (ч. 1)
+widget: null
+skill_ids:
+- SQ.ML.03
+prerequisites:
+- ml-w02-metric-algos
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 3
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 3_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+    pages: 50
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, с. 4
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 1-что-такое-линейная-модель
+    title: 1. Что такое линейная модель
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 1, с. 5–6
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 2-где-применяется-линейная-регрессия
+    title: 2. Где применяется линейная регрессия
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 2, с. 6–10
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 3-линейная-регрессия-от-одной-переменной
+    title: 3. Линейная регрессия от одной переменной
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 3, с. 10–13
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 4-линейная-регрессия-от-нескольких-переменных-общий-случай
+    title: 4. Линейная регрессия от нескольких переменных (общий случай)
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 4, с. 13–18
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 6-теорема-гаусса-маркова
+    title: 6. Теорема Гаусса–Маркова
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 6, с. 18
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 7-предобработка-признаков-для-линейных-моделей
+    title: 7. Предобработка признаков для линейных моделей
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 7, с. 19–25
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 8-итоги-постановка-и-решение-задачи-регрессии
+    title: '8. Итоги: постановка и решение задачи регрессии'
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 8, с. 25–26
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 9-проблема-вырожденности-и-ввод-регуляризации
+    title: 9. Проблема вырожденности и ввод регуляризации
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 9, с. 26–27
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 10-регуляризация-линейной-регрессии
+    title: 10. Регуляризация линейной регрессии
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 10, с. 27–28
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 11-методы-регуляризации
+    title: 11. Методы регуляризации
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 11, с. 29–34
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 12-другие-решения-вырожденности-матрицы
+    title: 12. Другие решения вырожденности матрицы
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 12, с. 34–35
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 13-градиентный-спуск-для-линейной-регрессии
+    title: 13. Градиентный спуск для линейной регрессии
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 13, с. 35–37
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 14-реализации-линейной-регрессии-sklearn-и-statsmodels
+    title: '14. Реализации линейной регрессии: sklearn и statsmodels'
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 14, с. 37–45
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 15-пример-реализации-линейной-регрессии-в-statsmodels
+    title: 15. Пример реализации линейной регрессии в statsmodels
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 15, с. 46–49
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0
+  - anchor: 16-какие-библиотеки-лучше-использовать
+    title: 16. Какие библиотеки лучше использовать
+    reference: Неделя 3_Машинное обучение_Лонгрид.pdf, разд. 16, с. 49
+    source_sha256: 22b7e65f27a6fd8378fe467bce9ff527619e05aab7c6ceefad4fbeb617d72ee0

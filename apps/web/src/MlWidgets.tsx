@@ -17,6 +17,7 @@ const ML_WIDGETS = new Set([
   'roc-step-builder',
   'metric-classifier-lab',
   'kfold-split-lab',
+  'rss-squares-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -711,6 +712,91 @@ function samplesOf(value: unknown): Sample[] {
     .filter(s => s.values.length > 0);
 }
 
+
+// ---------------------------------------------------------------------------
+// Парная регрессия: прямая w0 + w1·x, остатки и их квадраты (вклад в RSS).
+// JSON: points [[x, y], ...], xMax, yMax, w0?, w1?, w0Range?, w1Range?.
+// Оси в одном масштабе, чтобы квадрат остатка был квадратом.
+// ---------------------------------------------------------------------------
+function RssSquaresLab({data, points}: {data: MlWidgetData; points: Array<[number, number]>}) {
+  const xMax = numberOr(data.xMax, Math.max(...points.map(p => p[0])) * 1.2);
+  const yMax = numberOr(data.yMax, Math.max(...points.map(p => p[1])) * 1.2);
+  const r0 = numbers(data.w0Range), r1 = numbers(data.w1Range);
+  const [w0lo, w0hi] = r0.length === 2 ? r0 : [-yMax, yMax];
+  const [w1lo, w1hi] = r1.length === 2 ? r1 : [-2, 2];
+  const n = points.length;
+  const mx = mean(points.map(p => p[0])), my = mean(points.map(p => p[1]));
+  const sxy = points.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0);
+  const sxx = points.reduce((a, [x]) => a + (x - mx) ** 2, 0);
+  const opt = {w1: sxy / sxx, w0: my - (sxy / sxx) * mx};
+  const [w0, setW0] = useState(numberOr(data.w0, 0));
+  const [w1, setW1] = useState(numberOr(data.w1, 1));
+  const rows = points.map(([x, y]) => { const yh = w0 + w1 * x; return {x, y, yh, e: y - yh}; });
+  const rss = rows.reduce((a, r) => a + r.e * r.e, 0);
+  const rssOpt = points.reduce((a, [x, y]) => a + (y - opt.w0 - opt.w1 * x) ** 2, 0);
+
+  const S = 6.4, L = 34, B = 26, T = 10, R = 14;
+  const W = L + xMax * S + R, H = T + yMax * S + B;
+  const px = (x: number) => L + x * S, py = (y: number) => T + (yMax - y) * S;
+  const yAt = (x: number) => w0 + w1 * x;
+  const step = (hi: number, lo: number) => (hi - lo > 10 ? 0.1 : 0.01);
+  const isOpt = Math.abs(w0 - opt.w0) < 0.01 && Math.abs(w1 - opt.w1) < 0.001;
+  const ticks = (max: number) => Array.from({length: Math.floor(max / 10) + 1}, (_, i) => i * 10);
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · RSS'}
+      title={data.title || 'Квадраты остатков и RSS'}
+      subtitle={'Подбирайте $w_0$ и $w_1$: площадь квадратов — вклад объектов в RSS.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <label className="asd-slider">
+            <span><MathText text="$w_0$" inline/> = <strong>{fmt(w0)}</strong></span>
+            <input type="range" min={w0lo} max={w0hi} step={step(w0hi, w0lo)} value={w0} onChange={e => setW0(Number(e.target.value))}/>
+          </label>
+          <label className="asd-slider">
+            <span><MathText text="$w_1$" inline/> = <strong>{fmt(w1)}</strong></span>
+            <input type="range" min={w1lo} max={w1hi} step={step(w1hi, w1lo)} value={w1} onChange={e => setW1(Number(e.target.value))}/>
+          </label>
+          <div className="asd-toolbar" role="group" aria-label="Поставить параметры">
+            <button type="button" className="asd-pill" aria-pressed={isOpt} onClick={() => { setW0(opt.w0); setW1(opt.w1); }}>
+              МНК: ŷ = {fmt(opt.w0)} + {fmt(opt.w1)}x
+            </button>
+          </div>
+          <p className="asd-verdict">RSS = <strong>{fmt(rss)}</strong>, MSE = RSS / {n} = <strong>{fmt(rss / n)}</strong>
+            {isOpt ? ' — минимум.' : `; минимум RSS = ${fmt(rssOpt)}.`}</p>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W.toFixed(0)} ${H.toFixed(0)}`} role="img"
+            aria-label={`Точки, прямая ŷ = ${fmt(w0)} + ${fmt(w1)}x и квадраты остатков, RSS = ${fmt(rss)}`}>
+            <defs><clipPath id="rss-plot"><rect x={L} y={T} width={xMax * S} height={yMax * S}/></clipPath></defs>
+            <line x1={L} y1={py(0)} x2={px(xMax)} y2={py(0)} stroke="var(--scene-axis)"/>
+            <line x1={L} y1={py(0)} x2={L} y2={T} stroke="var(--scene-axis)"/>
+            {ticks(xMax).map(v => <text key={`x${v}`} x={px(v)} y={py(0) + 16} textAnchor="middle" className="asd-axis-label">{v}</text>)}
+            {ticks(yMax).map(v => <text key={`y${v}`} x={L - 6} y={py(v) + 4} textAnchor="end" className="asd-axis-label">{v}</text>)}
+            <g clipPath="url(#rss-plot)">
+              {rows.map((r, i) => {
+                const side = Math.abs(r.e) * S;
+                const left = px(r.x) + side > px(xMax) ? px(r.x) - side : px(r.x);
+                return <rect key={`s${i}`} x={left} y={py(Math.max(r.y, r.yh))} width={side} height={side} className="ml-rss-square"/>;
+              })}
+              <line x1={px(0)} y1={py(yAt(0))} x2={px(xMax)} y2={py(yAt(xMax))} className="ml-curve is-mse"/>
+              {rows.map((r, i) => <line key={`e${i}`} x1={px(r.x)} y1={py(r.y)} x2={px(r.x)} y2={py(r.yh)} className="ml-link"/>)}
+            </g>
+            {rows.map((r, i) => <circle key={`p${i}`} cx={px(r.x)} cy={py(r.y)} r={4.5} className="asd-object is-positive"/>)}
+          </svg>
+          <table className="ml-table" aria-label="Остатки объектов">
+            <thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">ŷ</th><th scope="col">e = y − ŷ</th><th scope="col">e²</th></tr></thead>
+            <tbody>{rows.map((r, i) => <tr key={i}><td>{fmt(r.x)}</td><td>{fmt(r.y)}</td><td>{fmt(r.yh)}</td><td>{fmt(r.e)}</td><td>{fmt(r.e * r.e)}</td></tr>)}</tbody>
+            <tfoot><tr><th scope="row" colSpan={4}>RSS</th><td>{fmt(rss)}</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -734,6 +820,12 @@ export function MlWidget({data}: {data: MlWidgetData}) {
     }
     case 'kfold-split-lab':
       return <KFoldSplitLab data={data}/>;
+    case 'rss-squares-lab': {
+      const pts = Array.isArray(data.points)
+        ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))
+        : [];
+      return pts.length >= 2 ? <RssSquaresLab data={data} points={pts}/> : <DataError/>;
+    }
     default:
       return <DataError/>;
   }

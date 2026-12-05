@@ -187,6 +187,7 @@ export const atlasDisciplines: AtlasDiscipline[] = [
   {id:'ml', title:'Машинное обучение', hall:'Зал Моделей', color:'#9A6A1F', sections:['ml_interview'], topics:[
     {id:'ml-w01', title:'Неделя 1 · Задачи ML, метрики и функционалы потерь', description:'Лонгриды недели 1, перенесённые дословно: постановка ML-задач, метрики и функционалы потерь регрессии и классификации, слайды презентации — в тексте.', skills:['SQ.ML.01'], materials:['ml-w01-intro','ml-w01-metrics']},
     {id:'ml-w02', title:'Неделя 2 · Контроль качества и метрические алгоритмы', description:'Кросс-валидация, подбор гиперпараметров, расстояния, ближайший центроид, kNN и регрессия Надарая–Ватсона.', skills:['SQ.ML.02'], materials:['ml-w02-validation','ml-w02-metric-algos']},
+    {id:'ml-w03', title:'Неделя 3 · Линейная регрессия', description:'МНК и RSS, аналитическое решение и псевдообратная матрица, предобработка признаков, мультиколлинеарность, L1/L2-регуляризация, градиентный спуск и statsmodels.', skills:['SQ.ML.03'], materials:['ml-w03-linreg-1']},
     {id:'ml-foundations', title:'Легаси · Основы, метрики и валидация', description:'Недели 1–2. Постановка ML-задач, функции потерь, кросс-валидация и метрические методы.', skills:['SQ.ML.01','SQ.ML.02'], materials:['sq-ml-01-intro','sq-ml-01-metrics','sq-ml-02-validation','sq-ml-02-metric-algos']},
     {id:'ml-linear', title:'Легаси · Линейные модели и SVM', description:'Недели 3–5. МНК и регуляризация, градиентные методы, логистическая регрессия, SVM и калибровка.', skills:['SQ.ML.03','SQ.ML.04','SQ.ML.05'], materials:['sq-ml-03-linreg-1','sq-ml-04-linreg-2','sq-ml-05-logreg-svm']},
     {id:'ml-ensembles', title:'Легаси · Деревья, сложность и ансамбли', description:'Недели 6–9. Решающие деревья, Bias–Variance, бэггинг, случайный лес и градиентный бустинг.', skills:['SQ.ML.06','SQ.ML.07','SQ.ML.08','SQ.ML.09'], materials:['sq-ml-06-trees','sq-ml-07-complexity-ensembles','sq-ml-08-rf-gbdt-1','sq-ml-09-gbdt-2']},
@@ -254,6 +255,7 @@ const TOPIC_ORDER: Record<string, number> = {
   // Машинное обучение (Курс ЦУ): новый перенос, затем легаси sq-ml-*
   'ml-w01-intro': 1720, 'ml-w01-metrics': 1725,
   'ml-w02-validation': 1740, 'ml-w02-metric-algos': 1745,
+  'ml-w03-linreg-1': 1760,
   'sq-ml-01-intro': 2000, 'sq-ml-01-metrics': 2010,
   'sq-ml-02-validation': 2020, 'sq-ml-02-metric-algos': 2030,
   'sq-ml-03-linreg-1': 2040, 'sq-ml-04-linreg-2': 2050, 'sq-ml-05-logreg-svm': 2060,

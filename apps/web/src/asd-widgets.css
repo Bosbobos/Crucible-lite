@@ -518,3 +518,58 @@
 .asd-confusion td.is-error {
   box-shadow: inset 3px 0 0 var(--scene-marker);
 }
+
+/* Курс машинного обучения: кривые, ключи легенды, таблицы шагов */
+.ml-curve {fill: none; stroke-width: 2}
+.ml-curve.is-mae, .ml-dot.is-mae {stroke: var(--atlas-la)}
+.ml-curve.is-mse, .ml-dot.is-mse {stroke: var(--disc-ml-a)}
+.ml-curve.is-huber, .ml-dot.is-huber {stroke: var(--atlas-gold-ink)}
+.ml-curve.is-quantile, .ml-dot.is-quantile {stroke: var(--atlas-ca)}
+.ml-dot {fill: var(--atlas-white); stroke-width: 2}
+.ml-opt-line {stroke-width: 1; stroke-dasharray: 2 3}
+.ml-opt-line.is-mse {stroke: var(--disc-ml-a)}
+.ml-opt-line.is-mae {stroke: var(--atlas-la)}
+.ml-opt-line.is-huber {stroke: var(--atlas-gold-ink)}
+.ml-panel-title {font: 600 12px var(--atlas-ui); fill: var(--atlas-ink)}
+.ml-marker-label {font: 600 11px var(--atlas-ui); fill: var(--atlas-gold-ink)}
+.ml-key {display: inline-block; width: 14px; height: 3px; vertical-align: middle; border-radius: 2px}
+.ml-key.is-mae, .ml-card.is-mae {--ml-key: var(--atlas-la)}
+.ml-key.is-mse, .ml-card.is-mse {--ml-key: var(--disc-ml-a)}
+.ml-key.is-huber, .ml-card.is-huber {--ml-key: var(--atlas-gold-ink)}
+.ml-key.is-quantile, .ml-card.is-quantile {--ml-key: var(--atlas-ca)}
+.ml-key {background: var(--ml-key)}
+.asd-metric-card.ml-card {border-top-color: var(--ml-key)}
+.ml-two-plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+.ml-table {
+  border-collapse: collapse;
+  font: 12.5px/1.3 var(--atlas-ui);
+  font-variant-numeric: tabular-nums;
+  background: var(--atlas-white);
+  border: 1px solid var(--interactive-line);
+  width: 100%;
+}
+.ml-table :is(th, td) {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--interactive-line);
+  text-align: center;
+}
+.ml-table thead th, .ml-table tfoot th {color: var(--atlas-muted); font-weight: 600}
+.ml-table tfoot td {font-weight: 600}
+.ml-table tr.is-heavy td {background: var(--scene-error-soft); color: var(--atlas-error)}
+.ml-table tr.is-hit td {background: var(--scene-violet-soft)}
+.ml-table tr.is-false td {background: var(--scene-error-soft)}
+.ml-roc-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.ml-roc-svg {max-width: 340px; justify-self: center}
+.ml-roc-area {fill: color-mix(in srgb, var(--disc-ml-a) 14%, transparent)}
+.ml-roc-path {fill: none; stroke: var(--disc-ml-a); stroke-width: 2}
+.ml-roc-point {fill: var(--atlas-white); stroke: var(--disc-ml-a); stroke-width: 1.5}
+.ml-roc-point.is-current {fill: var(--disc-ml-a)}

@@ -1,0 +1,507 @@
+import {useMemo, useState} from 'react';
+import {MathText} from './MarkdownView';
+import {WidgetShell} from './WidgetShell';
+
+/*
+ * Интерактивные схемы курса машинного обучения. Все виджеты параметрические:
+ * данные (объекты, выборки, пороги) приходят из JSON блока ```asd-widget``` и берутся
+ * только из источника — номер слайда/рисунка указывается в eyebrow.
+ */
+
+export type MlWidgetData = {type: string; title?: string; eyebrow?: string; [key: string]: unknown};
+
+const ML_WIDGETS = new Set([
+  'threshold-classifier-lab',
+  'optimal-constant-lab',
+  'loss-penalty-lab',
+  'roc-step-builder',
+]);
+
+export function isMlWidget(type: string): boolean {
+  return ML_WIDGETS.has(type);
+}
+
+type ScoredObject = {id: string | number; score: number; label: 0 | 1};
+
+function numbers(value: unknown): number[] {
+  return Array.isArray(value) ? value.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)) : [];
+}
+
+function numberOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function scoredObjects(value: unknown): ScoredObject[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((o): o is ScoredObject =>
+    o && typeof o === 'object' && typeof o.score === 'number' && (o.label === 0 || o.label === 1));
+}
+
+/** Короткая запись числа: целые без дробной части, остальные — до двух знаков. */
+function fmt(value: number): string {
+  if (!Number.isFinite(value)) return '—';
+  if (Math.abs(value - Math.round(value)) < 1e-9) return String(Math.round(value));
+  return Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(2);
+}
+
+function fmtShare(num: number, den: number): string {
+  return den > 0 ? (num / den).toFixed(2) : '—';
+}
+
+/** «в 9 раз», «в 3 раза», «в 2.33 раза». */
+function timesPhrase(value: number): string {
+  const text = fmt(value);
+  if (!/^\d+$/.test(text)) return `в ${text} раза`;
+  const k = Number(text), last = k % 10, lastTwo = k % 100;
+  return `в ${text} ${last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'раза' : 'раз'}`;
+}
+
+function DataError() {
+  return <p>Не удалось отобразить данные виджета.</p>;
+}
+
+// ---------------------------------------------------------------------------
+// Порог классификации → confusion matrix, precision, recall (ML, неделя 1)
+// Параметрический: объекты, пороги и стартовое значение приходят из JSON блока.
+// ---------------------------------------------------------------------------
+
+function ThresholdClassifierLab({data, objects}: {data: MlWidgetData; objects: ScoredObject[]}) {
+  const presets = numbers(data.presets);
+  const [t, setT] = useState(numberOr(data.threshold, presets[0] ?? 0.5));
+  const counts = useMemo(() => {
+    let tp = 0, fp = 0, fn = 0, tn = 0;
+    for (const o of objects) {
+      const predicted = o.score >= t ? 1 : 0;
+      if (predicted === 1 && o.label === 1) tp++;
+      else if (predicted === 1) fp++;
+      else if (o.label === 1) fn++;
+      else tn++;
+    }
+    return {tp, fp, fn, tn};
+  }, [objects, t]);
+  const {tp, fp, fn, tn} = counts;
+
+  const W = 560, H = 132, L = 24, R = 24, AXIS = 78;
+  const xOf = (score: number) => L + score * (W - L - R);
+  const xt = xOf(t);
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · порог классификации'}
+      title={data.title || 'Порог $t$, confusion matrix, precision и recall'}
+      subtitle={'$\\hat{y}_i = 1$, если $a_i \\ge t$, иначе $0$.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          {presets.length > 0 && <div className="asd-toolbar" role="group" aria-label="Пороги из примера">
+            {presets.map(p => (
+              <button key={p} type="button" className="asd-pill" aria-pressed={Math.abs(p - t) < 1e-9} onClick={() => setT(p)}>
+                t = {p.toFixed(2)}
+              </button>
+            ))}
+          </div>}
+          <label className="asd-slider">
+            <span>Порог t = <strong>{t.toFixed(2)}</strong></span>
+            <input type="range" min={0} max={1} step={0.01} value={t} onChange={e => setT(Number(e.target.value))}/>
+          </label>
+          <table className="asd-confusion" aria-label="Confusion matrix">
+            <thead>
+              <tr><th/><th scope="col">Предсказание = 0</th><th scope="col">Предсказание = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Истина = 0</th><td>TN = {tn}</td><td className={fp ? 'is-error' : undefined}>FP = {fp}</td></tr>
+              <tr><th scope="row">Истина = 1</th><td className={fn ? 'is-error' : undefined}>FN = {fn}</td><td>TP = {tp}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="theory-spread-content">
+          <div className="asd-plot">
+            <div className="asd-plot-legend">
+              <span><i className="asd-class-key is-positive" aria-hidden="true"/> факт: класс 1</span>
+              <span><i className="asd-class-key" aria-hidden="true"/> факт: класс 0</span>
+            </div>
+            <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Объекты на оси score и порог t = ${t.toFixed(2)}`}>
+              <rect x={xt} y={10} width={Math.max(0, W - R - xt)} height={AXIS - 10} className="asd-threshold-zone"/>
+              <text x={Math.min(W - R - 4, xt + 6)} y={22} className="asd-threshold-zone-label" textAnchor={xt > W - 120 ? 'end' : 'start'}>ответ 1</text>
+              <line x1={L} y1={AXIS} x2={W - R} y2={AXIS} stroke="var(--scene-axis)"/>
+              {[0, .25, .5, .75, 1].map(v => <g key={v}>
+                <line x1={xOf(v)} y1={AXIS} x2={xOf(v)} y2={AXIS + 4} stroke="var(--scene-axis)"/>
+                <text x={xOf(v)} y={AXIS + 17} textAnchor="middle" className="asd-axis-label">{v}</text>
+              </g>)}
+              <text x={W - R} y={AXIS + 32} textAnchor="end" className="asd-axis-label">score a</text>
+              {objects.map(o => {
+                const predicted = o.score >= t;
+                const wrong = predicted !== (o.label === 1);
+                return <g key={o.id}>
+                  <circle cx={xOf(o.score)} cy={AXIS - 22} r={8}
+                    className={'asd-object' + (o.label === 1 ? ' is-positive' : '') + (wrong ? ' is-wrong' : '')}/>
+                  <text x={xOf(o.score)} y={AXIS - 36} textAnchor="middle" className="asd-object-id">{o.id}</text>
+                </g>;
+              })}
+              <line x1={xt} y1={8} x2={xt} y2={AXIS} stroke="var(--scene-marker)" strokeWidth={1.5} strokeDasharray="4 3"/>
+            </svg>
+          </div>
+          <div className="asd-metrics">
+            <div className="asd-metric-card"><small>Precision</small><strong>{fmtShare(tp, tp + fp)}</strong><span><MathText text={`$\\frac{TP}{TP+FP} = \\frac{${tp}}{${tp + fp}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>Recall (TPR)</small><strong>{fmtShare(tp, tp + fn)}</strong><span><MathText text={`$\\frac{TP}{TP+FN} = \\frac{${tp}}{${tp + fn}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>FPR</small><strong>{fmtShare(fp, fp + tn)}</strong><span><MathText text={`$\\frac{FP}{FP+TN} = \\frac{${fp}}{${fp + tn}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>Accuracy</small><strong>{fmtShare(tp + tn, objects.length)}</strong><span><MathText text={`$\\frac{TP+TN}{n} = \\frac{${tp + tn}}{${objects.length}}$`} inline/></span></div>
+          </div>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Оптимальная константа MSE и MAE: среднее против медианы, влияние выброса.
+// JSON: samples: [{label, values}], c? — стартовое значение константы.
+// ---------------------------------------------------------------------------
+type Sample = {label: string; values: number[]};
+
+function mean(values: number[]): number {
+  return values.reduce((s, v) => s + v, 0) / values.length;
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+const mseAt = (values: number[], c: number) => mean(values.map(y => (y - c) ** 2));
+const maeAt = (values: number[], c: number) => mean(values.map(y => Math.abs(y - c)));
+
+function OptimalConstantLab({data, samples}: {data: MlWidgetData; samples: Sample[]}) {
+  const [sampleIndex, setSampleIndex] = useState(0);
+  const values = samples[sampleIndex].values;
+  const lo = Math.floor(Math.min(...values)) - 1;
+  const hi = Math.ceil(Math.max(...values)) + 1;
+  const step = hi - lo > 20 ? 0.5 : 0.05;
+  const ybar = mean(values);
+  const med = median(values);
+  const [cRaw, setC] = useState(numberOr(data.c, med));
+  const c = Math.min(hi, Math.max(lo, cRaw));
+
+  const curves = useMemo(() => {
+    const xs = Array.from({length: 241}, (_, i) => lo + (hi - lo) * i / 240);
+    return {xs, mse: xs.map(x => mseAt(values, x)), mae: xs.map(x => maeAt(values, x))};
+  }, [values, lo, hi]);
+
+  const contributions = values.map(y => ({y, sq: (y - c) ** 2, abs: Math.abs(y - c)}));
+  const maxSq = Math.max(...contributions.map(r => r.sq));
+  // Подсвечиваем объект, который один даёт больше половины суммы квадратов (выброс).
+  const sumSq = contributions.reduce((acc, r) => acc + r.sq, 0);
+
+  const W = 560, H = 96, L = 20, R = 20, AXIS = 58;
+  const xOf = (v: number) => L + (v - lo) / (hi - lo) * (W - L - R);
+  const ticks = hi - lo > 20 ? [0, 25, 50, 75, 100].filter(v => v >= lo && v <= hi) : Array.from({length: hi - lo + 1}, (_, i) => lo + i);
+
+  const PW = 270, PH = 150, PL = 12, PR = 12, PT = 26, PB = 26;
+  const panel = (kind: 'mse' | 'mae', title: string, opt: number) => {
+    const ys = curves[kind];
+    const yMax = Math.max(...ys), yMin = Math.min(...ys);
+    const px = (v: number) => PL + (v - lo) / (hi - lo) * (PW - PL - PR);
+    const py = (v: number) => PH - PB - (v - yMin) / ((yMax - yMin) || 1) * (PH - PT - PB);
+    const path = curves.xs.map((x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(ys[i]).toFixed(1)}`).join('');
+    const now = kind === 'mse' ? mseAt(values, c) : maeAt(values, c);
+    return (
+      <svg className="asd-svg" viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label={`${title} в зависимости от c`}>
+        <text x={PL} y={16} className="ml-panel-title">{title}</text>
+        <line x1={PL} y1={PH - PB} x2={PW - PR} y2={PH - PB} stroke="var(--scene-axis)"/>
+        <line x1={px(opt)} y1={PT - 4} x2={px(opt)} y2={PH - PB} className={`ml-opt-line is-${kind}`}/>
+        <text x={px(opt)} y={PH - 8} textAnchor={px(opt) < 50 ? 'start' : px(opt) > PW - 50 ? 'end' : 'middle'} className="asd-axis-label">{kind === 'mse' ? 'ȳ' : 'med'} = {fmt(opt)}</text>
+        <path d={path} className={`ml-curve is-${kind}`}/>
+        <line x1={px(c)} y1={PT - 4} x2={px(c)} y2={PH - PB} stroke="var(--scene-marker)" strokeDasharray="4 3"/>
+        <circle cx={px(c)} cy={py(now)} r={4.5} className={`ml-dot is-${kind}`}/>
+      </svg>
+    );
+  };
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · оптимальная константа'}
+      title={data.title || 'Оптимальная константа MSE и MAE'}
+      subtitle={'Модель предсказывает одно число $c$ для всех объектов.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Выборка">
+            {samples.map((s, i) => (
+              <button key={s.label} type="button" className="asd-pill" aria-pressed={i === sampleIndex}
+                onClick={() => { setSampleIndex(i); setC(median(s.values)); }}>
+                <MathText text={s.label} inline/>
+              </button>
+            ))}
+          </div>
+          <label className="asd-slider">
+            <span>Константа c = <strong>{fmt(c)}</strong></span>
+            <input type="range" min={lo} max={hi} step={step} value={c} onChange={e => setC(Number(e.target.value))}/>
+          </label>
+          <div className="asd-toolbar" role="group" aria-label="Поставить c">
+            <button type="button" className="asd-pill" aria-pressed={Math.abs(c - ybar) < step / 2} onClick={() => setC(ybar)}>c = ȳ = {fmt(ybar)}</button>
+            <button type="button" className="asd-pill" aria-pressed={Math.abs(c - med) < step / 2} onClick={() => setC(med)}>c = медиана = {fmt(med)}</button>
+          </div>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Объекты выборки и константа c = ${fmt(c)}`}>
+            <line x1={L} y1={AXIS} x2={W - R} y2={AXIS} stroke="var(--scene-axis)"/>
+            {ticks.map(v => <g key={v}>
+              <line x1={xOf(v)} y1={AXIS} x2={xOf(v)} y2={AXIS + 4} stroke="var(--scene-axis)"/>
+              <text x={xOf(v)} y={AXIS + 17} textAnchor="middle" className="asd-axis-label">{v}</text>
+            </g>)}
+            {values.map((y, i) => <circle key={i} cx={xOf(y)} cy={AXIS - 14} r={6} className="asd-object is-positive"/>)}
+            <line x1={xOf(c)} y1={10} x2={xOf(c)} y2={AXIS} stroke="var(--scene-marker)" strokeWidth={1.5} strokeDasharray="4 3"/>
+            <text x={Math.min(W - R, Math.max(L, xOf(c)))} y={12} textAnchor={xOf(c) > W - 60 ? 'end' : 'middle'} className="ml-marker-label">c</text>
+          </svg>
+          <div className="ml-two-plots">
+            {panel('mse', 'MSE(c)', ybar)}
+            {panel('mae', 'MAE(c)', med)}
+          </div>
+          <table className="ml-table" aria-label="Вклад объектов в ошибку">
+            <thead><tr><th scope="col"><MathText text="$y_i$" inline/></th><th scope="col"><MathText text="$(y_i-c)^2$" inline/></th><th scope="col"><MathText text="$|y_i-c|$" inline/></th></tr></thead>
+            <tbody>
+              {contributions.map((r, i) => (
+                <tr key={i} className={r.sq === maxSq && maxSq > sumSq / 2 ? 'is-heavy' : undefined}>
+                  <td>{fmt(r.y)}</td><td>{fmt(r.sq)}</td><td>{fmt(r.abs)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot><tr><th scope="row">среднее</th><td>MSE = {fmt(mseAt(values, c))}</td><td>MAE = {fmt(maeAt(values, c))}</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Штраф функций потерь в зависимости от ошибки: MAE, MSE, Huber δ, quantile τ.
+// JSON: delta?, tau?, tauPresets?, range? (полуширина оси ошибки), error?.
+// ---------------------------------------------------------------------------
+type LossId = 'mae' | 'mse' | 'huber' | 'quantile';
+
+function LossPenaltyLab({data}: {data: MlWidgetData}) {
+  const range = numberOr(data.range, 3);
+  const yMax = numberOr(data.yMax, range * 1.5);
+  const tauPresets = numbers(data.tauPresets);
+  const [delta, setDelta] = useState(numberOr(data.delta, 1));
+  const [tau, setTau] = useState(numberOr(data.tau, 0.5));
+  const [err, setErr] = useState(numberOr(data.error, range * 2 / 3));
+  const [shown, setShown] = useState<Set<LossId>>(new Set(['mae', 'mse', 'huber', 'quantile']));
+
+  const losses: Array<{id: LossId; label: string; f: (e: number) => number}> = [
+    {id: 'mae', label: 'MAE', f: e => Math.abs(e)},
+    {id: 'mse', label: 'MSE', f: e => e * e},
+    {id: 'huber', label: `Huber, δ = ${fmt(delta)}`, f: e => Math.abs(e) <= delta ? e * e / 2 : delta * Math.abs(e) - delta * delta / 2},
+    {id: 'quantile', label: `Quantile, τ = ${fmt(tau)}`, f: e => e >= 0 ? tau * e : (1 - tau) * -e},
+  ];
+
+  const W = 560, H = 290, L = 40, R = 16, T = 14, B = 40;
+  const xOf = (e: number) => L + (e + range) / (2 * range) * (W - L - R);
+  const yOf = (v: number) => H - B - v / yMax * (H - T - B);
+  const xs = Array.from({length: 241}, (_, i) => -range + 2 * range * i / 240);
+  const xTicks = Array.from({length: 2 * Math.floor(range) + 1}, (_, i) => i - Math.floor(range));
+  const yTicks = Array.from({length: Math.floor(yMax) + 1}, (_, i) => i);
+  const toggle = (id: LossId) => setShown(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const ratio = tau / (1 - tau);
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · функции потерь'}
+      title={data.title || 'Штраф за ошибку разного размера'}
+      subtitle={'Ошибка на объекте $e = y - \\hat{y}$; $e > 0$ — недооценка, $e < 0$ — переоценка.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Какие функции показать">
+            {losses.map(l => (
+              <button key={l.id} type="button" className="asd-pill" aria-pressed={shown.has(l.id)} onClick={() => toggle(l.id)}>
+                <i className={`ml-key is-${l.id}`} aria-hidden="true"/> {l.label}
+              </button>
+            ))}
+          </div>
+          <label className="asd-slider">
+            <span>Порог Huber δ = <strong>{fmt(delta)}</strong></span>
+            <input type="range" min={0.1} max={range} step={0.1} value={delta} onChange={e => setDelta(Number(e.target.value))}/>
+          </label>
+          <label className="asd-slider">
+            <span>Квантиль τ = <strong>{fmt(tau)}</strong></span>
+            <input type="range" min={0.05} max={0.95} step={0.05} value={tau} onChange={e => setTau(Number(e.target.value))}/>
+          </label>
+          {tauPresets.length > 0 && <div className="asd-toolbar" role="group" aria-label="Значения τ из текста">
+            {tauPresets.map(p => <button key={p} type="button" className="asd-pill" aria-pressed={Math.abs(p - tau) < 1e-9} onClick={() => setTau(p)}>τ = {fmt(p)}</button>)}
+          </div>}
+          <label className="asd-slider">
+            <span>Ошибка e = <strong>{fmt(err)}</strong></span>
+            <input type="range" min={-range} max={range} step={0.1} value={err} onChange={e => setErr(Number(e.target.value))}/>
+          </label>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Графики штрафа в зависимости от ошибки">
+            <defs><clipPath id="ml-loss-clip"><rect x={L} y={T} width={W - L - R} height={H - T - B}/></clipPath></defs>
+            {yTicks.map(v => <g key={v}>
+              {v > 0 && <line x1={L} y1={yOf(v)} x2={W - R} y2={yOf(v)} stroke="var(--scene-grid)" strokeDasharray="2 3"/>}
+              <text x={L - 7} y={yOf(v) + 4} textAnchor="end" className="asd-axis-label">{v}</text>
+            </g>)}
+            <line x1={L} y1={yOf(0)} x2={W - R} y2={yOf(0)} stroke="var(--scene-axis)"/>
+            <line x1={xOf(0)} y1={T} x2={xOf(0)} y2={yOf(0)} stroke="var(--scene-axis)"/>
+            {xTicks.map(v => <g key={v}>
+              <line x1={xOf(v)} y1={yOf(0)} x2={xOf(v)} y2={yOf(0) + 4} stroke="var(--scene-axis)"/>
+              <text x={xOf(v)} y={yOf(0) + 17} textAnchor="middle" className="asd-axis-label">{v}</text>
+            </g>)}
+            <text x={W - R} y={H - 6} textAnchor="end" className="asd-axis-label">ошибка e = y − ŷ</text>
+            {shown.has('huber') && [-delta, delta].map(d => (
+              <line key={d} x1={xOf(d)} y1={T} x2={xOf(d)} y2={yOf(0)} className="ml-opt-line is-huber"/>
+            ))}
+            <g clipPath="url(#ml-loss-clip)">
+              {losses.filter(l => shown.has(l.id)).map(l => (
+                <path key={l.id} className={`ml-curve is-${l.id}`}
+                  d={xs.map((x, i) => `${i ? 'L' : 'M'}${xOf(x).toFixed(1)} ${yOf(l.f(x)).toFixed(1)}`).join('')}/>
+              ))}
+              {losses.filter(l => shown.has(l.id)).map(l => (
+                <circle key={l.id} cx={xOf(err)} cy={yOf(l.f(err))} r={4.5} className={`ml-dot is-${l.id}`}/>
+              ))}
+            </g>
+            <line x1={xOf(err)} y1={T} x2={xOf(err)} y2={yOf(0)} stroke="var(--scene-marker)" strokeDasharray="4 3"/>
+          </svg>
+          <div className="asd-metrics">
+            {losses.filter(l => shown.has(l.id)).map(l => (
+              <div key={l.id} className={`asd-metric-card ml-card is-${l.id}`}>
+                <small>{l.label}</small>
+                <strong>{fmt(l.f(err))}</strong>
+                <span>штраф при e = {fmt(err)}</span>
+              </div>
+            ))}
+          </div>
+          {shown.has('quantile') && Math.abs(tau - 0.5) > 1e-9 && <p className="asd-verdict">
+            При τ = {fmt(tau)} {tau > 0.5 ? 'недооценка (e > 0)' : 'переоценка (e < 0)'} штрафуется
+            {' '}{timesPhrase(tau > 0.5 ? ratio : 1 / ratio)} сильнее, чем ошибка того же размера в другую сторону.
+          </p>}
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Построение ROC-кривой по шагам: порог опускается, точка (FPR, TPR) движется по сетке m×n.
+// JSON: objects: [{id, score, label}], thresholds: [t0 > t1 > …].
+// ---------------------------------------------------------------------------
+function RocStepBuilder({data, objects, thresholds}: {data: MlWidgetData; objects: ScoredObject[]; thresholds: number[]}) {
+  const sorted = useMemo(() => [...objects].sort((a, b) => b.score - a.score), [objects]);
+  const m = objects.filter(o => o.label === 1).length;
+  const n = objects.length - m;
+  const points = useMemo(() => thresholds.map(t => {
+    const tp = objects.filter(o => o.score >= t && o.label === 1).length;
+    const fp = objects.filter(o => o.score >= t && o.label === 0).length;
+    return {t, tp, fp, tpr: m ? tp / m : 0, fpr: n ? fp / n : 0};
+  }), [objects, thresholds, m, n]);
+  const [step, setStep] = useState(0);
+  const cur = points[step];
+  const last = step === points.length - 1;
+
+  const area = points.slice(0, step + 1).reduce((s, p, i, arr) =>
+    i ? s + (p.fpr - arr[i - 1].fpr) * (p.tpr + arr[i - 1].tpr) / 2 : s, 0);
+  const blocks = area * m * n;
+
+  const S = 300, P = 40;
+  const px = (v: number) => P + v * (S - P - 14);
+  const py = (v: number) => S - P - v * (S - P - 14);
+  const walked = points.slice(0, step + 1);
+  const pathD = walked.map((p, i) => `${i ? 'L' : 'M'}${px(p.fpr)} ${py(p.tpr)}`).join('');
+  const areaD = `${pathD}L${px(cur.fpr)} ${py(0)}L${px(0)} ${py(0)}Z`;
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · ROC-кривая'}
+      title={data.title || 'Построение ROC-кривой по шагам'}
+      subtitle={'Ответ $1$, если $a_i \\ge t$; каждый порог даёт точку $(FPR, TPR)$.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Шаги построения">
+            {points.map((p, i) => (
+              <button key={i} type="button" className="asd-pill" aria-pressed={i === step} onClick={() => setStep(i)}>
+                Шаг {i} · t = {fmt(p.t)}
+              </button>
+            ))}
+          </div>
+          <div className="asd-btn-group">
+            <button type="button" className="asd-pill" disabled={step === 0} onClick={() => setStep(step - 1)}>← Назад</button>
+            <button type="button" className="asd-action" disabled={last} onClick={() => setStep(step + 1)}>Опустить порог →</button>
+          </div>
+        </div>
+        <div className="theory-spread-content">
+          <div className="ml-roc-layout">
+            <table className="ml-table" aria-label={`Объекты, упорядоченные по оценке, порог t = ${fmt(cur.t)}`}>
+              <thead><tr><th scope="col">id</th><th scope="col">score</th><th scope="col">≥ {fmt(cur.t)}</th><th scope="col">класс</th></tr></thead>
+              <tbody>
+                {sorted.map(o => {
+                  const on = o.score >= cur.t;
+                  return <tr key={String(o.id) + o.score} className={on ? (o.label === 1 ? 'is-hit' : 'is-false') : undefined}>
+                    <td>{o.id}</td><td>{o.score.toFixed(1)}</td><td>{on ? 1 : 0}</td><td>{o.label}</td>
+                  </tr>;
+                })}
+              </tbody>
+            </table>
+            <svg className="asd-svg ml-roc-svg" viewBox={`0 0 ${S} ${S}`} role="img" aria-label={`ROC-кривая до шага ${step}: точка (${cur.fpr.toFixed(2)}, ${cur.tpr.toFixed(2)})`}>
+              {Array.from({length: n + 1}, (_, i) => <line key={'v' + i} x1={px(i / n)} y1={py(0)} x2={px(i / n)} y2={py(1)} stroke="var(--scene-grid)"/>)}
+              {Array.from({length: m + 1}, (_, i) => <line key={'h' + i} x1={px(0)} y1={py(i / m)} x2={px(1)} y2={py(i / m)} stroke="var(--scene-grid)"/>)}
+              <line x1={px(0)} y1={py(0)} x2={px(1)} y2={py(1)} stroke="var(--scene-axis)" strokeDasharray="3 4"/>
+              <path d={areaD} className="ml-roc-area"/>
+              <path d={pathD} className="ml-roc-path"/>
+              {walked.map((p, i) => <circle key={i} cx={px(p.fpr)} cy={py(p.tpr)} r={i === step ? 5.5 : 3.5} className={'ml-roc-point' + (i === step ? ' is-current' : '')}/>)}
+              {[0, 0.5, 1].map(v => <g key={v}>
+                <text x={px(v)} y={py(0) + 16} textAnchor="middle" className="asd-axis-label">{v}</text>
+                <text x={px(0) - 8} y={py(v) + 4} textAnchor="end" className="asd-axis-label">{v}</text>
+              </g>)}
+              <text x={px(1)} y={S - 6} textAnchor="end" className="asd-axis-label">FPR</text>
+              <text x={4} y={py(0.75) + 4} className="asd-axis-label">TPR</text>
+            </svg>
+          </div>
+          <div className="asd-metrics">
+            <div className="asd-metric-card"><small>TP, FP</small><strong>{cur.tp}, {cur.fp}</strong><span>при t = {fmt(cur.t)}</span></div>
+            <div className="asd-metric-card"><small>TPR</small><strong>{cur.tpr.toFixed(2)}</strong><span><MathText text={`$\\frac{TP}{m} = \\frac{${cur.tp}}{${m}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>FPR</small><strong>{cur.fpr.toFixed(2)}</strong><span><MathText text={`$\\frac{FP}{n} = \\frac{${cur.fp}}{${n}}$`} inline/></span></div>
+            <div className="asd-metric-card"><small>{last ? 'ROC-AUC' : 'Площадь пройденной части'}</small><strong>{area.toFixed(3)}</strong><span>{fmt(blocks)} из {m * n} блоков сетки</span></div>
+          </div>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
+function samplesOf(value: unknown): Sample[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(s => s && typeof s === 'object' && typeof s.label === 'string')
+    .map(s => ({label: s.label as string, values: numbers(s.values)}))
+    .filter(s => s.values.length > 0);
+}
+
+export function MlWidget({data}: {data: MlWidgetData}) {
+  switch (data.type) {
+    case 'threshold-classifier-lab': {
+      const objects = scoredObjects(data.objects);
+      return objects.length ? <ThresholdClassifierLab data={data} objects={objects}/> : <DataError/>;
+    }
+    case 'optimal-constant-lab': {
+      const samples = samplesOf(data.samples);
+      return samples.length ? <OptimalConstantLab data={data} samples={samples}/> : <DataError/>;
+    }
+    case 'loss-penalty-lab':
+      return <LossPenaltyLab data={data}/>;
+    case 'roc-step-builder': {
+      const objects = scoredObjects(data.objects);
+      const thresholds = numbers(data.thresholds);
+      return objects.length && thresholds.length ? <RocStepBuilder data={data} objects={objects} thresholds={thresholds}/> : <DataError/>;
+    }
+    default:
+      return <DataError/>;
+  }
+}

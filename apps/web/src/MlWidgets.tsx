@@ -24,6 +24,7 @@ const ML_WIDGETS = new Set([
   'ensemble-variance-lab',
   'boosting-stumps-lab',
   'leaf-weight-reg-lab',
+  'divergence-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -1279,6 +1280,77 @@ function LeafWeightRegLab({data, leaves}: {data: MlWidgetData; leaves: RegLeaf[]
   );
 }
 
+// ---------------------------------------------------------------------------
+// Дивергенции между распределениями отклика в treatment (P) и control (Q):
+// KL = Σ p ln(p/q), E = Σ (p − q)², χ² = Σ (p − q)²/q. JSON: cases [{label, outcomes, p, q}].
+// ---------------------------------------------------------------------------
+type DivCase = {label: string; outcomes: string[]; p: number[]; q: number[]};
+
+function DivergenceLab({data, cases}: {data: MlWidgetData; cases: DivCase[]}) {
+  const [ci, setCi] = useState(0);
+  const [raw, setRaw] = useState<number[]>(cases[0].q);
+  const c = cases[ci];
+  const pick = (i: number) => { setCi(i); setRaw(cases[i].q); };
+  const sum = raw.reduce((a, b) => a + b, 0);
+  const q = raw.map(v => v / sum);
+  const nf = (v: number, d = 3) => (Number.isFinite(v) ? String(+v.toFixed(d)).replace('.', ',').replace(/^-/, '−') : '∞');
+  const terms = c.p.map((pi, i) => ({
+    kl: pi === 0 ? 0 : pi * Math.log(pi / q[i]),
+    e: (pi - q[i]) ** 2,
+    chi: (pi - q[i]) ** 2 / q[i],
+  }));
+  const tot = terms.reduce((a, t) => ({kl: a.kl + t.kl, e: a.e + t.e, chi: a.chi + t.chi}), {kl: 0, e: 0, chi: 0});
+  const top = (k: 'kl' | 'e' | 'chi') => terms.reduce((b, t, i) => (Math.abs(t[k]) > Math.abs(terms[b][k]) ? i : b), 0);
+  const W = 520, H = 170, L = 30, gw = (W - L - 10) / c.p.length;
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · дивергенции'}
+      title={data.title || 'Как KL, евклидово расстояние и χ² реагируют на различия'}
+      subtitle="P — распределение отклика в тестовой группе, Q — в контрольной. Двигайте ползунки Q: доли пересчитываются так, чтобы в сумме давать 1."
+    >
+      <div className="asd-toolbar" role="group" aria-label="Примеры">
+        {cases.map((cs, i) => <button key={cs.label} type="button" className="asd-pill" aria-pressed={i === ci} onClick={() => pick(i)}>{cs.label}</button>)}
+      </div>
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          {c.outcomes.map((o, i) => (
+            <label key={o} className="asd-slider">
+              <span>{o}: <MathText text={`$q_{${i + 1}}$`} inline/> = <strong>{nf(q[i])}</strong> (<MathText text={`$p_{${i + 1}}$`} inline/> = {nf(c.p[i])})</span>
+              <input type="range" min={0.005} max={1} step={0.005} value={raw[i]} onChange={e => setRaw(raw.map((v, j) => (j === i ? Number(e.target.value) : v)))}/>
+            </label>
+          ))}
+          <table className="ml-table" aria-label="Вклады исходов в дивергенции">
+            <thead><tr><th scope="col">Исход</th><th scope="col">KL</th><th scope="col">E</th><th scope="col"><MathText text="$\chi^2$" inline/></th></tr></thead>
+            <tbody>
+              {terms.map((t, i) => (
+                <tr key={c.outcomes[i]}><th scope="row">{c.outcomes[i]}</th><td>{nf(t.kl, 4)}</td><td>{nf(t.e, 4)}</td><td>{nf(t.chi, 4)}</td></tr>
+              ))}
+            </tbody>
+            <tfoot><tr><th scope="row">Сумма</th><td><strong>{nf(tot.kl, 4)}</strong></td><td><strong>{nf(tot.e, 4)}</strong></td><td><strong>{nf(tot.chi, 4)}</strong></td></tr></tfoot>
+          </table>
+          <p className="asd-verdict">Больше всего в χ² даёт исход «{c.outcomes[top('chi')]}» (<MathText text={`$q=${nf(q[top('chi')]).replace(',', '{,}')}$`} inline/>): деление на малое <MathText text="$q_i$" inline/> усиливает даже небольшую разницу.</p>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H + 24}`} role="img" aria-label="Столбцы P и Q по исходам">
+            <line x1={L} y1={H} x2={W - 10} y2={H} stroke="var(--scene-axis)"/>
+            {c.p.map((pi, i) => {
+              const x = L + i * gw + gw / 2;
+              return (
+                <g key={c.outcomes[i]}>
+                  <rect x={x - 34} y={H - pi * (H - 10)} width={30} height={pi * (H - 10)} className="ml-node-region"/>
+                  <rect x={x + 4} y={H - q[i] * (H - 10)} width={30} height={q[i] * (H - 10)} className="ml-weight-bar"/>
+                  <text x={x} y={H + 16} textAnchor="middle" className="asd-axis-label">{c.outcomes[i]}</text>
+                </g>
+              );
+            })}
+          </svg>
+          <p className="ml-legend"><span>светлый столбец — P (treatment), тёмный — Q (control)</span></p>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -1319,6 +1391,13 @@ export function MlWidget({data}: {data: MlWidgetData}) {
         ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))
         : [];
       return pts.length >= 2 ? <BoostingStumpsLab data={data} points={pts}/> : <DataError/>;
+    }
+    case 'divergence-lab': {
+      const cs = Array.isArray(data.cases)
+        ? (data.cases as DivCase[]).filter(c => c && typeof c.label === 'string' && Array.isArray(c.outcomes) && c.outcomes.length >= 2
+          && numbers(c.p).length === c.outcomes.length && numbers(c.q).length === c.outcomes.length && c.q.every(v => v > 0))
+        : [];
+      return cs.length ? <DivergenceLab data={data} cases={cs}/> : <DataError/>;
     }
     case 'leaf-weight-reg-lab': {
       const leaves = Array.isArray(data.leaves)

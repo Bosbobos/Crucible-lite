@@ -1,0 +1,52 @@
+id: ml-w10-uplift
+title: Аплифт-моделирование
+widget: null
+skill_ids:
+- SQ.ML.10
+prerequisites:
+- ml-w09-gbdt-2
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 10
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 10_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+    pages: 34
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, с. 3
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+  - anchor: 1-как-работает-uplift-моделирование
+    title: 1. Как работает uplift-моделирование
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, разд. 1, с. 3–6
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+  - anchor: 2-метрики-качества-uplift-моделей
+    title: 2. Метрики качества uplift-моделей
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, разд. 2, с. 7–10
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+  - anchor: 3-базовые-методы-uplift-моделирования
+    title: 3. Базовые методы uplift-моделирования
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, разд. 3, с. 11–14
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+  - anchor: 3-2-метод-x-learner
+    title: 3.2. Метод X-Learner
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, разд. 3.2, с. 14–17
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+  - anchor: 3-3-r-learner
+    title: 3.3. R-Learner
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, разд. 3.3, с. 17–22
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+  - anchor: 3-4-метод-на-деревьях
+    title: 3.4. Метод на деревьях
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, разд. 3.4, с. 23–29
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163
+  - anchor: 3-5-class-transformation-approach
+    title: 3.5. Class Transformation Approach
+    reference: Неделя 10_Машинное обучение_Лонгрид.pdf, разд. 3.5, с. 30–33
+    source_sha256: 2023903197346369c1227d204c63ed6ed65bea945513f08f906c15894071a163

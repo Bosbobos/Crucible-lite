@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-random-variables
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-04
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (11/5); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-027
   legacy_type: PR-04
@@ -44,3 +45,9 @@ typical_errors: []
 theory_sections:
 - bh-random-variables/theory#4-3-geometric-and-first-success
 - bh-conditional-expectation/theory#9-1-first-step-analysis-for-waiting-times
+answer_format: numeric
+numeric_check:
+  expected: 2.2
+  tolerance: 0.01
+  rounding_digits: 2
+  unit_hint: rolls

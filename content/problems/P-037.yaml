@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-conditional-expectation
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-09
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (1/4); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-037
   legacy_type: PR-09
@@ -44,3 +45,9 @@ typical_errors: []
 theory_sections:
 - bh-conditional-expectation/theory#9-2-conditional-expectation-given-a-random-variable
 - bh-conditional-expectation/theory#9-5-conditional-variance-and-eve-s-law
+answer_format: numeric
+numeric_check:
+  expected: 0.25
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: length

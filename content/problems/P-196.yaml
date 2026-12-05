@@ -17,13 +17,14 @@ estimated_minutes:
 - 6
 - 12
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
   skill_id: v2.DS.01
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (C(16,4)); десятичная запись вычислена из него без изменения ответа.'
   kind: source_abridgement
   source_title: MIT OpenCourseWare, 6.042J Mathematics for Computer Science, Fall 2010
   source_url: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/a784497ca2bfa98ecb310214329c9b7e_MIT6_042JF10_rec15_sol.pdf
@@ -59,3 +60,9 @@ completion_criteria: Give the string encoding in both directions and count the p
 typical_errors: []
 theory_sections:
 - discrete-double-counting/theory#counting-a-set-in-two-ways
+answer_format: numeric
+numeric_check:
+  expected: 1820
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: selections

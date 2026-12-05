@@ -14,13 +14,14 @@ section: discrete
 topic_id: discrete-graphs
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
   skill_id: v2.DS.03
   title: Часть (a)
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (5); десятичная запись вычислена из него без изменения ответа.'
   kind: source_transcription
   catalog_id: D-05
   source_title: MIT 6.042J Mathematics for Computer Science Fall 2005 Problem Set 4
@@ -76,3 +77,9 @@ typical_errors: []
 theory_sections:
 - discrete-graphs/theory#shortest-paths-and-diameter
 - discrete-graphs/theory#breadth-first-search
+answer_format: numeric
+numeric_check:
+  expected: 5
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: diameter

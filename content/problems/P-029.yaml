@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-conditional-probability
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-05
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (10); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-029
   legacy_type: PR-05
@@ -44,3 +45,9 @@ typical_errors: []
 theory_sections:
 - bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step
 - bh-conditional-expectation/theory#9-1-first-step-analysis-for-waiting-times
+answer_format: numeric
+numeric_check:
+  expected: 10
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: tosses

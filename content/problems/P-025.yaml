@@ -14,13 +14,14 @@ section: probability
 topic_id: vault-bayes
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-02
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (3/4); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-025
   legacy_type: PR-02
@@ -44,3 +45,9 @@ typical_errors: []
 theory_sections:
 - vault-bayes/core
 - bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+answer_format: numeric
+numeric_check:
+  expected: 0.75
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

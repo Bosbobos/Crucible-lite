@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-random-variables
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
   skill_id: v2.PR.04
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (e^{-5}); десятичная запись вычислена из него без изменения ответа.'
   kind: source_transcription
   catalog_id: ST110-018
   source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
@@ -73,3 +74,9 @@ completion_criteria: ''
 typical_errors: []
 theory_sections:
 - bh-random-variables/theory#4-7-poisson
+answer_format: numeric
+numeric_check:
+  expected: 0.006738
+  tolerance: 0.0001
+  rounding_digits: 4
+  unit_hint: probability

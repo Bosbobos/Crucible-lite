@@ -14,13 +14,14 @@ section: probability
 topic_id: vault-bayes
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-01
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (2/3); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-002
   legacy_type: PR-01
@@ -47,3 +48,9 @@ typical_errors: []
 theory_sections:
 - vault-bayes/core
 - bh-conditional-probability/theory#2-2-definition-and-intuition
+answer_format: numeric
+numeric_check:
+  expected: 0.666667
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

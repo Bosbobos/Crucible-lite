@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-continuous-distributions
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-08
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (1 − Φ(1/√5) ≈ 0.327); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-034
   legacy_type: PR-08
@@ -45,3 +46,9 @@ theory_sections:
 - bh-continuous-distributions/theory#5-4-location-scale-and-standardization
 - bh-joint-distributions/theory#7-5-multivariate-normal
 - bh-transformations/theory#8-1-box-muller
+answer_format: numeric
+numeric_check:
+  expected: 0.32736
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

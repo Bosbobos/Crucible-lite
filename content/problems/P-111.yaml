@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-probability-counting
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
   skill_id: v2.PR.01
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (1 − (4(3/4)^7 − 6/2^7 + 4/4^7) ≈ 0.513); десятичная запись вычислена из него без изменения ответа.'
   kind: source_transcription
   catalog_id: ST110-005
   source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
@@ -85,3 +86,9 @@ completion_criteria: ''
 typical_errors: []
 theory_sections:
 - bh-probability-counting/theory#1-6-inclusion-exclusion
+answer_format: numeric
+numeric_check:
+  expected: 0.512695
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

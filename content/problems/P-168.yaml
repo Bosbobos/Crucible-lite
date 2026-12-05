@@ -14,13 +14,14 @@ section: multivariable
 topic_id: multivariable-integration
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
   skill_id: v2.MV.04
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (64π); десятичная запись вычислена из него без изменения ответа.'
   kind: source_transcription
   catalog_id: MULTIVAR-035
   source_title: MIT 18.02SC Fall 2010
@@ -82,3 +83,9 @@ completion_criteria: ''
 typical_errors: []
 theory_sections:
 - multivariable-integration/theory#change-of-variables-and-polar-coordinates
+answer_format: numeric
+numeric_check:
+  expected: 201.06193
+  tolerance: 0.01
+  rounding_digits: 2
+  unit_hint: volume

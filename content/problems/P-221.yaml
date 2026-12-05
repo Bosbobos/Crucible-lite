@@ -17,13 +17,14 @@ estimated_minutes:
 - 6
 - 12
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
   skill_id: v2.MV.03
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (1/3); десятичная запись вычислена из него без изменения ответа.'
   kind: source_abridgement
   source_title: OpenStax Calculus
   source_url: https://openstax.org/books/calculus-volume-3/pages/4-8-lagrange-multipliers#fs-id1167793618990
@@ -51,3 +52,9 @@ completion_criteria: Find the constrained point and justify the minimum value.
 typical_errors: []
 theory_sections:
 - multivariable-extrema/theory#boundary-extrema-and-lagrange-multipliers
+answer_format: numeric
+numeric_check:
+  expected: 0.333333
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: minimum value

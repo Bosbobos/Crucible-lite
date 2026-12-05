@@ -14,13 +14,14 @@ section: probability
 topic_id: vault-expectation
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-03
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (6(1 − (5/6)^10) ≈ 5.03); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-040
   legacy_type: PR-03
@@ -47,3 +48,9 @@ typical_errors: []
 theory_sections:
 - vault-expectation/core
 - bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+answer_format: numeric
+numeric_check:
+  expected: 5.030967
+  tolerance: 0.01
+  rounding_digits: 2
+  unit_hint: faces

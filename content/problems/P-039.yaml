@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-probability-counting
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-10
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (53/5 = 10.6); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-039
   legacy_type: PR-10
@@ -44,3 +45,9 @@ typical_errors: []
 theory_sections:
 - bh-probability-counting/theory#1-4-multiplication-rule-and-sampling
 - bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+answer_format: numeric
+numeric_check:
+  expected: 10.6
+  tolerance: 0.01
+  rounding_digits: 2
+  unit_hint: position

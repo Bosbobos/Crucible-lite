@@ -15,13 +15,14 @@ section: probability
 topic_id: vault-bayes
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-02
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (2/3); десятичная запись вычислена из него без изменения ответа.'
   kind: source_transcription
   catalog_id: ST110-008
   source_title: Stat 110 Strategic Practice 2
@@ -79,3 +80,9 @@ typical_errors: []
 theory_sections:
 - vault-bayes/core
 - bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+answer_format: numeric
+numeric_check:
+  expected: 0.666667
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

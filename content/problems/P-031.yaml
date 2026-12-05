@@ -14,13 +14,14 @@ section: probability
 topic_id: bh-joint-distributions
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
   skill_id: PR-06
   title: Результат
 provenance:
+  numeric_answer_source: 'Числовая проверка взята из ответа опубликованного решения (1/4); десятичная запись вычислена из него без изменения ответа.'
   kind: obsidian_vault
   legacy_id: P-031
   legacy_type: PR-06
@@ -43,3 +44,9 @@ completion_criteria: ''
 typical_errors: []
 theory_sections:
 - bh-joint-distributions/theory#7-1-independence-and-the-support
+answer_format: numeric
+numeric_check:
+  expected: 0.25
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

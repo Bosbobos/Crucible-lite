@@ -7,6 +7,7 @@ import {MathText} from './MarkdownView';
 const programLabels: Record<string, string> = {
   'mml-2027': 'ММО',
   'cu-ml-2026': 'CU',
+  'cu-ml-start': 'CU+',
   'common-core': 'Core',
 };
 

@@ -1,0 +1,75 @@
+schema_version: 1
+id: P-464
+title: Нормированное направление наискорейшего спуска
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Градиент в точке и нормировка одного вектора.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 3
+- 5
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026)
+  author_or_course: Mykel J. Kochenderfer, Tim A. Wheeler
+  exact_edition_or_term: 2nd edition, MIT Press, 2026 (PDF of 2026-09-05)
+  language: en
+  source_url: https://algorithmsbook.com/optimization/
+  source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+  section: Exercise 5.1
+  exercise_label: Exercise 5.1
+  selected_parts: all
+  printed_page_if_present: 89
+  pdf_page_1based: 109
+  solution_source: Там же, решение сразу после условия
+  solution_pdf_page_1based: 109
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Вопрос о первой компоненте добавлен для числовой автопроверки; ответ — из опубликованного решения.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026), Exercise 5.1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: -0.707107
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: component
+statement: |
+  Suppose we have $f(x) = x_1 x_2^2$. For $x^{(k)} = [1, 2]$, compute the normalized direction used for gradient descent.
+
+  Enter the first component of the normalized direction.
+hints: []
+solution: |
+  The gradient is $\nabla f = [x_2^2,\ 2x_1x_2]$. At $x^{(k)} = [1, 2]$, we get an unnormalized direction of steepest descent of $d = [-4, -4]$, which is normalized to $d = \left[-\tfrac{1}{\sqrt 2},\ -\tfrac{1}{\sqrt 2}\right]$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent

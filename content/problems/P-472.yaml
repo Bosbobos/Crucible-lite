@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-472
+title: Вероятность вырожденности матрицы из простых чисел
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: 'Классическая вероятность: подсчёт вырожденных матриц 2×2.'
+pool: train
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2022, June session, 29 June 2022, Morning Shift (Shift 1), Mathematics — test paper with solution
+  author_or_course: National Testing Agency (NTA), India
+  exact_edition_or_term: 29-06-2022, Shift 1
+  language: en
+  source_url: https://static.collegedekho.com/media/uploads/2024/12/27/2906-maths-morning-2022.pdf
+  source_sha256: 6d1fda3173a00a471e843e00f3456f54df2a3cd867e956b56cdaccf39c0af107
+  section: Section A, Question 1 (Question ID 101761)
+  exercise_label: Section A, Question 1 (Question ID 101761)
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: 'Там же: «Official Ans. by NTA (C)» и решение'
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2022, June session, 29 June 2022, Morning Shift (Shift 1), Mathematics — test paper with solution, Section A, Question 1 (Question ID 101761). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие, варианты, официальный ответ NTA и решение прочитаны по изображению страницы PDF; ответ проверен полным перебором 10⁴ матриц.
+  reviewed_at: '2026-12-05'
+answer_format: single_choice
+choice_options:
+- id: A
+  text: $\frac{133}{10^4}$
+- id: B
+  text: $\frac{18}{10^3}$
+- id: C
+  text: $\frac{19}{10^3}$
+- id: D
+  text: $\frac{271}{10^4}$
+choice_correct_id: C
+statement: |
+  The probability that a randomly chosen $2\times 2$ matrix with all the entries from the set of first $10$ primes, is singular, is equal to:
+hints: []
+solution: |
+  Let matrix $A$ be singular, then $|A| = 0$.
+
+  Number of singular matrices $=$ all entries are same $+$ only two prime numbers are used in matrix
+
+  $$
+  = 10 + 10\times 9\times 2 = 190
+  $$
+
+  Required probability $= \dfrac{190}{10^4} = \dfrac{19}{10^3}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-3-naive-definition-of-probability

@@ -1,0 +1,118 @@
+schema_version: 1
+id: P-470
+title: Логарифмическая замена переменных в задаче о балке
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Замена переменных превращает задачу в квадратичную; три итерации и обратный переход.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 10
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026)
+  author_or_course: Mykel J. Kochenderfer, Tim A. Wheeler
+  exact_edition_or_term: 2nd edition, MIT Press, 2026 (PDF of 2026-09-05)
+  language: en
+  source_url: https://algorithmsbook.com/optimization/
+  source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+  section: Exercise 5.13
+  exercise_label: Exercise 5.13
+  selected_parts: all
+  printed_page_if_present: 93
+  pdf_page_1based: 113
+  solution_source: Там же, решение сразу после условия
+  solution_pdf_page_1based: 114
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: 'Условие опирается на Exercise 5.12: его данные повторены в начале. Вопрос о длине $\ell$ добавлен для числовой автопроверки; ответ — из опубликованного решения.'
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026), Exercise 5.13. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 6.22
+  tolerance: 0.01
+  rounding_digits: 2
+  unit_hint: m
+statement: |
+  The tip deflection of a cantilever beam of length $\ell$ subject to a point force $F$ at its end is $\delta = F\ell^3/3EI$, where $E$ is the Young's modulus, a scalar measure of the stiffness of the material, and $I$ is the area moment of inertia. For a beam with a square cross section with side lengths $d$, the area moment of inertia is $I = d^4/12$.
+
+  Suppose we have such a cantilever beam with $E = 2\times 10^{11}\ \text{N/m}^2$, a force $F = 500$ N, and that we wish to find a beam length $\ell$ and side length $d$ such that the tip deflection is $\delta^\star = 0.1$ m.
+
+  Previously, gradient descent was applied to $f(\ell, d) = (\delta(\ell, d) - \delta^\star)^2$ from $\ell^{(0)} = 5$ m, $d^{(0)} = 0.1$ m. Revisit this problem, but apply a log transformation to the design variables:
+
+  $$
+  \tilde\ell = \log(\ell) \qquad \tilde d = \log(d)
+  $$
+
+  and minimize the squared error of the log of the deflection:
+
+  $$
+  f(\tilde\ell, \tilde d) = \left(\log\delta\!\left(e^{\tilde\ell}, e^{\tilde d}\right) - \log\delta^\star\right)^2
+  $$
+
+  Again, manually work out the first three steps of gradient descent from the same initial design, this time with $\alpha = 0.01$. Describe any differences with respect to the previous problem.
+
+  Enter the beam length $\ell$ (in metres) that corresponds to the third iterate.
+hints: []
+solution: |
+  The new objective function, ignoring units, is a simple quadratic:
+
+  $$
+  \begin{aligned}
+  f(\tilde\ell, \tilde d) &= \left(\log\delta\!\left(e^{\tilde\ell}, e^{\tilde d}\right) - \log\delta^\star\right)^2\\
+  &= \left(\log\left(\frac{4\cdot 500}{2\times 10^{11}}\,e^{3\tilde\ell - 4\tilde d}\right) - \log 0.1\right)^2\\
+  &= \left(\log\left(10^{-8}e^{3\tilde\ell - 4\tilde d}\right) - \log 0.1\right)^2\\
+  &= \left(3\tilde\ell - 4\tilde d - 16.118\right)^2
+  \end{aligned}
+  $$
+
+  The gradient is:
+
+  $$
+  \nabla f(\tilde\ell, \tilde d) = 2\left(3\tilde\ell - 4\tilde d - 16.118\right)[3, -4]
+  $$
+
+  The equivalent initial design is $\tilde\ell^{(0)} = \log(5) = 1.609$, $\tilde d^{(0)} = \log(0.1) = -2.303$. The iterations are:
+
+  $$
+  \begin{aligned}
+  x^{(1)} &= x^{(0)} - \alpha\nabla f(x^{(0)}) = [1.609, -2.303] - \alpha[-12.477, 16.636] \approx [1.734, -2.469]\\
+  x^{(2)} &= x^{(1)} - \alpha\nabla f(x^{(1)}) = [1.734, -2.469] - \alpha[-6.238, 8.318] \approx [1.797, -2.552]\\
+  x^{(3)} &= x^{(2)} - \alpha\nabla f(x^{(2)}) = [1.797, -2.552] - \alpha[-3.119, 4.159] \approx [1.828, -2.594]
+  \end{aligned}
+  $$
+
+  The final iterate corresponds to $\ell = 6.220$ m and $d = 0.075$ m. The problem transformation did a better job of balancing out the gradients with respect to the magnitudes of the two design components, and there is no risk of producing a negative thickness.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent

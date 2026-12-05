@@ -1,0 +1,69 @@
+id: optimization-gradient-descent
+title: Gradient descent and step factors
+widget: null
+skill_ids:
+- v2.OPT.01
+prerequisites:
+- multivariable-fields
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: descent-direction-iteration
+    title: Descent direction iteration
+    source_id: kochenderfer-wheeler-optimization-2e
+    reference: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition, MIT Press, 2026 (PDF of 2026-09-05),
+      §4.1, pp. 61–62; PDF pp. 81–82.
+    source_url: https://algorithmsbook.com/optimization/
+    source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+    pdf_pages:
+    - 81
+    - 82
+    printed_pages:
+    - 61
+    - 62
+  - anchor: step-factors-and-line-search
+    title: Step factors and line search
+    source_id: kochenderfer-wheeler-optimization-2e
+    reference: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition, MIT Press, 2026 (PDF of 2026-09-05),
+      §§4.2–4.3, pp. 62–64; PDF pp. 82–84.
+    source_url: https://algorithmsbook.com/optimization/
+    source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+    pdf_pages:
+    - 82
+    - 83
+    - 84
+    printed_pages:
+    - 62
+    - 63
+    - 64
+  - anchor: sufficient-decrease
+    title: Sufficient decrease
+    source_id: kochenderfer-wheeler-optimization-2e
+    reference: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition, MIT Press, 2026 (PDF of 2026-09-05),
+      §4.4.1, pp. 65–66; PDF pp. 85–86.
+    source_url: https://algorithmsbook.com/optimization/
+    source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+    pdf_pages:
+    - 85
+    - 86
+    printed_pages:
+    - 65
+    - 66
+  - anchor: gradient-descent
+    title: Gradient descent
+    source_id: kochenderfer-wheeler-optimization-2e
+    reference: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition, MIT Press, 2026 (PDF of 2026-09-05),
+      §5.1, pp. 77–78; PDF pp. 97–98.
+    source_url: https://algorithmsbook.com/optimization/
+    source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+    pdf_pages:
+    - 97
+    - 98
+    printed_pages:
+    - 77
+    - 78
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-05'

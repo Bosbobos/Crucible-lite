@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-474
+title: Повороты пространства не коммутируют
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Контрпример к коммутативности композиции на одном базисном векторе.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 5
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Jim Hefferon, Linear Algebra, 4th edition (2020)
+  author_or_course: Jim Hefferon
+  exact_edition_or_term: 4th edition, 2020
+  language: en
+  source_url: https://jheffero.w3.uvm.edu/linearalgebra/book.pdf
+  source_sha256: 5240f2782e645bc6351ad9eba69d8c19500142a5cca9c90450c17b3765a1a400
+  section: Section Three.IV.2, Exercise 2.28
+  exercise_label: Section Three.IV.2, Exercise 2.28
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 253
+  solution_source: Jim Hefferon, Linear Algebra, Answers to Exercises, 4th edition (sha256 6e1761061c136a984400198f62253cf208ca36ddee81415ae13de81319b5429d)
+  solution_pdf_page_1based: 214
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Рисунки из ответа не перенесены.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Jim Hefferon, Linear Algebra, 4th edition (2020), Section Three.IV.2, Exercise 2.28. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  solution_source_url: https://jheffero.w3.uvm.edu/linearalgebra/jhanswer.pdf
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Rotation of vectors in $\mathbb{R}^3$ about an axis is a linear map. Show that linear maps do not commute by showing geometrically that rotations do not commute.
+hints: []
+solution: |
+  Consider $r_x, r_y\colon\mathbb{R}^3\to\mathbb{R}^3$ rotating all vectors $\pi/2$ radians counterclockwise about the $x$ and $y$ axes (counterclockwise in the sense that a person whose head is at $\vec e_1$ or $\vec e_2$ and whose feet are at the origin sees, when looking toward the origin, the rotation as counterclockwise).
+
+  Rotating $r_x$ first and then $r_y$ is different than rotating $r_y$ first and then $r_x$. In particular, $r_x(\vec e_3) = -\vec e_2$ so $r_y\circ r_x(\vec e_3) = -\vec e_2$, while $r_y(\vec e_3) = \vec e_1$ so $r_x\circ r_y(\vec e_3) = \vec e_1$, and hence the maps do not commute.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-of-a-linear-transformation

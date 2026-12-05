@@ -1,0 +1,79 @@
+schema_version: 1
+id: P-463
+title: Наибольший шаг по первому условию Вулфа
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Подстановка в условие достаточного убывания и решение квадратного неравенства.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 6
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026)
+  author_or_course: Mykel J. Kochenderfer, Tim A. Wheeler
+  exact_edition_or_term: 2nd edition, MIT Press, 2026 (PDF of 2026-09-05)
+  language: en
+  source_url: https://algorithmsbook.com/optimization/
+  source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+  section: Exercise 4.2
+  exercise_label: Exercise 4.2
+  selected_parts: all
+  printed_page_if_present: 74
+  pdf_page_1based: 94
+  solution_source: Там же, решение сразу после условия
+  solution_pdf_page_1based: 95
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026), Exercise 4.2. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 1.9998
+  tolerance: 0.0001
+  rounding_digits: 4
+  unit_hint: alpha
+statement: |
+  The first Wolfe condition requires
+
+  $$
+  f(x^{(k)} + \alpha d^{(k)}) \le f(x^{(k)}) + \beta\alpha\nabla_{d^{(k)}} f(x^{(k)}).
+  $$
+
+  What is the maximum step length $\alpha$ that satisfies this condition, given that $f(x) = 5 + x_1^2 + x_2^2$, $x^{(k)} = [-1, -1]$, $d = [1, 0]$, and $\beta = 10^{-4}$?
+hints: []
+solution: |
+  Applying the first Wolfe condition to our objective function yields $6 + (-1 + \alpha)^2 \le 7 - 2\alpha\cdot 10^{-4}$, which can be simplified to $\alpha^2 - 2\alpha + 2\cdot 10^{-4}\alpha \le 0$. This equation can be solved to obtain $\alpha \le 2(1 - 10^{-4})$. Thus, the maximum step length is $\alpha = 1.9998$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#sufficient-decrease

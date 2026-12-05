@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-466
+title: Шаг градиентного спуска для eˣ + e⁻ˣ
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Сравнение фиксированного шага и точного линейного поиска на одном шаге.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 5
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026)
+  author_or_course: Mykel J. Kochenderfer, Tim A. Wheeler
+  exact_edition_or_term: 2nd edition, MIT Press, 2026 (PDF of 2026-09-05)
+  language: en
+  source_url: https://algorithmsbook.com/optimization/
+  source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+  section: Exercise 5.4
+  exercise_label: Exercise 5.4
+  selected_parts: all
+  printed_page_if_present: 90
+  pdf_page_1based: 110
+  solution_source: Там же, решение сразу после условия
+  solution_pdf_page_1based: 110
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026), Exercise 5.4. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Apply one step of gradient descent to $f(x) = e^x + e^{-x}$ from $x^{(1)} = 10$ with both a unit step factor and with exact line search.
+hints: []
+solution: |
+  We have $f'(x) = e^x - e^{-x} \approx e^x$ for large $x$. Thus $f'(x^{(1)}) \approx e^{10}$ and $x^{(2)} \approx -e^{10}$. If we apply an exact line search, $x^{(2)} = 0$. Thus, without a line search we are not guaranteed to reduce the value of the objective function.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent
+- optimization-gradient-descent/theory#step-factors-and-line-search

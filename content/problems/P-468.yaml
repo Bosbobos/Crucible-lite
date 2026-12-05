@@ -1,0 +1,97 @@
+schema_version: 1
+id: P-468
+title: Три шага градиентного спуска и масштаб переменных
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Ручные итерации для квадратичной функции.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 6
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026)
+  author_or_course: Mykel J. Kochenderfer, Tim A. Wheeler
+  exact_edition_or_term: 2nd edition, MIT Press, 2026 (PDF of 2026-09-05)
+  language: en
+  source_url: https://algorithmsbook.com/optimization/
+  source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+  section: Exercise 5.11
+  exercise_label: Exercise 5.11
+  selected_parts: all
+  printed_page_if_present: 92
+  pdf_page_1based: 112
+  solution_source: Там же, решение сразу после условия
+  solution_pdf_page_1based: 112
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Вопрос о первой координате $x^{(3)}$ добавлен для числовой автопроверки; ответ — из опубликованного решения.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026), Exercise 5.11. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 1.536
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: x_1^(3)
+statement: |
+  Design parameter scale can make a significant difference when optimizing an objective function. Consider a trivial quadratic problem, minimize $f(x) = x_1^2 + x_2^2$.
+
+  Manually work out the first three steps of gradient descent on the objective function where $x^{(0)} = [3\text{ m}, 3\text{ m}]$ using $\alpha = 0.1$. Then work out the first three steps on the equivalent problem minimize $f(x) = x_1^2 + 10^{-6}x_2^2$ from $x^{(0)} = [3\text{ m}, 3{,}000\text{ mm}]$. Do the iterates proceed differently?
+
+  Enter the first coordinate of $x^{(3)}$ for the first problem.
+hints: []
+solution: |
+  The iterates for the first problem are:
+
+  $$
+  \begin{aligned}
+  x^{(1)} &= x^{(0)} - \alpha\nabla f(x^{(0)}) = [3.000, 3.000] - \alpha[6.000, 6.000] = [2.400, 2.400]\\
+  x^{(2)} &= x^{(1)} - \alpha\nabla f(x^{(1)}) = [2.400, 2.400] - \alpha[4.800, 4.800] = [1.920, 1.920]\\
+  x^{(3)} &= x^{(2)} - \alpha\nabla f(x^{(2)}) = [1.920, 1.920] - \alpha[3.840, 3.840] \approx [1.536, 1.536]
+  \end{aligned}
+  $$
+
+  The iterates for the second problem are:
+
+  $$
+  \begin{aligned}
+  x^{(1)} &= x^{(0)} - \alpha\nabla f(x^{(0)}) = [3.000, 3000.0000] - \alpha[6.000, 0.006] \approx [2.400, 2999.9994]\\
+  x^{(2)} &= x^{(1)} - \alpha\nabla f(x^{(1)}) = [2.400, 2999.9994] - \alpha[4.800, 0.006] \approx [1.920, 2999.9988]\\
+  x^{(3)} &= x^{(2)} - \alpha\nabla f(x^{(2)}) = [1.920, 2999.9988] - \alpha[3.840, 0.006] \approx [1.536, 2999.9982]
+  \end{aligned}
+  $$
+
+  We find that the poor scaling of the second problem causes descent to almost exclusively adjust the first parameter, making almost no progress in the second parameter.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent

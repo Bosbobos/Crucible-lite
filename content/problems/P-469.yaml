@@ -1,0 +1,103 @@
+schema_version: 1
+id: P-469
+title: Градиентный спуск для прогиба балки
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Градиент составной функции двух переменных и три итерации с плохим масштабом.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 10
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026)
+  author_or_course: Mykel J. Kochenderfer, Tim A. Wheeler
+  exact_edition_or_term: 2nd edition, MIT Press, 2026 (PDF of 2026-09-05)
+  language: en
+  source_url: https://algorithmsbook.com/optimization/
+  source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+  section: Exercise 5.12
+  exercise_label: Exercise 5.12
+  selected_parts: all
+  printed_page_if_present: 92
+  pdf_page_1based: 112
+  solution_source: Там же, решение сразу после условия
+  solution_pdf_page_1based: 113
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Вопрос о $d^{(3)}$ добавлен для числовой автопроверки; ответ — из опубликованного решения. Рисунок балки (Figure 5.8) не перенесён.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026), Exercise 5.12. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.0556
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: m
+statement: |
+  The tip deflection of a cantilever beam of length $\ell$ subject to a point force $F$ at its end is $\delta = F\ell^3/3EI$, where $E$ is the Young's modulus, a scalar measure of the stiffness of the material, and $I$ is the area moment of inertia. For a beam with a square cross section with side lengths $d$, the area moment of inertia is $I = d^4/12$.
+
+  Suppose we have such a cantilever beam with $E = 2\times 10^{11}\ \text{N/m}^2$, a force $F = 500$ N, and that we wish to find a beam length $\ell$ and side length $d$ such that the tip deflection is $\delta^\star = 0.1$ m.
+
+  Manually work out the first three steps of gradient descent on the objective function $f(\ell, d) = (\delta(\ell, d) - \delta^\star)^2$ starting from $\ell^{(0)} = 5$ m and $d^{(0)} = 0.1$ m and using $\alpha = 0.1$. Describe any issues you observe.
+
+  Enter $d^{(3)}$ in metres.
+hints: []
+solution: |
+  The objective function, dropping units since they are consistent, is:
+
+  $$
+  f(\ell, d) = \left(\frac{500\ell^3}{3\cdot 2\times 10^{11}\,\frac{d^4}{12}} - 0.1\right)^2 = \left(10^{-8}\frac{\ell^3}{d^4} - 0.1\right)^2
+  $$
+
+  The gradient is:
+
+  $$
+  \nabla f(\ell, d) = 2\left(10^{-8}\frac{\ell^3}{d^4} - 0.1\right)\cdot 10^{-8}\left[\frac{3\ell^2}{d^4},\ -\frac{4\ell^3}{d^5}\right]
+  $$
+
+  The iterations are:
+
+  $$
+  \begin{aligned}
+  x^{(1)} &= x^{(0)} - \alpha\nabla f(x^{(0)}) = [5.0000, 0.1000] - \alpha[-0.0013, 0.0875] \approx [5.0001, 0.0913]\\
+  x^{(2)} &= x^{(1)} - \alpha\nabla f(x^{(1)}) = [5.0001, 0.0913] - \alpha[-0.0018, 0.1296] \approx [5.0003, 0.0783]\\
+  x^{(3)} &= x^{(2)} - \alpha\nabla f(x^{(2)}) = [5.0003, 0.0783] - \alpha[-0.0027, 0.2269] \approx [5.0006, 0.0556]
+  \end{aligned}
+  $$
+
+  We find that the initial design has too little deflection, so the iterates increase the length of the beam and decrease its thickness. However, the thickness changes much more rapidly than the length, which causes the beam's thickness to rapidly shrink with almost no change to the length. A larger step factor could easily cause the thickness to become negative.
+
+  Furthermore, the gradient is getting steeper as the iterates progress. The objective function is not convex, and further iterations will overshoot the optimum.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent

@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-475
+title: Поворот вектора на 90° и правая система координат
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Координаты вектора после поворота на прямой угол.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 5
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: MIT 18.02SC Multivariable Calculus, Fall 2010 — Supplementary Problems 1
+  author_or_course: MIT OpenCourseWare 18.02SC
+  exact_edition_or_term: Fall 2010
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/389f3f3c18e4b8b8975947306993983c_MIT18_02SC_SupProb1.pdf
+  source_sha256: 0ddf5571abcdf7ba3a21e7e037d16a0f84efbe74f4f52ea6772ab88e95ad88cf
+  section: Supplementary Problems 1; 1A-7
+  exercise_label: Supplementary Problems 1; 1A-7
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: MIT 18.02SC, Solutions to Supplementary Problems 1 (sha256 218fd045e5ffb61ee203dbcb7e90aeb7f951439a868ca9739b3ec09e2e5772df)
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике дан только краткий ответ.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT 18.02SC Multivariable Calculus, Fall 2010 — Supplementary Problems 1, Supplementary Problems 1; 1A-7. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  solution_source_url: https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/5a180046cc9037f4c26e13d3c3afc64f_MIT18_02SC_SupProbSol1.pdf
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Let $\mathbf{A} = a\,\mathbf{i} + b\,\mathbf{j}$ be a plane vector; find in terms of $a$ and $b$ the vectors $\mathbf{A}'$ and $\mathbf{A}''$ resulting from rotating $\mathbf{A}$ by $90^\circ$ (a) clockwise (b) counterclockwise. (Hint: make $\mathbf{A}$ the diagonal of a rectangle with sides on the $x$ and $y$-axes, and rotate the whole rectangle.)
+
+  (c) Let $\mathbf{i}' = (3\,\mathbf{i} + 4\,\mathbf{j})/5$. Show that $\mathbf{i}'$ is a unit vector, and use the first part of the exercise to find a vector $\mathbf{j}'$ such that $\mathbf{i}', \mathbf{j}'$ forms a right-handed coordinate system.
+hints: []
+solution: |
+  (a) $b\,\mathbf{i} - a\,\mathbf{j}$ (b) $-b\,\mathbf{i} + a\,\mathbf{j}$ (c) $(3/5)^2 + (4/5)^2 = 1$; $\mathbf{j}' = -(4/5)\,\mathbf{i} + (3/5)\,\mathbf{j}$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-of-a-linear-transformation

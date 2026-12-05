@@ -43,6 +43,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: true
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -63,7 +70,12 @@ numeric_check:
   unit_hint: ways
 statement: In how many ways can 14 people be split into pairs?
 hints: []
-solution: 'Answer from the source: $13\cdot 11\cdot 9\cdot 7\cdot 5\cdot 3\cdot 1=135\,135$.'
+solution: |
+  Answer from the source: $13\cdot 11\cdot 9\cdot 7\cdot 5\cdot 3\cdot 1=135\,135$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Terms of the source formula: the first person has $13$ choices of partner, then the first of the remaining $12$ has $11$ choices, and so on:
+  > $$13\cdot11\cdot9\cdot7\cdot5\cdot3\cdot1=135\,135.$$
 remember: ''
 completion_criteria: ''
 typical_errors: []

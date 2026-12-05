@@ -43,6 +43,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: true
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -64,7 +71,17 @@ numeric_check:
 statement: |
   In how many ways can two queens be placed on a chessboard so that they do not attack each other? (The queens are identical.)
 hints: []
-solution: 'Answer from the source: $\dfrac{28\cdot 42+20\cdot 40+12\cdot 38+4\cdot 36}{2}=1288$.'
+solution: |
+  Answer from the source: $\dfrac{28\cdot 42+20\cdot 40+12\cdot 38+4\cdot 36}{2}=1288$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Terms of the source formula: for the first queen's square, count the squares left for the second one ($63$ minus the attacked squares), by concentric rings of the board:
+  > - outer ring, $28$ squares: $21$ attacked, $42$;
+  > - second ring, $20$ squares: $23$ attacked, $40$;
+  > - third ring, $12$ squares: $25$ attacked, $38$;
+  > - centre, $4$ squares: $27$ attacked, $36$.
+  >
+  > Ordered placements $1176+800+456+144=2576$; divide by $2$: $1288$.
 remember: ''
 completion_criteria: ''
 typical_errors: []

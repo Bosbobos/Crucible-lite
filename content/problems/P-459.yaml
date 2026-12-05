@@ -42,6 +42,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: false
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -71,6 +78,10 @@ solution: |
   Answer from the source:
 
   $6$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Expand along the third row $(1,\ 0,\ 2)$:
+  > $$1\cdot\begin{vmatrix}1&1\\4&-4\end{vmatrix}-0+2\cdot\begin{vmatrix}2&1\\1&4\end{vmatrix}=1\cdot(-8)+2\cdot 7=6.$$
 remember: ''
 completion_criteria: ''
 typical_errors: []

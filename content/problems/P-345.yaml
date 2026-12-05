@@ -43,6 +43,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: true
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -63,7 +70,12 @@ numeric_check:
   unit_hint: words
 statement: How many words can be formed from five letters A and at most three letters B?
 hints: []
-solution: 'Answer from the source: $1+\dfrac{6!}{5!\,1!}+\dfrac{7!}{5!\,2!}+\dfrac{8!}{5!\,3!}=84$.'
+solution: |
+  Answer from the source: $1+\dfrac{6!}{5!\,1!}+\dfrac{7!}{5!\,2!}+\dfrac{8!}{5!\,3!}=84$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Terms of the source formula: a word with $5$ letters A and $k$ letters B is fixed by the positions of the B's, $\binom{5+k}{k}$ words, $k=0,1,2,3$:
+  > $$1+6+21+56=84.$$
 remember: ''
 completion_criteria: ''
 typical_errors: []

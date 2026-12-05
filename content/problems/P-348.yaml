@@ -43,6 +43,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: true
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -63,7 +70,15 @@ numeric_check:
   unit_hint: numbers
 statement: How many 9-digit numbers have an even sum of digits?
 hints: []
-solution: 'Answer from the source: $9\cdot 10^7\cdot 5=450\,000\,000$.'
+solution: |
+  Answer from the source: $9\cdot 10^7\cdot 5=450\,000\,000$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Terms of the source formula:
+  > - the first $8$ digits: $9$ choices for the first (not $0$) and $10$ for each of the next seven, $9\cdot10^7$;
+  > - the last digit: whatever the parity of the first eight, exactly $5$ of the digits $0$–$9$ make the total even.
+  >
+  > $9\cdot10^7\cdot5=450\,000\,000$.
 remember: ''
 completion_criteria: ''
 typical_errors: []

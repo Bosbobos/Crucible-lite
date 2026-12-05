@@ -43,6 +43,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: true
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -64,7 +71,18 @@ numeric_check:
 statement: |
   In how many ways can two knights be placed on a chessboard so that they do not attack each other? (The knights are identical.)
 hints: []
-solution: 'Answer from the source: $\dfrac{4\cdot 61+8\cdot 60+20\cdot 59+16\cdot 57+16\cdot 55}{2}=1848$.'
+solution: |
+  Answer from the source: $\dfrac{4\cdot 61+8\cdot 60+20\cdot 59+16\cdot 57+16\cdot 55}{2}=1848$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Terms of the source formula: for the first knight's square, count the squares left for the second one ($63$ minus the attacked squares). Grouping of the $64$ squares by the number of attacked squares:
+  > - $4$ squares attack $2$: $61$;
+  > - $8$ squares attack $3$: $60$;
+  > - $20$ squares attack $4$: $59$;
+  > - $16$ squares attack $6$: $57$;
+  > - $16$ squares attack $8$: $55$.
+  >
+  > Ordered placements $244+480+1180+912+880=3696$; divide by $2$: $1848$.
 remember: ''
 completion_criteria: ''
 typical_errors: []

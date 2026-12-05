@@ -2053,3 +2053,6 @@ html[data-ui=plain] .width-control.is-custom {
   .shell-practice .topbar { padding-inline: 4px; }
   .shell-practice .desk-nav-btn { min-width: 24px; padding-inline: 3px; }
 }
+/* Разбор вычислений, составленный Claude (provenance.derived_walkthrough): явно отделён от текста источника. */
+.source-callout.derived{display:block;margin:16px 0;padding:12px 16px;border:1px dashed var(--atlas-control-line);border-left:3px solid var(--atlas-pending);border-radius:4px;background:var(--atlas-soft)}
+.source-callout.derived>strong{display:block;margin-bottom:6px;font:600 13px/20px var(--atlas-ui);color:var(--atlas-muted);text-transform:none}

@@ -43,6 +43,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: true
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -64,7 +71,16 @@ numeric_check:
 statement: |
   In how many ways can two kings be placed on a chessboard so that they do not attack each other? (The kings are identical.)
 hints: []
-solution: 'Answer from the source: $\dfrac{4\cdot 60+24\cdot 58+36\cdot 55}{2}=1806$.'
+solution: |
+  Answer from the source: $\dfrac{4\cdot 60+24\cdot 58+36\cdot 55}{2}=1806$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Terms of the source formula: for the first king's square, count the squares left for the second one ($63$ minus the attacked squares).
+  > - $4$ corner squares: $3$ attacked, $63-3=60$;
+  > - $24$ edge squares (not corners): $5$ attacked, $58$;
+  > - $36$ inner squares: $8$ attacked, $55$.
+  >
+  > Ordered placements $4\cdot60+24\cdot58+36\cdot55=3612$; the kings are identical, so divide by $2$: $1806$.
 remember: ''
 completion_criteria: ''
 typical_errors: []

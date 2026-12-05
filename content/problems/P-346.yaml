@@ -43,6 +43,13 @@ provenance:
   priority: P1
   source_check_status: source_checked
   known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   method_cued: true
   learner_statement_seen: unknown
   learner_solution_seen: unknown
@@ -63,7 +70,15 @@ numeric_check:
   unit_hint: numbers
 statement: How many 10-digit numbers have at least two equal digits?
 hints: []
-solution: 'Answer from the source: $9\cdot 10^9-9\cdot 9!=8\,996\,734\,080$.'
+solution: |
+  Answer from the source: $9\cdot 10^9-9\cdot 9!=8\,996\,734\,080$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Terms of the source formula:
+  > - all 10-digit numbers: first digit $1$–$9$, the rest arbitrary, $9\cdot10^9$;
+  > - numbers with all digits distinct: $9$ choices for the first digit (not $0$), then $9\cdot8\cdots1=9!$ for the rest, $9\cdot9!=3\,265\,920$.
+  >
+  > $9\,000\,000\,000-3\,265\,920=8\,996\,734\,080$.
 remember: ''
 completion_criteria: ''
 typical_errors: []

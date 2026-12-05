@@ -47,6 +47,13 @@ provenance:
   priority: P0
   source_check_status: source_checked
   known_issue: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений (BFS по рисунку источника) к ответу источника; новых идей и ответов не добавлено.
+    verification: полный BFS от каждой вершины, слои и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-05'
   family_id: null
   family_review_status: unverified
   method_cued: unknown
@@ -70,6 +77,19 @@ statement: |
   ![Graph with vertices A through H](/source-figures/mit-6042-ps04-diameter-graph.png)
 solution: |
   The diameter of the graph above is $5$. The most-distant vertices are $A$ and $G$, which are at distance $5$ from one another.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Edges read from the figure: $AB,\ BC,\ BH,\ CD,\ CE,\ DE,\ EH,\ EF,\ FG$.
+  >
+  > Breadth-first search from $A$ (distance layers):
+  > - $0$: $A$;
+  > - $1$: $B$;
+  > - $2$: $C,\ H$;
+  > - $3$: $D,\ E$;
+  > - $4$: $F$;
+  > - $5$: $G$.
+  >
+  > So $d(A,G)=5$, e.g. along $A\!-\!B\!-\!C\!-\!E\!-\!F\!-\!G$. Repeating the search from every vertex gives the largest distances (eccentricities) $A{:}\,5,\ B{:}\,4,\ C{:}\,3,\ D{:}\,3,\ E{:}\,3,\ F{:}\,4,\ G{:}\,5,\ H{:}\,3$; their maximum, the diameter, is $5$.
 remember: ''
 hints: []
 completion_criteria: ''

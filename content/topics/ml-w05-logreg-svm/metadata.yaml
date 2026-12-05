@@ -1,0 +1,48 @@
+id: ml-w05-logreg-svm
+title: Логистическая регрессия и SVM
+widget: null
+skill_ids:
+- SQ.ML.05
+prerequisites:
+- ml-w03-linreg-1
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 5
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 5_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+    pages: 43
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 5_Машинное обучение_Лонгрид.pdf, с. 3
+    source_sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+  - anchor: глава-1-задача-классификации
+    title: Глава 1. Задача классификации
+    reference: Неделя 5_Машинное обучение_Лонгрид.pdf, с. 3–11
+    source_sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+  - anchor: глава-2-логистическая-регрессия
+    title: Глава 2. Логистическая регрессия
+    reference: Неделя 5_Машинное обучение_Лонгрид.pdf, с. 12–20
+    source_sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+  - anchor: глава-3-svm
+    title: Глава 3. SVM
+    reference: Неделя 5_Машинное обучение_Лонгрид.pdf, с. 21–27
+    source_sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+  - anchor: глава-4-ядерный-трюк-kernel-trick
+    title: Глава 4. Ядерный трюк (kernel trick)
+    reference: Неделя 5_Машинное обучение_Лонгрид.pdf, с. 28–32
+    source_sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+  - anchor: глава-5-практическое-применение-и-сравнение-моделей
+    title: Глава 5. Практическое применение и сравнение моделей
+    reference: Неделя 5_Машинное обучение_Лонгрид.pdf, с. 33–35
+    source_sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8
+  - anchor: глава-6-калибровка-вероятностей
+    title: Глава 6. Калибровка вероятностей
+    reference: Неделя 5_Машинное обучение_Лонгрид.pdf, с. 36–42
+    source_sha256: c4fbf5bd01b69033da9f856dbc765db7e946de342327e84d167e506dce4e5cb8

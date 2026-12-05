@@ -18,6 +18,7 @@ const ML_WIDGETS = new Set([
   'metric-classifier-lab',
   'kfold-split-lab',
   'rss-squares-lab',
+  'logloss-forecast-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -797,6 +798,71 @@ function RssSquaresLab({data, points}: {data: MlWidgetData; points: Array<[numbe
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// Логлосс как «мера неожиданности»: штраф −log p за предсказанную вероятность
+// фактического исхода. JSON: forecasts [{label, p}], outcome (1 | -1), p?.
+// ---------------------------------------------------------------------------
+type Forecast = {label: string; p: number};
+
+function LoglossForecastLab({data, forecasts}: {data: MlWidgetData; forecasts: Forecast[]}) {
+  const [p, setP] = useState(numberOr(data.p, forecasts[0].p));
+  const [outcome, setOutcome] = useState<1 | -1>(data.outcome === -1 ? -1 : 1);
+  const loss = (q: number) => -Math.log(outcome === 1 ? q : 1 - q);
+  const W = 520, H = 220, L = 36, R = 14, T = 12, B = 30, yMax = 4;
+  const px = (q: number) => L + q * (W - L - R);
+  const py = (v: number) => T + (1 - Math.min(v, yMax) / yMax) * (H - T - B);
+  const curve = (k: 1 | -1) => Array.from({length: 199}, (_, i) => (i + 1) / 200)
+    .map((q, i) => `${i ? 'L' : 'M'}${px(q).toFixed(1)} ${py(-Math.log(k === 1 ? q : 1 - q)).toFixed(1)}`).join('');
+  const rows = forecasts.map(f => ({...f, loss: loss(f.p)}));
+  const best = Math.min(...rows.map(r => r.loss));
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · logloss'}
+      title={data.title || 'Штраф логлосса за уверенность'}
+      subtitle={'Штраф объекта — $-\\log$ вероятности, которую модель дала фактическому классу.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Фактический класс">
+            <button type="button" className="asd-pill" aria-pressed={outcome === 1} onClick={() => setOutcome(1)}>объект класса +1</button>
+            <button type="button" className="asd-pill" aria-pressed={outcome === -1} onClick={() => setOutcome(-1)}>объект класса −1</button>
+          </div>
+          <label className="asd-slider">
+            <span>Предсказанная вероятность класса +1: p = <strong>{fmt(p)}</strong></span>
+            <input type="range" min={0.01} max={0.99} step={0.01} value={p} onChange={e => setP(Number(e.target.value))}/>
+          </label>
+          <div className="asd-toolbar" role="group" aria-label="Прогнозы из примера">
+            {forecasts.map(f => (
+              <button key={f.label} type="button" className="asd-pill" aria-pressed={Math.abs(p - f.p) < 0.005} onClick={() => setP(f.p)}>
+                {f.label}: p = {fmt(f.p)}
+              </button>
+            ))}
+          </div>
+          <p className="asd-verdict">Штраф = <MathText text={outcome === 1 ? '$-\\log p$' : '$-\\log(1-p)$'} inline/> = <strong>{fmt(loss(p))}</strong></p>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Кривая штрафа, p = ${fmt(p)}, штраф ${fmt(loss(p))}`}>
+            <line x1={L} y1={py(0)} x2={W - R} y2={py(0)} stroke="var(--scene-axis)"/>
+            <line x1={L} y1={T} x2={L} y2={py(0)} stroke="var(--scene-axis)"/>
+            {[0, 0.25, 0.5, 0.75, 1].map(q => <text key={q} x={px(q)} y={H - 10} textAnchor="middle" className="asd-axis-label">{q}</text>)}
+            {[0, 1, 2, 3, 4].map(v => <text key={v} x={L - 6} y={py(v) + 4} textAnchor="end" className="asd-axis-label">{v}</text>)}
+            <path d={curve(outcome === 1 ? -1 : 1)} className="ml-curve is-mae" opacity={0.35}/>
+            <path d={curve(outcome)} className="ml-curve is-mse"/>
+            <line x1={px(p)} y1={T} x2={px(p)} y2={py(0)} stroke="var(--scene-marker)" strokeDasharray="4 3"/>
+            <circle cx={px(p)} cy={py(loss(p))} r={5} className="ml-dot is-mse"/>
+          </svg>
+          <table className="ml-table" aria-label="Штрафы прогнозов">
+            <thead><tr><th scope="col">прогноз</th><th scope="col">p</th><th scope="col">штраф</th><th scope="col">во сколько раз больше лучшего</th></tr></thead>
+            <tbody>{rows.map(r => <tr key={r.label} className={r.loss === best ? 'is-hit' : undefined}>
+              <td>{r.label}</td><td>{fmt(r.p)}</td><td>{fmt(r.loss)}</td><td>{r.loss === best ? '—' : fmt(r.loss / best)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -820,6 +886,12 @@ export function MlWidget({data}: {data: MlWidgetData}) {
     }
     case 'kfold-split-lab':
       return <KFoldSplitLab data={data}/>;
+    case 'logloss-forecast-lab': {
+      const fc = Array.isArray(data.forecasts)
+        ? (data.forecasts as Forecast[]).filter(f => f && typeof f.label === 'string' && typeof f.p === 'number' && f.p > 0 && f.p < 1)
+        : [];
+      return fc.length ? <LoglossForecastLab data={data} forecasts={fc}/> : <DataError/>;
+    }
     case 'rss-squares-lab': {
       const pts = Array.isArray(data.points)
         ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))

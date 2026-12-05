@@ -1,0 +1,93 @@
+schema_version: 1
+id: P-416
+title: Planets Queries I
+primary_skill_id: v2.AL.05
+secondary_skill_ids: []
+problem_family_id: cses-1750
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: discrete-graphs
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.05
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1750
+  url: https://cses.fi/problemset/task/1750
+  section: Graph Algorithms / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = q = 50000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1750-planets-queries-i/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You are playing a game consisting of $n$ planets. Each planet has a teleporter to another planet (or the planet itself).
+
+  Your task is to process $q$ queries of the form: when you begin on planet $x$ and travel through $k$ teleporters, which planet will you reach?
+
+  **Input.** The first input line has two integers $n$ and $q$: the number of planets and queries. The planets are numbered $1,2,\dots,n$.
+
+  The second line has $n$ integers $t_1,t_2,\dots,t_n$: for each planet, the destination of the teleporter. It is possible that $t_i=i$.
+
+  Finally, there are $q$ lines describing the queries. Each line has two integers $x$ and $k$: you start on planet $x$ and travel through $k$ teleporters.
+
+  **Output.** Print the answer to each query.
+
+  **Constraints.** $1 \le n, q \le 2 \cdot 10^5$, $1 \le t_i \le n$, $1 \le x \le n$, $0 \le k \le 10^9$.
+hints: []
+solution: |
+  Construct a parent matrix, where $parent[i][d]$ is the $2^d$-th parent of $i$. Answer each query by binary jumping from the starting node according to the binary representation of the distance. Since $k\le10^9$, the maximum depth is $\lceil\log_2 10^9\rceil=30$. Time complexity: $O(N\log N)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1750-planets-queries-i/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-graphs/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 3
+
+      2 1 1 4
+
+      1 2
+
+      3 4
+
+      4 1
+
+      '
+    expected_output: '1
+
+      2
+
+      4
+
+      '
+  test_suite_id: cses-1750
+  test_suite_sha256: 61070d1a4e5a5aa413beb0254018e7bb4380a0d3da18b6a1913c4fda08c63234
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

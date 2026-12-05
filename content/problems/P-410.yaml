@@ -1,0 +1,88 @@
+schema_version: 1
+id: P-410
+title: Game Routes
+primary_skill_id: v2.AL.05
+secondary_skill_ids: []
+problem_family_id: cses-1681
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-graphs
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.05
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1681
+  url: https://cses.fi/problemset/task/1681
+  section: Graph Algorithms / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 100000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1681-game-routes/solution
+    section: Solution
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  A game has $n$ levels, connected by $m$ teleporters, and your task is to get from level $1$ to level $n$. The game has been designed so that there are no directed cycles in the underlying graph. In how many ways can you complete the game?
+
+  **Input.** The first input line has two integers $n$ and $m$: the number of levels and teleporters. The levels are numbered $1,2,\dots,n$.
+
+  After this, there are $m$ lines describing the teleporters. Each line has two integers $a$ and $b$: there is a teleporter from level $a$ to level $b$.
+
+  **Output.** Print one integer: the number of ways you can complete the game. Since the result may be large, print it modulo $10^9+7$.
+
+  **Constraints.** $1 \le n \le 10^5$, $1 \le m \le 2 \cdot 10^5$, $1 \le a,b \le n$.
+hints: []
+solution: |
+  Let $dp[v]$ denote the number of paths reaching $v$. Then
+  $$dp[v]=\sum_{\text{edge }u\to v\text{ exists}} dp[u],$$
+  with the exception $dp[1]=1$ for the starting node. Process the nodes in topological order so that $dp[u]$ is computed before $dp[v]$. Time complexity: $O(N+M)$.
+
+  [Solution source · Solution](https://usaco.guide/problems/cses-1681-game-routes/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-graphs/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 5
+
+      1 2
+
+      2 4
+
+      1 3
+
+      3 4
+
+      1 4
+
+      '
+    expected_output: '3
+
+      '
+  test_suite_id: cses-1681
+  test_suite_sha256: ae2966106bb30a80d7cd34ece4f78d10a55c2a68dee6e45b9baf78f45d8088d5
+  hidden_test_count: 13
+  checker_mode: token_exact

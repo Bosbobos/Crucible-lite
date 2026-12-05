@@ -1,0 +1,88 @@
+schema_version: 1
+id: P-394
+title: Book Shop
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1158
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1158
+  url: https://cses.fi/problemset/task/1158
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 200, x = 20000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1158-book-shop/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You are in a book shop which sells $n$ different books. You know the price and number of pages of each book.
+
+  You have decided that the total price of your purchases will be at most $x$. What is the maximum number of pages you can buy? You can buy each book at most once.
+
+  **Input.** The first input line contains two integers $n$ and $x$: the number of books and the maximum total price.
+
+  The next line contains $n$ integers $h_1,h_2,\ldots,h_n$: the price of each book.
+
+  The last line contains $n$ integers $s_1,s_2,\ldots,s_n$: the number of pages of each book.
+
+  **Output.** Print one integer: the maximum number of pages.
+
+  **Constraints.** $1 \le n \le 1000$, $1 \le x \le 10^5$, $1 \le h_i, s_i \le 1000$.
+hints: []
+solution: |
+  For each book $i$, we either buy it, spending $h[i]$ to gain $s[i]$ pages, or skip it. This is the 0/1 knapsack problem with cost $h[i]$, value $s[i]$ and capacity $x$.
+
+  Let $dp[i][j]$ be the maximum number of pages obtainable using only the first $i$ books with a budget of at most $j$; $dp[0][j]=0$. By default $dp[i][j]=dp[i-1][j]$, and if $j\ge h[i]$, $dp[i][j]=\max(dp[i-1][j],\,dp[i-1][j-h[i]]+s[i])$. The answer is $dp[n][x]$.
+
+  Optional 1D knapsack: for each book iterate $j$ from $x$ down to $h[i]$ and update $dp[j]=\max(dp[j],dp[j-h[i]]+s[i])$. Going downward keeps $dp[j-h[i]]$ holding the previous book's value, so the same book is not bought twice. Time complexity: $O(N\cdot X)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1158-book-shop/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 10
+
+      4 8 5 3
+
+      5 12 8 1
+
+      '
+    expected_output: '13
+
+      '
+  test_suite_id: cses-1158
+  test_suite_sha256: e7d50afbfc235f7cfeb62ef63f0473464f85444b27fa5cc3690e8ebc2af1551a
+  hidden_test_count: 13
+  checker_mode: token_exact

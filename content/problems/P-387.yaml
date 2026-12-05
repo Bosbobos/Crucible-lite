@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-387
+title: Movie Festival II
+primary_skill_id: v2.AL.04
+secondary_skill_ids: []
+problem_family_id: cses-1632
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.04
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1632
+  url: https://cses.fi/problemset/task/1632
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 20000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1632-movie-festival-ii/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  In a movie festival, $n$ movies will be shown. Syrjälä's movie club consists of $k$ members, who will be all attending the festival.
+
+  You know the starting and ending time of each movie. What is the maximum total number of movies the club members can watch entirely if they act optimally?
+
+  **Input.** The first input line has two integers $n$ and $k$: the number of movies and club members.
+
+  After this, there are $n$ lines that describe the movies. Each line has two integers $a$ and $b$: the starting and ending time of a movie.
+
+  **Output.** Print one integer: the maximum total number of movies.
+
+  **Constraints.** $1 \le k \le n \le 2 \cdot 10^5$, $1 \le a < b \le 10^9$.
+hints: []
+solution: |
+  Sort the movies in increasing order of end time, as in Movie Festival. For each movie in order, assign it to one of the $k$ members (or to none). Keep the time each member finishes all currently assigned movies in an ordered multiset, initially $k$ zeroes.
+
+  A member can watch the movie if some element of the collection is less than or equal to the movie's start time. If there are several, choose the greatest one (the member who finished the latest). Assign the movie to that member, increment the answer and update the collection. Time complexity: $O(n\log k)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1632-movie-festival-ii/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5 2
+
+      1 5
+
+      8 10
+
+      3 6
+
+      2 5
+
+      6 9
+
+      '
+    expected_output: '4
+
+      '
+  test_suite_id: cses-1632
+  test_suite_sha256: f096c767d82667e2c8cc3edcd753e48344cae47aaba2883e5b66f0cb046c56d3
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

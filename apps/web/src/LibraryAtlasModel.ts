@@ -25,7 +25,10 @@ export type TrackMeta = {
   default_daily_review_cap?: number;
   default_contest_minutes?: number;
   pass_threshold_percent?: number | null;
+  mock_contests?: MockContestMeta[];
 };
+/** Пробный вариант экзамена из описания трека: фиксированный набор задач. */
+export type MockContestMeta = {id: string; title: string; description?: string; duration_minutes: number; problem_ids: string[]};
 export type AtlasProblem = {
   id: string;
   title: string;

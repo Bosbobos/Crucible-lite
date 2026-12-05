@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-402
+title: Projects
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1140
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1140
+  url: https://cses.fi/problemset/task/1140
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 100000
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There are $n$ projects you can attend. For each project, you know its starting and ending days and the amount of money you would get as reward. You can only attend one project during a day.
+
+  What is the maximum amount of money you can earn?
+
+  **Input.** The first input line contains an integer $n$: the number of projects.
+
+  After this, there are $n$ lines. Each such line has three integers $a_i$, $b_i$, and $p_i$: the starting day, the ending day, and the reward.
+
+  **Output.** Print one integer: the maximum amount of money you can earn.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$, $1 \le a_i \le b_i \le 10^9$, $1 \le p_i \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4
+
+      2 4 4
+
+      3 6 6
+
+      6 8 2
+
+      5 7 3
+
+      '
+    expected_output: '7
+
+      '
+  test_suite_id: cses-1140
+  test_suite_sha256: 0bb1ddd4e75a925fc2285f91bcfcea856d2834788803a6138ce6bbf6deb9eec8
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

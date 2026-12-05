@@ -1,0 +1,74 @@
+schema_version: 1
+id: P-361
+title: Weird Algorithm
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1068
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-03-linear-algorithms
+estimated_minutes:
+- 5
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1068
+  url: https://cses.fi/problemset/task/1068
+  section: Introductory Problems / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Consider an algorithm that takes as input a positive integer $n$. If $n$ is even, the algorithm divides it by two, and if $n$ is odd, the algorithm multiplies it by three and adds one. The algorithm repeats this, until $n$ is one. For example, the sequence for $n=3$ is as follows:
+
+  $$3 \rightarrow 10 \rightarrow 5 \rightarrow 16 \rightarrow 8 \rightarrow 4 \rightarrow 2 \rightarrow 1$$
+
+  Your task is to simulate the execution of the algorithm for a given value of $n$.
+
+  **Input.** The only input line contains an integer $n$.
+
+  **Output.** Print a line that contains all values of $n$ during the algorithm.
+
+  **Constraints.** $1 \le n \le 10^6$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-03-linear-algorithms/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      '
+    expected_output: '3 10 5 16 8 4 2 1
+
+      '
+  test_suite_id: cses-1068
+  test_suite_sha256: 31c2a760b092759f0ddd1f198d5d65edeefc15e12edc92eafc31ba47f3024214
+  hidden_test_count: 13
+  checker_mode: token_exact

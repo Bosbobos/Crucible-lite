@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-331
+title: 11 школьников в пяти кружках
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-331
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Разбить 32 подмножества на 10 цепей по включению.
+pool: extension
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 12
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LG.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  author_or_course: С. А. Генкин, И. В. Итенберг, Д. В. Фомин
+  exact_edition_or_term: 'Киров: АСА, 1994'
+  language: ru
+  translated_to: en
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  section: Часть 1, глава 5 «Принцип Дирихле», задача 34*
+  exercise_label: Часть 1, глава 5 «Принцип Дирихле», задача 34*
+  selected_parts: all
+  pdf_page_1based: 46
+  solution_source: Там же, раздел «Ответы, указания, решения»
+  solution_pdf_page_1based: 246
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994), Часть 1, глава 5 «Принцип Дирихле», задача 34*. Перенос (перевод) выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие (глава книги) и ответ/решение из раздела «Ответы, указания, решения» прочитаны по текстовому слою и сверены с изображением страницы; перевод на английский без добавления собственных рассуждений.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  11 schoolchildren attend five clubs at a community centre. Prove that there are two schoolchildren $A$ and $B$ such that every club attended by $A$ is also attended by $B$.
+hints: []
+solution: |
+  Number the clubs from 1 to 5, and instead of each schoolchild consider the set of clubs he attends — a subset of $\{1,2,3,4,5\}$. It remains to split the 32 subsets of this set into 10 collections so that in each collection, of any two sets one is contained in the other. As such collections take the following:
+
+  $[\varnothing,\{1\},\{1,2\},\{1,2,3\},\{1,2,3,4\},\{1,2,3,4,5\}]$, $[\{2\},\{2,5\},\{1,2,5\},\{1,2,3,5\}]$, $[\{3\},\{1,3\},\{1,3,4\},\{1,3,4,5\}]$, $[\{4\},\{1,4\},\{1,2,4\},\{1,2,4,5\}]$, $[\{5\},\{1,5\},\{1,3,5\}]$, $[\{2,4\},\{2,4,5\},\{2,3,4,5\}]$, $[\{3,4\},\{3,4,5\}]$, $[\{3,5\},\{2,3,5\}]$, $[\{4,5\},\{1,4,5\}]$, $[\{2,3\},\{2,3,4\}]$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- logic-leningrad-circles/theory#принцип-дирихле-и-следствие-о-среднем-значении

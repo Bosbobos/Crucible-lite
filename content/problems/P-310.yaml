@@ -1,0 +1,94 @@
+schema_version: 1
+id: P-310
+title: Дисперсия числа различных дней рождения
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-310
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Дисперсия суммы зависимых индикаторов через ковариацию пары.
+pool: extension
+status: published
+section: probability
+topic_id: bh-expectation
+estimated_minutes:
+- 12
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  source_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  section: Homework 8, problem 1
+  exercise_label: Homework 8, problem 1
+  selected_parts: all
+  pdf_page_1based: 14
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_8.pdf
+  solution_sha256: d180c2cc3ca51788907d6cf975cf654828066fd1bcce35f3d51455d396e86eb7
+  solution_pdf_page_1based: 16
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 8, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 10.02
+  tolerance: 0.01
+  rounding_digits: 2
+  unit_hint: variance
+statement: |
+  Let $X$ be the number of distinct birthdays in a group of 110 people (i.e., the number of days in a year such that at least one person in the group has that birthday). Under the usual assumptions (no Feb 29, all the other 365 days of the year are equally likely, and the day when one person is born is independent of the days when the other people are born), find the mean and variance of $X$.
+
+  Give the variance, rounded to two decimal places.
+hints: []
+solution: |
+  Let $I_j$ be the indicator r.v. for the event that at least one of the people was born on the $j$th day of the year, so $X=\sum_{j=1}^{365}I_j$ with $I_j\sim\text{Bern}(p)$, where $p=1-(364/365)^{110}$. The $I_j$'s are dependent but by linearity, we still have
+
+  $$
+  E(X)=365p\approx 95.083.
+  $$
+
+  By symmetry, the variance is
+
+  $$
+  \text{Var}(X)=365\,\text{Var}(I_1)+2\binom{365}{2}\text{Cov}(I_1,I_2).
+  $$
+
+  To get the covariance, note that $\text{Cov}(I_1,I_2)=E(I_1I_2)-E(I_1)E(I_2)=E(I_1I_2)-p^2$, and $E(I_1I_2)=P(I_1I_2=1)=P(A_1\cap A_2)$, where $A_j$ is the event that at least one person was born on the $j$th day of the year. The probability of the complement is
+
+  $$
+  P(A_1^c\cup A_2^c)=P(A_1^c)+P(A_2^c)-P(A_1^c\cap A_2^c)=2\left(\frac{364}{365}\right)^{110}-\left(\frac{363}{365}\right)^{110},
+  $$
+
+  so $\text{Var}(X)=365p(1-p)+365\cdot 364\cdot\left(1-\left(2\left(\frac{364}{365}\right)^{110}-\left(\frac{363}{365}\right)^{110}\right)-p^2\right)\approx 10.019$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- bh-expectation/theory#7-3-covariance-and-correlation

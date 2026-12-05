@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-407
+title: Flight Discount
+primary_skill_id: v2.AL.05
+secondary_skill_ids: []
+problem_family_id: cses-1195
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-graphs
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.05
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1195
+  url: https://cses.fi/problemset/task/1195
+  section: Graph Algorithms / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 50000, m = 100000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1195-flight-discount/solution
+    section: Solution 1
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Your task is to find a minimum-price flight route from Syrjälä to Metsälä. You have one discount coupon, using which you can halve the price of any single flight during the route. However, you can only use the coupon once.
+
+  When you use the discount coupon for a flight whose price is $x$, its price becomes $\lfloor x/2 \rfloor$ (it is rounded down to an integer).
+
+  **Input.** The first input line has two integers $n$ and $m$: the number of cities and flight connections. The cities are numbered $1,2,\ldots,n$. City 1 is Syrjälä, and city $n$ is Metsälä.
+
+  After this there are $m$ lines describing the flights. Each line has three integers $a$, $b$, and $c$: a flight begins at city $a$, ends at city $b$, and its price is $c$. Each flight is unidirectional.
+
+  You can assume that it is always possible to get from Syrjälä to Metsälä.
+
+  **Output.** Print one integer: the price of the cheapest route from Syrjälä to Metsälä.
+
+  **Constraints.** $2 \le n \le 10^5$, $1 \le m \le 2 \cdot 10^5$, $1 \le a,b \le n$, $1 \le c \le 10^9$.
+hints: []
+solution: |
+  Say we use the discount coupon on the edge between cities $A$ and $B$. Use Dijkstra's algorithm to compute the distance from $1$ and to $N$ for every vertex. Then the answer is
+  $$\min_{A\to B}\ \texttt{dist1}[A]+c(A,B)+\texttt{distN}[B],$$
+  where $c(A,B)$ is the cost of the flight from $A$ to $B$ after applying the coupon. Time complexity: $O(N\log M)$.
+
+  [Solution source · Solution 1](https://usaco.guide/problems/cses-1195-flight-discount/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-graphs/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3 4
+
+      1 2 3
+
+      2 3 1
+
+      1 3 7
+
+      2 1 5
+
+      '
+    expected_output: '2
+
+      '
+  test_suite_id: cses-1195
+  test_suite_sha256: 148b651acb208f78b835bc390c58df86f03d3cb1691791cad5d08a63ae33b134
+  hidden_test_count: 13
+  checker_mode: token_exact

@@ -1,0 +1,72 @@
+schema_version: 1
+id: P-392
+title: Removing Digits
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1637
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1637
+  url: https://cses.fi/problemset/task/1637
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You are given an integer $n$. On each step, you may subtract one of the digits from the number.
+
+  How many steps are required to make the number equal to $0$?
+
+  **Input.** The only input line has an integer $n$.
+
+  **Output.** Print one integer: the minimum number of steps.
+
+  **Constraints.** $1 \le n \le 10^6$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '27
+
+      '
+    expected_output: '5
+
+      '
+  test_suite_id: cses-1637
+  test_suite_sha256: 0689ad6c43db4b0fe2f5f8cfd22f951c522668a27371e710c38d37a2de2e2db3
+  hidden_test_count: 13
+  checker_mode: token_exact

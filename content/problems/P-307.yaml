@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-307
+title: Почти совпадающие дни рождения
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-307
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Пуассоновская парадигма для «совпадение или соседние дни» и решение квадратного уравнения.
+pool: extension
+status: published
+section: probability
+topic_id: bh-random-variables
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  source_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  section: Homework 5, problem 1(c)
+  exercise_label: Homework 5, problem 1(c)
+  selected_parts: c
+  pdf_page_1based: 10
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  solution_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  solution_pdf_page_1based: 12
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 5, problem 1(c). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 14
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: people
+statement: |
+  A group of $n\ge 4$ people are comparing their birthdays (as usual, assume their birthdays are independent, are not February 29, etc.).
+
+  About how many people are needed so that there is a 50% chance (or better) that two either have the same birthday or are only 1 day apart? (Note that this is much harder than the birthday problem to do exactly, but the Poisson Paradigm makes it possible to get fairly accurate approximations quickly.)
+hints: []
+solution: |
+  Define the r.v. $I_{ij}$ to be the indicator of "persons $i$ and $j$ have the same birthday or are only one day apart". So $P(I_{ij}=1)=\frac{3}{365}$. We can use the Poisson paradigm (the $\binom n2$ indicators are weakly dependent and each has small probability), letting $X$ be the number of "near-matches". By Poisson approximation, $X$ is approximately a $\text{Pois}\left(\frac{3n(n-1)}{730}\right)$. Now set the Poisson approximation for $P(X\ge 1)$ equal to $1/2$, and solve for $n$:
+
+  $$
+  \begin{aligned}
+  P(X\ge 1)=1-P(X=0)\approx 1-e^{\frac{-3n^2+3n}{730}}&=1/2\\
+  \frac{-3n^2+3n}{730}&=-\log 2\\
+  3n^2-3n-730\log 2&=0.
+  \end{aligned}
+  $$
+
+  Solving this quadratic equation, we obtain $n\approx 13.5$. So with 14 people, there should be a slightly better than 50-50 chance of two having the same birthday or birthdays one day apart. (The exact answer for the number of people needed turns out to be $n=14$, through much harder and more tedious calculations; so the Poisson approximation works very well here!)
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-random-variables/theory#4-7-poisson
+- bh-probability-counting/theory#1-4-birthday-problem

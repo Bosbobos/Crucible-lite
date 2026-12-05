@@ -1,0 +1,102 @@
+schema_version: 1
+id: P-283
+title: Занятия каждый будний день
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Разбор структур распределения 7 занятий по 5 дням или включения-исключения.
+pool: train
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: Strategic Practice 2, section 1 Inclusion-Exclusion, problem 2
+  exercise_label: Strategic Practice 2, section 1 Inclusion-Exclusion, problem 2
+  selected_parts: all
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: 5
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 2, section 1 Inclusion-Exclusion, problem 2. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.3024
+  tolerance: 0.0005
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  Alice attends a small college in which each class meets only once a week. She is deciding between 30 non-overlapping classes. There are 6 classes to choose from for each day of the week, Monday through Friday. Trusting in the benevolence of randomness, Alice decides to register for 7 randomly selected classes out of the 30, with all choices equally likely. What is the probability that she will have classes every day, Monday through Friday? (This problem can be done either directly using the naive definition of probability, or using inclusion-exclusion.)
+hints: []
+solution: |
+  *Direct Method*: There are two general ways that Alice can have class every day: either she has 2 days with 2 classes and 3 days with 1 class, or she has 1 day with 3 classes, and has 1 class on each of the other 4 days. The number of possibilities for the former is $\binom{5}{2}\binom{6}{2}^2 6^3$ (choose the 2 days when she has 2 classes, and then select 2 classes on those days and 1 class for the other days). The number of possibilities for the latter is $\binom{5}{1}\binom{6}{3}6^4$. So the probability is
+
+  $$
+  \frac{\binom{5}{2}\binom{6}{2}^2 6^3+\binom{5}{1}\binom{6}{3}6^4}{\binom{30}{7}}=\frac{114}{377}\approx 0.302.
+  $$
+
+  *Inclusion-Exclusion Method*: we will use inclusion-exclusion to find the probability of the complement, which is the event that she has at least one day with no classes. Let $A_i$ be the event that she has a class on day $i$, and let $B_i=A_i^c$. Then
+
+  $$
+  P(B_1\cup B_2\cup\dots\cup B_5)=\sum_i P(B_i)-\sum_{i<j}P(B_i\cap B_j)+\sum_{i<j<k}P(B_i\cap B_j\cap B_k)
+  $$
+
+  (terms with the intersection of 4 or more $B_i$'s are not needed since Alice must have classes on at least 2 days). We have
+
+  $$
+  P(B_1)=\frac{\binom{24}{7}}{\binom{30}{7}},\quad P(B_1\cap B_2)=\frac{\binom{18}{7}}{\binom{30}{7}},\quad P(B_1\cap B_2\cap B_3)=\frac{\binom{12}{7}}{\binom{30}{7}}
+  $$
+
+  and similarly for the other intersections. So
+
+  $$
+  P(B_1\cup\dots\cup B_5)=5\frac{\binom{24}{7}}{\binom{30}{7}}-\binom{5}{2}\frac{\binom{18}{7}}{\binom{30}{7}}+\binom{5}{3}\frac{\binom{12}{7}}{\binom{30}{7}}=\frac{263}{377}.
+  $$
+
+  Therefore,
+
+  $$
+  P(A_1\cap A_2\cap A_3\cap A_4\cap A_5)=\frac{114}{377}\approx 0.302.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-3-naive-definition-of-probability
+- bh-probability-counting/theory#1-6-inclusion-exclusion

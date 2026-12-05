@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-348
+title: 9-значные числа с чётной суммой цифр
+primary_skill_id: v2.DS.01
+skill_title: Подсчёт, биномиальные тождества и включения-исключения
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: 'Последняя цифра однозначно добирает чётность: ровно половина вариантов.'
+pool: train
+status: published
+section: discrete
+topic_id: discrete-double-counting
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  author_or_course: С. А. Генкин, И. В. Итенберг, Д. В. Фомин
+  exact_edition_or_term: 'Киров: АСА, 1994'
+  language: ru
+  translated_to: en
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  section: Часть 1, глава 3 «Комбинаторика-1», задача 48*
+  exercise_label: Часть 1, глава 3 «Комбинаторика-1», задача 48*
+  selected_parts: all
+  pdf_page_1based: 25
+  solution_source: Там же, раздел «Ответы, указания, решения»
+  solution_pdf_page_1based: 243
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике дан только ответ-формула; развёрнутого решения нет (пробел).
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994), Часть 1, глава 3 «Комбинаторика-1», задача 48*. Перенос (перевод) выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие (глава книги) и ответ/решение из раздела «Ответы, указания, решения» прочитаны по текстовому слою и сверены с изображением страницы; перевод на английский без добавления собственных рассуждений.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 450000000
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: numbers
+statement: How many 9-digit numbers have an even sum of digits?
+hints: []
+solution: 'Answer from the source: $9\cdot 10^7\cdot 5=450\,000\,000$.'
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-double-counting/theory#counting-with-forbidden-events

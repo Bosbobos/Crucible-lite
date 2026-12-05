@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-309
+title: Треугольник из сломанной палки
+primary_skill_id: PR-06
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-06
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: 'Геометрическая вероятность: область в единичном квадрате и её площадь.'
+pool: train
+status: published
+section: probability
+topic_id: bh-joint-distributions
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: PR-06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_7.pdf
+  source_sha256: 4398ecf3752392e6f3f744f7d69ad7bdf845112c44c034194b76051d7750e496
+  section: Homework 7, problem 1(a)
+  exercise_label: Homework 7, problem 1(a)
+  selected_parts: a
+  pdf_page_1based: 9
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_7.pdf
+  solution_sha256: 4398ecf3752392e6f3f744f7d69ad7bdf845112c44c034194b76051d7750e496
+  solution_pdf_page_1based: 12
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 7, problem 1(a). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.25
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+statement: |
+  A stick is broken into three pieces by picking two points independently and uniformly along the stick, and breaking the stick at those two points. What is the probability that the three pieces can be assembled into a triangle?
+
+  Hint: a triangle can be formed from 3 line segments of lengths $a,b,c$ if and only if $a,b,c\in(0,1/2)$ (for a stick of length 1). The probability can be interpreted geometrically as proportional to an area in the plane, avoiding all calculus, but make sure for that approach that the distribution of the random point in the plane is Uniform over some region.
+hints: []
+solution: |
+  We can assume the length is 1 (in some choice of units, the length will be 1, and the choice of units for length does not affect whether a triangle can be formed). So let $X,Y$ be i.i.d. $\text{Unif}(0,1)$ random variables. Let $x$ and $y$ be the observed values of $X$ and $Y$ respectively. If $x<y$, then the side lengths are $x$, $y-x$, and $1-y$, and a triangle can be formed if and only if $y>\frac12$, $y<x+\frac12$, $x<\frac12$. Similarly, if $x>y$, then a triangle can be formed if and only if $x>\frac12$, $x<y+\frac12$, $y<\frac12$.
+
+  Since $(X,Y)$ is Uniform over the square $0\le x\le 1$, $0\le y\le 1$, the probability of a subregion is proportional to its area. The region given by $y>1/2$, $y<x+1/2$, $x<1/2$ is a triangle with area $1/8$, as is the region given by $x>1/2$, $x<y+1/2$, $y<1/2$. Thus, the probability that a triangle can be formed is $1/8+1/8=1/4$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-joint-distributions/theory#7-1-joint-and-marginal-pdfs

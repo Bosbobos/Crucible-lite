@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-295
+title: Матч до перевеса в две партии
+primary_skill_id: v2.PR.12
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.12
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Условие на первые две партии даёт уравнение на искомую вероятность.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.12
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  source_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  section: Homework 3, problem 4
+  exercise_label: Homework 3, problem 4
+  selected_parts: all
+  pdf_page_1based: 14
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  solution_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  solution_pdf_page_1based: 19
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 3, problem 4. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Calvin and Hobbes play a match consisting of a series of games, where Calvin has probability $p$ of winning each game (independently). They play with a "win by two" rule: the first player to win two games more than his opponent wins the match. Find the probability that Calvin wins the match (in terms of $p$).
+hints: []
+solution: |
+  Let $C$ be the event that Calvin wins the match, $X\sim\text{Bin}(2,p)$ be how many of the first 2 games he wins, and $q=1-p$. Then
+
+  $$
+  P(C)=P(C|X=0)q^2+P(C|X=1)(2pq)+P(C|X=2)p^2=2pqP(C)+p^2,
+  $$
+
+  so $P(C)=\frac{p^2}{1-2pq}$. This can also be written as $\frac{p^2}{p^2+q^2}$, since $p+q=1$.
+
+  *Miracle check*: Note that this should (and does) reduce to 1 for $p=1$, 0 for $p=0$, and $\frac12$ for $p=\frac12$. Also, it makes sense that the probability of Hobbes winning, which is $1-P(C)=\frac{q^2}{p^2+q^2}$, can also be obtained by swapping $p$ and $q$.
+
+  Alternatively, the problem can be thought of as a gambler's ruin where each player starts out with \$2. So the probability that Calvin wins the match is
+
+  $$
+  \frac{1-(q/p)^2}{1-(q/p)^4}=\frac{(p^2-q^2)/p^2}{(p^4-q^4)/p^4}=\frac{(p^2-q^2)/p^2}{(p^2-q^2)(p^2+q^2)/p^4}=\frac{p^2}{p^2+q^2},
+  $$
+
+  which agrees with the above.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step

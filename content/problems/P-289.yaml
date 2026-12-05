@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-289
+title: Насилие в семье как улика
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-289
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Нужно обусловить на все улики, включая сам факт убийства, а не на одну статистику защиты.
+pool: extension
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: Homework 2, problem 5
+  exercise_label: Homework 2, problem 5
+  selected_parts: all
+  pdf_page_1based: 12
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: 16
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 2, problem 5. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.5556
+  tolerance: 0.0005
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  A woman has been murdered, and her husband is accused of having committed the murder. It is known that the man abused his wife repeatedly in the past, and the prosecution argues that this is important evidence pointing towards the man's guilt. The defense attorney says that the history of abuse is irrelevant, as only 1 in 1000 men who beat their wives end up murdering them.
+
+  Assume that the defense attorney's 1 in 1000 figure is correct, and that half of men who murder their wives previously abused them. Also assume that 20% of murdered women were killed by their husbands, and that if a woman is murdered and the husband is *not* guilty, then there is only a 10% chance that the husband abused her. What is the probability that the man is guilty?
+hints: []
+solution: |
+  The defense attorney claims that the probability of a man murdering his wife given that he abuses her is $1/1000$. Note though that this conditional probability is not what is in issue. We need to *condition on all the evidence*, and here the evidence is not only that the man beat his wife, but also that the wife did get murdered. That is, we need the probability of guilt given that the husband abused his wife *and* that she was murdered. Let's introduce some notation to specify the different events.
+
+  - $G$: the man is guilty of murdering his wife
+  - $M$: the wife was murdered
+  - $A$: the man abused his wife
+
+  The relevant probability is $P(G|A,M)$. We are given that $P(A|G,M)=0.5$, $P(G|M)=0.2$, $P(A|G^c,M)=0.1$.
+
+  $$
+  P(G|A,M)=\frac{P(A|G,M)P(G|M)}{P(A|M)}=\frac{P(A|G,M)P(G|M)}{P(A|G,M)P(G|M)+P(A|G^c,M)P(G^c|M)}
+  $$
+
+  (This is Bayes' Rule, where the probabilities are all taken as conditional $M$.) So
+
+  $$
+  P(G|A,M)=\frac{0.5\cdot 0.2}{0.5\cdot 0.2+0.1\cdot 0.8}=\frac59.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

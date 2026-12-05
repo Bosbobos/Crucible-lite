@@ -1,0 +1,78 @@
+schema_version: 1
+id: P-374
+title: Stick Lengths
+primary_skill_id: v2.AL.04
+secondary_skill_ids: []
+problem_family_id: cses-1074
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.04
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1074
+  url: https://cses.fi/problemset/task/1074
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There are $n$ sticks with some lengths. Your task is to modify the sticks so that each stick has the same length.
+
+  You can either lengthen and shorten each stick. Both operations cost $x$ where $x$ is the difference between the new and original length.
+
+  What is the minimum total cost?
+
+  **Input.** The first input line contains an integer $n$: the number of sticks.
+
+  Then there are $n$ integers: $p_1,p_2,\ldots,p_n$: the lengths of the sticks.
+
+  **Output.** Print one integer: the minimum total cost.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$, $1 \le p_i \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5
+
+      2 3 1 5 2
+
+      '
+    expected_output: '5
+
+      '
+  test_suite_id: cses-1074
+  test_suite_sha256: 45e2ef08426f0d5ceea0c5a3eec81ab9fec9ae9c2b893f7b119c008f1e2b07b2
+  hidden_test_count: 13
+  checker_mode: token_exact

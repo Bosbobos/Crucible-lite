@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-297
+title: Необнаруженные ошибки при проверке чётности
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Нужно понять, что ошибки не видны ровно при чётном ненулевом их числе.
+pool: train
+status: published
+section: probability
+topic_id: bh-random-variables
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  source_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  section: Homework 3, problem 7(a)
+  exercise_label: Homework 3, problem 7(a)
+  selected_parts: a
+  pdf_page_1based: 14
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  solution_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  solution_pdf_page_1based: 22
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 3, problem 7(a). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.0734
+  tolerance: 0.0005
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  A message is sent over a noisy channel. The message is a sequence $x_1,x_2,\dots,x_n$ of $n$ bits ($x_i\in\{0,1\}$). Since the channel is noisy, there is a chance that any bit might be corrupted, resulting in an error (a 0 becomes a 1 or vice versa). Assume that the error events are independent. Let $p$ be the probability that an individual bit has an error ($0<p<1/2$). Let $y_1,y_2,\dots,y_n$ be the received message (so $y_i=x_i$ if there is no error in that bit, but $y_i=1-x_i$ if there is an error there).
+
+  To help detect errors, the $n$th bit is reserved for a parity check: $x_n$ is defined to be 0 if $x_1+x_2+\dots+x_{n-1}$ is even, and 1 if $x_1+x_2+\dots+x_{n-1}$ is odd. When the message is received, the recipient checks whether $y_n$ has the same parity as $y_1+y_2+\dots+y_{n-1}$. If the parity is wrong, the recipient knows that at least one error occurred; otherwise, the recipient assumes that there were no errors.
+
+  For $n=5$, $p=0.1$, what is the probability that the received message has errors which go undetected?
+hints: []
+solution: |
+  Note that $\sum_{i=1}^n x_i$ is even. If the number of errors is even (and nonzero), the errors will go undetected; otherwise, $\sum_{i=1}^n y_i$ will be odd, so the errors will be detected.
+
+  The number of errors is $\text{Bin}(n,p)$, so the probability of undetected errors when $n=5$, $p=0.1$ is
+
+  $$
+  \binom{5}{2}p^2(1-p)^3+\binom{5}{4}p^4(1-p)\approx 0.073.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-random-variables/theory#3-3-bernoulli-and-binomial

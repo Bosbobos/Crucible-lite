@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-398
+title: Money Sums
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1745
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1745
+  url: https://cses.fi/problemset/task/1745
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  solution_source:
+    url: https://usaco.guide/problems/cses-1745-money-sums/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You have $n$ coins with certain values. Your task is to find all money sums you can create using these coins.
+
+  **Input.** The first input line has an integer $n$: the number of coins.
+
+  The next line has $n$ integers $x_1,x_2,\dots,x_n$: the values of the coins.
+
+  **Output.** First print an integer $k$: the number of distinct money sums. After this, print all possible sums in increasing order.
+
+  **Constraints.** $1 \le n \le 100$, $1 \le x_i \le 1000$.
+hints: []
+solution: |
+  Define $dp[i][j]$ as whether it is possible to make a sum of $j$ with the first $i$ coins. If a sum $j$ is possible with fewer coins, it stays possible with more coins; and if $j-\text{coin\_value}[i]$ is possible with $i-1$ coins, then $j$ is possible with $i$ coins. At the end collect all possible sums with $n$ coins and print their number and the sums in increasing order. Time complexity: $O(N\cdot X)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1745-money-sums/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4
+
+      4 2 5 2
+
+      '
+    expected_output: '9
+
+      2 4 5 6 7 8 9 11 13
+
+      '
+  test_suite_id: cses-1745
+  test_suite_sha256: 694d8e702177be236582221e991cba1026860f1c9a56b3ba5a50245a05a29c56
+  hidden_test_count: 13
+  checker_mode: token_exact

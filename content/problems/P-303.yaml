@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-303
+title: Рекорды в прыжках в высоту
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-303
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: 'Симметрия рангов: независимость событий-рекордов и гармоническая сумма.'
+pool: extension
+status: published
+section: probability
+topic_id: bh-expectation
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  source_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  section: Homework 4, problem 7
+  exercise_label: Homework 4, problem 7
+  selected_parts: all
+  pdf_page_1based: 11
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_4.pdf
+  solution_sha256: 0b782978b1c11dd477500b725304f8cf0d21c45c4f2355a65d5d0b195ac2fe5f
+  solution_pdf_page_1based: 16
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 4, problem 7. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Athletes compete one at a time at the high jump. Let $X_j$ be how high the $j$th jumper jumped, with $X_1,X_2,\dots$ i.i.d. with a continuous distribution. We say that the $j$th jumper set a *record* if $X_j$ is greater than all of $X_{j-1},\dots,X_1$.
+
+  (a) Is the event "the 110th jumper sets a record" independent of the event "the 111th jumper sets a record"? Justify your answer by finding the relevant probabilities in the definition of independence *and* with an intuitive explanation.
+
+  (b) Find the mean number of records among the first $n$ jumpers (as a sum). What happens to the mean as $n\to\infty$?
+hints: []
+solution: |
+  (a) Let $I_j$ be the indicator r.v. for the $j$th jumper setting a record. By symmetry, $P(I_j=1)=1/j$ (as all of the first $j$ jumps are equally likely to be the highest of those jumps). Also,
+
+  $$
+  P(I_{110}=1,I_{111}=1)=\frac{109!}{111!}=\frac{1}{110\cdot 111},
+  $$
+
+  since having the 110th and 111th jumps both being records is the same thing as having the highest of the first 111 jumps being in position 111, the second highest being in position 110, and the remaining 109 being in any order. So
+
+  $$
+  P(I_{110}=1,I_{111}=1)=P(I_{110}=1)P(I_{111}=1),
+  $$
+
+  which shows that the 110th jumper setting a record is independent of the 111th jumper setting a record. Intuitively, this makes sense since learning that the 111th jumper sets a record gives us no information about the "internal" matter of how the first 110 jumps are arranged amongst themselves.
+
+  (b) By linearity, the expected number of records among the first $n$ jumpers is $\sum_{j=1}^n\frac1j$, which goes to $\infty$ as $n\to\infty$ (as this is the harmonic series).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- bh-conditional-probability/theory#2-5-independence-of-events

@@ -1,0 +1,74 @@
+schema_version: 1
+id: P-296
+title: Викторина до первого правильного ответа
+primary_skill_id: v2.PR.12
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.12
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Самоподобие после пары неудачных ответов.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.12
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  source_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  section: Homework 3, problem 6(c)
+  exercise_label: Homework 3, problem 6(c)
+  selected_parts: c
+  pdf_page_1based: 14
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  solution_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  solution_pdf_page_1based: 21
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 3, problem 6(c). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Players A and B take turns in answering trivia questions, starting with player A answering the first question. Each time A answers a question, she has probability $p_1$ of getting it right. Each time B plays, he has probability $p_2$ of getting it right. Suppose that the first player to answer correctly wins the game (with no predetermined maximum number of questions that can be asked). Find the probability that A wins the game.
+hints: []
+solution: |
+  Let $r=P(\text{A wins})$. Conditioning on the results of the first question for each player, we have
+
+  $$
+  r=p_1+(1-p_1)p_2\cdot 0+(1-p_1)(1-p_2)r,
+  $$
+
+  which gives $r=\frac{p_1}{1-(1-p_1)(1-p_2)}=\frac{p_1}{p_1+p_2-p_1p_2}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step

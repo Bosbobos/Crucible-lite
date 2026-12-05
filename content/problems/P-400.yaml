@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-400
+title: Two Sets II
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1093
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1093
+  url: https://cses.fi/problemset/task/1093
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 150
+  solution_source:
+    url: https://usaco.guide/problems/cses-1093-two-sets-ii/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Your task is to count the number of ways numbers $1,2,\ldots,n$ can be divided into two sets of equal sum.
+
+  For example, if $n=7$, there are four solutions:
+
+  - $\{1,3,4,6\}$ and $\{2,5,7\}$
+
+  - $\{1,2,5,6\}$ and $\{3,4,7\}$
+
+  - $\{1,2,4,7\}$ and $\{3,5,6\}$
+
+  - $\{1,6,7\}$ and $\{2,3,4,5\}$
+
+  **Input.** The only input line contains an integer $n$.
+
+  **Output.** Print the answer modulo $10^9+7$.
+
+  **Constraints.** $1 \le n \le 500$.
+hints: []
+solution: |
+  Both sets have to have half of the sum of $1,2,\dots,N$. So, if $\frac{N(N+1)}{2}$ isn't even, a solution isn't possible; otherwise each subset must have sum $\frac{N(N+1)}{4}$. This, combined with the low bounds on $N$, hints at a 0-1 knapsack DP.
+
+  Instead of building two subsets, build one, since the other set has all the other elements. If $\texttt{dp}[i][j]$ is the number of ways to make sum $j$ with the numbers $1\dots i$, then $\texttt{dp}[i][j]=\texttt{dp}[i-1][j]+\texttt{dp}[i-1][j-i]$ (we don't include the current element, or we do). To avoid counting every set twice, count only up to $N-1$, so that the $N$th element is always placed in the second set.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1093-two-sets-ii/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '7
+
+      '
+    expected_output: '4
+
+      '
+  test_suite_id: cses-1093
+  test_suite_sha256: 73306b7f66bf789cfd0c0b57a9398df8116338a565a5489e7e91d87137e239e1
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

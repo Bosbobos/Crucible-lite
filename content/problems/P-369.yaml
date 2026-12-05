@@ -1,0 +1,74 @@
+schema_version: 1
+id: P-369
+title: Apple Division
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1623
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-03-linear-algorithms
+estimated_minutes:
+- 5
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1623
+  url: https://cses.fi/problemset/task/1623
+  section: Introductory Problems / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There are $n$ apples with known weights. Your task is to divide the apples into two groups so that the difference between the weights of the groups is minimal.
+
+  **Input.** The first input line has an integer $n$: the number of apples.
+
+  The next line has $n$ integers $p_1,p_2,\dots,p_n$: the weight of each apple.
+
+  **Output.** Print one integer: the minimum difference between the weights of the groups.
+
+  **Constraints.** $1 \le n \le 20$, $1 \le p_i \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-03-linear-algorithms/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5
+
+      3 2 7 4 1
+
+      '
+    expected_output: '1
+
+      '
+  test_suite_id: cses-1623
+  test_suite_sha256: 1fa32dbc41b426c24ac2c62bb12e4f767829144eac57b67e47fd0b7cdc043535
+  hidden_test_count: 13
+  checker_mode: token_exact

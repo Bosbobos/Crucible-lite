@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-399
+title: Removal Game
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1097
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1097
+  url: https://cses.fi/problemset/task/1097
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 1500
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There is a list of $n$ numbers and two players who move alternately. On each move, a player removes either the first or last number from the list, and their score increases by that number. Both players try to maximize their scores.
+
+  What is the maximum possible score for the first player when both players play optimally?
+
+  **Input.** The first input line contains an integer $n$: the size of the list.
+
+  The next line has $n$ integers $x_1,x_2,\ldots,x_n$: the contents of the list.
+
+  **Output.** Print the maximum possible score for the first player.
+
+  **Constraints.** $1 \le n \le 5000$, $-10^9 \le x_i \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4
+
+      4 5 1 3
+
+      '
+    expected_output: '8
+
+      '
+  test_suite_id: cses-1097
+  test_suite_sha256: e7bb507074a97a8f46dec2a83c0d3bd141093a77b6e480f277c25df4d137932d
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

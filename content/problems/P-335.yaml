@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-335
+title: Разности чисел 25 и 36
+primary_skill_id: v2.LG.04
+skill_title: Олимпиадные графы, турниры и комбинаторные игры
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-335
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: 'Связь с алгоритмом Евклида: на доске окажутся все кратные НОД.'
+pool: extension
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LG.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  author_or_course: С. А. Генкин, И. В. Итенберг, Д. В. Фомин
+  exact_edition_or_term: 'Киров: АСА, 1994'
+  language: ru
+  translated_to: en
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  section: Часть 1, глава 8 «Игры», §1, задача 6
+  exercise_label: Часть 1, глава 8 «Игры», §1, задача 6
+  selected_parts: all
+  pdf_page_1based: 63
+  solution_source: Там же, раздел «Ответы, указания, решения»
+  solution_pdf_page_1based: 249
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994), Часть 1, глава 8 «Игры», §1, задача 6. Перенос (перевод) выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие (глава книги) и ответ/решение из раздела «Ответы, указания, решения» прочитаны по текстовому слою и сверены с изображением страницы; перевод на английский без добавления собственных рассуждений.
+  reviewed_at: '2026-12-05'
+answer_format: single_choice
+choice_options:
+- id: first
+  text: The first player (the one who starts) wins
+- id: second
+  text: The second player wins
+choice_correct_id: second
+statement: |
+  Two players move alternately. Determine who wins with correct play: the first player (the one who starts) or the second player.
+
+
+  The numbers 25 and 36 are written on a board. A move consists of writing one more positive integer — the difference of any two numbers already on the board, provided it has not appeared yet. The player who cannot move loses.
+hints: []
+solution: |
+  In the course of the game (compare with the Euclidean algorithm) the greatest common divisor of the initial numbers will necessarily be written. Consequently all its multiples not exceeding the larger of the initial numbers will be written as well. In our case the gcd equals 1. Therefore all numbers from 1 to 36 will be written. Thus the game lasts 34 moves (two numbers were written at the start), and the second player wins.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- logic-leningrad-circles/theory#комбинаторные-игры-шутки-симметрия-выигрышные-позиции-и-ним

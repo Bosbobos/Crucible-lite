@@ -1,0 +1,93 @@
+schema_version: 1
+id: P-371
+title: Digit Queries
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-2431
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: asd-03-linear-algorithms
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 2431
+  url: https://cses.fi/problemset/task/2431
+  section: Introductory Problems / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  solution_source:
+    url: https://usaco.guide/problems/cses-2431-digit-queries/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Consider an infinite string that consists of all positive integers in increasing order:
+
+  12345678910111213141516171819202122232425...
+
+  Your task is to process $q$ queries of the form: what is the digit at position $k$ in the string?
+
+  **Input.** The first input line has an integer $q$: the number of queries.
+
+  After this, there are $q$ lines that describe the queries. Each line has an integer $k$: a $1$-indexed position in the string.
+
+  **Output.** For each query, print the corresponding digit.
+
+  **Constraints.** $1 \le q \le 1000$, $1 \le k \le 10^{18}$.
+hints: []
+solution: |
+  Group numbers by their length. For any $n\ge1$ there are $9\cdot10^{n-1}$ numbers of length $n$, contributing $n\cdot9\cdot10^{n-1}$ digits in total. Iterate through the groups until the total number of digits processed is at least $k$; the $k$-th digit lies in the last group. Its 0-based position inside the group is
+  $$j=k-1-\sum_{n=1}^{\text{groups}-1} n\cdot 9\cdot10^{n-1}.$$
+  Dividing $j$ by the length $n$ of the numbers gives the position of the number within the group; adding it to the first number of the group, $10^{n-1}$, gives the number itself. The digit's 0-based position within that number is $j \bmod n$: convert the number to a string and index it at that position.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-2431-digit-queries/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-03-linear-algorithms/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      7
+
+      19
+
+      12
+
+      '
+    expected_output: '7
+
+      4
+
+      1
+
+      '
+  test_suite_id: cses-2431
+  test_suite_sha256: 520b1f8b71e161a094c8f485d6da7a1e84246a1d62547a11c5ce75c1581655bc
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

@@ -6,7 +6,7 @@ import {DraftEditor} from './Workspace';
 import {ContestSelfReview} from './ContestSelfReview';
 import {Emblem} from './Emblem';
 import {isProblemInTrack} from './LibraryAtlasModel';
-import type {AtlasProblem, TrackMeta} from './LibraryAtlasModel';
+import type {AtlasProblem, MockContestMeta, TrackMeta} from './LibraryAtlasModel';
 import './contest.css';
 
 type Obj = Record<string, any>;
@@ -82,7 +82,9 @@ export function ContestWorkspace({
   });
   const [durationMinutes, setDurationMinutes] = useState<number>(preset?.minutes || activeTrack?.default_contest_minutes || 120);
   const [countMode, setCountMode] = useState<number>(preset?.count || 10);
-  const [pickMode, setPickMode] = useState<'track' | 'manual'>('track');
+  const mocks: MockContestMeta[] = activeTrack?.mock_contests || [];
+  const [pickMode, setPickMode] = useState<'track' | 'manual' | 'mock'>('track');
+  const [mockId, setMockId] = useState<string>('');
   const [manualIds, setManualIds] = useState<string[]>([]);
   const [recordToLearning, setRecordToLearning] = useState(true);
   const [confirmFinish, setConfirmFinish] = useState(false);
@@ -500,7 +502,10 @@ export function ContestWorkspace({
   }
 
   const autoIds = autoPickProblemIds(countMode);
-  const chosenIds = pickMode === 'manual' ? manualIds : autoIds;
+  const chosenMock = pickMode === 'mock' ? mocks.find(m => m.id === mockId) : undefined;
+  const chosenIds = pickMode === 'manual' ? manualIds : pickMode === 'mock' ? (chosenMock?.problem_ids || []) : autoIds;
+  const startMinutes = chosenMock?.duration_minutes || durationMinutes;
+  const titleOf = (id: string) => (catalog?.problems || []).find((p: Obj) => p.id === id)?.title;
 
   return (
     <section className="contest-workspace">
@@ -514,27 +519,43 @@ export function ContestWorkspace({
 
       <section className="card contest-builder">
         <h2>Новый контест</h2>
-        <ChoiceButtons
+        {pickMode !== 'mock' && <ChoiceButtons
           label="Длительность"
           value={String(durationMinutes)}
           onChange={v => setDurationMinutes(Number(v))}
           options={[...new Set([60, 90, 120, 180, durationMinutes])].sort((a, b) => a - b).map(m => ({value: String(m), label: `${m} мин`}))}
-        />
-        <ChoiceButtons
+        />}
+        {pickMode === 'track' && <ChoiceButtons
           label="Число задач"
           value={String(countMode)}
           onChange={v => setCountMode(Number(v))}
           options={[...new Set([5, 10, countMode])].sort((a, b) => a - b).map(n => ({value: String(n), label: `${n} задач`}))}
-        />
+        />}
         <ChoiceButtons
           label="Подбор задач"
           value={pickMode}
-          onChange={v => setPickMode(v === 'manual' ? 'manual' : 'track')}
+          onChange={v => setPickMode(v === 'manual' || v === 'mock' ? v : 'track')}
           options={[
             {value: 'track', label: <><span>Из активного трека</span><small>{Math.min(countMode, trackProblems.length)} задач готовы</small></>},
             {value: 'manual', label: <><span>Выбрать вручную</span><small>{manualIds.length ? `выбрано ${manualIds.length}` : 'пока 0'}</small></>},
+            ...(mocks.length ? [{value: 'mock', label: <><span>Пробный вариант</span><small>{mocks.length} в формате экзамена</small></>}] : []),
           ]}
         />
+
+        {pickMode === 'mock' && (
+          <ChoiceButtons
+            label="Вариант"
+            value={mockId}
+            onChange={setMockId}
+            options={mocks.map(m => ({value: m.id, label: <><span>{m.title}</span>
+              <small>{m.duration_minutes} мин · {m.problem_ids.length} задач{m.description ? ` · ${m.description}` : ''}</small></>}))}
+          />
+        )}
+        {chosenMock && (
+          <ol className="contest-mock-list">
+            {chosenMock.problem_ids.map(id => <li key={id}>{id}{titleOf(id) ? <> · <MathText text={titleOf(id)} inline /></> : null}</li>)}
+          </ol>
+        )}
 
         {pickMode === 'manual' && (
           <div className="contest-manual-list">
@@ -559,7 +580,7 @@ export function ContestWorkspace({
 
         <div className="contest-builder-footer">
           <p className="contest-builder-summary">
-            {durationMinutes} мин · {chosenIds.length} задач · {pickMode === 'manual' ? 'выбраны вручную' : 'из активного трека'}
+            {startMinutes} мин · {chosenIds.length} задач · {pickMode === 'manual' ? 'выбраны вручную' : pickMode === 'mock' ? (chosenMock ? chosenMock.title : 'выберите вариант') : 'из активного трека'}
           </p>
           <button
             type="button"
@@ -567,10 +588,10 @@ export function ContestWorkspace({
             disabled={busy || !catalog?.content_release_id || chosenIds.length === 0}
             onClick={() => void onStartContest({
               track_id: activeTrack?.id || null,
-              title: preset?.title || (activeTrack ? `Контест · ${activeTrack.title}` : 'Тренировочный контест'),
+              title: chosenMock ? chosenMock.title : preset?.title || (activeTrack ? `Контест · ${activeTrack.title}` : 'Тренировочный контест'),
               content_release_id: catalog!.content_release_id,
               problem_ids: chosenIds,
-              duration_minutes: durationMinutes,
+              duration_minutes: startMinutes,
               pass_threshold_percent: activeTrack?.pass_threshold_percent ?? 50,
             })}
           >

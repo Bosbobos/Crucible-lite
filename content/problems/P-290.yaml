@@ -1,0 +1,94 @@
+schema_version: 1
+id: P-290
+title: Монти любит дверь 2
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Обусловливание на то, какую дверь открыл ведущий, при несимметричном выборе.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  source_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  section: Strategic Practice 3, section 1 Continuing with Conditioning, problem 1
+  exercise_label: Strategic Practice 3, section 1 Continuing with Conditioning, problem 1
+  selected_parts: all
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  solution_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  solution_pdf_page_1based: 4
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 3, section 1 Continuing with Conditioning, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Consider the Monty Hall problem, except that Monty enjoys opening Door 2 more than he enjoys opening Door 3, and if he has a choice between opening these two doors, he opens Door 2 with probability $p$, where $\frac12\le p\le 1$.
+
+  To recap: there are three doors, behind one of which there is a car (which you want), and behind the other two of which there are goats (which you don't want). Initially, all possibilities are equally likely for where the car is. You choose a door, which for concreteness we assume is Door 1. Monty Hall then opens a door to reveal a goat, and offers you the option of switching. Assume that Monty Hall knows which door has the car, will always open a goat door and offer the option of switching, and as above assume that if Monty Hall has a choice between opening Door 2 and Door 3, he chooses Door 2 with probability $p$ (with $\frac12\le p\le 1$).
+
+  (a) Find the unconditional probability that the strategy of always switching succeeds (unconditional in the sense that we do not condition on which of Doors 2,3 Monty opens).
+
+  (b) Find the probability that the strategy of always switching succeeds, given that Monty opens Door 2.
+
+  (c) Find the probability that the strategy of always switching succeeds, given that Monty opens Door 3.
+hints: []
+solution: |
+  (a) Let $C_j$ be the event that the car is hidden behind door $j$ and let $W$ be the event that we win using the switching strategy. Using the law of total probability, we can find the unconditional probability of winning:
+
+  $$
+  P(W)=P(W|C_1)P(C_1)+P(W|C_2)P(C_2)+P(W|C_3)P(C_3)=0\cdot 1/3+1\cdot 1/3+1\cdot 1/3=2/3.
+  $$
+
+  (b) A tree method works well here (delete the paths which are no longer relevant after the conditioning, and reweight the remaining values by dividing by their sum), or we can use Bayes' rule and the law of total probability (as below).
+
+  Let $D_i$ be the event that Monty opens Door $i$. Note that we are looking for $P(W|D_2)$, which is the same as $P(C_3|D_2)$ as we first choose Door 1 and then switch to Door 3. By Bayes' rule and the law of total probability,
+
+  $$
+  \begin{aligned}
+  P(C_3|D_2)&=\frac{P(D_2|C_3)P(C_3)}{P(D_2)}\\
+  &=\frac{P(D_2|C_3)P(C_3)}{P(D_2|C_1)P(C_1)+P(D_2|C_2)P(C_2)+P(D_2|C_3)P(C_3)}\\
+  &=\frac{1\cdot 1/3}{p\cdot 1/3+0\cdot 1/3+1\cdot 1/3}=\frac{1}{1+p}.
+  \end{aligned}
+  $$
+
+  (c) The structure of the problem is the same as part (b) (except for the condition that $p\ge 1/2$, which was no needed above). Imagine repainting doors 2 and 3, reversing which is called which. By part (b) with $1-p$ in place of $p$, $P(C_2|D_3)=\frac{1}{1+(1-p)}=\frac{1}{2-p}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

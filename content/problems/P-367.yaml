@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-367
+title: Coin Piles
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1754
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-03-linear-algorithms
+estimated_minutes:
+- 5
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1754
+  url: https://cses.fi/problemset/task/1754
+  section: Introductory Problems / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You have two coin piles containing $a$ and $b$ coins. On each move, you can either remove one coin from the left pile and two coins from the right pile, or two coins from the left pile and one coin from the right pile.
+
+  Your task is to efficiently find out if you can empty both the piles.
+
+  **Input.** The first input line has an integer $t$: the number of tests.
+
+  After this, there are $t$ lines, each of which has two integers $a$ and $b$: the numbers of coins in the piles.
+
+  **Output.** For each test, print "YES" if you can empty the piles and "NO" otherwise.
+
+  **Constraints.** $1 \le t \le 10^5$, $0 \le a, b \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-03-linear-algorithms/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      2 1
+
+      2 2
+
+      3 3
+
+      '
+    expected_output: 'YES
+
+      NO
+
+      YES
+
+      '
+  test_suite_id: cses-1754
+  test_suite_sha256: ea64650b8192078d83ee0b6ab6bb3c8ab150742da54c5a8a48d6da311e463e6d
+  hidden_test_count: 13
+  checker_mode: token_exact

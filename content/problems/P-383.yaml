@@ -1,0 +1,78 @@
+schema_version: 1
+id: P-383
+title: Subarray Divisibility
+primary_skill_id: v2.AL.03
+secondary_skill_ids: []
+problem_family_id: cses-1662
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-10-hashing
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.03
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1662
+  url: https://cses.fi/problemset/task/1662
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  solution_source:
+    url: https://usaco.guide/problems/cses-1662-subarray-divisibility/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Given an array of $n$ integers, your task is to count the number of subarrays where the sum of values is divisible by $n$.
+
+  **Input.** The first input line has an integer $n$: the size of the array.
+
+  The next line has $n$ integers $a_1,a_2,\dots,a_n$: the contents of the array.
+
+  **Output.** Print one integer: the required number of subarrays.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$, $-10^9 \le a_i \le 10^9$.
+hints: []
+solution: |
+  Any subarray sum is the difference of two prefixes: $\texttt{sum}(i,j)=\texttt{sum}(0,j)-\texttt{sum}(0,i-1)$, taken modulo $N$. For the difference to be $0$, the two prefix sums must be equal modulo $N$. Let $\texttt{pmod}[i]$ be the number of prefixes with remainder $i$; they contribute $\binom{\texttt{pmod}[i]}{2}$ pairs. The answer is the sum of this quantity over all $i$. Time complexity: $O(N)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1662-subarray-divisibility/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-10-hashing/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5
+
+      3 1 2 7 4
+
+      '
+    expected_output: '1
+
+      '
+  test_suite_id: cses-1662
+  test_suite_sha256: f3505ef4dabdb20015fa9a123c303ac7f9cd4097cf54a32e73b1f8744c84ce9f
+  hidden_test_count: 13
+  checker_mode: token_exact

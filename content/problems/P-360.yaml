@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-360
+title: Диагонализуема ли 2×2 матрица
+primary_skill_id: v2.LA.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.06
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Различить случаи различных и кратных собственных значений; при кратном — сравнить с $\lambda I$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969)
+  author_or_course: Tom M. Apostol
+  exact_edition_or_term: 2nd edition, 1969
+  language: en
+  source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+  section: Section 4.10, Exercise 2
+  exercise_label: Section 4.10, Exercise 2
+  selected_parts: all
+  printed_page_if_present: 112
+  pdf_page_1based: 134
+  solution_source: Там же, Answers to exercises
+  solution_pdf_page_1based: 652
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике дан только ответ; развёрнутого решения нет (пробел).
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969), Section 4.10, Exercise 2. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и ответ из раздела «Answers to exercises» прочитаны по изображениям страниц PDF; ответ дополнительно проверен прямым вычислением (подстановкой / умножением матриц).
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  In each case find a nonsingular matrix $C$ such that $C^{-1}AC$ is a diagonal matrix or explain why no such $C$ exists.
+
+  (a) $A=\begin{bmatrix}1&0\\1&3\end{bmatrix}$, (b) $A=\begin{bmatrix}1&2\\5&4\end{bmatrix}$, (c) $A=\begin{bmatrix}2&1\\-1&4\end{bmatrix}$, (d) $A=\begin{bmatrix}2&1\\-1&0\end{bmatrix}$.
+hints: []
+solution: |
+  Answer from the source:
+
+  (a) Eigenvalues $1,3$; $C=\begin{bmatrix}-2c&0\\c&d\end{bmatrix}$, where $cd\ne 0$.
+
+  (b) Eigenvalues $6,-1$; $C=\begin{bmatrix}2a&b\\5a&-b\end{bmatrix}$, where $ab\ne 0$.
+
+  (c) Eigenvalues $3,3$; if a nonsingular $C$ exists then $C^{-1}AC=3I$, so $AC=3C$, $A=3I$.
+
+  (d) Eigenvalues $1,1$; if a nonsingular $C$ exists then $C^{-1}AC=I$, so $AC=C$, $A=I$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#diagonalization-and-powers

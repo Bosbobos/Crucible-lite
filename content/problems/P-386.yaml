@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-386
+title: Josephus Problem I
+primary_skill_id: v2.AL.04
+secondary_skill_ids: []
+problem_family_id: cses-2162
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-09-linear-structures
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.04
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 2162
+  url: https://cses.fi/problemset/task/2162
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Consider a game where there are $n$ children (numbered $1,2,\dots,n$) in a circle. During the game, every other child is removed from the circle until there are no children left. In which order will the children be removed?
+
+  **Input.** The only input line has an integer $n$.
+
+  **Output.** Print $n$ integers: the removal order.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-09-linear-structures/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '7
+
+      '
+    expected_output: '2 4 6 1 5 3 7
+
+      '
+  test_suite_id: cses-2162
+  test_suite_sha256: 13792b954b8f489d72e852335d992bea34a1b57ad8da351b17dff06d926cac37
+  hidden_test_count: 13
+  checker_mode: token_exact

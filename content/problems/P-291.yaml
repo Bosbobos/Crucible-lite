@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-291
+title: 'Разорение игрока: быть впереди на \$2'
+primary_skill_id: v2.PR.12
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-291
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Рекуррентность первого шага с граничными условиями и оценка решения.
+pool: extension
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 12
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.12
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  source_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  section: Strategic Practice 3, section 3 Gambler's Ruin, problem 1
+  exercise_label: Strategic Practice 3, section 3 Gambler's Ruin, problem 1
+  selected_parts: all
+  pdf_page_1based: 3
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  solution_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  solution_pdf_page_1based: 8
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 3, section 3 Gambler's Ruin, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  A gambler repeatedly plays a game where in each round, he wins a dollar with probability $1/3$ and loses a dollar with probability $2/3$. His strategy is "quit when he is ahead by \$2," though some suspect he is a gambling addict anyway. Suppose that he starts with a million dollars. Show that the probability that he'll ever be ahead by \$2 is less than $1/4$.
+hints: []
+solution: |
+  This problem is a special case of the gambler's ruin. Let $A_1$ be the event that he is successful on the first play and let $W$ be the event that he is ever ahead by \$2 before being ruined. Then by the law of total probability, we have
+
+  $$
+  P(W)=P(W|A_1)P(A_1)+P(W|A_1^c)P(A_1^c).
+  $$
+
+  Let $a_i$ be the probability that the gambler achieves a profit of \$2 before being ruined, starting with a fortune of \$$i$. For our setup, $P(W)=a_i$, $P(W|A_1)=a_{i+1}$ and $P(W|A_1^c)=a_{i-1}$. Therefore,
+
+  $$
+  a_i=a_{i+1}/3+2a_{i-1}/3,
+  $$
+
+  with boundary conditions $a_0=0$ and $a_{i+2}=1$. We can then solve this difference equation for $a_i$ (directly or using the result of the gambler's ruin problem):
+
+  $$
+  a_i=\frac{2^i-1}{2^{2+i}-1}.
+  $$
+
+  This is always less than $1/4$ since $\frac{2^i-1}{2^{2+i}-1}<\frac14$ is equivalent to $4(2^i-1)<2^{2+i}-1$, which is equivalent to the true statement $2^{2+i}-4<2^{2+i}-1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step

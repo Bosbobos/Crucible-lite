@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-350
+title: Определитель после строчных преобразований
+primary_skill_id: v2.LA.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.03
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Нужно свести матрицу к данной вычитанием строк, не раскрывая определитель.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-determinants
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969)
+  author_or_course: Tom M. Apostol
+  exact_edition_or_term: 2nd edition, 1969
+  language: en
+  source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+  section: Section 3.6, Exercise 2(c)
+  exercise_label: Section 3.6, Exercise 2(c)
+  selected_parts: all
+  printed_page_if_present: 80
+  pdf_page_1based: 102
+  solution_source: Там же, Answers to exercises
+  solution_pdf_page_1based: 650
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике дан только ответ; развёрнутого решения нет (пробел).
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969), Section 3.6, Exercise 2(c). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и ответ из раздела «Answers to exercises» прочитаны по изображениям страниц PDF; ответ дополнительно проверен прямым вычислением (подстановкой / умножением матриц).
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 1
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: determinant
+statement: |
+  If
+
+  $$
+  \det\begin{bmatrix} x & y & z\\ 3 & 0 & 2\\ 1 & 1 & 1\end{bmatrix}=1,
+  $$
+
+  compute the determinant of the matrix
+
+  $$
+  \begin{bmatrix} x-1 & y-1 & z-1\\ 4 & 1 & 3\\ 1 & 1 & 1\end{bmatrix}.
+  $$
+hints: []
+solution: |
+  Answer from the source:
+
+  $1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-determinants/theory#row-operations-and-determinants

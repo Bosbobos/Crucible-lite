@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-354
+title: Собственные значения $\begin{bmatrix}1&a\\b&1\end{bmatrix}$
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Характеристическое уравнение с параметрами и собственные векторы.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.05
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969)
+  author_or_course: Tom M. Apostol
+  exact_edition_or_term: 2nd edition, 1969
+  language: en
+  source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+  section: Section 4.8, Exercise 2
+  exercise_label: Section 4.8, Exercise 2
+  selected_parts: all
+  printed_page_if_present: 107
+  pdf_page_1based: 129
+  solution_source: Там же, Answers to exercises
+  solution_pdf_page_1based: 651
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике дан только ответ; развёрнутого решения нет (пробел).
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969), Section 4.8, Exercise 2. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и ответ из раздела «Answers to exercises» прочитаны по изображениям страниц PDF; ответ дополнительно проверен прямым вычислением (подстановкой / умножением матриц).
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Determine the eigenvalues and eigenvectors of the matrix
+
+  $$
+  \begin{bmatrix} 1 & a\\ b & 1\end{bmatrix},\qquad a>0,\ b>0.
+  $$
+
+  Also, for each eigenvalue $\lambda$ compute the dimension of the eigenspace $E(\lambda)$.
+hints: []
+solution: |
+  Answer from the source:
+
+  Eigenvalue $1+\sqrt{ab}$: eigenvectors $t(\sqrt a,\sqrt b)$, $t\ne 0$; $\dim E=1$.
+
+  Eigenvalue $1-\sqrt{ab}$: eigenvectors $t(\sqrt a,-\sqrt b)$, $t\ne 0$; $\dim E=1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#eigenvalues-and-eigenspaces

@@ -3,6 +3,7 @@ title: States and dynamic programming
 widget: null
 skill_ids:
 - v2.DS.02
+- v2.AL.06
 prerequisites:
 - discrete-complexity
 - discrete-correctness

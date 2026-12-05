@@ -1,0 +1,93 @@
+schema_version: 1
+id: P-293
+title: Монти Холл с семью дверями
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: 'Симметрия: открытие дверей не меняет вероятность исходной двери.'
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  source_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  section: Homework 3, problem 1(a)
+  exercise_label: Homework 3, problem 1(a)
+  selected_parts: a
+  pdf_page_1based: 13
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  solution_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  solution_pdf_page_1based: 16
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 3, problem 1(a). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.2857
+  tolerance: 0.0005
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  Consider the following 7-door version of the Monty Hall problem. There are 7 doors, behind one of which there is a car (which you want), and behind the rest of which there are goats (which you don't want). Initially, all possibilities are equally likely for where the car is. You choose a door. Monty Hall then opens 3 goat doors, and offers you the option of switching to any of the remaining 3 doors.
+
+  Assume that Monty Hall knows which door has the car, will always open 3 goat doors and offer the option of switching, and that Monty chooses with equal probabilities from all his choices of which goat doors to open. Should you switch? What is your probability of success if you switch to one of the remaining 3 doors?
+hints: []
+solution: |
+  Assume the doors are labeled such that you choose Door 1 (to simplify notation), and suppose first that you follow the "stick to your original choice" strategy. Let $S$ be the event of success in getting the car, and let $C_j$ be the event that the car is behind Door $j$. Conditioning on which door has the car, we have
+
+  $$
+  P(S)=P(S|C_1)P(C_1)+\dots+P(S|C_7)P(C_7)=P(C_1)=\frac17.
+  $$
+
+  Let $M_{ijk}$ be the event that Monty opens Doors $i,j,k$. Then
+
+  $$
+  P(S)=\sum_{i,j,k}P(S|M_{ijk})P(M_{ijk})
+  $$
+
+  (summed over all $i,j,k$ with $2\le i<j<k\le 7$.) By symmetry, this gives
+
+  $$
+  P(S|M_{ijk})=P(S)=\frac17
+  $$
+
+  for all $i,j,k$ with $2\le i<j<k\le 7$. Thus, the conditional probability that the car is behind 1 of the remaining 3 doors is $6/7$, which gives $2/7$ for each. So you should switch, thus making your probability of success $2/7$ rather than $1/7$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

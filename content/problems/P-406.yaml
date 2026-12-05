@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-406
+title: High Score
+primary_skill_id: v2.AL.05
+secondary_skill_ids: []
+problem_family_id: cses-1673
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: discrete-graphs
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.05
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1673
+  url: https://cses.fi/problemset/task/1673
+  section: Graph Algorithms / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 300, m = 600
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You play a game consisting of $n$ rooms and $m$ tunnels. Your initial score is $0$, and each tunnel increases your score by $x$ where $x$ may be both positive or negative. You may go through a tunnel several times.
+
+  Your task is to walk from room $1$ to room $n$. What is the maximum score you can get?
+
+  **Input.** The first input line has two integers $n$ and $m$: the number of rooms and tunnels. The rooms are numbered $1,2,\dots,n$.
+
+  Then, there are $m$ lines describing the tunnels. Each line has three integers $a$, $b$ and $x$: the tunnel starts at room $a$, ends at room $b$, and it increases your score by $x$. All tunnels are one-way tunnels.
+
+  You can assume that it is possible to get from room $1$ to room $n$.
+
+  **Output.** Print one integer: the maximum score you can get. However, if you can get an arbitrarily large score, print $-1$.
+
+  **Constraints.** $1 \le n \le 2500$, $1 \le m \le 5000$, $1 \le a,b \le n$, $-10^9 \le x \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-graphs/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 5
+
+      1 2 3
+
+      2 4 -1
+
+      1 3 -2
+
+      3 4 7
+
+      1 4 4
+
+      '
+    expected_output: '5
+
+      '
+  test_suite_id: cses-1673
+  test_suite_sha256: 54f7729b30179fff11916570fc372c56233b6fca7be8ba90a800fd29e6d61d1a
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

@@ -1,0 +1,88 @@
+schema_version: 1
+id: P-282
+title: Состав пачки мармеладных мишек
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-282
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Выборка с возвращением без порядка (Bose–Einstein) плюс тождество «хоккейной клюшки» для суммы.
+pool: extension
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes:
+- 10
+- 20
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  source_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  section: Homework 1, problem 7(b)
+  exercise_label: Homework 1, problem 7(b)
+  selected_parts: b
+  pdf_page_1based: 8
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  solution_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  solution_pdf_page_1based: 13
+  hint_source_or_null: null
+  required_context: Тождество из части 7(a) приведено в условии.
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 1, problem 7(b). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 3200505
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: compositions
+statement: |
+  Suppose that a large pack of Haribo gummi bears can have anywhere between 30 and 50 gummi bears. There are 5 delicious flavors: pineapple (clear), raspberry (red), orange (orange), strawberry (green, mysteriously), and lemon (yellow). There are 0 non-delicious flavors. How many possibilities are there for the composition of such a pack of gummi bears?
+
+  You may use the identity $\binom{k}{k}+\binom{k+1}{k}+\dots+\binom{n}{k}=\binom{n+1}{k+1}$ for positive integers $n\ge k$.
+hints: []
+solution: |
+  For a pack of $i$ gummi bears, there are $\binom{5+i-1}{i}=\binom{i+4}{i}=\binom{i+4}{4}$ possibilities since the situation is equivalent to getting a sample of size $i$ from the $n=5$ flavors (with replacement, and with order not mattering). So the total number of possibilities is
+
+  $$
+  \sum_{i=30}^{50}\binom{i+4}{4}=\sum_{j=34}^{54}\binom{j}{4}.
+  $$
+
+  Applying the identity $\sum_{j=k}^{n}\binom{j}{k}=\binom{n+1}{k+1}$, we can simplify this by writing
+
+  $$
+  \sum_{j=34}^{54}\binom{j}{4}=\sum_{j=4}^{54}\binom{j}{4}-\sum_{j=4}^{33}\binom{j}{4}=\binom{55}{5}-\binom{34}{5}.
+  $$
+
+  This works out to $3200505$ possibilities!
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-4-multiplication-rule-and-sampling
+- bh-probability-counting/theory#1-4-adjusting-for-overcounting

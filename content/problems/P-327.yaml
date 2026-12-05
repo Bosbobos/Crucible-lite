@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-327
+title: Таблица 10×10 с соседями, отличающимися не более чем на 5
+primary_skill_id: v2.LG.03
+skill_title: Принцип Дирихле и экстремальные оценки
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-327
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Оценка диапазона значений через длину пути между клетками.
+pool: extension
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LG.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  author_or_course: С. А. Генкин, И. В. Итенберг, Д. В. Фомин
+  exact_edition_or_term: 'Киров: АСА, 1994'
+  language: ru
+  translated_to: en
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  section: Часть 1, глава 5 «Принцип Дирихле», задача 27
+  exercise_label: Часть 1, глава 5 «Принцип Дирихле», задача 27
+  selected_parts: all
+  pdf_page_1based: 45
+  solution_source: Там же, раздел «Ответы, указания, решения»
+  solution_pdf_page_1based: 246
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994), Часть 1, глава 5 «Принцип Дирихле», задача 27. Перенос (перевод) выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие (глава книги) и ответ/решение из раздела «Ответы, указания, решения» прочитаны по текстовому слою и сверены с изображением страницы; перевод на английский без добавления собственных рассуждений.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Integers are placed in a $10\times 10$ table so that any two numbers in neighbouring (side-adjacent) cells differ by at most 5. Prove that two of these numbers are equal.
+hints: []
+solution: |
+  From any cell one can reach any other by moving to a neighbouring cell at most 19 times, so all the numbers lie between $a$ and $a+95$, where $a$ is the minimum of all the numbers. Hence there are at most 96 distinct numbers among them.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- logic-leningrad-circles/theory#принцип-дирихле-и-следствие-о-среднем-значении

@@ -1,0 +1,74 @@
+schema_version: 1
+id: P-316
+title: Дружина из 100 человек
+primary_skill_id: v2.LG.02
+skill_title: Инварианты и полуинварианты
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LG.02
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: 'Фиксируем человека: напарников по дежурствам можно разбить на пары.'
+pool: train
+status: published
+section: logic
+topic_id: logic-leningrad-circles
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LG.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994)
+  author_or_course: С. А. Генкин, И. В. Итенберг, Д. В. Фомин
+  exact_edition_or_term: 'Киров: АСА, 1994'
+  language: ru
+  translated_to: en
+  source_sha256: 262ba72caecbf501ab5016e54769958c92ba149933ff005f9e4d75335b9b7bf0
+  section: Часть 1, глава 2 «Чётность», §4, задача 25
+  exercise_label: Часть 1, глава 2 «Чётность», §4, задача 25
+  selected_parts: all
+  pdf_page_1based: 15
+  solution_source: Там же, раздел «Ответы, указания, решения»
+  solution_pdf_page_1based: 243
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Генкин, Итенберг, Фомин — Ленинградские математические кружки (1994), Часть 1, глава 2 «Чётность», §4, задача 25. Перенос (перевод) выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие (глава книги) и ответ/решение из раздела «Ответы, указания, решения» прочитаны по текстовому слою и сверены с изображением страницы; перевод на английский без добавления собственных рассуждений.
+  reviewed_at: '2026-12-05'
+answer_format: single_choice
+choice_options:
+- id: 'yes'
+  text: 'Yes'
+- id: 'no'
+  text: 'No'
+choice_correct_id: 'no'
+statement: |
+  A volunteer patrol has 100 members, and every evening three of them go on duty. Could it happen after some time that every two members have been on duty together exactly once?
+hints: []
+solution: |
+  Answer: no, it cannot. On each duty in which a given person takes part, he is on duty with two others, so all the other members can be split into pairs. However, $99$ is an odd number.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- logic-leningrad-circles/theory#четность-чередование-разбиение-на-пары-и-четность-суммы

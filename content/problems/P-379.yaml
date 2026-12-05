@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-379
+title: Traffic Lights
+primary_skill_id: v2.AL.04
+secondary_skill_ids: []
+problem_family_id: cses-1163
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.04
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1163
+  url: https://cses.fi/problemset/task/1163
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  solution_source:
+    url: https://usaco.guide/problems/cses-1163-traffic-lights/solution
+    section: Solution 2 - Going Backwards
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There is a street of length $x$ whose positions are numbered $0,1,\ldots,x$. Initially there are no traffic lights, but $n$ sets of traffic lights are added to the street one after another.
+
+  Your task is to calculate the length of the longest passage without traffic lights after each addition.
+
+  **Input.** The first input line contains two integers $x$ and $n$: the length of the street and the number of sets of traffic lights.
+
+  Then, the next line contains $n$ integers $p_1,p_2,\ldots,p_n$: the position of each set of traffic lights. Each position is distinct.
+
+  **Output.** Print the length of the longest passage without traffic lights after each addition.
+
+  **Constraints.** $1 \le x \le 10^9$, $1 \le n \le 2 \cdot 10^5$, $0 < p_i < x$.
+hints: []
+solution: |
+  Find the maximum gap once all the traffic lights are added; this is the last number to output. Then remove traffic lights in the reverse order to how they were added. The gap each removal creates is the distance between the two neighbouring street coordinates (a traffic light or the beginning or end of the street) stored in the set. Compare it with the current maximum gap and keep the greater value; this is the answer before the removed light was added. Time complexity: $O(N\log N)$.
+
+  [Solution source · Solution 2 - Going Backwards](https://usaco.guide/problems/cses-1163-traffic-lights/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '8 3
+
+      3 6 2
+
+      '
+    expected_output: '5 3 3
+
+      '
+  test_suite_id: cses-1163
+  test_suite_sha256: b2af7691c92ce87bd135c26c8749fa0370af5d882e127d36034de3411b442a40
+  hidden_test_count: 13
+  checker_mode: token_exact

@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-280
+title: Шесть ограблений в шести районах
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Дополнение к «в каждом районе ровно одно» — перестановки среди всех расстановок.
+pool: train
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes:
+- 3
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  source_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  section: Homework 1, problem 4
+  exercise_label: Homework 1, problem 4
+  selected_parts: all
+  pdf_page_1based: 7
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  solution_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  solution_pdf_page_1based: 10
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 1, problem 4. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.9846
+  tolerance: 0.0005
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  A city with 6 districts has 6 robberies in a particular week. Assume the robberies are located randomly, with all possibilities for which robbery occurred where equally likely. What is the probability that some district had more than 1 robbery?
+hints: []
+solution: |
+  There are $6^6$ possible configurations for which robbery occurred where. There are $6!$ configurations where each district had exactly 1 of the 6, so the probability of the complement of the desired event is $6!/6^6$. So the probability of some district having more than 1 robbery is
+
+  $$
+  1-6!/6^6\approx 0.9846.
+  $$
+
+  Note that this also says that if a fair die is rolled 6 times, there's over a 98% chance that some value is repeated!
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-4-multiplication-rule-and-sampling
+- bh-probability-counting/theory#1-4-birthday-problem

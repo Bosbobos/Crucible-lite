@@ -1,0 +1,72 @@
+schema_version: 1
+id: P-365
+title: Bit Strings
+primary_skill_id: v2.AL.01
+secondary_skill_ids: []
+problem_family_id: cses-1617
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-04-number-theory
+estimated_minutes:
+- 5
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.01
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1617
+  url: https://cses.fi/problemset/task/1617
+  section: Introductory Problems / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Your task is to calculate the number of bit strings of length $n$.
+
+  For example, if $n=3$, the correct answer is $8$, because the possible bit strings are 000, 001, 010, 011, 100, 101, 110, and 111.
+
+  **Input.** The only input line has an integer $n$.
+
+  **Output.** Print the result modulo $10^9+7$.
+
+  **Constraints.** $1 \le n \le 10^6$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-04-number-theory/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      '
+    expected_output: '8
+
+      '
+  test_suite_id: cses-1617
+  test_suite_sha256: 7fdeb34f6258dab158cc137299c42a997428306104462610daa38903531b9de6
+  hidden_test_count: 13
+  checker_mode: token_exact

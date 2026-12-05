@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-395
+title: Array Description
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1746
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1746
+  url: https://cses.fi/problemset/task/1746
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 10000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1746-array-description/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You know that an array has $n$ integers between $1$ and  $m$, and the absolute difference between two adjacent values is at most $1$.
+
+  Given a description of the array where some values may be unknown, your task is to count the number of arrays that match the description.
+
+  **Input.** The first input line has two integers $n$ and $m$: the array size and the upper bound for each value.
+
+  The next line has $n$ integers $x_1,x_2,\dots,x_n$: the contents of the array. Value $0$ denotes an unknown value.
+
+  **Output.** Print one integer: the number of arrays modulo $10^9+7$.
+
+  **Constraints.** $1 \le n \le 10^5$, $1 \le m \le 100$, $0 \le x_i \le m$.
+hints: []
+solution: |
+  Let $dp[i][j]$ be the number of ways to fill the first $i$ elements so that $a_i=j$. Base case: if $x_1=0$, $dp[1][j]=1$ for all $j$; otherwise $dp[1][x_1]=1$ and all other values are $0$.
+
+  For $i>1$, since adjacent elements differ by at most $1$,
+  $$dp[i][j]=dp[i-1][j-1]+dp[i-1][j]+dp[i-1][j+1],$$
+  and $dp[i][j]=0$ whenever index $i$ is fixed to a value other than $j$. The answer is $\sum_{j=1}^m dp[n][j]$. Time complexity: $O(NM)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1746-array-description/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3 5
+
+      2 0 2
+
+      '
+    expected_output: '3
+
+      '
+  test_suite_id: cses-1746
+  test_suite_sha256: f73de471f7f753186e50922f0fe70c1b7aa629f837602080e3763e350f19963e
+  hidden_test_count: 13
+  checker_mode: token_exact

@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-305
+title: Сумасшедший первый пассажир
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-305
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Симметрия между местом 1 и местом 100 вместо громоздкого подсчёта.
+pool: extension
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  source_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  section: Strategic Practice 5, section 2 Seeking Sublime Symmetry, problem 4
+  exercise_label: Strategic Practice 5, section 2 Seeking Sublime Symmetry, problem 4
+  selected_parts: all
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  solution_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  solution_pdf_page_1based: 8
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 5, section 2 Seeking Sublime Symmetry, problem 4. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+statement: |
+  There are 100 passengers lined up to board an airplane with 100 seats (with each seat assigned to one of the passengers). The first passenger in line crazily decides to sit in a randomly chosen seat (with all seats equally likely). Each subsequent passenger takes his or her assigned seat if available, and otherwise sits in a random available seat. What is the probability that the last passenger in line gets to sit in his or her assigned seat? (This is another common interview problem, and a beautiful example of the power of symmetry.)
+hints: []
+solution: |
+  Call the seat assigned to the $j$th passenger in line "Seat $j$" (regardless of whether the airline calls it seat 23A or whatever). The seat for the last passenger is either Seat 1 or Seat 100; for example, Seat 42 can't be available to the last passenger since the 42nd passenger in line would have sat there if possible. Seat 1 and Seat 100 are equally likely to be available to the last passenger, since the previous 99 passengers view these two seats symmetrically. So the probability that the last passenger gets Seat 100 is $1/2$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-3-naive-definition-of-probability

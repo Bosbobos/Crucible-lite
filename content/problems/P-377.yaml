@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-377
+title: Playlist
+primary_skill_id: v2.AL.03
+secondary_skill_ids: []
+problem_family_id: cses-1141
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-10-hashing
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.03
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1141
+  url: https://cses.fi/problemset/task/1141
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You are given a playlist of a radio station since its establishment. The playlist has a total of $n$ songs.
+
+  What is the longest sequence of successive songs where each song is unique?
+
+  **Input.** The first input line contains an integer $n$: the number of songs.
+
+  The next line has $n$ integers $k_1,k_2,\ldots,k_n$: the id number of each song.
+
+  **Output.** Print the length of the longest sequence of unique songs.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$, $1 \le k_i \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-10-hashing/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '8
+
+      1 2 1 3 2 7 4 2
+
+      '
+    expected_output: '5
+
+      '
+  test_suite_id: cses-1141
+  test_suite_sha256: 96771bec72341c85cf30b78c2abe8c165f1177f98b7e72595a901b901554b4cb
+  hidden_test_count: 13
+  checker_mode: token_exact

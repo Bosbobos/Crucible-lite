@@ -1,0 +1,98 @@
+schema_version: 1
+id: P-405
+title: Shortest Routes II
+primary_skill_id: v2.AL.05
+secondary_skill_ids: []
+problem_family_id: cses-1672
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-graphs
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.05
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1672
+  url: https://cses.fi/problemset/task/1672
+  section: Graph Algorithms / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 150, q = 30000
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There are $n$ cities and $m$ roads between them. Your task is to process $q$ queries where you have to determine the length of the shortest route between two given cities.
+
+  **Input.** The first input line has three integers $n$, $m$ and $q$: the number of cities, roads, and queries.
+
+  Then, there are $m$ lines describing the roads. Each line has three integers $a$, $b$ and $c$: there is a road between cities $a$ and $b$ whose length is $c$. All roads are two-way roads.
+
+  Finally, there are $q$ lines describing the queries. Each line has two integers $a$ and $b$: determine the length of the shortest route between cities $a$ and $b$.
+
+  **Output.** Print the length of the shortest route for each query. If there is no route, print $-1$ instead.
+
+  **Constraints.** $1 \le n \le 500$, $1 \le m \le n^2$, $1 \le q \le 10^5$, $1 \le a,b \le n$, $1 \le c \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-graphs/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 3 5
+
+      1 2 5
+
+      1 3 9
+
+      2 3 3
+
+      1 2
+
+      2 1
+
+      1 3
+
+      1 4
+
+      3 2
+
+      '
+    expected_output: '5
+
+      5
+
+      8
+
+      -1
+
+      3
+
+      '
+  test_suite_id: cses-1672
+  test_suite_sha256: aef84957de60e16f0b5130246dea65b3b0888401484bb62aa430f7899eee3858
+  hidden_test_count: 13
+  checker_mode: token_exact

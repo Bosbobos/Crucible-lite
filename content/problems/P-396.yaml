@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-396
+title: Edit Distance
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1639
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1639
+  url: https://cses.fi/problemset/task/1639
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n, m ≤ 800
+  solution_source:
+    url: https://usaco.guide/problems/cses-1639-edit-distance/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  The *edit distance* between two strings is the minimum number of operations required to transform one string into the other.
+
+  The allowed operations are:
+
+  - Add one character to the string.
+
+  - Remove one character from the string.
+
+  - Replace one character in the string.
+
+  For example, the edit distance between LOVE and MOVIE is 2, because you can first replace L with M, and then add I.
+
+  Your task is to calculate the edit distance between two strings.
+
+  **Input.** The first input line has a string that contains $n$ characters between A–Z.
+
+  The second input line has a string that contains $m$ characters between A–Z.
+
+  **Output.** Print one integer: the edit distance between the strings.
+
+  **Constraints.** $1 \le n,m \le 5000$.
+hints: []
+solution: |
+  Let $dp[i][j]$ be the minimum number of edits to convert the first $i$ characters of the first string into the first $j$ characters of the second. Base cases: $dp[i][0]=i$ ($i$ deletions) and $dp[0][j]=j$ ($j$ insertions).
+
+  Transitions: deletion gives $dp[i-1][j]+1$, insertion gives $dp[i][j-1]+1$, and replacement (or nothing, if the last characters are equal) gives $dp[i-1][j-1]+(\texttt{str1}[i-1]\ne\texttt{str2}[j-1])$. Take the minimum of the three. Time complexity: $O(NM)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1639-edit-distance/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: 'LOVE
+
+      MOVIE
+
+      '
+    expected_output: '2
+
+      '
+  test_suite_id: cses-1639
+  test_suite_sha256: 440764c2a7e7b91e96129c4c6a07329bf88c66a3b8dea6b66a492c173380c771
+  hidden_test_count: 13
+  checker_mode: token_exact

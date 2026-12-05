@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-304
+title: Те же места на двух курсах
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Пуассоновское приближение числа совпадений слабо зависимых индикаторов.
+pool: train
+status: published
+section: probability
+topic_id: bh-random-variables
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  source_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  section: Strategic Practice 5, section 1 Poisson Distribution and Poisson Paradigm, problem 2(c)
+  exercise_label: Strategic Practice 5, section 1 Poisson Distribution and Poisson Paradigm, problem 2(c)
+  selected_parts: c
+  pdf_page_1based: 1
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_5.pdf
+  solution_sha256: 815d75adc8bafc0fe8b72ae8be909bd2ab6940fe929207d4115a7a5855aaaa43
+  solution_pdf_page_1based: 5
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 5, section 1 Poisson Distribution and Poisson Paradigm, problem 2(c). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.2642
+  tolerance: 0.001
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  Harvard Law School courses often have assigned seating to facilitate the "Socratic method." Suppose that there are 100 first year Harvard Law students, and each takes two courses: Torts and Contracts. Both are held in the same lecture hall (which has 100 seats), and the seating is uniformly random and independent for the two courses.
+
+  Find a simple but accurate approximation to the probability that at least two students have the same seat for both courses.
+hints: []
+solution: |
+  Define $I_i$ to be the indicator for student $i$ having the same seat in both courses, so that $N=\sum_{i=1}^{100}I_i$. Then $P(I_i=1)=1/100$, and the $I_i$ are weakly dependent because
+
+  $$
+  P((I_i=1)\cap(I_j=1))=\left(\frac1{100}\right)\left(\frac1{99}\right)\approx\left(\frac1{100}\right)^2=P(I_i=1)P(I_j=1).
+  $$
+
+  So $N$ is close to $\text{Pois}(\lambda)$ in distribution, where $\lambda=E(N)=100EI_1=1$. Thus,
+
+  $$
+  P(N=0)\approx e^{-1}1^0/0!=e^{-1}.
+  $$
+
+  Using a Poisson approximation, we have
+
+  $$
+  P(N\ge 2)=1-P(N=0)-P(N=1)\approx 1-e^{-1}-e^{-1}=1-2e^{-1}.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-random-variables/theory#4-7-poisson

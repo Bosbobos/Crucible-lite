@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-401
+title: Increasing Subsequence
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1145
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1145
+  url: https://cses.fi/problemset/task/1145
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  known_issue: 'GAP: опубликованного разбора в используемых источниках нет; корректность задаётся тестами судьи.'
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Разбор отсутствует (пробел источника); эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You are given an array containing $n$ integers. Your task is to determine the longest increasing subsequence in the array, i.e., the longest subsequence where every element is larger than the previous one.
+
+  A subsequence is a sequence that can be derived from the array by deleting some elements without changing the order of the remaining elements.
+
+  **Input.** The first line contains an integer $n$: the size of the array.
+
+  After this there are $n$ integers $x_1,x_2,\ldots,x_n$: the contents of the array.
+
+  **Output.** Print the length of the longest increasing subsequence.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$, $1 \le x_i \le 10^9$.
+hints: []
+solution: |
+  No published solution is recorded for this task in the sources used by Crucible. The judge tests define correctness.
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '8
+
+      7 3 5 3 6 2 9 8
+
+      '
+    expected_output: '4
+
+      '
+  test_suite_id: cses-1145
+  test_suite_sha256: f6af59c4fe3f3e35d9eec43838eb3ba4692ae6df76b202a4e2748632d8293069
+  hidden_test_count: 13
+  checker_mode: token_exact

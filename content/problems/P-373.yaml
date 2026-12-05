@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-373
+title: Concert Tickets
+primary_skill_id: v2.AL.04
+secondary_skill_ids: []
+problem_family_id: cses-1091
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.04
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1091
+  url: https://cses.fi/problemset/task/1091
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = m = 100000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1091-concert-tickets/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There are $n$ concert tickets available, each with a certain price. Then, $m$ customers arrive, one after another.
+
+  Each customer announces the maximum price they are willing to pay for a ticket, and after this, they will get a ticket with the nearest possible price such that it does not exceed the maximum price.
+
+  **Input.** The first input line contains integers $n$ and $m$: the number of tickets and the number of customers.
+
+  The next line contains $n$ integers $h_1,h_2,\ldots,h_n$: the price of each ticket.
+
+  The last line contains $m$ integers $t_1,t_2,\ldots,t_m$: the maximum price for each customer in the order they arrive.
+
+  **Output.** Print, for each customer, the price that they will pay for their ticket. After this, the ticket cannot be purchased again.
+
+  If a customer cannot get any ticket, print $-1$.
+
+  **Constraints.** $1 \le n, m \le 2 \cdot 10^5$, $1 \le h_i, t_i \le 10^9$.
+hints: []
+solution: |
+  For each customer, we want to find the maximum possible ticket price they will accept from the available tickets. If no ticket price is below the customer's maximum price, return $-1$. If not, we find the greatest ticket price less than or equal to the maximum price, and then remove that price. We use a multiset for this. Time complexity: $O((n+m)\log n)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1091-concert-tickets/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5 3
+
+      5 3 7 8 5
+
+      4 8 3
+
+      '
+    expected_output: '3
+
+      8
+
+      -1
+
+      '
+  test_suite_id: cses-1091
+  test_suite_sha256: ff33ce8cb0b0349dfd8fd9fa942e156d52970184f4218ba97aa0df9efeeee959
+  hidden_test_count: 13
+  checker_mode: token_exact

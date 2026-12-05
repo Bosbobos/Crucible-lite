@@ -1,0 +1,93 @@
+schema_version: 1
+id: P-294
+title: Два положительных теста
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Байес в форме шансов, обновление по двум независимым тестам.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  source_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  section: Homework 3, problem 2(b)
+  exercise_label: Homework 3, problem 2(b)
+  selected_parts: b
+  pdf_page_1based: 13
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_3.pdf
+  solution_sha256: 802609f821242741682bce498efedbf0d195f62d29fe201d081a30455bdee451
+  solution_pdf_page_1based: 17
+  hint_source_or_null: null
+  required_context: Определения шансов и формулировка Байеса в форме шансов из части (a) перенесены в условие.
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 3, problem 2(b). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.7848
+  tolerance: 0.002
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  The *odds* of an event with probability $p$ are defined to be $\frac{p}{1-p}$. The *likelihood ratio* of evidence $D$ for a hypothesis $H$ is $\frac{P(D|H)}{P(D|H^c)}$; Bayes' rule can be expressed in terms of odds as follows: the posterior odds of $H$ are the prior odds of $H$ times the likelihood ratio.
+
+  Suppose that a patient tests positive for a disease afflicting 1% of the population. For a patient who has the disease, there is a 95% chance of testing positive (in medical statistics, this is called the *sensitivity* of the test); for a patient who doesn't have the disease, there is a 95% chance of testing negative (in medical statistics, this is called the *specificity* of the test).
+
+  The patient gets a second, independent test done (with the same sensitivity and specificity), and again tests positive. Use the odds form of Bayes' rule to find the probability that the patient has the disease, given the evidence.
+hints: []
+solution: |
+  To go from odds back to probability, we divide odds by (1 plus odds), since $\frac{p/q}{1+p/q}=p$ for $q=1-p$. Let $H$ be the event of having the disease. The prior odds are 99 to 1 against having the disease. The likelihood ratio based on one test result is $\frac{0.95}{0.05}$. Now we can immediately carry out either the one update or the two update method.
+
+  *One update method*: The likelihood ratio based on both test results is $\frac{0.95^2}{0.05^2}$ since the tests are independent. So the posterior odds of the patient having the disease are
+
+  $$
+  \frac{1}{99}\cdot\frac{0.95^2}{0.05^2}=\frac{361}{99}\approx 3.646,
+  $$
+
+  which corresponds to a probability of $361/(361+99)=361/460\approx 0.78$ (whereas based on one positive test, the probability was only 0.16 of having the disease).
+
+  *Two updates method*: After the first test, the posterior odds of the patient having the disease are
+
+  $$
+  \frac{1}{99}\cdot\frac{0.95}{0.05}\approx 0.19,
+  $$
+
+  which corresponds to a probability of $0.19/(1+0.19)\approx 0.16$. These posterior odds become the new prior odds, and then updating based on the second test gives $\left(\frac{1}{99}\cdot\frac{0.95}{0.05}\right)\frac{0.95}{0.05}$, which is the same result as above.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-3-odds-and-updating

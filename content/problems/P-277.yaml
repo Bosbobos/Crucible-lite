@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-277
+title: Команды 2 + 5 + 5
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Деление на группы с одинаковыми размерами требует поправки на пересчёт.
+pool: train
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  source_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  section: Homework 1, problem 2(a)
+  exercise_label: Homework 1, problem 2(a)
+  selected_parts: a
+  pdf_page_1based: 7
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  solution_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  solution_pdf_page_1based: 9
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 1, problem 2(a). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 8316
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: ways
+statement: |
+  How many ways are there to split a dozen people into 3 teams, where one team has 2 people, and the other two teams have 5 people each?
+hints: []
+solution: |
+  Pick any 2 of the 12 people to make the 2 person team, and then any 5 of the remaining 10 for the first team of 5, and then the remaining 5 are on the other team of 5; this overcounts by a factor of 2 though, since there is no designated "first" team of 5. So the number of possibilities is $\binom{12}{2}\binom{10}{5}/2=8316$. Alternatively, politely ask the 12 people to line up, and then let the first 2 be the team of 2, the next 5 be a team of 5, and then last 5 be a team of 5. There are $12!$ ways for them to line up, but it does not matter which order they line up in *within* each group, nor does the order of the 2 teams of 5 matter, so the number of possibilities is $\frac{12!}{2!\,5!\,5!\cdot 2}=8316$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-4-adjusting-for-overcounting

@@ -1,0 +1,82 @@
+schema_version: 1
+id: P-389
+title: Minimizing Coins
+primary_skill_id: v2.AL.06
+secondary_skill_ids: []
+problem_family_id: cses-1634
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: discrete-dynamic-programming
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.06
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1634
+  url: https://cses.fi/problemset/task/1634
+  section: Dynamic Programming / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses x = 100000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1634-minimizing-coins/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Consider a money system consisting of $n$ coins. Each coin has a positive integer value. Your task is to produce a sum of money $x$ using the available coins in such a way that the number of coins is minimal.
+
+  For example, if the coins are $\{1,5,7\}$ and the desired sum is $11$, an optimal solution is $5+5+1$ which requires $3$ coins.
+
+  **Input.** The first input line has two integers $n$ and $x$: the number of coins and the desired sum of money.
+
+  The second line has $n$ distinct integers $c_1,c_2,\dots,c_n$: the value of each coin.
+
+  **Output.** Print one integer: the minimum number of coins. If it is not possible to produce the desired sum, print $-1$.
+
+  **Constraints.** $1 \le n \le 100$, $1 \le x \le 10^6$, $1 \le c_i \le 10^6$.
+hints: []
+solution: |
+  Define $dp[w]$ as the minimum number of coins to achieve weight $w$. At weight $w$ try every coin: using the $i$-th coin is a transition from $dp[w-coins[i]]$, so
+  $$dp[w]=\min_{i=1}^{n} dp[w-coins[i]]+1,$$
+  with base case $dp[0]=0$. Initialize the array with some large value $MX$, since we compute a minimum, and print $-1$ if $dp[x]=MX$. Time complexity: $O(N\cdot X)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1634-minimizing-coins/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-dynamic-programming/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3 11
+
+      1 5 7
+
+      '
+    expected_output: '3
+
+      '
+  test_suite_id: cses-1634
+  test_suite_sha256: 7bb572a409a7b13c3adeb28e2e676004fd77710b685a31c7b32f7820dc7ed8d2
+  hidden_test_count: 13
+  checker_mode: token_exact

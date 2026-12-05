@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-276
+title: Три старших — девочки
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Нужно выбрать удобное пространство исходов (перестановки или позиции девочек).
+pool: train
+status: published
+section: probability
+topic_id: bh-probability-counting
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  source_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  section: Homework 1, problem 1
+  exercise_label: Homework 1, problem 1
+  selected_parts: all
+  pdf_page_1based: 7
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_1.pdf
+  solution_sha256: a7dd1fe72a2e2c5621b8e816ff992e537f4b324ba8194938c69c6f1bc40586c8
+  solution_pdf_page_1based: 9
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Homework 1, problem 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.05
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+statement: |
+  A certain family has 6 children, consisting of 3 boys and 3 girls. Assuming that all birth orders are equally likely, what is the probability that the 3 eldest children are the 3 girls?
+hints: []
+solution: |
+  Label the girls as $1,2,3$ and the boys as $4,5,6$. Think of the birth order is a permutation of $1,2,3,4,5,6$, e.g., we can interpret $314265$ as meaning that child $3$ was born first, then child $1$, etc. The number of possible permutations of the birth orders is $6!$. Now we need to count how many of these have all of $1,2,3$ appear before all of $4,5,6$. This means that the sequence must be a permutation of $1,2,3$ followed by a permutation of $4,5,6$. So with all birth orders equally likely, we have
+
+  $$
+  P(\text{the 3 girls are the 3 eldest children})=\frac{(3!)^2}{6!}=0.05.
+  $$
+
+  Alternatively, we can use the fact that there are $\binom{6}{3}$ ways to choose where the girls appear in the birth order (without taking into account the ordering of the girls amongst themselves). These are all equally likely. Of these possibilities, there is only 1 where the 3 girls are the 3 eldest children. So again the probability is $\frac{1}{\binom{6}{3}}=0.05$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-probability-counting/theory#1-3-naive-definition-of-probability
+- bh-probability-counting/theory#1-4-adjusting-for-overcounting

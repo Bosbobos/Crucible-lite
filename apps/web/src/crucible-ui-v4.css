@@ -1751,6 +1751,16 @@ html[data-ui=plain] .width-control.is-custom {
   .contest-problem-grid .problem-paper {margin-bottom: 0}
   .contest-problem-grid .solution-column {grid-row: auto}
 }
+/* Состав выбранного пробного варианта — сразу на странице, без раскрытия. */
+.contest-mock-list {
+  margin: 4px 0 0;
+  padding-left: 1.6em;
+  columns: 2 280px;
+  column-gap: 24px;
+  font-size: .92em;
+  line-height: 1.55;
+}
+.contest-mock-list li { break-inside: avoid; }
 .contest-manual-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

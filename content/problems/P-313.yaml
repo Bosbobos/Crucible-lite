@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-313
+title: Ставка на коробку-сюрприз
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-313
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: 'Ловушка: условие «ставку приняли» несёт информацию о стоимости приза.'
+pool: extension
+status: published
+section: probability
+topic_id: bh-conditional-expectation
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.10
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  source_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  section: Strategic Practice 9, section 3 Conditional Expectation, problem 4
+  exercise_label: Strategic Practice 9, section 3 Conditional Expectation, problem 4
+  selected_parts: all
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  solution_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  solution_pdf_page_1based: 9
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 9, section 3 Conditional Expectation, problem 4. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0
+  tolerance: 0.001
+  rounding_digits: 2
+  unit_hint: million dollars
+statement: |
+  You are given an amazing opportunity to bid on a mystery box containing a mystery prize! The value of the prize is completely unknown, except that it is worth at least nothing, and at most a million dollars. So the true value $V$ of the prize is considered to be Uniform on $[0,1]$ (measured in millions of dollars).
+
+  You can choose to bid any amount $b$ (in millions of dollars). You have the chance to get the prize for considerably less than it is worth, but you could also lose money if you bid too much. Specifically, if $b<\frac23V$, then the bid is rejected and nothing is gained or lost. If $b\ge\frac23V$, then the bid is accepted and your net payoff is $V-b$ (since you pay $b$ to get a prize worth $V$). What is your optimal bid $b$ (to maximize the expected payoff)?
+hints: []
+solution: |
+  We choose a bid $b\ge 0$, which cannot be defined in terms of the unknown $V$. The expected payoff can be found by conditioning on whether the bid is accepted. The term where the bid is rejected is 0, so the expected payoff is
+
+  $$
+  E\left(V-b\,\middle|\,b\ge\tfrac23V\right)P\left(b\ge\tfrac23V\right)=\left(E\left(V\,\middle|\,V\le\tfrac32b\right)-b\right)P\left(V\le\tfrac32b\right).
+  $$
+
+  For $b\ge 2/3$, the bid is definitely accepted but we lose money on average, so assume $b<2/3$. Then
+
+  $$
+  \left(E\left(V\,\middle|\,V\le\tfrac32b\right)-b\right)P\left(V\le\tfrac32b\right)=\left(\tfrac34b-b\right)\tfrac32b=-\tfrac38b^2,
+  $$
+
+  since given that $V\le\frac32b$, the conditional distribution of $V$ is Uniform on $[0,\frac32b]$. The above expression is negative except at $b=0$, so the optimal bid is 0: one should not play this game! What's the moral of this story? First, investing in an asset without any information about its value is a bad idea. Second, *condition on all the information*. It is crucial in the above calculation to use $E(V|V\le\frac32b)$ rather than $E(V)=1/2$; knowing that the bid was accepted gives information about how much the mystery prize is worth!
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-expectation/theory#9-1-conditional-expectation-given-an-event

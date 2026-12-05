@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-359
+title: Симметричная 3×3 матрица с собственным значением 21
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Подбор корней характеристического многочлена и три собственных вектора.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.05
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969)
+  author_or_course: Tom M. Apostol
+  exact_edition_or_term: 2nd edition, 1969
+  language: en
+  source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+  section: Section 4.8, Exercise 7(b)
+  exercise_label: Section 4.8, Exercise 7(b)
+  selected_parts: all
+  printed_page_if_present: 107
+  pdf_page_1based: 129
+  solution_source: Там же, Answers to exercises
+  solution_pdf_page_1based: 652
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике дан только ответ; развёрнутого решения нет (пробел).
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969), Section 4.8, Exercise 7(b). Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и ответ из раздела «Answers to exercises» прочитаны по изображениям страниц PDF; ответ дополнительно проверен прямым вычислением (подстановкой / умножением матриц).
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Calculate the eigenvalues and eigenvectors of the following matrix. Also, compute the dimension of the eigenspace $E(\lambda)$ for each eigenvalue $\lambda$.
+
+  $$
+  \begin{bmatrix} 2 & 1 & 3\\ 1 & 2 & 3\\ 3 & 3 & 20\end{bmatrix}.
+  $$
+hints: []
+solution: |
+  Answer from the source:
+
+  Eigenvalue $1$: eigenvectors $t(1,-1,0)$, $t\ne 0$; $\dim E(1)=1$.
+
+  Eigenvalue $2$: eigenvectors $t(3,3,-1)$, $t\ne 0$; $\dim E(2)=1$.
+
+  Eigenvalue $21$: eigenvectors $t(1,1,6)$, $t\ne 0$; $\dim E(21)=1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#eigenvalues-and-eigenspaces

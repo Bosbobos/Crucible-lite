@@ -3,6 +3,7 @@ title: Graphs and graph search
 widget: null
 skill_ids:
 - v2.DS.03
+- v2.AL.05
 prerequisites:
 - discrete-foundations
 - discrete-complexity

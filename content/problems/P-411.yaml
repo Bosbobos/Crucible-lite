@@ -1,0 +1,93 @@
+schema_version: 1
+id: P-411
+title: Flight Routes
+primary_skill_id: v2.AL.05
+secondary_skill_ids: []
+problem_family_id: cses-1196
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: discrete-graphs
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.05
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1196
+  url: https://cses.fi/problemset/task/1196
+  section: Graph Algorithms / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 10000, m ≈ 40000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1196-flight-routes/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  Your task is to find the $k$ shortest flight routes from Syrjälä to Metsälä. A route can visit the same city several times.
+
+  Note that there can be several routes with the same price and each of them should be considered (see the example).
+
+  **Input.** The first input line has three integers $n$, $m$, and $k$: the number of cities, the number of flights, and the parameter $k$. The cities are numbered $1,2,\ldots,n$. City 1 is Syrjälä, and city $n$ is Metsälä.
+
+  After this, the input has $m$ lines describing the flights. Each line has three integers $a$, $b$, and $c$: a flight begins at city $a$, ends at city $b$, and its price is $c$. All flights are one-way flights.
+
+  You may assume that there are at least $k$ distinct routes from Syrjälä to Metsälä.
+
+  **Output.** Print $k$ integers: the prices of the $k$ cheapest routes sorted according to their prices.
+
+  **Constraints.** $2 \le n \le 10^5$, $1 \le m \le 2 \cdot 10^5$, $1 \le a,b \le n$, $1 \le c \le 10^9$, $1 \le k \le 10$.
+hints: []
+solution: |
+  Maintain a priority queue of the $k$ best distances found for each vertex. We iterate through the adjacency list of each vertex at most $k$ times. Time complexity: $O(mk\log(mk))$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1196-flight-routes/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-graphs/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 6 3
+
+      1 2 1
+
+      1 3 3
+
+      2 3 2
+
+      2 4 6
+
+      3 2 8
+
+      3 4 1
+
+      '
+    expected_output: '4 4 7
+
+      '
+  test_suite_id: cses-1196
+  test_suite_sha256: ba8a53209463c08d8936b7d43cd93e47c8208a25356e1db1ef7b4bd3e5e11ad3
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

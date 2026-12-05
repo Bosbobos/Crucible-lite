@@ -1,0 +1,82 @@
+schema_version: 1
+id: P-381
+title: Reading Books
+primary_skill_id: v2.AL.04
+secondary_skill_ids: []
+problem_family_id: cses-1631
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.04
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1631
+  url: https://cses.fi/problemset/task/1631
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  solution_source:
+    url: https://usaco.guide/problems/cses-1631-reading-books/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  There are $n$ books, and Kotivalo and Justiina are going to read them all. For each book, you know the time it takes to read it.
+
+  They both read each book from beginning to end, and they cannot read a book at the same time. What is the minimum total time required?
+
+  **Input.** The first input line has an integer $n$: the number of books.
+
+  The second line has $n$ integers $t_1,t_2,\dots,t_n$: the time required to read each book.
+
+  **Output.** Print one integer: the minimum total time.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$, $1 \le t_i \le 10^9$.
+hints: []
+solution: |
+  Let $sum=\sum_{i=1}^n t_i$ and sort the array in ascending order. Kotivalo can read the books in the order $t_n,t_1,\dots,t_{n-1}$ and Justiina in the order $t_1,t_2,\dots,t_n$.
+
+  If $sum-t_n<t_n$, Justiina finishes $t_1,\dots,t_{n-1}$ and has to wait for Kotivalo to finish $t_n$; in total this takes $2t_n$. If $sum-t_n\ge t_n$, nobody waits and it takes $sum$. Therefore the answer is $\max(sum,2t_n)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1631-reading-books/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '3
+
+      2 8 3
+
+      '
+    expected_output: '16
+
+      '
+  test_suite_id: cses-1631
+  test_suite_sha256: 2d7c137170573fc9984b0b352307391fd701d2dd18c8da5a17f623f1fb3001e0
+  hidden_test_count: 13
+  checker_mode: token_exact

@@ -1,0 +1,82 @@
+schema_version: 1
+id: P-378
+title: Towers
+primary_skill_id: v2.AL.04
+secondary_skill_ids: []
+problem_family_id: cses-1073
+level: B
+level_reason: Задача CSES с ограничениями CSES.
+pool: train
+status: published
+section: algorithms
+topic_id: asd-07-efficient-sorting
+estimated_minutes:
+- 10
+- 25
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.04
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1073
+  url: https://cses.fi/problemset/task/1073
+  section: Sorting and Searching / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints
+  solution_source:
+    url: https://usaco.guide/problems/cses-1073-towers/solution
+    section: Solution 1 - Binary Search + Dynamic Array
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You are given $n$ cubes in a certain order, and your task is to build towers using them. Whenever two cubes are one on top of the other, the upper cube must be smaller than the lower cube.
+
+  You must process the cubes in the given order. You can always either place the cube on top of an existing tower, or begin a new tower. What is the minimum possible number of towers?
+
+  **Input.** The first input line contains an integer $n$: the number of cubes.
+
+  The next line contains $n$ integers $k_1,k_2,\ldots,k_n$: the sizes of the cubes.
+
+  **Output.** Print one integer: the minimum number of towers.
+
+  **Constraints.** $1 \le n \le 2 \cdot 10^5$, $1 \le k_i \le 10^9$.
+hints: []
+solution: |
+  Greedy approach: always add the next cube on top of the tower with the smallest possible cube on top (or create a new tower if this isn't possible).
+
+  Store existing towers in a dynamic array, where each tower's value is the size of the cube on top. For each cube, run upper bound binary search on the array to find the tower with the smallest top cube that's strictly larger than the current cube. If such a tower exists, add the cube to it and change the tower's value to the size of the cube; otherwise append a new tower. The array stays sorted, and the answer is its size after all cubes have been processed. Time complexity: $O(N\log N)$.
+
+  [Solution source · Solution 1 - Binary Search + Dynamic Array](https://usaco.guide/problems/cses-1073-towers/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- asd-07-efficient-sorting/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '5
+
+      3 8 2 1 5
+
+      '
+    expected_output: '2
+
+      '
+  test_suite_id: cses-1073
+  test_suite_sha256: 815e63218549bff3bd6115335f7a788aa630a1eb2cea39cbab19417b314b6395
+  hidden_test_count: 13
+  checker_mode: token_exact

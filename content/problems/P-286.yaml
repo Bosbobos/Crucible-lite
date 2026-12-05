@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-286
+title: Группа крови второго подозреваемого
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-286
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: 'Двухшаговое обусловливание: сначала апостериорная вероятность вины, затем полная вероятность совпадения.'
+pool: extension
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  source_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  section: Strategic Practice 2, section 3 Thinking Conditionally, problem 4
+  exercise_label: Strategic Practice 2, section 3 Thinking Conditionally, problem 4
+  selected_parts: all
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_2.pdf
+  solution_sha256: c979bb1e987663cb1e67a324d72ca0256f1618953660c7626c936cc05010c833
+  solution_pdf_page_1based: 8
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 2, section 3 Thinking Conditionally, problem 4. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 0.1818
+  tolerance: 0.0005
+  rounding_digits: 4
+  unit_hint: probability
+statement: |
+  A crime is committed by one of two suspects, A and B. Initially, there is equal evidence against both of them. In further investigation at the crime scene, it is found that the guilty party had a blood type found in 10% of the population. Suspect A does match this blood type, whereas the blood type of Suspect B is unknown.
+
+  (a) Given this new information, what is the probability that A is the guilty party?
+
+  (b) Given this new information, what is the probability that B's blood type matches that found at the crime scene?
+
+  Give the answer to (b).
+hints: []
+solution: |
+  (a) Let $M$ be the event that A's blood type matches the guilty party's and for brevity, write $A$ for "A is guilty" and $B$ for "B is guilty". By Bayes' Rule,
+
+  $$
+  P(A|M)=\frac{P(M|A)P(A)}{P(M|A)P(A)+P(M|B)P(B)}=\frac{1/2}{1/2+(1/10)(1/2)}=\frac{10}{11}.
+  $$
+
+  (We have $P(M|B)=1/10$ since, given that B is guilty, the probability that A's blood type matches the guilty party's is the same probability as for the general population.)
+
+  (b) Let $C$ be the event that B's blood type matches, and condition on whether B is guilty. This gives
+
+  $$
+  P(C|M)=P(C|M,A)P(A|M)+P(C|M,B)P(B|M)=\frac{1}{10}\cdot\frac{10}{11}+\frac{1}{11}=\frac{2}{11}.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

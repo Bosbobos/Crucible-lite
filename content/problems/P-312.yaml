@@ -1,0 +1,79 @@
+schema_version: 1
+id: P-312
+title: 'Лотерея Mass Cash: собрать все номера'
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-extension-P-312
+family_reviewed: false
+daily_eligible: false
+level: C
+level_reason: Первый шаг по гипергеометрическому числу новых номеров даёт рекурсию.
+pool: extension
+status: published
+section: probability
+topic_id: bh-conditional-expectation
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.10
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  author_or_course: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  source_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  section: Strategic Practice 9, section 3 Conditional Expectation, problem 3
+  exercise_label: Strategic Practice 9, section 3 Conditional Expectation, problem 3
+  selected_parts: all
+  pdf_page_1based: 2
+  solution_source: https://stat110.hsites.harvard.edu/sites/g/files/omnuum10111/files/stat110/files/strategic_practice_and_homework_9.pdf
+  solution_sha256: cc4479bc4c92313d011f04752f67af4ce681a6a72d1cd690c3a47bb793684427
+  solution_pdf_page_1based: 9
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: true
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Joe Blitzstein, Harvard Stat 110, Strategic Practice and Homework, Fall 2011, Strategic Practice 9, section 3 Conditional Expectation, problem 3. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  The "Mass Cash" lottery randomly chooses 5 of the numbers from $1,2,\dots,35$ each day (without repetitions within the choice of 5 numbers). Suppose that we want to know how long it will take until all numbers have been chosen. Let $a_j$ be the average number of additional days needed if we are missing $j$ numbers (so $a_0=0$ and $a_{35}$ is the average number of days needed to collect all 35 numbers). Find a recursive formula for the $a_j$'s.
+hints: []
+solution: |
+  Suppose we are missing $j$ numbers (with $0\le j\le 35$), and let $T_j$ be the additional number of days needed to complete the collection. Condition on how many "new" numbers appear the next day; call this $N$. This gives
+
+  $$
+  E(T_j)=\sum_{n=0}^{5}E(T_j|N=n)P(N=n).
+  $$
+
+  Note that $N$ is Hypergeometric (imagine tagging the numbers that we don't already have in our collection)! Letting $a_k=0$ for $k<0$, we have
+
+  $$
+  a_j=1+\sum_{n=0}^{5}\frac{a_{j-n}\binom{j}{n}\binom{35-j}{5-n}}{\binom{35}{5}}.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-expectation/theory#9-1-conditional-expectation-given-an-event
+- bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step

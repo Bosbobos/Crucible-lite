@@ -1,0 +1,100 @@
+schema_version: 1
+id: P-412
+title: Investigation
+primary_skill_id: v2.AL.05
+secondary_skill_ids: []
+problem_family_id: cses-1202
+level: C
+level_reason: 'Задача CSES повышенной сложности: несколько идей или аккуратная структура данных.'
+pool: extension
+status: published
+section: algorithms
+topic_id: discrete-graphs
+estimated_minutes:
+- 20
+- 45
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: code
+  skill_id: v2.AL.05
+  title: Python submission
+provenance:
+  kind: source_abridgement
+  source: cses
+  task_id: 1202
+  url: https://cses.fi/problemset/task/1202
+  section: Graph Algorithms / Statement, Input, Output, Constraints, Example
+  tests: Official sample and deterministic Crucible fixtures generated within CSES constraints; the largest hidden test for the Python runner uses n = 50000, m = 100000
+  solution_source:
+    url: https://usaco.guide/problems/cses-1202-investigation/solution
+    section: Explanation
+review:
+  status: source_preserved
+  method: Условие и пример сверены с CSES. Решение — сокращённый пересказ указанного раздела USACO Guide; эталонная программа проверена на примере и тестах.
+  reviewed_at: '2026-12-05'
+statement: |
+  You are going to travel from Syrjälä to Lehmälä by plane. You would like to find answers to the following questions:
+
+  - what is the minimum price of such a route?
+
+  - how many minimum-price routes are there? (modulo $10^9+7)$
+
+  - what is the minimum number of flights in a minimum-price route?
+
+  - what is the maximum number of flights in a minimum-price route?
+
+  **Input.** The first input line contains two integers $n$ and $m$: the number of cities and the number of flights. The cities are numbered $1,2,\ldots,n$. City 1 is Syrjälä, and city $n$ is Lehmälä.
+
+  After this, there are $m$ lines describing the flights. Each line has three integers $a$, $b$, and $c$: there is a flight from city $a$ to city $b$ with price $c$. All flights are one-way flights.
+
+  You may assume that there is a route from Syrjälä to Lehmälä.
+
+  **Output.** Print four integers according to the problem statement.
+
+  **Constraints.** $1 \le n \le 10^5$, $1 \le m \le 2 \cdot 10^5$, $1 \le a,b \le n$, $1 \le c \le 10^9$.
+hints: []
+solution: |
+  Run Dijkstra keeping track of the distance $dist[\,]$, the number of ways with the minimum distance $num[\,]$, the minimum number of flights with the minimum distance $minf[\,]$, and the maximum number of flights with the minimum distance $maxf[\,]$.
+
+  For every node $v$ and each neighbour $u$: if $u$ can be reached in a shorter distance than its current minimum, update the distance and reset $num[u]$, $minf[u]$, $maxf[u]$. If $u$ can be reached in an equal distance, update
+  $num[u]\mathrel{+}=num[v]$, $minf[u]=\min(minf[u],minf[v]+1)$, $maxf[u]=\max(maxf[u],maxf[v]+1)$. Time complexity: $O((N+M)\log N)$.
+
+  [Solution source · Explanation](https://usaco.guide/problems/cses-1202-investigation/solution)
+remember: ''
+completion_criteria: The submission passes the judge tests.
+typical_errors: []
+theory_sections:
+- discrete-graphs/theory
+answer_format: code
+code_spec:
+  language: python
+  starter_code: 'import sys
+
+    '
+  io_mode: stdin_stdout
+  time_limit_ms: 3000
+  memory_limit_mb: 512
+  sample_tests:
+  - input: '4 5
+
+      1 4 5
+
+      1 2 4
+
+      2 4 5
+
+      1 3 2
+
+      3 4 3
+
+      '
+    expected_output: '5 2 1 2
+
+      '
+  test_suite_id: cses-1202
+  test_suite_sha256: fbed0d97cbab7e5710f6e519e87dcbb4d47d1a3ab341ab641b4a77f0041d1147
+  hidden_test_count: 13
+  checker_mode: token_exact
+daily_eligible: false

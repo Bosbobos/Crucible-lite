@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-352
+title: Когда $\lambda I-A$ вырождена
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Корни характеристического многочлена, включая комплексные.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.05
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969)
+  author_or_course: Tom M. Apostol
+  exact_edition_or_term: 2nd edition, 1969
+  language: en
+  source_sha256: 194eaf399e85c66046e5e1f7f3f6c5a431b64c7bf0dae3545bd93de845b3120f
+  section: Section 3.17, Exercise 3
+  exercise_label: Section 3.17, Exercise 3
+  selected_parts: all
+  printed_page_if_present: 94
+  pdf_page_1based: 116
+  solution_source: Там же, Answers to exercises
+  solution_pdf_page_1based: 651
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике дан только ответ; развёрнутого решения нет (пробел).
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-exam-2027
+  source_permission_and_attribution: Tom M. Apostol, Calculus, Volume II, 2nd edition (1969), Section 3.17, Exercise 3. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и ответ из раздела «Answers to exercises» прочитаны по изображениям страниц PDF; ответ дополнительно проверен прямым вычислением (подстановкой / умножением матриц).
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Find all values of the scalar $\lambda$ for which the matrix $\lambda I-A$ is singular, if $A$ is equal to
+
+  (a) $\begin{bmatrix} 0 & 3\\ 2 & -1\end{bmatrix}$, (b) $\begin{bmatrix} 1 & 0 & 2\\ 0 & -1 & -2\\ 2 & -2 & 0\end{bmatrix}$, (c) $\begin{bmatrix} 11 & -2 & 8\\ 19 & -3 & 14\\ -8 & 2 & -5\end{bmatrix}$.
+hints: []
+solution: |
+  Answer from the source:
+
+  (a) $\lambda=2$, $\lambda=-3$; (b) $\lambda=0$, $\lambda=\pm 3$; (c) $\lambda=3$, $\lambda=\pm i$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#eigenvalues-and-eigenspaces

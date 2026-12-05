@@ -573,3 +573,17 @@
 .ml-roc-path {fill: none; stroke: var(--disc-ml-a); stroke-width: 2}
 .ml-roc-point {fill: var(--atlas-white); stroke: var(--disc-ml-a); stroke-width: 1.5}
 .ml-roc-point.is-current {fill: var(--disc-ml-a)}
+.ml-click-field {cursor: crosshair}
+.ml-point {stroke: var(--atlas-white); stroke-width: 1.5}
+.ml-point.is-class-0, .ml-query.is-class-0 {fill: var(--disc-ml-a)}
+.ml-point.is-class-1, .ml-query.is-class-1 {fill: var(--atlas-ca)}
+.ml-point.is-class-2, .ml-query.is-class-2 {fill: var(--atlas-gold-ink)}
+.ml-point.is-class-3, .ml-query.is-class-3 {fill: var(--atlas-la)}
+.ml-point.is-centroid {stroke: var(--atlas-ink); stroke-width: 1.5}
+.ml-query {stroke: var(--atlas-ink); stroke-width: 2.5}
+.ml-link {stroke: var(--scene-axis); stroke-width: 1; stroke-dasharray: 3 3}
+.ml-link.is-chosen {stroke: var(--atlas-ink); stroke-dasharray: none; stroke-width: 1.5}
+.ml-split-grid :is(th, td) {padding: 4px 2px; min-width: 18px}
+.ml-split-grid td.is-test {background: var(--disc-ml-a)}
+.ml-split-grid td.is-train {background: var(--scene-violet-soft)}
+.ml-split-grid tfoot td.is-odd {color: var(--atlas-error); font-weight: 700}

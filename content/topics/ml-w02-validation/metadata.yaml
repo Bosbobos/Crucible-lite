@@ -1,0 +1,48 @@
+id: ml-w02-validation
+title: Контроль качества и выбор модели
+widget: null
+skill_ids:
+- SQ.ML.02
+prerequisites:
+- ml-w01-metrics
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 2
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 2_Машинное обучение_Лонгрид 1.pdf
+    role: longread
+    sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+    pages: 36
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 2_Машинное обучение_Лонгрид 1.pdf, с. 3
+    source_sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+  - anchor: глава-1-что-такое-кросс-валидация
+    title: Глава 1. Что такое кросс-валидация
+    reference: Неделя 2_Машинное обучение_Лонгрид 1.pdf, с. 3–4
+    source_sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+  - anchor: 1-1-методы-кросс-валидации
+    title: 1.1. Методы кросс-валидации
+    reference: Неделя 2_Машинное обучение_Лонгрид 1.pdf, разд. 1.1, с. 4–17
+    source_sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+  - anchor: глава-2-оценка-на-временных-рядах
+    title: Глава 2. Оценка на временных рядах
+    reference: Неделя 2_Машинное обучение_Лонгрид 1.pdf, с. 18–19
+    source_sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+  - anchor: глава-3-практическое-применение-функция-cross-val-score
+    title: Глава 3. Практическое применение — функция cross_val_score
+    reference: Неделя 2_Машинное обучение_Лонгрид 1.pdf, с. 20–21
+    source_sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+  - anchor: глава-4-подбор-гиперпараметров
+    title: Глава 4. Подбор гиперпараметров
+    reference: Неделя 2_Машинное обучение_Лонгрид 1.pdf, с. 22–30
+    source_sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255
+  - anchor: глава-5-работа-с-моделями-в-sklearn
+    title: Глава 5. Работа с моделями в sklearn
+    reference: Неделя 2_Машинное обучение_Лонгрид 1.pdf, с. 31–35
+    source_sha256: 48d385d08d29f3d1336f2a4eafeb3571c032e3925a9511b101fd09fb7c2b3255

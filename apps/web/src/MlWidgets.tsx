@@ -15,6 +15,8 @@ const ML_WIDGETS = new Set([
   'optimal-constant-lab',
   'loss-penalty-lab',
   'roc-step-builder',
+  'metric-classifier-lab',
+  'kfold-split-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -54,6 +56,13 @@ function timesPhrase(value: number): string {
   if (!/^\d+$/.test(text)) return `в ${text} раза`;
   const k = Number(text), last = k % 10, lastTwo = k % 100;
   return `в ${text} ${last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'раза' : 'раз'}`;
+}
+
+/** Русское согласование с числом: plural(4, 'фолд', 'фолда', 'фолдов') → «фолда». */
+function plural(n: number, one: string, few: string, many: string): string {
+  const last = n % 10, lastTwo = n % 100;
+  if (last === 1 && lastTwo !== 11) return one;
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
 }
 
 function DataError() {
@@ -476,6 +485,224 @@ function RocStepBuilder({data, objects, thresholds}: {data: MlWidgetData; object
   );
 }
 
+// ---------------------------------------------------------------------------
+// Метрический классификатор: ближайший центроид и kNN, метрики L1 / L2 / L∞.
+// JSON: points: [{id, x, y, label}], query: {x, y}, classes: [имя класса 0, имя класса 1], k?.
+// Новый объект переставляется щелчком по полю.
+// ---------------------------------------------------------------------------
+type LabeledPoint = {id: string; x: number; y: number; label: number};
+type MetricId = 'l1' | 'l2' | 'linf';
+
+const METRICS: Array<{id: MetricId; label: string; d: (dx: number, dy: number) => number}> = [
+  {id: 'l1', label: 'Манхэттенское L1', d: (dx, dy) => Math.abs(dx) + Math.abs(dy)},
+  {id: 'l2', label: 'Евклидово L2', d: (dx, dy) => Math.hypot(dx, dy)},
+  {id: 'linf', label: 'Чебышёва L∞', d: (dx, dy) => Math.max(Math.abs(dx), Math.abs(dy))},
+];
+
+function labeledPoints(value: unknown): LabeledPoint[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((p): p is LabeledPoint =>
+    p && typeof p === 'object' && typeof p.x === 'number' && typeof p.y === 'number' && typeof p.label === 'number')
+    .map(p => ({...p, id: String(p.id)}));
+}
+
+function MetricClassifierLab({data, points}: {data: MlWidgetData; points: LabeledPoint[]}) {
+  const classes = Array.isArray(data.classes) ? (data.classes as string[]) : ['класс 1', 'класс 2'];
+  const q0 = (data.query && typeof data.query === 'object' ? data.query : {}) as {x?: number; y?: number};
+  const [query, setQuery] = useState({x: numberOr(q0.x, 0), y: numberOr(q0.y, 0)});
+  const [method, setMethod] = useState<'centroid' | 'knn'>('centroid');
+  const [metricId, setMetricId] = useState<MetricId>('l2');
+  const [k, setK] = useState(numberOr(data.k, 3));
+  const metric = METRICS.find(m => m.id === metricId)!;
+  const dist = (a: {x: number; y: number}) => metric.d(a.x - query.x, a.y - query.y);
+
+  const labels = [...new Set(points.map(p => p.label))].sort();
+  const centroids = labels.map(label => {
+    const own = points.filter(p => p.label === label);
+    return {label, x: mean(own.map(p => p.x)), y: mean(own.map(p => p.y))};
+  });
+  const ranked = [...points].map(p => ({...p, d: dist(p)})).sort((a, b) => a.d - b.d);
+  const neighbours = ranked.slice(0, Math.min(k, ranked.length));
+  const votes = labels.map(label => neighbours.filter(n => n.label === label).length);
+  const centroidDists = centroids.map(c => ({...c, d: dist(c)}));
+  const predicted = method === 'centroid'
+    ? centroidDists.reduce((best, c) => c.d < best.d ? c : best).label
+    : labels[votes.indexOf(Math.max(...votes))];
+  const tie = method === 'knn' && votes.filter(v => v === Math.max(...votes)).length > 1;
+
+  const xMax = numberOr(data.xMax, Math.ceil(Math.max(...points.map(p => p.x), query.x)) + 2);
+  const yMax = numberOr(data.yMax, Math.ceil(Math.max(...points.map(p => p.y), query.y)) + 2);
+  const W = 560, H = 300, L = 30, R = 14, T = 12, B = 28;
+  const px = (v: number) => L + v / xMax * (W - L - R);
+  const py = (v: number) => H - B - v / yMax * (H - T - B);
+  const place = (e: React.MouseEvent<SVGSVGElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const sx = (e.clientX - box.left) / box.width * W, sy = (e.clientY - box.top) / box.height * H;
+    const x = Math.round((sx - L) / (W - L - R) * xMax * 2) / 2;
+    const y = Math.round((H - B - sy) / (H - T - B) * yMax * 2) / 2;
+    setQuery({x: Math.min(xMax, Math.max(0, x)), y: Math.min(yMax, Math.max(0, y))});
+  };
+  const cls = (label: number) => `is-class-${labels.indexOf(label) % 4}`;
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · метрические алгоритмы'}
+      title={data.title || 'Ближайший центроид и kNN'}
+      subtitle={'Щёлкните по полю, чтобы переставить новый объект $\\vec{x}$.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Алгоритм">
+            <button type="button" className="asd-pill" aria-pressed={method === 'centroid'} onClick={() => setMethod('centroid')}>Ближайший центроид</button>
+            <button type="button" className="asd-pill" aria-pressed={method === 'knn'} onClick={() => setMethod('knn')}>kNN</button>
+          </div>
+          <div className="asd-toolbar" role="group" aria-label="Метрика">
+            {METRICS.map(m => <button key={m.id} type="button" className="asd-pill" aria-pressed={m.id === metricId} onClick={() => setMetricId(m.id)}>{m.label}</button>)}
+          </div>
+          {method === 'knn' && <label className="asd-slider">
+            <span>Число соседей k = <strong>{k}</strong></span>
+            <input type="range" min={1} max={points.length} step={1} value={k} onChange={e => setK(Number(e.target.value))}/>
+          </label>}
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg ml-click-field" viewBox={`0 0 ${W} ${H}`} role="img" onClick={place}
+            aria-label={`Объекты, новый объект (${fmt(query.x)}, ${fmt(query.y)}) и прогноз: ${classes[labels.indexOf(predicted)] ?? predicted}`}>
+            {Array.from({length: xMax + 1}, (_, i) => <line key={'x' + i} x1={px(i)} y1={py(0)} x2={px(i)} y2={py(yMax)} stroke="var(--scene-grid)" strokeDasharray={i ? '2 3' : undefined}/>)}
+            {Array.from({length: yMax + 1}, (_, i) => <line key={'y' + i} x1={px(0)} y1={py(i)} x2={px(xMax)} y2={py(i)} stroke="var(--scene-grid)" strokeDasharray={i ? '2 3' : undefined}/>)}
+            {[0, 5, 10].filter(v => v <= xMax).map(v => <text key={v} x={px(v)} y={py(0) + 16} textAnchor="middle" className="asd-axis-label">{v}</text>)}
+            {[0, 5].filter(v => v <= yMax).map(v => <text key={v} x={px(0) - 6} y={py(v) + 4} textAnchor="end" className="asd-axis-label">{v}</text>)}
+            {method === 'knn' && neighbours.map(n => <line key={n.id} x1={px(query.x)} y1={py(query.y)} x2={px(n.x)} y2={py(n.y)} className="ml-link"/>)}
+            {method === 'centroid' && centroidDists.map(c => <line key={c.label} x1={px(query.x)} y1={py(query.y)} x2={px(c.x)} y2={py(c.y)}
+              className={'ml-link' + (c.label === predicted ? ' is-chosen' : '')}/>)}
+            {points.map(p => <g key={p.id}>
+              <circle cx={px(p.x)} cy={py(p.y)} r={6.5} className={`ml-point ${cls(p.label)}`}/>
+              <text x={px(p.x)} y={py(p.y) - 10} textAnchor="middle" className="asd-object-id">{p.id}({fmt(p.x)}, {fmt(p.y)})</text>
+            </g>)}
+            {method === 'centroid' && centroids.map(c => <g key={c.label}>
+              <rect x={px(c.x) - 5} y={py(c.y) - 5} width={10} height={10} className={`ml-point ${cls(c.label)} is-centroid`}/>
+              <text x={px(c.x) - 8} y={py(c.y) + 14} textAnchor="end" className="asd-object-id">μ{labels.indexOf(c.label) + 1}</text>
+            </g>)}
+            <circle cx={px(query.x)} cy={py(query.y)} r={7} className={`ml-query ${cls(predicted)}`}/>
+            <text x={px(query.x)} y={py(query.y) + 20} textAnchor="middle" className="ml-marker-label">x = ({fmt(query.x)}, {fmt(query.y)})</text>
+          </svg>
+          <table className="ml-table" aria-label="Расстояния до нового объекта">
+            <thead><tr><th scope="col">{method === 'centroid' ? 'центроид' : 'объект'}</th><th scope="col">класс</th><th scope="col">d({metricId === 'l1' ? 'L1' : metricId === 'l2' ? 'L2' : 'L∞'})</th></tr></thead>
+            <tbody>
+              {method === 'centroid'
+                ? centroidDists.map(c => <tr key={c.label} className={c.label === predicted ? 'is-hit' : undefined}>
+                    <td>μ{labels.indexOf(c.label) + 1} = ({fmt(c.x)}, {fmt(c.y)})</td><td>{classes[labels.indexOf(c.label)] ?? c.label}</td><td>{c.d.toFixed(2)}</td>
+                  </tr>)
+                : ranked.map((n, i) => <tr key={n.id} className={i < k ? 'is-hit' : undefined}>
+                    <td>{i + 1}. {n.id}({fmt(n.x)}, {fmt(n.y)})</td><td>{classes[labels.indexOf(n.label)] ?? n.label}</td><td>{n.d.toFixed(2)}</td>
+                  </tr>)}
+            </tbody>
+          </table>
+          <p className="asd-verdict">
+            {method === 'centroid'
+              ? <>Ближе центроид μ{labels.indexOf(predicted) + 1} — прогноз: <strong>{classes[labels.indexOf(predicted)] ?? predicted}</strong>.</>
+              : <>Голоса среди {k} ближайших: {labels.map((l, i) => `${classes[i] ?? l} — ${votes[i]}`).join(', ')}.
+                {tie ? ' Ничья: результат зависит от правила разбиения ничьих.' : <> Прогноз: <strong>{classes[labels.indexOf(predicted)] ?? predicted}</strong>.</>}</>}
+          </p>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Разбиение выборки: KFold (с перемешиванием и без) против ShuffleSplit.
+// JSON: n — число объектов, k — число фолдов/разбиений, testSize — доля теста для ShuffleSplit.
+// ---------------------------------------------------------------------------
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function shuffled(n: number, rand: () => number): number[] {
+  const a = Array.from({length: n}, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function KFoldSplitLab({data}: {data: MlWidgetData}) {
+  const n = Math.max(4, Math.min(30, numberOr(data.n, 12)));
+  const testSize = numberOr(data.testSize, 0.25);
+  const [k, setK] = useState(numberOr(data.k, 4));
+  const [method, setMethod] = useState<'kfold' | 'shuffle-split'>('kfold');
+  const [shuffle, setShuffle] = useState(false);
+  const [seed, setSeed] = useState(42);
+
+  const splits = useMemo(() => {
+    const rand = mulberry32(seed);
+    if (method === 'kfold') {
+      const order = shuffle ? shuffled(n, rand) : Array.from({length: n}, (_, i) => i);
+      // как в sklearn: первые n % k фолдов на один объект больше
+      const sizes = Array.from({length: k}, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0));
+      let start = 0;
+      return sizes.map(size => {
+        const test = new Set(order.slice(start, start + size));
+        start += size;
+        return test;
+      });
+    }
+    const m = Math.max(1, Math.round(n * testSize));
+    return Array.from({length: k}, () => new Set(shuffled(n, rand).slice(0, m)));
+  }, [method, shuffle, seed, n, k, testSize]);
+  const timesInTest = Array.from({length: n}, (_, i) => splits.filter(s => s.has(i)).length);
+  const never = timesInTest.filter(t => t === 0).length;
+  const often = timesInTest.filter(t => t > 1).length;
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · кросс-валидация'}
+      title={data.title || 'KFold и ShuffleSplit'}
+      subtitle={'Строка — одно разбиение; закрашенные клетки — объекты, попавшие в тест.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Способ разбиения">
+            <button type="button" className="asd-pill" aria-pressed={method === 'kfold'} onClick={() => setMethod('kfold')}>KFold</button>
+            <button type="button" className="asd-pill" aria-pressed={method === 'shuffle-split'} onClick={() => setMethod('shuffle-split')}>ShuffleSplit</button>
+          </div>
+          {method === 'kfold' && <div className="asd-toolbar" role="group" aria-label="Перемешивание">
+            <button type="button" className="asd-pill" aria-pressed={!shuffle} onClick={() => setShuffle(false)}>shuffle=False</button>
+            <button type="button" className="asd-pill" aria-pressed={shuffle} onClick={() => setShuffle(true)}>shuffle=True</button>
+          </div>}
+          <label className="asd-slider">
+            <span>{method === 'kfold' ? 'Фолдов' : 'Разбиений'} k = <strong>{k}</strong></span>
+            <input type="range" min={2} max={Math.min(n, 10)} step={1} value={k} onChange={e => setK(Number(e.target.value))}/>
+          </label>
+          {(method === 'shuffle-split' || shuffle) && <button type="button" className="asd-action" onClick={() => setSeed(seed + 1)}>Перемешать заново</button>}
+        </div>
+        <div className="theory-spread-content">
+          <table className="ml-table ml-split-grid" aria-label="Объекты в тесте по разбиениям">
+            <thead><tr><th scope="col"/>{timesInTest.map((_, i) => <th key={i} scope="col">{i + 1}</th>)}</tr></thead>
+            <tbody>
+              {splits.map((test, r) => <tr key={r}>
+                <th scope="row">{method === 'kfold' ? 'Fold' : 'Split'} {r + 1}</th>
+                {timesInTest.map((_, i) => <td key={i} className={test.has(i) ? 'is-test' : 'is-train'} aria-label={test.has(i) ? 'тест' : 'обучение'}/>)}
+              </tr>)}
+            </tbody>
+            <tfoot><tr><th scope="row">в тесте</th>{timesInTest.map((t, i) => <td key={i} className={t === 1 ? undefined : 'is-odd'}>{t}</td>)}</tr></tfoot>
+          </table>
+          <p className="asd-verdict">
+            {method === 'kfold'
+              ? `Каждый объект попадает в тест ровно один раз: ${k} ${plural(k, 'фолд', 'фолда', 'фолдов')} покрывают все ${n} ${plural(n, 'объект', 'объекта', 'объектов')}.`
+              : `Каждый раз — новое случайное разбиение (тест ${Math.round(testSize * 100)}%): ни разу в тест не попали ${never}, несколько раз — ${often}.`}
+          </p>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 function samplesOf(value: unknown): Sample[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -501,6 +728,12 @@ export function MlWidget({data}: {data: MlWidgetData}) {
       const thresholds = numbers(data.thresholds);
       return objects.length && thresholds.length ? <RocStepBuilder data={data} objects={objects} thresholds={thresholds}/> : <DataError/>;
     }
+    case 'metric-classifier-lab': {
+      const points = labeledPoints(data.points);
+      return points.length ? <MetricClassifierLab data={data} points={points}/> : <DataError/>;
+    }
+    case 'kfold-split-lab':
+      return <KFoldSplitLab data={data}/>;
     default:
       return <DataError/>;
   }

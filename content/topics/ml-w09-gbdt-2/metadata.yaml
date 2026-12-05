@@ -1,0 +1,129 @@
+id: ml-w09-gbdt-2
+title: Градиентный бустинг (ч. 2)
+widget: null
+skill_ids:
+- SQ.ML.09
+prerequisites:
+- ml-w08-rf-gbdt-1
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 9
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 9_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+    pages: 81
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, с. 4
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 1-частные-реализации-градиентного-бустинга
+    title: 1. Частные реализации градиентного бустинга
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 1, с. 4–5
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-классический-алгоритм-xgboost
+    title: 2. «Классический алгоритм» XGBoost
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2, с. 5–7
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-1-регуляризация-в-xgboost
+    title: 2.1. Регуляризация в XGBoost
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.1, с. 7–11
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-2-структура-деревьев
+    title: 2.2. Структура деревьев
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.2, с. 11–12
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-3-как-выбрать-вершину-для-сплита
+    title: 2.3. Как выбрать вершину для сплита
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.3, с. 12–13
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-4-как-оценить-качество-произвольного-сплита
+    title: 2.4. Как оценить качество произвольного сплита
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.4, с. 13–14
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-5-какие-f-a-выбрать-в-качестве-сплитов
+    title: 2.5. Какие (f, A) выбрать в качестве сплитов
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.5, с. 15–21
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-6-критерии-останова-построения-дерева
+    title: 2.6. Критерии останова построения дерева
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.6, с. 21
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-7-итоги-выбора-структуры-дерева
+    title: 2.7. Итоги выбора структуры дерева
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.7, с. 23–24
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-8-dart
+    title: 2.8. DART
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.8, с. 24–26
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-9-пример-использования-xgboost
+    title: 2.9. Пример использования XGBoost
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.9, с. 26
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 2-10-итоги-xgboost
+    title: 2.10. Итоги XGBoost
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 2.10, с. 28
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 3-библиотека-lightgbm-расширение-xgboost
+    title: 3. Библиотека LightGBM — «расширение» XGBoost
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 3, с. 29–43
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-библиотека-catboost-как-предотвратить-утечку-данных-в-градиентном-бустинге
+    title: '4. Библиотека CatBoost: как предотвратить утечку данных в градиентном
+      бустинге'
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4, с. 43–44
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-1-регуляризация-в-листьях
+    title: 4.1. Регуляризация в листьях
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.1, с. 44–45
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-3-скоринг-сплитов-оценка-схожести-с-антиградиентом
+    title: 4.3. Скоринг сплитов — оценка схожести с антиградиентом
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.3, с. 45–49
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-4-prediction-shift
+    title: 4.4. Prediction Shift
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.4, с. 49
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-5-ordered-философия-для-борьбы-с-target-leakage
+    title: 4.5. Ordered-философия для борьбы с target leakage
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.5, с. 50–51
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-6-plain-режим-подсчёт-ordered-ts-для-категорий
+    title: 4.6. Plain-режим — подсчёт Ordered TS для категорий
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.6, с. 51–53
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-7-ordered-режим
+    title: 4.7. Ordered-режим
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.7, с. 54–56
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-8-элементы-практики
+    title: 4.8. Элементы практики
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.8, с. 56–60
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-9-пример-использования-catboost
+    title: 4.9. Пример использования Catboost
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.9, с. 60–62
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 4-10-итоги-catboost
+    title: 4.10. Итоги Catboost
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 4.10, с. 63
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 5-sketchboost-градиентный-бустинг-для-multiclass-multilabel-multiregression-задач
+    title: 5. SketchBoost — градиентный бустинг для multiclass-/multilabel-/multiregression-задач
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 5, с. 63–72
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 6-yggdrasil-decision-forests-ydf-унифицированный-фреймворк-от-google
+    title: '6. Yggdrasil Decision Forests (YDF): унифицированный фреймворк от Google'
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 6, с. 72–77
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca
+  - anchor: 7-сравнение-библиотек
+    title: 7. Сравнение библиотек
+    reference: Неделя 9_Машинное обучение_Лонгрид.pdf, разд. 7, с. 77–78
+    source_sha256: 09863d1e93cdb66f00b755e44dcdfe73e5c89170a5cd74196f6f0a247de342ca

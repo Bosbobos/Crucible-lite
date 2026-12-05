@@ -499,10 +499,6 @@ $$
 
 ![Рис. 10. Источник: Belkin, Hsu et al., 2019](/source-figures/ml-w07-complexity-ensembles-fig11.png "Рис. 10. Источник: Belkin, Hsu et al., 2019")
 
-
-
-
-
 Risk
 
 Capacity of $H$ Capacity of $H$ (a) (b)

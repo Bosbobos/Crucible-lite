@@ -23,6 +23,7 @@ const ML_WIDGETS = new Set([
   'majority-vote-lab',
   'ensemble-variance-lab',
   'boosting-stumps-lab',
+  'leaf-weight-reg-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -1211,6 +1212,73 @@ function BoostingStumpsLab({data, points}: {data: MlWidgetData; points: Array<[n
   );
 }
 
+// ---------------------------------------------------------------------------
+// Вес листа XGBoost с регуляризацией: w = −η·sign(G)·max(0, |G| − α) / (H + λ).
+// JSON: leaves [{label, g: number[], h: number[]}], eta?, lambdaMax?, alphaMax?.
+// ---------------------------------------------------------------------------
+type RegLeaf = {label: string; g: number[]; h: number[]};
+
+function LeafWeightRegLab({data, leaves}: {data: MlWidgetData; leaves: RegLeaf[]}) {
+  const eta = numberOr(data.eta, 1);
+  const lambdaMax = numberOr(data.lambdaMax, 5);
+  const alphaMax = numberOr(data.alphaMax, 10);
+  const [lambda, setLambda] = useState(0);
+  const [alpha, setAlpha] = useState(0);
+  const nf = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(+v.toFixed(3))).replace('.', ',').replace(/^-/, '−');
+  const tx = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(+v.toFixed(3))).replace('.', '{,}');
+  const rows = leaves.map(l => {
+    const G = l.g.reduce((a, b) => a + b, 0), H = l.h.reduce((a, b) => a + b, 0);
+    const num = Math.sign(G) * Math.max(0, Math.abs(G) - alpha);
+    return {...l, G, H, w: -eta * num / (H + lambda), w0: -eta * G / H};
+  });
+  const wMax = Math.max(...rows.map(r => Math.abs(r.w0)), 1e-9);
+  const W = 520, rowH = 44, L = 150, R = 20, H = rows.length * rowH + 30;
+  const zero = L + (W - L - R) / 2;
+  const px = (w: number) => zero + (w / wMax) * ((W - L - R) / 2);
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · регуляризация XGBoost'}
+      title={data.title || 'Как λ и α меняют вес листа'}
+      subtitle={'$w_j=-\\eta\\,\\frac{\\operatorname{sign}(G_j)\\cdot\\max(0,\\,|G_j|-\\alpha)}{H_j+\\lambda}$'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <label className="asd-slider">
+            <span>L2-коэффициент <MathText text="$\lambda$" inline/> = <strong>{nf(lambda)}</strong></span>
+            <input type="range" min={0} max={lambdaMax} step={lambdaMax / 100} value={lambda} onChange={e => setLambda(Number(e.target.value))}/>
+          </label>
+          <label className="asd-slider">
+            <span>L1-коэффициент <MathText text="$\alpha$" inline/> = <strong>{nf(alpha)}</strong></span>
+            <input type="range" min={0} max={alphaMax} step={alphaMax / 100} value={alpha} onChange={e => setAlpha(Number(e.target.value))}/>
+          </label>
+          {rows.map(r => (
+            <p key={r.label} className="asd-verdict">{r.label}: <MathText text={`$G=${tx(r.G)},\\ H=${tx(r.H)}$`} inline/>,
+              {' '}<MathText text={`$w=-${eta === 1 ? '' : tx(eta) + '\\cdot'}\\frac{${tx(Math.max(0, Math.abs(r.G) - alpha))}}{${tx(r.H)}+${tx(lambda)}}$`} inline/> = <strong>{nf(r.w)}</strong>
+              {r.w === 0 && Math.abs(r.G) > 0 ? ' — вес обнулён: |G| ≤ α.' : ''}</p>
+          ))}
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Веса листьев при λ = ${nf(lambda)}, α = ${nf(alpha)}`}>
+            <line x1={zero} y1={6} x2={zero} y2={H - 22} stroke="var(--scene-axis)"/>
+            {[-wMax, 0, wMax].map(v => <text key={v} x={px(v)} y={H - 6} textAnchor="middle" className="asd-axis-label">{nf(v)}</text>)}
+            {rows.map((r, i) => {
+              const y = 10 + i * rowH;
+              return (
+                <g key={r.label}>
+                  <text x={L - 10} y={y + 18} textAnchor="end" className="asd-axis-label">{r.label}</text>
+                  <rect x={Math.min(zero, px(r.w0))} y={y + 4} width={Math.abs(px(r.w0) - zero)} height={22} className="ml-node-region"/>
+                  <rect x={Math.min(zero, px(r.w))} y={y + 8} width={Math.abs(px(r.w) - zero)} height={14} className="ml-weight-bar"/>
+                </g>
+              );
+            })}
+          </svg>
+          <p className="ml-legend"><span>светлая полоса — вес без регуляризации; тёмная — с текущими λ и α</span></p>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -1251,6 +1319,12 @@ export function MlWidget({data}: {data: MlWidgetData}) {
         ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))
         : [];
       return pts.length >= 2 ? <BoostingStumpsLab data={data} points={pts}/> : <DataError/>;
+    }
+    case 'leaf-weight-reg-lab': {
+      const leaves = Array.isArray(data.leaves)
+        ? (data.leaves as RegLeaf[]).filter(l => l && typeof l.label === 'string' && numbers(l.g).length > 0 && numbers(l.h).length === numbers(l.g).length)
+        : [];
+      return leaves.length ? <LeafWeightRegLab data={data} leaves={leaves}/> : <DataError/>;
     }
     case 'tree-split-lab': {
       const pts = Array.isArray(data.points)

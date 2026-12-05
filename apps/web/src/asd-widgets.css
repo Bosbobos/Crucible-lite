@@ -596,3 +596,4 @@
 .ml-vote-grid :is(th, td) {padding: 4px 2px; text-align: center}
 .ml-vote-cell {min-width: 26px; padding: 2px 6px; border: 1px solid var(--scene-grid); border-radius: 6px; background: color-mix(in srgb, var(--disc-ml-a) 14%, transparent); color: inherit; font: inherit; cursor: pointer}
 .ml-vote-cell.is-wrong, .ml-vote-grid td.is-wrong {background: color-mix(in srgb, var(--atlas-error) 14%, transparent)}
+.ml-weight-bar {fill: var(--disc-ml-a)}

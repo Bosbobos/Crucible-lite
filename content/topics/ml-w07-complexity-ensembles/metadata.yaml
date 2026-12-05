@@ -1,0 +1,64 @@
+id: ml-w07-complexity-ensembles
+title: Сложность алгоритмов и ансамбли
+widget: null
+skill_ids:
+- SQ.ML.07
+prerequisites:
+- ml-w06-trees
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 7
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 7_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+    pages: 61
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, с. 3–4
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 1-обобщающая-способность-переобучение-и-сложность-ml-моделей
+    title: 1. Обобщающая способность, переобучение и сложность ML-моделей
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 1, с. 5–6
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 1-1-статистические-основы
+    title: 1.1. Статистические основы
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 1.1, с. 6–8
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 1-2-оценка-параметров-в-статистике
+    title: 1.2. Оценка параметров в статистике
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 1.2, с. 8–9
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 1-3-оценка-параметров-в-ml-bias-variance-noise
+    title: 1.3. Оценка параметров в ML, bias-variance-noise
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 1.3, с. 9–23
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 1-4-методы-борьбы-с-переобучением
+    title: 1.4. Методы борьбы с переобучением
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 1.4, с. 24–26
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 1-7-pre-pruning-методы
+    title: 1.7. Pre-pruning-методы
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 1.7, с. 26–27
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 1-8-post-pruning-методы
+    title: 1.8. Post-pruning-методы
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 1.8, с. 27–29
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 2-ансамбли
+    title: 2. Ансамбли
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 2, с. 29–38
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 3-bagging-и-его-семейство
+    title: 3. Bagging и его семейство
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 3, с. 38–47
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b
+  - anchor: 4-стекинг-и-блендинг
+    title: 4. Стекинг и блендинг
+    reference: Неделя 7_Машинное обучение_Лонгрид.pdf, разд. 4, с. 47–60
+    source_sha256: c06aee3e9f200e7db43f8f621802ae0555ac6d07aa50aa27aa44797f4d3a017b

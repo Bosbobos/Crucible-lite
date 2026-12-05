@@ -20,6 +20,8 @@ const ML_WIDGETS = new Set([
   'rss-squares-lab',
   'logloss-forecast-lab',
   'tree-split-lab',
+  'majority-vote-lab',
+  'ensemble-variance-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -989,6 +991,108 @@ function TreeSplitLab({data, points}: {data: MlWidgetData; points: TreePoint[]})
   );
 }
 
+// ---------------------------------------------------------------------------
+// Голосование базовых моделей: клик по ячейке меняет «верно/ошибка», мода — ответ
+// ансамбля. JSON: cases [{label, rows: number[][] (1 — верный ответ)}].
+// ---------------------------------------------------------------------------
+type VoteCase = {label: string; rows: number[][]};
+
+function MajorityVoteLab({data, cases}: {data: MlWidgetData; cases: VoteCase[]}) {
+  const [ci, setCi] = useState(0);
+  const [rows, setRows] = useState<number[][]>(cases[0].rows.map(r => [...r]));
+  const pick = (i: number) => { setCi(i); setRows(cases[i].rows.map(r => [...r])); };
+  const flip = (r: number, c: number) => setRows(rows.map((row, i) => i === r ? row.map((v, j) => j === c ? 1 - v : v) : row));
+  const n = rows[0].length;
+  const mode = Array.from({length: n}, (_, j) => (rows.reduce((a, row) => a + row[j], 0) * 2 > rows.length ? 1 : 0));
+  const acc = (row: number[]) => row.reduce((a, v) => a + v, 0) / n;
+  const best = Math.max(...rows.map(acc));
+  const ens = acc(mode);
+  const pct = (v: number) => `${Math.round(v * 100)} %`;
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · голосование'}
+      title={data.title || 'Мода ансамбля и непохожие ошибки'}
+      subtitle="1 — модель ответила верно, 0 — ошиблась. Нажмите на ячейку, чтобы поменять ответ."
+    >
+      <div className="asd-toolbar" role="group" aria-label="Случаи">
+        {cases.map((c, i) => <button key={c.label} type="button" className="asd-pill" aria-pressed={i === ci} onClick={() => pick(i)}>{c.label}</button>)}
+      </div>
+      <table className="ml-table ml-vote-grid" aria-label="Ответы базовых моделей и моды">
+        <thead><tr><th scope="col">Объект</th>{mode.map((_, j) => <th key={j} scope="col">{j + 1}</th>)}<th scope="col">Точность</th></tr></thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i}>
+              <th scope="row"><MathText text={`$b_{${i + 1}}$`} inline/></th>
+              {row.map((v, j) => (
+                <td key={j}><button type="button" className={'ml-vote-cell' + (v ? '' : ' is-wrong')} aria-label={`b${i + 1}, объект ${j + 1}: ${v ? 'верно' : 'ошибка'}`} onClick={() => flip(i, j)}>{v}</button></td>
+              ))}
+              <td>{pct(acc(row))}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot><tr><th scope="row">Мода</th>{mode.map((v, j) => <td key={j} className={v ? undefined : 'is-wrong'}>{v}</td>)}<td><strong>{pct(ens)}</strong></td></tr></tfoot>
+      </table>
+      <p className="asd-verdict">Ансамбль {pct(ens)} при лучшей базовой модели {pct(best)}{ens > best + 1e-9 ? ' — ошибки компенсируют друг друга.' : ens < best - 1e-9 ? ' — ансамбль хуже одной модели: ошибки пересеклись неудачно.' : ' — выигрыша нет.'}</p>
+    </WidgetShell>
+  );
+}
+
+
+// ---------------------------------------------------------------------------
+// Дисперсия усреднения K базисов с попарной корреляцией ρ:
+// Var[a] = ρσ² + (1 − ρ)σ²/K. JSON: K, sigma2, rhos (пресеты).
+// ---------------------------------------------------------------------------
+function EnsembleVarianceLab({data}: {data: MlWidgetData}) {
+  const sigma2 = numberOr(data.sigma2, 1);
+  const rhos = numbers(data.rhos);
+  const [K, setK] = useState(numberOr(data.K, 100));
+  const [rho, setRho] = useState(rhos[0] ?? 0);
+  const v = (r: number, k: number) => r * sigma2 + (1 - r) * sigma2 / k;
+  const f3 = (x: number) => (Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : x.toFixed(3).replace(/0+$/, ''));
+  const W = 520, H = 200, L = 40, R = 14, T = 12, B = 30;
+  const px = (k: number) => L + (Math.log(k) / Math.log(200)) * (W - L - R);
+  const py = (x: number) => T + (1 - x / sigma2) * (H - T - B);
+  const curve = Array.from({length: 200}, (_, i) => i + 1).map((k, i) => `${i ? 'L' : 'M'}${px(k).toFixed(1)} ${py(v(rho, k)).toFixed(1)}`).join('');
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · дисперсия ансамбля'}
+      title={data.title || 'Сколько даёт усреднение коррелированных моделей'}
+      subtitle={'$\\operatorname{Var}[a]=\\rho\\,\\sigma^{2}+\\frac{1-\\rho}{K}\\sigma^{2}$'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <label className="asd-slider">
+            <span>Корреляция базисов <MathText text="$\rho$" inline/> = <strong>{f3(rho)}</strong></span>
+            <input type="range" min={0} max={1} step={0.01} value={rho} onChange={e => setRho(Number(e.target.value))}/>
+          </label>
+          <label className="asd-slider">
+            <span>Число базисов <MathText text="$K$" inline/> = <strong>{K}</strong></span>
+            <input type="range" min={1} max={200} step={1} value={K} onChange={e => setK(Number(e.target.value))}/>
+          </label>
+          {rhos.length > 0 && <div className="asd-toolbar" role="group" aria-label="Значения ρ из примера">
+            {rhos.map(r => <button key={r} type="button" className="asd-pill" aria-pressed={Math.abs(rho - r) < 1e-9} onClick={() => setRho(r)}>ρ = {f3(r)}</button>)}
+          </div>}
+          <p className="asd-verdict"><MathText text="$\operatorname{Var}[a]$" inline/> = {f3(rho * sigma2)} + {f3((1 - rho) * sigma2 / K)} = <strong>{f3(v(rho, K))}</strong>
+            {v(rho, K) > 0 ? ` — в ${(sigma2 / v(rho, K)).toFixed(1).replace('.0', '')} раз меньше, чем у одного базиса (σ² = ${f3(sigma2)}).` : '.'}
+            {' '}Предел при K → ∞: {f3(rho * sigma2)}.</p>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Дисперсия ансамбля в зависимости от K при ρ = ${f3(rho)}`}>
+            <line x1={L} y1={py(0)} x2={W - R} y2={py(0)} stroke="var(--scene-axis)"/>
+            <line x1={L} y1={py(0)} x2={L} y2={T} stroke="var(--scene-axis)"/>
+            {[1, 10, 100, 200].map(k => <text key={k} x={px(k)} y={py(0) + 16} textAnchor="middle" className="asd-axis-label">{k}</text>)}
+            {[0, 0.5, 1].map(x => <text key={x} x={L - 6} y={py(x * sigma2) + 4} textAnchor="end" className="asd-axis-label">{f3(x * sigma2)}</text>)}
+            <text x={W - R} y={H - 2} textAnchor="end" className="asd-axis-label">K (лог. шкала)</text>
+            <line x1={L} y1={py(rho * sigma2)} x2={W - R} y2={py(rho * sigma2)} className="ml-tree-cut is-candidate"/>
+            <path d={curve} className="ml-curve is-mse" fill="none"/>
+            <circle cx={px(K)} cy={py(v(rho, K))} r={5} className="ml-point is-class-0"/>
+          </svg>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -1030,6 +1134,15 @@ export function MlWidget({data}: {data: MlWidgetData}) {
         : [];
       return pts.length >= 2 ? <TreeSplitLab data={data} points={pts}/> : <DataError/>;
     }
+    case 'majority-vote-lab': {
+      const cs = Array.isArray(data.cases)
+        ? (data.cases as VoteCase[]).filter(c => c && typeof c.label === 'string' && Array.isArray(c.rows) && c.rows.length >= 1
+          && c.rows.every(r => Array.isArray(r) && r.length === c.rows[0].length && r.every(v => v === 0 || v === 1)))
+        : [];
+      return cs.length ? <MajorityVoteLab data={data} cases={cs}/> : <DataError/>;
+    }
+    case 'ensemble-variance-lab':
+      return <EnsembleVarianceLab data={data}/>;
     default:
       return <DataError/>;
   }

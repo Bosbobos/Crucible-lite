@@ -190,6 +190,7 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'ml-w03', title:'Неделя 3 · Линейная регрессия', description:'МНК и RSS, аналитическое решение и псевдообратная матрица, предобработка признаков, мультиколлинеарность, L1/L2-регуляризация, градиентный спуск и statsmodels.', skills:['SQ.ML.03'], materials:['ml-w03-linreg-1']},
     {id:'ml-w05', title:'Неделя 5 · Логистическая регрессия и SVM', description:'Линейный классификатор и отступ, логистическая регрессия и логлосс, SVM с жёстким и мягким зазором, двойственная задача и ядра, калибровка вероятностей.', skills:['SQ.ML.05'], materials:['ml-w05-logreg-svm']},
     {id:'ml-w06', title:'Неделя 6 · Решающие деревья', description:'Дерево как разбиение пространства признаков, жадное обучение CART, критерии Gini и энтропии, пропуски, категориальные признаки, важности признаков и переобучение.', skills:['SQ.ML.06'], materials:['ml-w06-trees']},
+    {id:'ml-w07', title:'Неделя 7 · Сложность моделей и ансамбли', description:'Bias-variance-noise-разложение, переобучение и прунинг деревьев, ансамбли: усреднение и голосование, бэггинг и OOB, случайный лес, стекинг и блендинг.', skills:['SQ.ML.07'], materials:['ml-w07-complexity-ensembles']},
     {id:'ml-foundations', title:'Легаси · Основы, метрики и валидация', description:'Недели 1–2. Постановка ML-задач, функции потерь, кросс-валидация и метрические методы.', skills:['SQ.ML.01','SQ.ML.02'], materials:['sq-ml-01-intro','sq-ml-01-metrics','sq-ml-02-validation','sq-ml-02-metric-algos']},
     {id:'ml-linear', title:'Легаси · Линейные модели и SVM', description:'Недели 3–5. МНК и регуляризация, градиентные методы, логистическая регрессия, SVM и калибровка.', skills:['SQ.ML.03','SQ.ML.04','SQ.ML.05'], materials:['sq-ml-03-linreg-1','sq-ml-04-linreg-2','sq-ml-05-logreg-svm']},
     {id:'ml-ensembles', title:'Легаси · Деревья, сложность и ансамбли', description:'Недели 6–9. Решающие деревья, Bias–Variance, бэггинг, случайный лес и градиентный бустинг.', skills:['SQ.ML.06','SQ.ML.07','SQ.ML.08','SQ.ML.09'], materials:['sq-ml-06-trees','sq-ml-07-complexity-ensembles','sq-ml-08-rf-gbdt-1','sq-ml-09-gbdt-2']},
@@ -257,7 +258,7 @@ const TOPIC_ORDER: Record<string, number> = {
   // Машинное обучение (Курс ЦУ): новый перенос, затем легаси sq-ml-*
   'ml-w01-intro': 1720, 'ml-w01-metrics': 1725,
   'ml-w02-validation': 1740, 'ml-w02-metric-algos': 1745,
-  'ml-w03-linreg-1': 1760, 'ml-w05-logreg-svm': 1800, 'ml-w06-trees': 1820,
+  'ml-w03-linreg-1': 1760, 'ml-w05-logreg-svm': 1800, 'ml-w06-trees': 1820, 'ml-w07-complexity-ensembles': 1840,
   'sq-ml-01-intro': 2000, 'sq-ml-01-metrics': 2010,
   'sq-ml-02-validation': 2020, 'sq-ml-02-metric-algos': 2030,
   'sq-ml-03-linreg-1': 2040, 'sq-ml-04-linreg-2': 2050, 'sq-ml-05-logreg-svm': 2060,

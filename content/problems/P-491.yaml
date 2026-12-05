@@ -1,0 +1,74 @@
+schema_version: 1
+id: P-491
+title: Ровно шесть дам получают свои шляпы
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Выбор неподвижных точек и беспорядок остальных.
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 4
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition'
+  author_or_course: Oscar Levin
+  exact_edition_or_term: 3rd edition (2019), CC BY-SA 4.0
+  language: en
+  source_url: https://discrete.openmathbooks.org/pdfs/dmoi3-tablet.pdf
+  source_sha256: 9baf67f2ec90cf5020430bc502aa5aacad1cf482df47b1bb7495c02d3c9bf99e
+  section: Section 1.6, Exercise 9
+  exercise_label: Section 1.6, Exercise 9
+  selected_parts: all
+  printed_page_if_present: 125
+  pdf_page_1based: 141
+  solution_source: Там же, Appendix B «Selected Solutions»
+  solution_pdf_page_1based: 367
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition, Section 1.6, Exercise 9. Перенос выполнен для личного использования.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  numeric_answer_source: Числовая проверка взята из ответа опубликованного решения; десятичная запись вычислена из него без изменения ответа.
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 1890
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: ways
+statement: |
+  Ten ladies of a certain age drop off their red hats at the hat check of a museum. As they are leaving, the hat check attendant gives the hats back randomly. In how many ways can exactly six of the ladies receive their own hat (and the other four not)? Explain.
+hints: []
+solution: |
+  $$\binom{10}{6}\left(4! - \left[\binom{4}{1}3! - \binom{4}{2}2! + \binom{4}{3}1! - \binom{4}{4}0!\right]\right)$$ ways. We choose 6 of the 10 ladies to get their own hat, and the multiply by the number of ways the remaining hats can be deranged.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#advanced-counting-using-pie

@@ -12,8 +12,8 @@ provenance:
   - anchor: matrix-products-and-inverses
     title: Matrix products and inverses
     source_id: LA-T03.1-0
-    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Multiplication and inverse matrices; PDF
-      pp. 1, 2, 3.
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Multiplication and inverse matrices; PDF pp. 1,
+      2, 3.
     source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/1963da71c4d96e5d14e7939780f79bcc_MIT18_06SCF11_Ses1.3sum.pdf
     source_sha256: c33d0b6e28e874947062997d4014bc4b5e03b7e6bdf54e80e4435f1fb919eca6
     pdf_pages:
@@ -23,13 +23,30 @@ provenance:
   - anchor: matrix-of-a-linear-transformation
     title: Matrix of a linear transformation
     source_id: LA-T07.1-0
-    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Linear transformations and their matrices;
-      PDF pp. 2, 3.
+    reference: Gilbert Strang, MIT OCW 18.06SC Linear Algebra, Fall 2011, Linear transformations and their matrices; PDF pp.
+      2, 3.
     source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/cc829145eee5220b2024424bcb14c263_MIT18_06SCF11_Ses3.6sum.pdf
     source_sha256: 060ec6c4f5293a198ed4603dafafb4286b0c1431b0de64a949d4a62ec85fa630
     pdf_pages:
     - 2
     - 3
+  - anchor: rotations-and-reflections-in-the-plane
+    title: Rotations and reflections in the plane
+    source_id: kuttler-lyryx-2017a
+    reference: Lyryx Learning, based on K. Kuttler, A First Course in Linear Algebra, Version 2017 – Revision A, §5.4, Theorems
+      5.22, 5.25, Examples 5.24, 5.27, pp. 287–290; PDF pp. 299–302.
+    source_url: https://www.dbooks.org/a-first-course-in-linear-algebra-1224/
+    source_sha256: b7c08af2710808facb74db1010027af7fe696999521c8d1779fabba1910dcada
+    pdf_pages:
+    - 299
+    - 300
+    - 301
+    - 302
+    printed_pages:
+    - 287
+    - 288
+    - 289
+    - 290
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed

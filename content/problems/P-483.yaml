@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-483
+title: Целые решения x + y + z = 8 с нижней границей −3
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Звёзды и перегородки после сдвига переменных.
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 3
+- 5
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition'
+  author_or_course: Oscar Levin
+  exact_edition_or_term: 3rd edition (2019), CC BY-SA 4.0
+  language: en
+  source_url: https://discrete.openmathbooks.org/pdfs/dmoi3-tablet.pdf
+  source_sha256: 9baf67f2ec90cf5020430bc502aa5aacad1cf482df47b1bb7495c02d3c9bf99e
+  section: Section 1.5, Exercise 5
+  exercise_label: Section 1.5, Exercise 5
+  selected_parts: all
+  printed_page_if_present: 109
+  pdf_page_1based: 125
+  solution_source: Там же, Appendix B «Selected Solutions»
+  solution_pdf_page_1based: 366
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Вопрос об одном пункте добавлен для числовой автопроверки; ответ — из опубликованного решения.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition, Section 1.5, Exercise 5. Перенос выполнен для личного использования.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  numeric_answer_source: Числовая проверка взята из ответа опубликованного решения; десятичная запись вычислена из него без изменения ответа.
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 171
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: solutions
+statement: |
+  How many integer solutions are there to the equation $x + y + z = 8$ for which
+
+  (a) $x$, $y$, and $z$ are all positive?
+
+  (b) $x$, $y$, and $z$ are all non-negative?
+
+  (c) $x$, $y$, and $z$ are all greater than or equal to $-3$.
+
+  Enter the answer to (c).
+hints: []
+solution: |
+  (a) $\binom{7}{2}$ solutions. After each variable gets 1 star for free, we are left with 5 stars and 2 bars.
+
+  (b) $\binom{10}{2}$ solutions. We have 8 stars and 2 bars.
+
+  (c) $\binom{19}{2}$ solutions. This problem is equivalent to finding the number of solutions to $x' + y' + z' = 17$ where $x'$, $y'$ and $z'$ are non-negative. (In fact, we really just do a substitution. Let $x = x' - 3$, $y = y' - 3$ and $z = z' - 3$).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#stars-and-bars

@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-499
+title: Метод Ньютона и градиентный спуск на плохо обусловленной квадратичной функции
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Сравнение шага Ньютона и двух шагов градиентного спуска при большом числе обусловленности.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 6
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026)
+  author_or_course: Mykel J. Kochenderfer, Tim A. Wheeler
+  exact_edition_or_term: 2nd edition, MIT Press, 2026 (PDF of 2026-09-05)
+  language: en
+  source_url: https://algorithmsbook.com/optimization/
+  source_sha256: 874e643064b827597a7fd872144df91ebc68092fb68121f828b7f71a18799bd4
+  section: Exercise 6.4
+  exercise_label: Exercise 6.4
+  selected_parts: all
+  printed_page_if_present: 108
+  pdf_page_1based: 128
+  solution_source: Там же, решение сразу после условия
+  solution_pdf_page_1based: 128
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Вопрос о второй координате $x^{(3)}$ добавлен для числовой автопроверки; ответ — из опубликованного решения. Метод Ньютона и сопряжённые градиенты в тему не перенесены (§6.1, §5.2).
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: Mykel J. Kochenderfer, Tim A. Wheeler, Algorithms for Optimization, 2nd edition (MIT Press, 2026), Exercise 6.4. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 998001
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: x_2^(3)
+statement: |
+  Apply Newton's method to $f(x) = \frac12 x^\top H x$ starting from $x^{(1)} = [1, 1]$. What have you observed? Use $H$ as follows:
+
+  $$
+  H = \begin{bmatrix}1 & 0\\ 0 & 1000\end{bmatrix}
+  $$
+
+  Next, apply gradient descent to the same optimization problem by stepping with the unnormalized gradient. Do two steps of the algorithm. What have you observed? Finally, apply the conjugate gradient method. How many steps do you need to converge?
+
+  Enter the second coordinate of the gradient descent iterate $x^{(3)}$.
+hints: []
+solution: |
+  Since $\nabla f(x) = Hx$, $\nabla^2 f(x) = H$, and $H$ is nonsingular, it follows that $x^{(2)} = x^{(1)} - H^{-1}Hx^{(1)} = 0$. That is, Newton's method converges in one step.
+
+  Gradient descent diverges:
+
+  $$
+  \begin{aligned}
+  x^{(2)} &= [1, 1] - [1, 1000] = [0, -999]\\
+  x^{(3)} &= [0, -999] - [0, -1000\cdot 999] = [0, 998001]
+  \end{aligned}
+  $$
+
+  Conjugate gradient descent uses the same initial search direction as gradient descent and converges to the minimum in the second step because the optimization objective is quadratic.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent

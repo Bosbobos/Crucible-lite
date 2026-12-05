@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-479
+title: Анаграммы слова anagram
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Перестановки с повторяющейся буквой.
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 3
+- 5
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition'
+  author_or_course: Oscar Levin
+  exact_edition_or_term: 3rd edition (2019), CC BY-SA 4.0
+  language: en
+  source_url: https://discrete.openmathbooks.org/pdfs/dmoi3-tablet.pdf
+  source_sha256: 9baf67f2ec90cf5020430bc502aa5aacad1cf482df47b1bb7495c02d3c9bf99e
+  section: Section 1.3, Exercise 9
+  exercise_label: Section 1.3, Exercise 9
+  selected_parts: all
+  printed_page_if_present: 88
+  pdf_page_1based: 104
+  solution_source: Там же, Appendix B «Selected Solutions»
+  solution_pdf_page_1based: 363
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition, Section 1.3, Exercise 9. Перенос выполнен для личного использования.'
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  numeric_answer_source: Числовая проверка взята из ответа опубликованного решения; десятичная запись вычислена из него без изменения ответа.
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение прочитаны. Формулы и обозначения сверены с изображениями страниц.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: 840
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: anagrams
+statement: How many anagrams are there of "anagram"?
+hints: []
+solution: |
+  First, decide where to put the "a"s. There are 7 positions, and we must choose 3 of them to fill with an "a". This can be done in $\binom{7}{3}$ ways. The remaining 4 spots all get a different letter, so there are $4!$ ways to finish off the anagram. This gives a total of $\binom{7}{3}\cdot 4!$ anagrams. Strangely enough, this is 840, which is also equal to $P(7, 4)$. To get the answer that way, start by picking one of the 7 positions to be filled by the "n", one of the remaining 6 positions to be filled by the "g", one of the remaining 5 positions to be filled by the "r", one of the remaining 4 positions to be filled by the "m" and then put "a"s in the remaining 3 positions.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#permutations-and-combinations

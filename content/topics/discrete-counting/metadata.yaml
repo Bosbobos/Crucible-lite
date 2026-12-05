@@ -1,0 +1,55 @@
+id: discrete-counting
+title: Permutations, stars and bars, and counting with PIE
+widget: null
+skill_ids:
+- v2.DS.01
+prerequisites:
+- bh-probability-counting
+provenance:
+  kind: source_theory
+  content_language: en
+  sections:
+  - anchor: permutations-and-combinations
+    title: Permutations and combinations
+    source_id: levin-dmoi-3e
+    reference: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition, §1.3, pp. 83–84; PDF pp. 99–100.'
+    source_url: https://discrete.openmathbooks.org/pdfs/dmoi3-tablet.pdf
+    source_sha256: 9baf67f2ec90cf5020430bc502aa5aacad1cf482df47b1bb7495c02d3c9bf99e
+    pdf_pages:
+    - 99
+    - 100
+    printed_pages:
+    - 83
+    - 84
+  - anchor: stars-and-bars
+    title: Stars and bars
+    source_id: levin-dmoi-3e
+    reference: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition, §1.5, pp. 104–106; PDF pp. 120–122.'
+    source_url: https://discrete.openmathbooks.org/pdfs/dmoi3-tablet.pdf
+    source_sha256: 9baf67f2ec90cf5020430bc502aa5aacad1cf482df47b1bb7495c02d3c9bf99e
+    pdf_pages:
+    - 120
+    - 121
+    - 122
+    printed_pages:
+    - 104
+    - 105
+    - 106
+  - anchor: advanced-counting-using-pie
+    title: Advanced counting using PIE
+    source_id: levin-dmoi-3e
+    reference: 'Oscar Levin, Discrete Mathematics: An Open Introduction, 3rd edition, §1.6, pp. 115–117; PDF pp. 131–133.'
+    source_url: https://discrete.openmathbooks.org/pdfs/dmoi3-tablet.pdf
+    source_sha256: 9baf67f2ec90cf5020430bc502aa5aacad1cf482df47b1bb7495c02d3c9bf99e
+    pdf_pages:
+    - 131
+    - 132
+    - 133
+    printed_pages:
+    - 115
+    - 116
+    - 117
+  review:
+    status: source_checked
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-05'

@@ -1,0 +1,85 @@
+schema_version: 1
+id: P-454
+title: Проекторы P_A и P_Q после Грама–Шмидта
+primary_skill_id: v2.LA.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.07
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: 'Экзамен Unit 2: формулы проекторов и выбор правильного $q_4$.'
+pool: train
+status: published
+section: linalg
+topic_id: linalg-projections
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: 18.06SC Unit 2 Exam Solutions
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/c224c7a55a1acaf364d0ff4f01b057b2_MIT18_06SCF11_ex2s.pdf
+  source_sha256: 9d4f7c54b0de32c8143ba392a2cc1f2c31b2cbad76cb2e04d016585a0e350251
+  section: 18.06SC Unit 2 Exam Solutions
+  exercise_label: Problem 3
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 4
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/c224c7a55a1acaf364d0ff4f01b057b2_MIT18_06SCF11_ex2s.pdf
+  solution_sha256: 9d4f7c54b0de32c8143ba392a2cc1f2c31b2cbad76cb2e04d016585a0e350251
+  solution_pdf_page_1based: 4
+  hint_source_or_null: null
+  required_context: Условие экзамена взято из файла решений, где оно повторено перед решением.
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Вопрос «What is $P_Q$ times $Q$?» в опубликованном решении явно не разобран (пробел источника).
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, 18.06SC Unit 2 Exam Solutions, Problem 3 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  The Gram-Schmidt method produces orthonormal vectors $q_1,q_2,q_3$ from independent vectors $a_1,a_2,a_3$ in $\mathbb R^5$. Put those vectors into the columns of 5 by 3 matrices $Q$ and $A$.
+
+  (a) Give formulas using $Q$ and $A$ for the projection matrices $P_Q$ and $P_A$ onto the column spaces of $Q$ and $A$.
+
+  (b) Is $P_Q=P_A$ and why? What is $P_Q$ times $Q$? What is $\det P_Q$?
+
+  (c) Suppose $a_4$ is a new vector and $a_1,a_2,a_3,a_4$ are independent. Which of these (if any) is the new Gram-Schmidt vector $q_4$? ($P_A$ and $P_Q$ from above)
+
+  $$
+  1.\ \frac{P_Qa_4}{\|P_Qa_4\|}\qquad
+  2.\ \frac{a_4-\frac{a_1^Ta_4}{a_1^Ta_1}a_1-\frac{a_2^Ta_4}{a_2^Ta_2}a_2-\frac{a_3^Ta_4}{a_3^Ta_3}a_3}{\|\text{norm of that vector}\|}\qquad
+  3.\ \frac{a_4-P_Aa_4}{\|a_4-P_Aa_4\|}
+  $$
+hints: []
+solution: |
+  (a) $P_A=A(A^TA)^{-1}A^T$ and $P_Q=Q(Q^TQ)^{-1}Q^T=QQ^T$.
+
+  (b) $P_A=P_Q$ because both projections project onto the same subspace. (Some people did this the hard way, by substituting $A=QR$ into the projection formula and simplifying. That also works.) The determinant is zero, because $P_Q$ is singular (like all non-identity projections): all vectors orthogonal to the column space of $Q$ are projected to 0.
+
+  (c) Answer: choice 3. (Choice 2 is tempting, and would be correct if the $a_i$ were replaced by the $q_i$. But the $a_i$ are not orthogonal!)
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-projections/theory#orthogonal-projection-and-residual

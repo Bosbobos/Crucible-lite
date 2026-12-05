@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-439
+title: Симметричная 2×2 с отрицательным собственным значением
+primary_skill_id: v2.LA.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.06
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Собственные значения $1\pm b$ и знаки опорных элементов.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on Markov matrices; Fourier series
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/bba3c75ae696682ccadae215474141b5_MIT18_06SCF11_Ses2.11prob.pdf
+  source_sha256: 5c67b0aa88c9e2910acbc333bb4bb06b5f2dea4388da5f72f3a7d865b6454df5
+  section: Exercises on Markov matrices; Fourier series
+  exercise_label: 'Problem 24.1; Strang, Introduction to Linear Algebra, 6.4 #7, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/2d5daa1e2d4014040f317ebb8d92d1c0_MIT18_06SCF11_Ses2.11sol.pdf
+  solution_sha256: e905a855f4a21459f96536fbbc591d2d7124c5a35ba4dd544021a7ee6b187c75
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on Markov matrices; Fourier series, Problem 24.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  a) Find a symmetric matrix $\begin{bmatrix}1&b\\b&1\end{bmatrix}$ that has a negative eigenvalue.
+
+  b) How do you know it must have a negative pivot?
+
+  c) How do you know it can’t have two negative eigenvalues?
+hints: []
+solution: |
+  a) The eigenvalues of that matrix are $1\pm b$. If $b>1$ or $b<-1$ the matrix has a negative eigenvalue.
+
+  b) The pivots have the same signs as the eigenvalues. If the matrix has a negative eigenvalue, then it must have a negative pivot.
+
+  c) To obtain one negative eigenvalue, we choose either $b>1$ or $b<-1$. If we choose $b>1$, then $\lambda_1=1+b$ will be positive while $\lambda_2=1-b$ will be negative. Alternatively, if we choose $b<-1$, then $\lambda_1=1+b$ will be negative while $\lambda_2=1-b$ will be positive. Therefore this matrix cannot have two negative eigenvalues.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#symmetric-matrices-and-quadratic-forms

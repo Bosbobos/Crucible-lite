@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-428
+title: Неравенства между m, n и r
+primary_skill_id: v2.LA.02
+skill_title: Базисы и линейная независимость
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.02
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Связь разрешимости с размерностями четырёх подпространств.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spaces
+estimated_minutes:
+- 3
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on the four fundamental subspaces
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/1036f9ef2f53425811d3ab8176b4b4d7_MIT18_06SCF11_Ses1.10prob.pdf
+  source_sha256: 8d533057a6f3d90aa2dc57faf77e3c886a45408e4ec30bfd65c30b9ed45b9f6d
+  section: Exercises on the four fundamental subspaces
+  exercise_label: 'Problem 10.1; Strang, Introduction to Linear Algebra, 3.6 #11, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/68f4777bbcac272c9184347a9849333a_MIT18_06SCF11_Ses1.10sol.pdf
+  solution_sha256: 2a9f2e4ef88a4f5792b5fb782c85d47b453a2f72417e247c7f5ccf60e94e5ef2
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике написано «column space is not all of $\mathbb R^n$»; столбцы лежат в $\mathbb R^m$, вывод $r<m$ от этого не меняется. Текст сохранён.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on the four fundamental subspaces, Problem 10.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  $A$ is an $m$ by $n$ matrix of rank $r$. Suppose there are right sides $b$ for which $Ax=b$ has no solution.
+
+  a) What are all the inequalities ($<$ or $\le$) that must be true between $m$, $n$, and $r$?
+
+  b) How do you know that $A^Ty=0$ has solutions other than $y=0$?
+hints: []
+solution: |
+  a) The rank of a matrix is always less than or equal to the number of rows and columns, so $r\le m$ and $r\le n$. The second statement tells us that the column space is not all of $\mathbb R^n$, so $r<m$.
+
+  b) These solutions make up the left nullspace, which has dimension $m-r>0$ (that is, there are nonzero vectors in it).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spaces/theory#four-fundamental-subspaces

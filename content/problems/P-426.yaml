@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-426
+title: Свободные элементы симметричной и кососимметричной матрицы
+primary_skill_id: v2.LA.02
+skill_title: Базисы и линейная независимость
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.02
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Подсчёт параметров общего вида матрицы.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spaces
+estimated_minutes:
+- 3
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on transposes, permutations, spaces
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/32b9793a7998e09296cd6234fe7e9017_MIT18_06SCF11_Ses1.5prob.pdf
+  source_sha256: 1bb5db1f64c4ec5eebb3bc3afd7447fa0e633451b5edb71dbd8499a03b17d919
+  section: Exercises on transposes, permutations, spaces
+  exercise_label: Problem 5.2
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/76bdb83fe7ac8f76eccd5c7c1849c50b_MIT18_06SCF11_Ses1.5sol.pdf
+  solution_sha256: dc0971093d17bcd3d4ca89c3e4b039a4a75d2dcbe94a4e7bd1152fb7c86ce167
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on transposes, permutations, spaces, Problem 5.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Suppose $A$ is a four by four matrix. How many entries of $A$ can be chosen independently if:
+
+  a) $A$ is symmetric?
+
+  b) $A$ is skew-symmetric? ($A^T=-A$)
+hints: []
+solution: |
+  a) The most general form of a four by four symmetric matrix is
+
+  $$
+  A=\begin{bmatrix}a&e&f&g\\e&b&h&i\\f&h&c&j\\g&i&j&d\end{bmatrix}.
+  $$
+
+  Therefore 10 entries can be chosen independently.
+
+  b) The most general form of a four by four skew-symmetric matrix is
+
+  $$
+  A=\begin{bmatrix}0&-a&-b&-c\\a&0&-d&-e\\b&d&0&-f\\c&e&f&0\end{bmatrix}.
+  $$
+
+  Therefore 6 entries can be chosen independently.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spaces/theory#span-independence-and-bases

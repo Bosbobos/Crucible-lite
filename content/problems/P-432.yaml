@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-432
+title: Строки с суммой 0 или 1 и определитель
+primary_skill_id: v2.LA.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.03
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Вектор из единиц в ядре $A$ или $A-I$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-determinants
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on properties of determinants
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/49d4fb1121ae389543b03fbb446a6012_MIT18_06SCF11_Ses2.5prob.pdf
+  source_sha256: 6f60d0259d25484ce845b187260c048442f409f3438af57c020aefd6e552c72f
+  section: Exercises on properties of determinants
+  exercise_label: 'Problem 18.1; Strang, Introduction to Linear Algebra, 5.1 #10, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/4898a00edcd5ddfa9a545446ff6c2e88_MIT18_06SCF11_Ses2.5sol.pdf
+  solution_sha256: 29617f8e2093abe7e057c758075949713b1d0923f32aca30dbc569951b31d602
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on properties of determinants, Problem 18.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  If the entries in every row of a square matrix $A$ add to zero, solve $Ax=0$ to prove that $\det A=0$. If those entries add to one, show that $\det(A-I)=0$. Does this mean that $\det A=1$?
+hints: []
+solution: |
+  If the entries of every row of $A$ sum to zero, then $Ax=0$ when $x=(1,\dots,1)$ since each component of $Ax$ is the sum of the entries in a row of $A$. Since $A$ has a non-zero nullspace, it is not invertible and $\det A=0$.
+
+  If the entries of every row of $A$ sum to one, then the entries in every row of $A-I$ sum to zero. Hence $A-I$ has a non-zero nullspace and $\det(A-I)=0$.
+
+  If $\det(A-I)=0$ it is not necessarily true that $\det A=1$. For example, the rows of $A=\begin{bmatrix}0&1\\1&0\end{bmatrix}$ sum to one but $\det A=-1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-determinants/theory#row-operations-and-determinants

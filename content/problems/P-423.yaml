@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-423
+title: Обратная к верхнетреугольной методом Гаусса–Жордана
+primary_skill_id: v2.LA.04
+skill_title: Линейные операторы
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Прямое применение Гаусса–Жордана к $[U\ I]$ с параметрами.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on multiplication and inverse matrices
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/8e9ccbcc13300a9bda7f24a684bd16b6_MIT18_06SCF11_Ses1.3prob.pdf
+  source_sha256: a6526ecf4cefdb2c4c507adc4b08e2c66c8ce9a31e91d4c8992aafd3ff5e7d5f
+  section: Exercises on multiplication and inverse matrices
+  exercise_label: 'Problem 3.2; Strang, Introduction to Linear Algebra, 2.5 #24, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d2dc903ca48f3d1ffa1528abde719c94_MIT18_06SCF11_Ses1.3sol.pdf
+  solution_sha256: 0a99ce006d3bc7fb02561c9ca9fa16978c22da4dcc89cd17a821af2a1457a758
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: 'Опечатки источника сохранены: во втором шаге напечатано $R_2=R_2-cR_2$ (по смыслу $R_2-cR_3$), в конце — $[I\ L^{-1}]$ вместо $[I\ U^{-1}]$.'
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on multiplication and inverse matrices, Problem 3.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Use Gauss-Jordan elimination on $[U\ I]$ to find the upper triangular $U^{-1}$:
+
+  $$
+  UU^{-1}=I:\qquad \begin{bmatrix}1&a&b\\0&1&c\\0&0&1\end{bmatrix}\begin{bmatrix}x_1&x_2&x_3\end{bmatrix}=\begin{bmatrix}1&0&0\\0&1&0\\0&0&1\end{bmatrix}.
+  $$
+hints: []
+solution: |
+  Row reduce $[U\ I]$ to get $[I\ U^{-1}]$ as follows (here, $R_i$ = row $i$):
+
+  $$
+  \left[\begin{array}{ccc|ccc}1&a&b&1&0&0\\0&1&c&0&1&0\\0&0&1&0&0&1\end{array}\right]
+  \xrightarrow[(R_2=R_2-cR_2)]{(R_1=R_1-aR_2)}
+  \left[\begin{array}{ccc|ccc}1&0&b-ac&1&-a&0\\0&1&0&0&1&-c\\0&0&1&0&0&1\end{array}\right]
+  $$
+
+  $$
+  \xrightarrow{(R_1=R_1-(b-ac)R_3)}
+  \left[\begin{array}{ccc|ccc}1&0&0&1&-a&ac-b\\0&1&0&0&1&-c\\0&0&1&0&0&1\end{array}\right]=[I\ L^{-1}]
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-products-and-inverses

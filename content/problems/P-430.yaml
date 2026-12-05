@@ -1,0 +1,79 @@
+schema_version: 1
+id: P-430
+title: Альтернатива Фредгольма для несовместной системы
+primary_skill_id: v2.LA.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.07
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Нужно найти вектор левого ядра, дающий $0=1$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-projections
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on orthogonal vectors and subspaces
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/31faf1ce3bab94b78feccf05107b9f93_MIT18_06SCF11_Ses2.1prob.pdf
+  source_sha256: 22808310ff8a64e3abbc47081b263ebdd9ffcf98c86277cd17d67922cf7c86c5
+  section: Exercises on orthogonal vectors and subspaces
+  exercise_label: 'Problem 16.1; Strang, Introduction to Linear Algebra, 4.1 #7, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/05fd63b14b76d5ad7ce9cee1ee16186c_MIT18_06SCF11_Ses2.1sol.pdf
+  solution_sha256: b9d05e2a49532df0202bf372888776b6aff47892b3434983463469d70e2f175b
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on orthogonal vectors and subspaces, Problem 16.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  For every system of $m$ equations with no solution, there are numbers $y_1,\dots,y_m$ that multiply the equations so they add up to $0=1$. This is called Fredholm’s Alternative:
+
+  > Exactly one of these problems has a solution: $Ax=b$ OR $A^Ty=0$ with $y^Tb=1$.
+
+  If $b$ is not in the column space of $A$ it is not orthogonal to the nullspace of $A^T$. Multiply the equations $x_1-x_2=1$, $x_2-x_3=1$ and $x_1-x_3=1$ by numbers $y_1$, $y_2$ and $y_3$ chosen so that the equations add up to $0=1$.
+hints: []
+solution: |
+  Let $y_1=1$, $y_2=1$ and $y_3=-1$. Then the left-hand side of the sum of the equations is
+
+  $$
+  (x_1-x_2)+(x_2-x_3)-(x_1-x_3)=x_1-x_2+x_2-x_3+x_3-x_1=0,
+  $$
+
+  and the right-hand side verifies that $y^Tb=1$: $1+1-1=1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-projections/theory#orthogonal-subspaces

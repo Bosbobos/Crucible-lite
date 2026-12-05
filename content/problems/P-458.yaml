@@ -1,0 +1,99 @@
+schema_version: 1
+id: P-458
+title: Обратная матрица и коэффициенты в ортонормированном собственном базисе
+primary_skill_id: v2.LA.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.06
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: 'Экзамен Unit 3: собственные пары $A^{-1}$ и коэффициенты разложения через $q_j^Tb$.'
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.06
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: 18.06SC Unit 3 Exam Solutions
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/92b86aaa4f5f4cce178c69faeb52039e_MIT18_06SCF11_ex3s.pdf
+  source_sha256: 9b956c10752bbb75d3f4abc47080023b341e8173b3f5173af5af6abaaf1e291b
+  section: 18.06SC Unit 3 Exam Solutions
+  exercise_label: Problem 3
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 5
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/92b86aaa4f5f4cce178c69faeb52039e_MIT18_06SCF11_ex3s.pdf
+  solution_sha256: 9b956c10752bbb75d3f4abc47080023b341e8173b3f5173af5af6abaaf1e291b
+  solution_pdf_page_1based: 6
+  hint_source_or_null: null
+  required_context: Условие экзамена взято из файла решений, где оно повторено перед решением.
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, 18.06SC Unit 3 Exam Solutions, Problem 3 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Suppose the $n$ by $n$ matrix $A$ has $n$ orthonormal eigenvectors $q_1,\dots,q_n$ and $n$ positive eigenvalues $\lambda_1,\dots,\lambda_n$. Thus $Aq_j=\lambda_jq_j$.
+
+  (a) What are the eigenvalues and eigenvectors of $A^{-1}$? *Prove that your answer is correct.*
+
+  (b) Any vector $b$ is a combination of the eigenvectors:
+
+  $$
+  b=c_1q_1+c_2q_2+\dots+c_nq_n.
+  $$
+
+  What is a quick formula for $c_1$ using orthogonality of the $q$’s?
+
+  (c) The solution to $Ax=b$ is also a combination of the eigenvectors:
+
+  $$
+  A^{-1}b=d_1q_1+d_2q_2+\dots+d_nq_n.
+  $$
+
+  What is a quick formula for $d_1$? You can use the $c$’s even if you didn’t answer part (b).
+hints: []
+solution: |
+  (a) $A^{-1}$ has eigenvalues $\dfrac1{\lambda_j}$ with the same eigenvectors:
+
+  $$
+  Aq_j=\lambda_jq_j\longrightarrow q_j=\lambda_jA^{-1}q_j\longrightarrow A^{-1}q_j=\frac1{\lambda_j}q_j.
+  $$
+
+  (b) Multiply $b=c_1q_1+\dots+c_nq_n$ by $q_1^T$. Orthogonality gives $q_1^Tb=c_1q_1^Tq_1$ so $c_1=\dfrac{q_1^Tb}{q_1^Tq_1}=q_1^Tb$.
+
+  (c) Multiplying $b$ by $A^{-1}$ will multiply each $q_i$ by $\dfrac1{\lambda_i}$ (part (a)). So $c_i$ becomes
+
+  $$
+  d_1=\frac{c_1}{\lambda_1}\qquad\left(=\frac{q_1^Tb}{\lambda_1q_1^Tq_1}\ \text{or}\ \frac{q_1^Tb}{\lambda_1}\right).
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#the-spectral-theorem

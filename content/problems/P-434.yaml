@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-434
+title: Определитель циклической перестановки 4×4
+primary_skill_id: v2.LA.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.03
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Разложение по строке или подсчёт перестановок строк.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-determinants
+estimated_minutes:
+- 3
+- 6
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on determinant formulas and cofactors
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d4004842b468da7628c422e2e403ba2c_MIT18_06SCF11_Ses2.6prob.pdf
+  source_sha256: 0a7bcdce7fc2648d4b04cfa5392b52251f99ace2628acbdb52bb74f12db6ced6
+  section: Exercises on determinant formulas and cofactors
+  exercise_label: Problem 19.1
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/022524a65ff095097fdce7857c87bedf_MIT18_06SCF11_Ses2.6sol.pdf
+  solution_sha256: 6ce08a4eb722b26d21d98f073f24ab869dab4f3d536f58c5dfe90f7a6a31c0da
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: 'Разложение по первой строке сокращено: три слагаемых с нулевыми коэффициентами в источнике выписаны полностью.'
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on determinant formulas and cofactors, Problem 19.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: numeric
+numeric_check:
+  expected: -1
+  tolerance: 0
+  rounding_digits: 0
+  unit_hint: determinant
+statement: |
+  Compute the determinant of:
+
+  $$
+  A=\begin{bmatrix}0&0&0&1\\1&0&0&0\\0&1&0&0\\0&0&1&0\end{bmatrix}.
+  $$
+
+  Which method of computing the determinant do you prefer for this problem, and why?
+hints: []
+solution: |
+  The preferred method is that of using cofactors. Expanding along the first row,
+
+  $$
+  \det A=0\cdot(\dots)-0\cdot(\dots)+0\cdot(\dots)-1\cdot\det\begin{bmatrix}1&0&0\\0&1&0\\0&0&1\end{bmatrix}=-1.
+  $$
+
+  This is quicker than row exchange:
+
+  $$
+  \det A=-\det\begin{bmatrix}1&0&0&0\\0&0&0&1\\0&1&0&0\\0&0&1&0\end{bmatrix}
+  =\det\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{bmatrix}
+  =-\det I=-1.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-determinants/theory#cofactors-and-tridiagonal-matrices

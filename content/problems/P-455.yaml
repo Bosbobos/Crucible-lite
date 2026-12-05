@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-455
+title: Определитель матрицы с одинаковой первой строкой и столбцом
+primary_skill_id: v2.LA.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.03
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: 'Экзамен Unit 2: степень многочлена по большой формуле и вычисление при единичном блоке.'
+pool: train
+status: published
+section: linalg
+topic_id: linalg-determinants
+estimated_minutes:
+- 8
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: 18.06SC Unit 2 Exam Solutions
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/c224c7a55a1acaf364d0ff4f01b057b2_MIT18_06SCF11_ex2s.pdf
+  source_sha256: 9d4f7c54b0de32c8143ba392a2cc1f2c31b2cbad76cb2e04d016585a0e350251
+  section: 18.06SC Unit 2 Exam Solutions
+  exercise_label: Problem 4
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 5
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/c224c7a55a1acaf364d0ff4f01b057b2_MIT18_06SCF11_ex2s.pdf
+  solution_sha256: 9d4f7c54b0de32c8143ba392a2cc1f2c31b2cbad76cb2e04d016585a0e350251
+  solution_pdf_page_1based: 5
+  hint_source_or_null: null
+  required_context: Условие экзамена взято из файла решений, где оно повторено перед решением.
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, 18.06SC Unit 2 Exam Solutions, Problem 4 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Suppose a 4 by 4 matrix has the same entry $\times$ throughout its first row and column. The other 9 numbers could be anything like $1,5,7,2,3,99,\pi,e,4$.
+
+  $$
+  A=\begin{bmatrix}\times&\times&\times&\times\\\times&&&\\\times&&\text{any numbers}&\\\times&&&\end{bmatrix}
+  $$
+
+  (a) The determinant of $A$ is a polynomial in $\times$. What is the largest possible degree of that polynomial? Explain your answer.
+
+  (b) If those 9 numbers give the identity matrix $I$, what is $\det A$? Which values of $\times$ give $\det A=0$?
+
+  $$
+  A=\begin{bmatrix}\times&\times&\times&\times\\\times&1&0&0\\\times&0&1&0\\\times&0&0&1\end{bmatrix}
+  $$
+hints: []
+solution: |
+  (a) Every term in the big formula for $\det(A)$ takes one entry from each row and column, so we can choose at most two $\times$’s and the determinant has degree 2.
+
+  (b) You can find this by cofactor expansion; here’s another way:
+
+  $$
+  \det(A)=\times\det\begin{bmatrix}1&\times&\times&\times\\1&1&0&0\\1&0&1&0\\1&0&0&1\end{bmatrix}
+  =\times\det\begin{bmatrix}1-3\times&\times&\times&\times\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}
+  =\times(1-3\times)\det\begin{bmatrix}1&0&0\\0&1&0\\0&0&1\end{bmatrix}=\times(1-3\times).
+  $$
+
+  This is zero when $\times=0$ or $\times=\frac13$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-determinants/theory#cofactors-and-tridiagonal-matrices
+- linalg-determinants/theory#row-operations-and-determinants

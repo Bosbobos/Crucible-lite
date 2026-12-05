@@ -1,0 +1,95 @@
+schema_version: 1
+id: P-429
+title: Ядро и образ операции X ↦ AX
+primary_skill_id: v2.LA.09
+skill_title: Операторы на пространстве матриц
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.09
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Перенос ядра и образа матрицы на оператор в пространстве матриц.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-matrix-operators
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.09
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on matrix spaces; rank 1; small world graphs
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/8bcdd1d9795d55865119bb010765a021_MIT18_06SCF11_Ses1.11prob.pdf
+  source_sha256: b19e6fc92f606012c4dc24100dbb3d1642bc86b6c58db6bbc0d6e0f93402cc6d
+  section: Exercises on matrix spaces; rank 1; small world graphs
+  exercise_label: 'Problem 11.2; Strang, Introduction to Linear Algebra, 3.6 #31, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/f203b1ebf66c210c62e5730a4b9f9f6d_MIT18_06SCF11_Ses1.11sol.pdf
+  solution_sha256: c88d1fde85b641496c05422e3bb2aa87a6859de7ec9d95b8a3de2ca8d81ac000
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on matrix spaces; rank 1; small world graphs, Problem 11.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  $M$ is the space of three by three matrices. Multiply each matrix $X$ in $M$ by:
+
+  $$
+  A=\begin{bmatrix}1&0&-1\\-1&1&0\\0&-1&1\end{bmatrix}.\qquad\text{Notice that } A\begin{bmatrix}1\\1\\1\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}.
+  $$
+
+  a) Which matrices $X$ lead to $AX=0$?
+
+  b) Which matrices have the form $AX$ for some matrix $X$?
+
+  c) Part (a) finds the “nullspace” of the operation $AX$ and part (b) finds the “column space.” What are the dimensions of those two subspaces of $M$? Why do the dimensions add to $(n-r)+r=9$?
+hints: []
+solution: |
+  a) We can use row reduction or some other method to see that the rows of $A$ are dependent and that $A$ has rank 2. Its nullspace has the basis $(1,1,1)$. $AX=0$ precisely when the columns of $X$ are in the nullspace of $A$, i.e. when they are multiples of the basis of $N(A)$. Therefore, if $AX=0$ then $X$ must have the form
+
+  $$
+  X=\begin{bmatrix}a&b&c\\a&b&c\\a&b&c\end{bmatrix}.
+  $$
+
+  b) On the other hand, the columns of any matrix of the form $AX$ are linear combinations of the columns of $A$. That is, they are vectors whose components all sum to 0, so a matrix has the form $AX$ if and only if all of its columns individually sum to 0:
+
+  $$
+  AX=B\ \text{if and only if}\ B=\begin{bmatrix}a&b&c\\d&e&f\\-a-d&-b-e&-c-f\end{bmatrix}.
+  $$
+
+  c) The dimension of the “nullspace” is 3, while the dimension of the “column space” is 6. These add up to 9, which is the dimension of the space of “inputs” $M$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-matrix-operators/theory#column-stacking-and-matrix-operators
+- linalg-spaces/theory#four-fundamental-subspaces

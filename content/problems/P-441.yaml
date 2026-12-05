@@ -1,0 +1,81 @@
+schema_version: 1
+id: P-441
+title: Симметричная марковская матрица и её стационарный вектор
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Дополнение до марковской матрицы и ядро $A-I$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.05
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on Markov matrices; Fourier series
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/bba3c75ae696682ccadae215474141b5_MIT18_06SCF11_Ses2.11prob.pdf
+  source_sha256: 5c67b0aa88c9e2910acbc333bb4bb06b5f2dea4388da5f72f3a7d865b6454df5
+  section: Exercises on Markov matrices; Fourier series
+  exercise_label: 'Problem 24.3; Strang, Introduction to Linear Algebra, 8.3 #11, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 2
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/2d5daa1e2d4014040f317ebb8d92d1c0_MIT18_06SCF11_Ses2.11sol.pdf
+  solution_sha256: e905a855f4a21459f96536fbbc591d2d7124c5a35ba4dd544021a7ee6b187c75
+  solution_pdf_page_1based:
+  - 2
+  - 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: Третья строка в условии источника пустая; пропуски обозначены как «\_».
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on Markov matrices; Fourier series, Problem 24.3 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Complete $A$ to a Markov matrix and find the steady state eigenvector. When $A$ is a symmetric Markov matrix, why is $x_1=(1,\dots,1)$ its steady state?
+
+  $$
+  A=\begin{bmatrix}.7&.1&.2\\.1&.6&.3\\\_&\_&\_\end{bmatrix}.
+  $$
+hints: []
+solution: |
+  Matrix $A$ becomes
+
+  $$
+  A=\begin{bmatrix}.7&.1&.2\\.1&.6&.3\\.2&.3&.5\end{bmatrix},
+  $$
+
+  with steady state vector $(1,1,1)$. When $A$ is a symmetric Markov matrix, the elements of each row sum to one. The elements of each row of $A-I$ then sum to zero. Since the steady state vector $x$ is the eigenvector associated with eigenvalue $\lambda=1$, we solve $(A-\lambda I)x=(A-I)x=0$ to get $x=(1,\dots,1)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#eigenvalues-and-eigenspaces

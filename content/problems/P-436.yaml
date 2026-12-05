@@ -1,0 +1,88 @@
+schema_version: 1
+id: P-436
+title: Матрица алгебраических дополнений и AC^T
+primary_skill_id: v2.LA.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.03
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Вычисление дополнений и тождество $AC^T=(\det A)I$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-determinants
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on Cramer’s rule, inverse matrix, and volume
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d91543439c69ed9a21cf24981ab4ba98_MIT18_06SCF11_Ses2.7prob.pdf
+  source_sha256: dbe3452afe0905104df8bc1b9f05a198d61f96014b6ae77fcde9d30df505ef3b
+  section: Exercises on Cramer’s rule, inverse matrix, and volume
+  exercise_label: 'Problem 20.1; Strang, Introduction to Linear Algebra, 5.3 #8, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/3a6198ee2541298bec4f5810f996bf42_MIT18_06SCF11_Ses2.7sol.pdf
+  solution_sha256: d933cc7dd3c188aabd33bd7cd58e6c08aacf5cedd41da9509ef6a4c4b7cb9e50
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on Cramer’s rule, inverse matrix, and volume, Problem 20.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Suppose
+
+  $$
+  A=\begin{bmatrix}1&1&4\\1&2&2\\1&2&5\end{bmatrix}.
+  $$
+
+  Find its cofactor matrix $C$ and multiply $AC^T$ to find $\det(A)$.
+
+  $$
+  C=\begin{bmatrix}6&-3&0\\\cdot&\cdot&\cdot\\\cdot&\cdot&\cdot\end{bmatrix}\quad\text{and}\quad AC^T=\underline{\qquad}.
+  $$
+
+  If you change $a_{1,3}=4$ to 100, why is $\det(A)$ unchanged?
+hints: []
+solution: |
+  We fill in the cofactor matrix $C$ and then multiply to obtain $AC^T$:
+
+  $$
+  C=\begin{bmatrix}6&-3&0\\3&1&-1\\-6&2&1\end{bmatrix},\qquad
+  AC^T=\begin{bmatrix}1&1&4\\1&2&2\\1&2&5\end{bmatrix}\begin{bmatrix}6&3&-6\\-3&1&2\\0&-1&1\end{bmatrix}=\begin{bmatrix}3&0&0\\0&3&0\\0&0&3\end{bmatrix}=3I.
+  $$
+
+  Since $AC^T=\det(A)I$, we have $\det(A)=3$. If 4 is changed to 100, $\det(A)$ is unchanged because the cofactor of that entry is 0, and thus its value does not contribute to the determinant.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-determinants/theory#cofactors-and-tridiagonal-matrices

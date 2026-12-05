@@ -1,0 +1,106 @@
+schema_version: 1
+id: P-444
+title: 'Подобие матриц: пять утверждений'
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Определение подобия, жорданов блок и число собственных векторов.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 10
+- 18
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.05
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on similar matrices and Jordan form
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/dd8682e0d4a5df4ce8b5d65095a63592_MIT18_06SCF11_Ses3.4prob.pdf
+  source_sha256: 84a614b3c1acc438bc62fdd5f15aff28da75461ea9b5eeddeafdce87fbf18b12
+  section: Exercises on similar matrices and Jordan form
+  exercise_label: 'Problem 28.2; Strang, Introduction to Linear Algebra, 6.6 #20, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d3ee9566462755a67ad9d3af243cd17a_MIT18_06SCF11_Ses3.4sol.pdf
+  solution_sha256: 3ad3bf191e18c1d4541ca64b6de5dddf1b06a4181393a50946dc10957f1aa70d
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on similar matrices and Jordan form, Problem 28.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Why are these statements all true?
+
+  a) If $A$ is similar to $B$ then $A^2$ is similar to $B^2$.
+
+  b) $A^2$ and $B^2$ can be similar when $A$ and $B$ are not similar (try $\lambda=0,0$).
+
+  c) $\begin{bmatrix}3&0\\0&4\end{bmatrix}$ is similar to $\begin{bmatrix}3&1\\0&4\end{bmatrix}$.
+
+  d) $\begin{bmatrix}3&0\\0&3\end{bmatrix}$ is not similar to $\begin{bmatrix}3&1\\0&3\end{bmatrix}$.
+
+  e) Given a matrix $A$, let $B$ be the matrix obtained by exchanging rows 1 and 2 of $A$ and then exchanging columns 1 and 2 of $A$. Show that $A$ is similar to $B$.
+hints: []
+solution: |
+  a) If $A$ is similar to $B$, then
+
+  $$
+  A=M^{-1}BM\Longrightarrow A^2=M^{-1}BM(M^{-1}BM)=M^{-1}B^2M.
+  $$
+
+  Since $A^2=M^{-1}B^2M$, by definition $A^2$ is similar to $B^2$.
+
+  b) Let $A=\begin{bmatrix}0&0\\0&0\end{bmatrix}$ and $B=\begin{bmatrix}0&1\\0&0\end{bmatrix}$. Then $A^2=B^2$ and so $A^2$ is similar to $B^2$, but $A$ is not similar to $B$ because nothing but the zero matrix is similar to the zero matrix.
+
+  c) There are multiple ways to verify that the given matrices are similar. One way is to explicitly find the matrix $M$ that satisfies the similarity condition:
+
+  $$
+  \begin{bmatrix}3&0\\0&4\end{bmatrix}=\begin{bmatrix}1&-1\\0&1\end{bmatrix}\begin{bmatrix}3&1\\0&4\end{bmatrix}\begin{bmatrix}1&1\\0&1\end{bmatrix}.
+  $$
+
+  d) The given matrices are not similar because for the first matrix every vector in the plane is an eigenvector for $\lambda=3$, whereas the second matrix only has a line ($y=0$) of eigenvectors corresponding to $\lambda=3$. We know that similar matrices have the same number of independent eigenvectors, so the given matrices cannot be similar.
+
+  e) To exchange the first two rows of $A$, we multiply $A$ on the left by
+
+  $$
+  M=\begin{bmatrix}0&1&0&0\\1&0&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}.
+  $$
+
+  In order to exchange the first two columns of $A$, we multiply it on the right by the same matrix $M$. We thus have $B=MAM$. Since $M^{-1}=M$, $B$ is similar to $A$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#diagonalization-and-powers
+- linalg-spectrum/theory#eigenvalues-and-eigenspaces

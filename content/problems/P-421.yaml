@@ -1,0 +1,101 @@
+schema_version: 1
+id: P-421
+title: Исключение в системе 2×2
+primary_skill_id: v2.LA.01
+skill_title: Системы, ранг и ядро
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Один шаг исключения и обратная подстановка.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-systems
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on elimination with matrices
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/2a96d025346d8845829251cb918caddd_MIT18_06SCF11_Ses1.2prob.pdf
+  source_sha256: 6f1951f3333704e442dd74d319c46185a415af243c0ab5be339a3fa06fce76da
+  section: Exercises on elimination with matrices
+  exercise_label: Problem 2.1
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/43e6b5f1175983c7220ce471d4a93317_MIT18_06SCF11_Ses1.2sol.pdf
+  solution_sha256: 1d4b905a7dd10c55b00e69fd76b7f2b892c4e29fb8f8a44ff7a9b759da21fa94
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on elimination with matrices, Problem 2.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  In the two-by-two system of linear equations below, what multiple of the first equation should be subtracted from the second equation when using the method of elimination? Convert this system of equations to matrix form, apply elimination (what are the pivots?), and use back substitution to find a solution.
+
+  $$
+  \begin{aligned}
+  2x + 3y &= 5\\
+  6x + 15y &= 12
+  \end{aligned}
+  $$
+hints: []
+solution: |
+  One subtracts 3 times the first equation from the second equation in order to eliminate the $6x$.
+
+  In matrix form $Ax=b$:
+
+  $$
+  \begin{bmatrix}2&3\\6&15\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix}=\begin{bmatrix}5\\12\end{bmatrix}.
+  $$
+
+  Using the first pivot (the number 2 in the upper left corner of $A$), we subtract three times the first row from the second row:
+
+  $$
+  A=\begin{bmatrix}2&3\\6&15\end{bmatrix}\longrightarrow U=\begin{bmatrix}2&3\\0&6\end{bmatrix},
+  $$
+
+  where $U$ is an upper triangular matrix with pivots 2 and 6. Doing the same to the right side $b=(5,12)$ gives $Ux=c$:
+
+  $$
+  \begin{bmatrix}2&3\\0&6\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix}=\begin{bmatrix}5\\-3\end{bmatrix}.
+  $$
+
+  Back substitution: $6y=-3\Rightarrow y=-\tfrac12$, and $2x+3\left(-\tfrac12\right)=5\Rightarrow 2x=\tfrac{13}{2}\Rightarrow x=\tfrac{13}{4}$.
+
+  Check in the second equation: $6\cdot\tfrac{13}{4}+15\cdot\left(-\tfrac12\right)=\tfrac{78-30}{4}=12$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-systems/theory#pivots-and-special-solutions

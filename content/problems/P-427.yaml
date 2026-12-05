@@ -1,0 +1,106 @@
+schema_version: 1
+id: P-427
+title: Приведённая форма R и полное решение
+primary_skill_id: v2.LA.01
+skill_title: Системы, ранг и ядро
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Гаусс–Жордан для $[U\ 0]$ и $[U\ c]$ и чтение решений из $R$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-systems
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on solving Ax = b and row reduced form R
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/78fb9d04e3b75be152197bb83fea3d13_MIT18_06SCF11_Ses1.8prob.pdf
+  source_sha256: dab547144ceadf0a9bf2dfc30abd30434c8a18f915643ae828de6f334ab9fd97
+  section: Exercises on solving Ax = b and row reduced form R
+  exercise_label: 'Problem 8.2; Strang, Introduction to Linear Algebra, 3.4 #28, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/d85abdc57e0c75fbb35cb9e25263294f_MIT18_06SCF11_Ses1.8sol.pdf
+  solution_sha256: 4de60b5b4851b0047eae97b3e87f327512041a8cd6425fc65016fc1cd9d4f7a5
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on solving Ax = b and row reduced form R, Problem 8.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Let
+
+  $$
+  U=\begin{bmatrix}1&2&3\\0&0&4\end{bmatrix}\quad\text{and}\quad c=\begin{bmatrix}5\\8\end{bmatrix}.
+  $$
+
+  Use Gauss-Jordan elimination to reduce the matrices $[U\ 0]$ and $[U\ c]$ to $[R\ 0]$ and $[R\ d]$. Solve $Rx=0$ and $Rx=d$.
+
+  Check your work by plugging your values into the equations $Ux=0$ and $Ux=c$.
+hints: []
+solution: |
+  First we transform $[U\ 0]$ into $[R\ 0]$:
+
+  $$
+  [U\ 0]=\left[\begin{array}{ccc|c}1&2&3&0\\0&0&4&0\end{array}\right]\to\left[\begin{array}{ccc|c}1&2&3&0\\0&0&1&0\end{array}\right]\to\left[\begin{array}{ccc|c}1&2&0&0\\0&0&1&0\end{array}\right]=[R\ 0].
+  $$
+
+  We now solve $Rx=0$: $x_1+2x_2=0$, $x_3=0$, so
+
+  $$
+  x=\begin{bmatrix}2\\-1\\0\end{bmatrix},
+  $$
+
+  where we used the free variable $x_2=-1$ ($cx$ is a solution for all $c$). Check: $Ux=(2-2+0,\ 0)=(0,0)$.
+
+  Next, we transform $[U\ c]$ into $[R\ d]$:
+
+  $$
+  [U\ c]=\left[\begin{array}{ccc|c}1&2&3&5\\0&0&4&8\end{array}\right]\to\left[\begin{array}{ccc|c}1&2&3&5\\0&0&1&2\end{array}\right]\to\left[\begin{array}{ccc|c}1&2&0&-1\\0&0&1&2\end{array}\right]=[R\ d].
+  $$
+
+  We now solve $Rx=d$: $x_1+2x_2=-1$, $x_3=2$, so
+
+  $$
+  x=\begin{bmatrix}-3\\1\\2\end{bmatrix},
+  $$
+
+  where we used the free variable $x_2=1$. Check: $Ux=(-3+2+6,\ 8)=(5,8)=c$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-systems/theory#solvability-and-the-complete-solution

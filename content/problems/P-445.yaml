@@ -1,0 +1,75 @@
+schema_version: 1
+id: P-445
+title: SVD матрицы с ортогональными столбцами
+primary_skill_id: v2.LA.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.08
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Диагональная $A^TA$ сразу даёт $\Sigma$ и $V$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-svd
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.08
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on singular value decomposition
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/bcb9475b6b6b0e5a600daf900aa8ead0_MIT18_06SCF11_Ses3.5prob.pdf
+  source_sha256: 72de9a6d7bd810dc12669c20e8d028a58ee9bc43a68134031fd76d92628ec85b
+  section: Exercises on singular value decomposition
+  exercise_label: 'Problem 29.2; Strang, Introduction to Linear Algebra, 6.7 #11, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/6c64bb0a0ede9ba88977078db4563ea0_MIT18_06SCF11_Ses3.5sol.pdf
+  solution_sha256: e3344a245724e864d3ceab109372ebb6cad0250970b525342c896bf43cc7a36a
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on singular value decomposition, Problem 29.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Suppose $A$ has orthogonal columns $w_1,w_2,\dots,w_n$ of lengths $\sigma_1,\sigma_2,\dots,\sigma_n$. Calculate $A^TA$. What are $U$, $\Sigma$, and $V$ in the SVD?
+hints: []
+solution: |
+  Since the columns of $A$ are orthogonal, $A^TA$ is a diagonal matrix with entries $\sigma_1^2,\dots,\sigma_n^2$. Since $A^TA=V\Sigma^2V^T$, we find that $\Sigma^2$ is the matrix with diagonal entries $\sigma_1^2,\dots,\sigma_n^2$ and thus that $\Sigma$ is the matrix with diagonal entries $\sigma_1,\dots,\sigma_n$.
+
+  Referring again to the equation $A^TA=V\Sigma^2V^T$, we conclude also that $V=I$.
+
+  The equation $A=U\Sigma V^T$ then tells us that $U$ must be the matrix whose columns are $\dfrac{1}{\sigma_i}w_i$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-svd/theory#singular-values-and-orthonormal-factors

@@ -1,0 +1,111 @@
+schema_version: 1
+id: P-424
+title: Разложение A = LU для матрицы 3×3
+primary_skill_id: v2.LA.04
+skill_title: Линейные операторы
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Три шага исключения и сборка $L$ из множителей.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on factorization into A = LU
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/0ea3c333ad8f83379b45efd8ffe88729_MIT18_06SCF11_Ses1.4prob.pdf
+  source_sha256: ee094745968263cbb1274bd7defb0c6e58a0ed3f81aef7751a592d088f001cf1
+  section: Exercises on factorization into A = LU
+  exercise_label: Problem 4.1
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/c0a61f86b1cb7c8bcb9d140b4e94bdae_MIT18_06SCF11_Ses1.4sol.pdf
+  solution_sha256: 8ce215e827606cedbc65e54e34d91ee2ad77e881840c669e85b04f85accfa017
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on factorization into A = LU, Problem 4.1 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  What matrix $E$ puts $A$ into triangular form $EA=U$? Multiply by $E^{-1}=L$ to factor $A$ into $LU$.
+
+  $$
+  A=\begin{bmatrix}1&3&0\\2&4&0\\2&0&1\end{bmatrix}
+  $$
+hints: []
+solution: |
+  We perform a series of row operations to transform $A$ into an upper triangular matrix. First, subtract 2 times the first row from the second row:
+
+  $$
+  \begin{bmatrix}1&0&0\\-2&1&0\\0&0&1\end{bmatrix}\begin{bmatrix}1&3&0\\2&4&0\\2&0&1\end{bmatrix}=\begin{bmatrix}1&3&0\\0&-2&0\\2&0&1\end{bmatrix}.
+  $$
+
+  Next, subtract 2 times the first row (again) from the third row:
+
+  $$
+  \begin{bmatrix}1&0&0\\0&1&0\\-2&0&1\end{bmatrix}\begin{bmatrix}1&3&0\\0&-2&0\\2&0&1\end{bmatrix}=\begin{bmatrix}1&3&0\\0&-2&0\\0&-6&1\end{bmatrix}.
+  $$
+
+  Now subtract 3 times the second row from the third row:
+
+  $$
+  \begin{bmatrix}1&0&0\\0&1&0\\0&-3&1\end{bmatrix}\begin{bmatrix}1&3&0\\0&-2&0\\0&-6&1\end{bmatrix}=\begin{bmatrix}1&3&0\\0&-2&0\\0&0&1\end{bmatrix}=U.
+  $$
+
+  Multiplying the three matrices:
+
+  $$
+  E=\begin{bmatrix}1&0&0\\0&1&0\\0&-3&1\end{bmatrix}\begin{bmatrix}1&0&0\\0&1&0\\-2&0&1\end{bmatrix}\begin{bmatrix}1&0&0\\-2&1&0\\0&0&1\end{bmatrix}=\begin{bmatrix}1&0&0\\-2&1&0\\4&-3&1\end{bmatrix}.
+  $$
+
+  To find $E^{-1}$, use Gauss-Jordan elimination (or just insert the multipliers 2, 2, 3 into $E^{-1}$):
+
+  $$
+  E^{-1}=\begin{bmatrix}1&0&0\\2&1&0\\2&3&1\end{bmatrix},\qquad EE^{-1}=I.
+  $$
+
+  Finally, with $L=E^{-1}$:
+
+  $$
+  \begin{bmatrix}1&3&0\\2&4&0\\2&0&1\end{bmatrix}=A=LU=\begin{bmatrix}1&0&0\\2&1&0\\2&3&1\end{bmatrix}\begin{bmatrix}1&3&0\\0&-2&0\\0&0&1\end{bmatrix}.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-products-and-inverses
+- linalg-systems/theory#pivots-and-special-solutions

@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-431
+title: Грам–Шмидт в ортогональном дополнении к (1,1,1,1)
+primary_skill_id: v2.LA.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.07
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Три шага Грама–Шмидта и подсчёт размерности дополнения.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-projections
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.07
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on orthogonal matrices and Gram-Schmidt
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/b0aca3af754666dff0ab394cf36afaec_MIT18_06SCF11_Ses2.4prob.pdf
+  source_sha256: 1c233fd0d3e5a5513847d408e831c5046dda7a50530ece0ca76e3df90047fe90
+  section: Exercises on orthogonal matrices and Gram-Schmidt
+  exercise_label: 'Problem 17.2; Strang, Introduction to Linear Algebra, 4.4 #18, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/e1f9595692038807071733916a514cbd_MIT18_06SCF11_Ses2.4sol.pdf
+  solution_sha256: adc0d6e2df8d965af017ee8cdde4ff7c9e6b39507b471c86937fda7688ece771
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: 'Ссылка источника «We know from the first problem» (задача 17.1 листа: ортонормированные векторы независимы) заменена её формулировкой.'
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on orthogonal matrices and Gram-Schmidt, Problem 17.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Given the vectors $a$, $b$ and $c$ listed below, use the Gram-Schmidt process to find orthogonal vectors $A$, $B$, and $C$ that span the same space.
+
+  $$
+  a=(1,-1,0,0),\quad b=(0,1,-1,0),\quad c=(0,0,1,-1).
+  $$
+
+  Show that $\{A,B,C\}$ and $\{a,b,c\}$ are bases for the space of vectors perpendicular to $d=(1,1,1,1)$.
+hints: []
+solution: |
+  We apply Gram-Schmidt to $a,b,c$. First, $A=a=(1,-1,0,0)$. Next
+
+  $$
+  B=b-\frac{A^Tb}{A^TA}A=(0,1,-1,0)+\frac12(1,-1,0,0)=\left(\tfrac12,\tfrac12,-1,0\right).
+  $$
+
+  And then
+
+  $$
+  C=c-\frac{A^Tc}{A^TA}A-\frac{B^Tc}{B^TB}B=(0,0,1,-1)+\frac23\left(\tfrac12,\tfrac12,-1,0\right)=\left(\tfrac13,\tfrac13,\tfrac13,-1\right).
+  $$
+
+  Orthonormal (hence orthogonal nonzero) vectors are linearly independent, so the elements of $\{A,B,C\}$ are linearly independent, and each vector is orthogonal to $(1,1,1,1)$. The space of vectors perpendicular to $d$ is three dimensional (the row space of $(1,1,1,1)$ is one-dimensional, and the dimensions of the row space and the nullspace add to 4). Therefore $\{A,B,C\}$ forms a basis for the space of vectors perpendicular to $d$.
+
+  Similarly, $\{a,b,c\}$ is a basis for that space because the vectors are linearly independent, orthogonal to $(1,1,1,1)$, and there are three of them.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-projections/theory#orthogonal-projection-and-residual
+- linalg-projections/theory#orthogonal-subspaces

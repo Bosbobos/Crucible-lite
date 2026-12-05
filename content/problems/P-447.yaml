@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-447
+title: Псевдообратная для вырожденной матрицы 2×2
+primary_skill_id: v2.LA.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.08
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Нет односторонних обратных; псевдообратная через SVD.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-svd
+estimated_minutes:
+- 8
+- 15
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.08
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on left and right inverses; pseudoinverse
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/41c162f1f1c6d4f61e42a556a56b77bf_MIT18_06SCF11_Ses3.8prob.pdf
+  source_sha256: 813b23c7b88400995af48f160ffa89c2fab182aeb19d94c27ee604409675c715
+  section: Exercises on left and right inverses; pseudoinverse
+  exercise_label: Problem 32.2
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/65f6a7ea1da9932a2939085151ca23a0_MIT18_06SCF11_Ses3.8sol.pdf
+  solution_sha256: cec806fdfda6be4d258dff3308c331ffbc9412c05e4966a1459c017ed1878e3e
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: 'Сокращено: убран повтор одной строки вычисления и проверка $A^+u_1$, где в источнике пропущен множитель $1/5$ (напечатано $\frac1{\sqrt{125}}(4,3)=\frac1{\sigma_1}v_1$).'
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on left and right inverses; pseudoinverse, Problem 32.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Does the matrix $A=\begin{bmatrix}4&3\\8&6\end{bmatrix}$ have a left inverse? A right inverse? A pseudoinverse? If the answer to any of these questions is “yes”, find the appropriate inverse.
+hints: []
+solution: |
+  The second row of $A$ is a multiple of the first row, so $A$ has rank 1 and $\det A=0$. Because $A$ is a square matrix its determinant is defined, and we can use the fact that $\det C\cdot\det D=\det(CD)$ to prove that $A$ can’t have a left or right inverse. (If $AB=I$, then $\det A\det B=\det I$ implies $0=1$.)
+
+  We can find a pseudoinverse $A^+=V\Sigma^+U^T$ for $A$. We start by finding the singular value decomposition $U\Sigma V^T$ of $A$. The SVD of $A$ was calculated in the lecture on singular value decomposition, so we know that
+
+  $$
+  \underbrace{\begin{bmatrix}4&3\\8&6\end{bmatrix}}_{A}=\underbrace{\frac1{\sqrt5}\begin{bmatrix}1&2\\2&-1\end{bmatrix}}_{U}\underbrace{\begin{bmatrix}\sqrt{125}&0\\0&0\end{bmatrix}}_{\Sigma}\underbrace{\begin{bmatrix}.8&.6\\.6&-.8\end{bmatrix}}_{V^T}.
+  $$
+
+  Hence, $\Sigma^+=\begin{bmatrix}1/\sqrt{125}&0\\0&0\end{bmatrix}$ and
+
+  $$
+  A^+=V\Sigma^+U^T=\begin{bmatrix}.8&.6\\.6&-.8\end{bmatrix}\begin{bmatrix}1/\sqrt{125}&0\\0&0\end{bmatrix}\left(\frac1{\sqrt5}\begin{bmatrix}1&2\\2&-1\end{bmatrix}\right)
+  =\begin{bmatrix}.8&.6\\.6&-.8\end{bmatrix}\begin{bmatrix}1/25&0\\0&0\end{bmatrix}\begin{bmatrix}1&2\\2&-1\end{bmatrix}
+  =\frac1{125}\begin{bmatrix}4&8\\3&6\end{bmatrix}.
+  $$
+
+  To check our work, we can confirm that $A^+u_2=\frac1{125}\begin{bmatrix}4&8\\3&6\end{bmatrix}\begin{bmatrix}2\\-1\end{bmatrix}=0$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-svd/theory#singular-values-and-orthonormal-factors

@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-438
+title: Экспонента матрицы через диагонализацию
+primary_skill_id: v2.LA.05
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.05
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Диагонализация и формула $e^{At}=Se^{\Lambda t}S^{-1}$.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-spectrum
+estimated_minutes:
+- 8
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.05
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: Exercises on differential equations and e^{At}
+  author_or_course: Gilbert Strang, MIT OpenCourseWare, 18.06SC Linear Algebra
+  exact_edition_or_term: Fall 2011
+  language: en
+  source_url: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/be691a8976e7e7b946834654669c24d7_MIT18_06SCF11_Ses2.10prob.pdf
+  source_sha256: 7c541d8eebe1d80a6454125c622ec2b66fc0bb8202816433c87e9a440efedfab
+  section: Exercises on differential equations and e^{At}
+  exercise_label: 'Problem 23.2; Strang, Introduction to Linear Algebra, 6.3 #24, as cited in MIT sheet'
+  selected_parts: all
+  printed_page_if_present: null
+  pdf_page_1based: 1
+  solution_source: https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/c055bbb4ebda19fceecf04c9c3f05cc4_MIT18_06SCF11_Ses2.10sol.pdf
+  solution_sha256: 9686b4c2610c54c8b4fc273076b42fb628b3b2abdca485340137e804fb270b91
+  solution_pdf_page_1based:
+  - 1
+  - 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: MIT OpenCourseWare, Gilbert Strang, 18.06SC Linear Algebra, Fall 2011, Exercises on differential equations and e^{At}, Problem 23.2 and Solution, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; notation rendered in Markdown/LaTeX.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+review:
+  status: source_preserved
+  method: Условие и опубликованное решение MIT прочитаны; матрицы и формулы сверены с изображениями страниц PDF (текстовый слой части файлов повреждён). Независимой математической проверки нет.
+  reviewed_at: '2026-12-05'
+answer_format: proof
+statement: |
+  Write $A=\begin{bmatrix}1&1\\0&3\end{bmatrix}$ as $S\Lambda S^{-1}$. Multiply $Se^{\Lambda t}S^{-1}$ to find the matrix exponential $e^{At}$. Check your work by evaluating $e^{At}$ and the derivative of $e^{At}$ when $t=0$.
+hints: []
+solution: |
+  The eigenvalues of $A$ are $\lambda_1=1$ and $\lambda_2=3$, with corresponding eigenvectors $x_1=(1,0)$ and $x_2=(1,2)$. This gives
+
+  $$
+  S=\begin{bmatrix}1&1\\0&2\end{bmatrix},\quad\Lambda=\begin{bmatrix}1&0\\0&3\end{bmatrix},\quad S^{-1}=\begin{bmatrix}1&-1/2\\0&1/2\end{bmatrix}.
+  $$
+
+  We use these to find $e^{At}$:
+
+  $$
+  Se^{\Lambda t}S^{-1}=\begin{bmatrix}1&1\\0&2\end{bmatrix}\begin{bmatrix}e^t&0\\0&e^{3t}\end{bmatrix}\begin{bmatrix}1&-1/2\\0&1/2\end{bmatrix}=\begin{bmatrix}e^t&.5e^{3t}-.5e^t\\0&e^{3t}\end{bmatrix}=e^{At}.
+  $$
+
+  Check: $e^{At}$ equals $I$ when $t=0$, and
+
+  $$
+  \frac{de^{At}}{dt}=\begin{bmatrix}e^t&1.5e^{3t}-.5e^t\\0&3e^{3t}\end{bmatrix},\qquad \left.\frac{de^{At}}{dt}\right|_{t=0}=\begin{bmatrix}1&1\\0&3\end{bmatrix}=A.
+  $$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-spectrum/theory#diagonalization-and-powers

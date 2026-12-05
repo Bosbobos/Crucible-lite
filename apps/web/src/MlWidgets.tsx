@@ -22,6 +22,7 @@ const ML_WIDGETS = new Set([
   'tree-split-lab',
   'majority-vote-lab',
   'ensemble-variance-lab',
+  'boosting-stumps-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -1093,6 +1094,123 @@ function EnsembleVarianceLab({data}: {data: MlWidgetData}) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Бустинг пнями на квадратичной ошибке: каждое дерево учится на остатках,
+// в ансамбль входит η·b_k. JSON: points [[x, y]], eta, etas?, steps?, xLabel?, yLabel?.
+// ---------------------------------------------------------------------------
+type Stump = {t: number; left: number; right: number; sse: number};
+
+function fitStumps(xs: number[], r: number[]): Stump[] {
+  const u = [...new Set(xs)].sort((a, b) => a - b);
+  return u.slice(1).map((v, i) => {
+    const t = (u[i] + v) / 2;
+    const L = r.filter((_, j) => xs[j] <= t), R = r.filter((_, j) => xs[j] > t);
+    const ml = mean(L), mr = mean(R);
+    const sse = L.reduce((s, x) => s + (x - ml) ** 2, 0) + R.reduce((s, x) => s + (x - mr) ** 2, 0);
+    return {t, left: ml, right: mr, sse};
+  });
+}
+
+function BoostingStumpsLab({data, points}: {data: MlWidgetData; points: Array<[number, number]>}) {
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const etas = numbers(data.etas);
+  const maxSteps = Math.max(1, Math.min(10, numberOr(data.steps, 3)));
+  const [eta, setEta] = useState(numberOr(data.eta, 0.5));
+  const [k, setK] = useState(0);
+  const nf = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(+v.toFixed(4))).replace('.', ',').replace(/^-/, '−');
+  const sg = (v: number) => (v > 1e-12 ? '+' : '') + nf(v);
+  const run = useMemo(() => {
+    const a0 = mean(ys);
+    let pred = ys.map(() => a0);
+    const trees: Stump[] = [];
+    const cands: Stump[][] = [];
+    const preds = [pred];
+    for (let i = 0; i < maxSteps; i++) {
+      const r = ys.map((y, j) => y - pred[j]);
+      const c = fitStumps(xs, r);
+      const best = c.reduce((b, x) => (x.sse < b.sse - 1e-12 ? x : b), c[0]);
+      cands.push(c);
+      trees.push(best);
+      pred = pred.map((p, j) => p + eta * (xs[j] <= best.t ? best.left : best.right));
+      preds.push(pred);
+    }
+    return {a0, trees, cands, preds};
+  }, [xs.join(), ys.join(), eta, maxSteps]);
+  const pred = run.preds[k];
+  const resid = ys.map((y, j) => y - pred[j]);
+  const mse = (p: number[]) => mean(ys.map((y, j) => (y - p[j]) ** 2));
+  const next = k < maxSteps ? run.trees[k] : null;
+  const W = 520, H = 220, L = 40, R = 14, T = 12, B = 32;
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), pad = (x1 - x0) / 8 || 1;
+  const yAll = [...ys, ...run.preds.flat()], y0 = Math.floor(Math.min(...yAll)) - 1, y1 = Math.ceil(Math.max(...yAll)) + 1;
+  const px = (x: number) => L + ((x - x0 + pad) / (x1 - x0 + 2 * pad)) * (W - L - R);
+  const py = (y: number) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+  // ступенчатая функция a_k(x): значения постоянны между порогами всех деревьев
+  const cuts = [...new Set(run.trees.slice(0, k).map(t => t.t))].sort((a, b) => a - b);
+  const valueAt = (x: number) => run.a0 + run.trees.slice(0, k).reduce((s, t) => s + eta * (x <= t.t ? t.left : t.right), 0);
+  const edges = [x0 - pad, ...cuts, x1 + pad];
+  const step = edges.slice(1).map((e, i) => {
+    const v = valueAt((edges[i] + e) / 2);
+    return `${i ? 'L' : 'M'}${px(edges[i]).toFixed(1)} ${py(v).toFixed(1)}L${px(e).toFixed(1)} ${py(v).toFixed(1)}`;
+  }).join('');
+  const xl = String(data.xLabel || 'x'), yl = String(data.yLabel || 'y');
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · градиентный бустинг'}
+      title={data.title || 'Бустинг пнями: каждое дерево учится на остатках'}
+      subtitle={'$r_i = y_i - a_{k-1}(x_i)$, $a_k(x) = a_{k-1}(x) + \\eta\\, b_k(x)$'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Шаг бустинга">
+            {Array.from({length: maxSteps + 1}, (_, i) => (
+              <button key={i} type="button" className="asd-pill" aria-pressed={k === i} onClick={() => setK(i)}>{i ? `${i} ${plural(i, 'дерево', 'дерева', 'деревьев')}` : 'Константа'}</button>
+            ))}
+          </div>
+          {etas.length > 1 && <div className="asd-toolbar" role="group" aria-label="Темп обучения">
+            {etas.map(e => <button key={e} type="button" className="asd-pill" aria-pressed={Math.abs(eta - e) < 1e-9} onClick={() => setEta(e)}>η = {nf(e)}</button>)}
+          </div>}
+          <p className="asd-verdict">
+            {k === 0
+              ? <>Начальное приближение — среднее отклика: <MathText text="$a_0$" inline/> = <strong>{nf(run.a0)}</strong>. </>
+              : <>Дерево <MathText text={`$b_{${k}}$`} inline/>: порог <MathText text={`$x\\le ${nf(run.trees[k - 1].t)}$`} inline/>, листья {sg(run.trees[k - 1].left)} и {sg(run.trees[k - 1].right)}; в ансамбль вошло η·b = {sg(eta * run.trees[k - 1].left)} и {sg(eta * run.trees[k - 1].right)}. </>}
+            MSE = <strong>{nf(mse(pred))}</strong>{k > 0 ? ` (было ${nf(mse(run.preds[k - 1]))})` : ''}.
+          </p>
+          {next && <>
+            <p className="asd-verdict">Следующее дерево учится на столбце остатков и перебирает пороги:</p>
+            <table className="ml-table" aria-label={`Пороги-кандидаты для дерева ${k + 1}`}>
+              <thead><tr><th scope="col">Порог</th><th scope="col">Левый лист</th><th scope="col">Правый лист</th><th scope="col">SSE</th></tr></thead>
+              <tbody>{run.cands[k].map(c => (
+                <tr key={c.t} className={c === next ? 'is-hit' : undefined}>
+                  <td><MathText text={`$x\\le ${nf(c.t)}$`} inline/></td><td>{nf(c.left)}</td><td>{nf(c.right)}</td><td>{nf(c.sse)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </>}
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Объекты и ответ ансамбля после ${k} шагов, MSE ${nf(mse(pred))}`}>
+            <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="var(--scene-axis)"/>
+            <line x1={L} y1={H - B} x2={L} y2={T} stroke="var(--scene-axis)"/>
+            {xs.map((x, i) => <text key={'x' + i} x={px(x)} y={H - B + 16} textAnchor="middle" className="asd-axis-label">{nf(x)}</text>)}
+            {[y0, (y0 + y1) / 2, y1].map(v => <text key={v} x={L - 6} y={py(v) + 4} textAnchor="end" className="asd-axis-label">{nf(v)}</text>)}
+            <text x={W - R} y={H - 2} textAnchor="end" className="asd-axis-label">{xl}</text>
+            <text x={L + 4} y={T + 10} className="asd-axis-label">{yl}</text>
+            {next && <line x1={px(next.t)} y1={T} x2={px(next.t)} y2={H - B} className="ml-tree-cut is-candidate"/>}
+            {points.map((p, i) => <line key={'r' + i} x1={px(p[0])} y1={py(p[1])} x2={px(p[0])} y2={py(pred[i])} className="ml-tree-cut"/>)}
+            <path d={step} className="ml-curve is-mse" fill="none"/>
+            {points.map((p, i) => <circle key={i} cx={px(p[0])} cy={py(p[1])} r={6} className="ml-point is-class-0"/>)}
+          </svg>
+          <table className="ml-table" aria-label="Предсказания и остатки">
+            <thead><tr><th scope="col">{xl}</th><th scope="col">{yl}</th><th scope="col"><MathText text={`$a_{${k}}$`} inline/></th><th scope="col">остаток <MathText text="$r_i$" inline/></th></tr></thead>
+            <tbody>{points.map((p, i) => <tr key={i}><td>{nf(p[0])}</td><td>{nf(p[1])}</td><td>{nf(pred[i])}</td><td>{sg(resid[i])}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -1127,6 +1245,12 @@ export function MlWidget({data}: {data: MlWidgetData}) {
         ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))
         : [];
       return pts.length >= 2 ? <RssSquaresLab data={data} points={pts}/> : <DataError/>;
+    }
+    case 'boosting-stumps-lab': {
+      const pts = Array.isArray(data.points)
+        ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))
+        : [];
+      return pts.length >= 2 ? <BoostingStumpsLab data={data} points={pts}/> : <DataError/>;
     }
     case 'tree-split-lab': {
       const pts = Array.isArray(data.points)

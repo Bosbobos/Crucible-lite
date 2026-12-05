@@ -19,6 +19,7 @@ const ML_WIDGETS = new Set([
   'kfold-split-lab',
   'rss-squares-lab',
   'logloss-forecast-lab',
+  'tree-split-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -863,6 +864,131 @@ function LoglossForecastLab({data, forecasts}: {data: MlWidgetData; forecasts: F
   );
 }
 
+// ---------------------------------------------------------------------------
+// Жадный CART-сплит по Gini: перебор порогов в текущем узле, выигрыш Q,
+// спуск в дочерний узел. JSON: features [string, string], classes [string, string],
+// points [{x, y, label: 0 | 1}].
+// ---------------------------------------------------------------------------
+type TreePoint = {x: number; y: number; label: number};
+type TreeSplit = {f: 0 | 1; t: number};
+type TreeStep = TreeSplit & {side: 'l' | 'r'};
+
+function gini(pts: TreePoint[]): number {
+  if (!pts.length) return 0;
+  const p1 = pts.filter(p => p.label === 1).length / pts.length;
+  return 1 - (p1 ** 2 + (1 - p1) ** 2);
+}
+
+function TreeSplitLab({data, points}: {data: MlWidgetData; points: TreePoint[]}) {
+  const features = Array.isArray(data.features) ? (data.features as string[]) : ['x₁', 'x₂'];
+  const classes = Array.isArray(data.classes) ? (data.classes as string[]) : ['класс 0', 'класс 1'];
+  const f3 = (v: number) => (Math.abs(v) < 5e-4 ? '0' : v.toFixed(3));
+  const [path, setPath] = useState<TreeStep[]>([]);
+  const val = (p: TreePoint, f: 0 | 1) => (f === 0 ? p.x : p.y);
+  const inNode = (p: TreePoint) => path.every(s => (val(p, s.f) <= s.t) === (s.side === 'l'));
+  const node = points.filter(inNode);
+  const h0 = gini(node);
+  const candidates = ([0, 1] as const).flatMap(f => {
+    const vs = [...new Set(node.map(p => val(p, f)))].sort((a, b) => a - b);
+    return vs.slice(1).map((v, i) => {
+      const t = (vs[i] + v) / 2;
+      const l = node.filter(p => val(p, f) <= t), r = node.filter(p => val(p, f) > t);
+      const w = (l.length * gini(l) + r.length * gini(r)) / node.length;
+      return {f, t, l, r, w, q: h0 - w};
+    });
+  });
+  const bestQ = Math.max(...candidates.map(c => c.q), 0);
+  const [chosen, setChosen] = useState<TreeSplit | null>(null);
+  const cur = candidates.find(c => chosen && c.f === chosen.f && c.t === chosen.t) ?? null;
+  const counts = (pts: TreePoint[]) => `(${pts.filter(p => p.label === 0).length}, ${pts.filter(p => p.label === 1).length})`;
+  const go = (next: TreeStep[]) => { setPath(next); setChosen(null); };
+
+  const xMax = Math.max(...points.map(p => p.x)) + 1, yMax = Math.max(...points.map(p => p.y)) + 1;
+  const S = 48, L = 34, B = 30, T = 10, R = 12;
+  const W = L + xMax * S + R, H = T + yMax * S + B;
+  const px = (x: number) => L + x * S, py = (y: number) => T + (yMax - y) * S;
+  const box = path.reduce((b, s) => {
+    const k = s.f === 0 ? (s.side === 'l' ? 'x1' : 'x0') : (s.side === 'l' ? 'y1' : 'y0');
+    return {...b, [k]: s.t};
+  }, {x0: -0.5, x1: xMax - 0.5, y0: -0.5, y1: yMax - 0.5});
+  const cut = (s: TreeSplit, b: typeof box) => s.f === 0
+    ? {x1: px(s.t), x2: px(s.t), y1: py(b.y0), y2: py(b.y1)}
+    : {x1: px(b.x0), x2: px(b.x1), y1: py(s.t), y2: py(s.t)};
+  const boxes = path.map((_, i) => path.slice(0, i).reduce((b, s) => {
+    const k = s.f === 0 ? (s.side === 'l' ? 'x1' : 'x0') : (s.side === 'l' ? 'y1' : 'y0');
+    return {...b, [k]: s.t};
+  }, {x0: -0.5, x1: xMax - 0.5, y0: -0.5, y1: yMax - 0.5}));
+  const label = (s: TreeSplit, side: 'l' | 'r' = 'l') => `${features[s.f]} ${side === 'l' ? '≤' : '>'} ${s.t}`;
+
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · CART'}
+      title={data.title || 'Жадный выбор сплита по Gini'}
+      subtitle={'Выберите порог: $Q = H(R) - \\frac{|R_l|}{|R|}H(R_l) - \\frac{|R_r|}{|R|}H(R_r)$.'}
+    >
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          <div className="asd-toolbar" role="group" aria-label="Текущий узел">
+            <button type="button" className="asd-pill" aria-pressed={!path.length} onClick={() => go([])}>Корень</button>
+            {path.map((s, i) => (
+              <button key={i} type="button" className="asd-pill" aria-pressed={i === path.length - 1} onClick={() => go(path.slice(0, i + 1))}>
+                {label(s, s.side)}
+              </button>
+            ))}
+          </div>
+          <p className="asd-verdict">В узле {node.length} {plural(node.length, 'объект', 'объекта', 'объектов')} {counts(node)}, Gini <MathText text="$H(R)$" inline/> = <strong>{f3(h0)}</strong>
+            {h0 === 0 ? ' — узел чистый, это лист.' : '.'}</p>
+          {h0 > 0 && <div className="asd-toolbar" role="group" aria-label="Пороги-кандидаты">
+            {candidates.map(c => (
+              <button key={`${c.f}-${c.t}`} type="button" className="asd-pill" aria-pressed={cur === c} onClick={() => setChosen({f: c.f, t: c.t})}>
+                {label(c)}
+              </button>
+            ))}
+          </div>}
+          {cur && <p className="asd-verdict">
+            Слева {counts(cur.l)}, Gini {f3(gini(cur.l))}; справа {counts(cur.r)}, Gini {f3(gini(cur.r))}.
+            Взвешенный Gini = <strong>{f3(cur.w)}</strong>, <MathText text="$Q$" inline/> = <strong>{f3(cur.q)}</strong>
+            {Math.abs(cur.q - bestQ) < 1e-9 ? ' — максимум в этом узле.' : `; лучший Q = ${f3(bestQ)}.`}
+          </p>}
+          {cur && <div className="asd-toolbar" role="group" aria-label="Спуститься в дочерний узел">
+            {(['l', 'r'] as const).filter(side => gini(side === 'l' ? cur.l : cur.r) > 0).map(side => (
+              <button key={side} type="button" className="asd-pill" onClick={() => go([...path, {f: cur.f, t: cur.t, side}])}>
+                Делить дальше: {label(cur, side)}
+              </button>
+            ))}
+          </div>}
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H}`} role="img"
+            aria-label={`Объекты по признакам «${features[0]}» и «${features[1]}»${cur ? `, сплит ${label(cur)}, Q = ${f3(cur.q)}` : ''}`}>
+            <rect x={px(box.x0)} y={py(box.y1)} width={(box.x1 - box.x0) * S} height={(box.y1 - box.y0) * S} className="ml-node-region"/>
+            {Array.from({length: xMax}, (_, i) => <text key={'x' + i} x={px(i)} y={py(-0.5) + 18} textAnchor="middle" className="asd-axis-label">{i}</text>)}
+            {Array.from({length: yMax}, (_, i) => <text key={'y' + i} x={px(-0.5) - 8} y={py(i) + 4} textAnchor="end" className="asd-axis-label">{i}</text>)}
+            <text x={px(xMax - 0.5)} y={H - 2} textAnchor="end" className="asd-axis-label">{features[0]}</text>
+            {path.map((s, i) => <line key={i} {...cut(s, boxes[i])} className="ml-tree-cut"/>)}
+            {cur && <line {...cut(cur, box)} className="ml-tree-cut is-candidate"/>}
+            {points.map((p, i) => (
+              <circle key={i} cx={px(p.x)} cy={py(p.y)} r={8} className={`ml-point is-class-${p.label}`} opacity={inNode(p) ? 1 : 0.25}/>
+            ))}
+          </svg>
+          <p className="ml-legend">
+            <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" className="ml-point is-class-0"/></svg> {classes[0]}</span>
+            <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" className="ml-point is-class-1"/></svg> {classes[1]}</span>
+          </p>
+          {h0 > 0 && <table className="ml-table" aria-label="Все пороги в текущем узле">
+            <thead><tr><th scope="col">Сплит</th><th scope="col">Левый ({classes[0]}, {classes[1]})</th><th scope="col">Правый</th><th scope="col">Взвеш. Gini</th><th scope="col">Q</th></tr></thead>
+            <tbody>{candidates.map(c => (
+              <tr key={`${c.f}-${c.t}`} className={Math.abs(c.q - bestQ) < 1e-9 ? 'is-hit' : undefined}>
+                <td>{label(c)}</td><td>{counts(c.l)}</td><td>{counts(c.r)}</td><td>{f3(c.w)}</td><td>{f3(c.q)}</td>
+              </tr>
+            ))}</tbody>
+          </table>}
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -897,6 +1023,12 @@ export function MlWidget({data}: {data: MlWidgetData}) {
         ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))
         : [];
       return pts.length >= 2 ? <RssSquaresLab data={data} points={pts}/> : <DataError/>;
+    }
+    case 'tree-split-lab': {
+      const pts = Array.isArray(data.points)
+        ? (data.points as TreePoint[]).filter(p => p && typeof p.x === 'number' && typeof p.y === 'number' && (p.label === 0 || p.label === 1))
+        : [];
+      return pts.length >= 2 ? <TreeSplitLab data={data} points={pts}/> : <DataError/>;
     }
     default:
       return <DataError/>;

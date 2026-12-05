@@ -1,0 +1,60 @@
+id: ml-w06-trees
+title: Решающие деревья
+widget: null
+skill_ids:
+- SQ.ML.06
+prerequisites:
+- ml-w05-logreg-svm
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 6
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 6_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+    pages: 48
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, с. 3
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 1-что-такое-деревья-решений
+    title: 1. Что такое деревья решений
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 1, с. 4–6
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 2-виды-деревьев-решений
+    title: 2. Виды деревьев решений
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 2, с. 7–9
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 3-технические-аспекты-дерева-решений
+    title: 3. Технические аспекты дерева решений
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 3, с. 9–13
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 4-обучение-дерева-решений
+    title: 4. Обучение дерева решений
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 4, с. 14–20
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 5-обучение-дерева-регрессии
+    title: 5. Обучение дерева регрессии
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 5, с. 21–22
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 6-обучение-дерева-классификации
+    title: 6. Обучение дерева классификации
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 6, с. 22–33
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 7-особенности-обучения-деревьев
+    title: 7. Особенности обучения деревьев
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 7, с. 33–42
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 8-применение-метода-решающих-деревьев
+    title: 8. Применение метода решающих деревьев
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 8, с. 43–44
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a
+  - anchor: 9-деревья-vs-линейные-модели
+    title: 9. Деревья vs линейные модели
+    reference: Неделя 6_Машинное обучение_Лонгрид.pdf, разд. 9, с. 44–47
+    source_sha256: 9f35271e727dae8e294b54f4a35ce3f4144ae9f0bbd647a99ec202980cd3982a

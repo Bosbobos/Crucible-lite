@@ -194,6 +194,7 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'ml-w08', title:'Неделя 8 · Случайный лес и градиентный бустинг', description:'Две случайности леса и предел усреднения, OOB, гиперпараметры и важность признаков; бустинг на остатках, антиградиент, значения листьев и ньютоновский шаг, классификация, сравнение леса и бустинга.', skills:['SQ.ML.08'], materials:['ml-w08-rf-gbdt-1']},
     {id:'ml-w09', title:'Неделя 9 · Библиотеки градиентного бустинга', description:'XGBoost: регуляризация, Gain и поиск сплитов по гистограммам; LightGBM: leafwise, GOSS, EFB и категориальные сплиты; CatBoost: ordered-режим и симметричные деревья; SketchBoost, YDF и сравнение библиотек.', skills:['SQ.ML.09'], materials:['ml-w09-gbdt-2']},
     {id:'ml-w10', title:'Неделя 10 · Uplift-моделирование', description:'Каузальный эффект и CATE, дизайн A/B-эксперимента; кривая CGC, AUUC, Uplift@K; T-, X- и R-Learner, uplift-деревья с дивергенциями KL, E и χ², Class Transformation.', skills:['SQ.ML.10'], materials:['ml-w10-uplift']},
+    {id:'ml-w11', title:'Неделя 11 · Обучение без учителя', description:'Понижение размерности: GLRM, PCA, Isomap, LLE, SNE и t-SNE, UMAP, PaCMAP, LocalMAP и оценка проекций; кластеризация: k-means, HAC, DBSCAN, HDBSCAN и метрики качества.', skills:['SQ.ML.11'], materials:['ml-w11-unsupervised']},
     {id:'ml-foundations', title:'Легаси · Основы, метрики и валидация', description:'Недели 1–2. Постановка ML-задач, функции потерь, кросс-валидация и метрические методы.', skills:['SQ.ML.01','SQ.ML.02'], materials:['sq-ml-01-intro','sq-ml-01-metrics','sq-ml-02-validation','sq-ml-02-metric-algos']},
     {id:'ml-linear', title:'Легаси · Линейные модели и SVM', description:'Недели 3–5. МНК и регуляризация, градиентные методы, логистическая регрессия, SVM и калибровка.', skills:['SQ.ML.03','SQ.ML.04','SQ.ML.05'], materials:['sq-ml-03-linreg-1','sq-ml-04-linreg-2','sq-ml-05-logreg-svm']},
     {id:'ml-ensembles', title:'Легаси · Деревья, сложность и ансамбли', description:'Недели 6–9. Решающие деревья, Bias–Variance, бэггинг, случайный лес и градиентный бустинг.', skills:['SQ.ML.06','SQ.ML.07','SQ.ML.08','SQ.ML.09'], materials:['sq-ml-06-trees','sq-ml-07-complexity-ensembles','sq-ml-08-rf-gbdt-1','sq-ml-09-gbdt-2']},
@@ -261,7 +262,7 @@ const TOPIC_ORDER: Record<string, number> = {
   // Машинное обучение (Курс ЦУ): новый перенос, затем легаси sq-ml-*
   'ml-w01-intro': 1720, 'ml-w01-metrics': 1725,
   'ml-w02-validation': 1740, 'ml-w02-metric-algos': 1745,
-  'ml-w03-linreg-1': 1760, 'ml-w05-logreg-svm': 1800, 'ml-w06-trees': 1820, 'ml-w07-complexity-ensembles': 1840, 'ml-w08-rf-gbdt-1': 1860, 'ml-w09-gbdt-2': 1880, 'ml-w10-uplift': 1900,
+  'ml-w03-linreg-1': 1760, 'ml-w05-logreg-svm': 1800, 'ml-w06-trees': 1820, 'ml-w07-complexity-ensembles': 1840, 'ml-w08-rf-gbdt-1': 1860, 'ml-w09-gbdt-2': 1880, 'ml-w10-uplift': 1900, 'ml-w11-unsupervised': 1920,
   'sq-ml-01-intro': 2000, 'sq-ml-01-metrics': 2010,
   'sq-ml-02-validation': 2020, 'sq-ml-02-metric-algos': 2030,
   'sq-ml-03-linreg-1': 2040, 'sq-ml-04-linreg-2': 2050, 'sq-ml-05-logreg-svm': 2060,

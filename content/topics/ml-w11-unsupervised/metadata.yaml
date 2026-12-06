@@ -1,0 +1,44 @@
+id: ml-w11-unsupervised
+title: 'Обучение без учителя: кластеризация и понижение размерности'
+widget: null
+skill_ids:
+- SQ.ML.11
+prerequisites:
+- ml-w10-uplift
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 11
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя_11_Машинное_обучение_Лонгрид.pdf
+    role: longread
+    sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8
+    pages: 49
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя_11_Машинное_обучение_Лонгрид.pdf, с. 3
+    source_sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8
+  - anchor: 1-что-такое-обучение-без-учителя-и-зачем-оно-нужно
+    title: 1. Что такое обучение без учителя и зачем оно нужно
+    reference: Неделя_11_Машинное_обучение_Лонгрид.pdf, разд. 1, с. 4
+    source_sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8
+  - anchor: 2-понижение-размерности
+    title: 2. Понижение размерности
+    reference: Неделя_11_Машинное_обучение_Лонгрид.pdf, разд. 2, с. 5–6
+    source_sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8
+  - anchor: 2-1-линейные-подходы
+    title: 2.1. Линейные подходы
+    reference: Неделя_11_Машинное_обучение_Лонгрид.pdf, разд. 2.1, с. 6–16
+    source_sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8
+  - anchor: 2-2-нелинейные-подходы
+    title: 2.2. Нелинейные подходы
+    reference: Неделя_11_Машинное_обучение_Лонгрид.pdf, разд. 2.2, с. 16–35
+    source_sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8
+  - anchor: 3-кластеризация
+    title: 3. Кластеризация
+    reference: Неделя_11_Машинное_обучение_Лонгрид.pdf, разд. 3, с. 35–49
+    source_sha256: d9bbf06f38b1862abe1899f056b2d4b684fa22b7b24dec4514f0fc6cf9d3d1d8

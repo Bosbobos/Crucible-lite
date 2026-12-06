@@ -25,6 +25,7 @@ const ML_WIDGETS = new Set([
   'boosting-stumps-lab',
   'leaf-weight-reg-lab',
   'divergence-lab',
+  'glrm-reconstruct-lab',
 ]);
 
 export function isMlWidget(type: string): boolean {
@@ -1351,6 +1352,68 @@ function DivergenceLab({data, cases}: {data: MlWidgetData; cases: DivCase[]}) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// GLRM: строка матрицы A восстанавливается как x·Y — комбинация строк Y с весами x.
+// JSON: features, components (строки Y), objects [{label, a, x}].
+// ---------------------------------------------------------------------------
+type GlrmObject = {label: string; a: number[]; x: number[]};
+
+function GlrmReconstructLab({data, features, components, objects}: {data: MlWidgetData; features: string[]; components: number[][]; objects: GlrmObject[]}) {
+  const [oi, setOi] = useState(0);
+  const [x, setX] = useState<number[]>(objects[0].x.map(() => 0));
+  const o = objects[oi];
+  const pick = (i: number) => { setOi(i); setX(objects[i].x.map(() => 0)); };
+  const rec = features.map((_, j) => components.reduce((acc, row, k) => acc + x[k] * row[j], 0));
+  const err = rec.reduce((acc, v, j) => acc + (o.a[j] - v) ** 2, 0);
+  const nf = (v: number) => String(+v.toFixed(2)).replace('.', ',').replace(/^-/, '−');
+  const tx = (v: number) => String(+v.toFixed(2)).replace('.', '{,}');
+  const vec = (v: number[]) => `(${v.map(tx).join(',')})`;
+  const vmax = Math.max(...objects.flatMap(ob => ob.a), ...rec, 1);
+  const vmin = Math.min(0, ...rec);
+  const W = 520, H = 200, L = 34, gw = (W - L - 10) / features.length;
+  const py = (v: number) => 10 + (vmax - v) / (vmax - vmin) * (H - 20);
+  const xMax = Math.max(6, ...objects.flatMap(ob => ob.x)) + 1;
+  return (
+    <WidgetShell
+      eyebrow={data.eyebrow || 'Интерактивная схема · GLRM'}
+      title={data.title || 'Строка A как комбинация компонент'}
+      subtitle="Выберите питомца и подберите два коэффициента его представления x: восстановленная строка xY сравнивается с исходной строкой матрицы A."
+    >
+      <div className="asd-toolbar" role="group" aria-label="Объекты">
+        {objects.map((ob, i) => <button key={ob.label} type="button" className="asd-pill" aria-pressed={i === oi} onClick={() => pick(i)}>{ob.label}</button>)}
+      </div>
+      <div className="theory-spread asd-function-spread">
+        <div className="theory-spread-controls">
+          {components.map((row, k) => (
+            <label key={k} className="asd-slider">
+              <span>Компонента {k + 1} <MathText text={`$${vec(row)}$`} inline/>: <MathText text={`$x_{${k + 1}}$`} inline/> = <strong>{nf(x[k])}</strong></span>
+              <input type="range" min={-2} max={xMax} step={0.5} value={x[k]} onChange={e => setX(x.map((v, j) => (j === k ? Number(e.target.value) : v)))}/>
+            </label>
+          ))}
+          <p className="asd-verdict"><MathText text={`$xY=${x.map((v, k) => `${tx(v)}\\cdot${vec(components[k])}`).join('+')}=${vec(rec)}$`} inline/></p>
+          <p className="asd-verdict">Исходная строка: <MathText text={`$${vec(o.a)}$`} inline/>. Квадрат ошибки <MathText text="$\|a-xY\|^2$" inline/> = <strong>{nf(err)}</strong>{err < 1e-9 ? ' — строка восстановлена точно.' : ''}</p>
+        </div>
+        <div className="theory-spread-content">
+          <svg className="asd-svg" viewBox={`0 0 ${W} ${H + 24}`} role="img" aria-label={`Признаки ${o.label}: исходные и восстановленные`}>
+            <line x1={L} y1={py(0)} x2={W - 10} y2={py(0)} stroke="var(--scene-axis)"/>
+            {features.map((f, j) => {
+              const cx = L + j * gw + gw / 2;
+              return (
+                <g key={f}>
+                  <rect x={cx - 30} y={Math.min(py(0), py(o.a[j]))} width={26} height={Math.abs(py(o.a[j]) - py(0))} className="ml-node-region"/>
+                  <rect x={cx + 4} y={Math.min(py(0), py(rec[j]))} width={26} height={Math.abs(py(rec[j]) - py(0))} className="ml-weight-bar"/>
+                  <text x={cx} y={H + 16} textAnchor="middle" className="asd-axis-label">{f}</text>
+                </g>
+              );
+            })}
+          </svg>
+          <p className="ml-legend"><span>светлый столбец — исходное значение из A, тёмный — восстановленное xY</span></p>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 export function MlWidget({data}: {data: MlWidgetData}) {
   switch (data.type) {
     case 'threshold-classifier-lab': {
@@ -1391,6 +1454,14 @@ export function MlWidget({data}: {data: MlWidgetData}) {
         ? (data.points as unknown[]).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === 'number'))
         : [];
       return pts.length >= 2 ? <BoostingStumpsLab data={data} points={pts}/> : <DataError/>;
+    }
+    case 'glrm-reconstruct-lab': {
+      const feats = Array.isArray(data.features) ? (data.features as unknown[]).filter((f): f is string => typeof f === 'string') : [];
+      const comps = Array.isArray(data.components) ? (data.components as unknown[]).map(numbers).filter(r => r.length === feats.length) : [];
+      const objs = Array.isArray(data.objects)
+        ? (data.objects as GlrmObject[]).filter(ob => ob && typeof ob.label === 'string' && numbers(ob.a).length === feats.length && numbers(ob.x).length === comps.length)
+        : [];
+      return feats.length && comps.length && objs.length ? <GlrmReconstructLab data={data} features={feats} components={comps} objects={objs}/> : <DataError/>;
     }
     case 'divergence-lab': {
       const cs = Array.isArray(data.cases)

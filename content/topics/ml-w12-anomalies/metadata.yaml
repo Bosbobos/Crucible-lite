@@ -1,0 +1,84 @@
+id: ml-w12-anomalies
+title: Обнаружение аномалий
+widget: null
+skill_ids:
+- SQ.ML.12
+prerequisites:
+- ml-w11-unsupervised
+provenance:
+  kind: library_course
+  course: ml-cu-2026
+  edition: v2
+  week: 12
+  content_language: ru
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: Неделя 12_Машинное обучение_Лонгрид.pdf
+    role: longread
+    sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+    pages: 57
+  sections:
+  - anchor: контекст
+    title: Контекст
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, с. 3
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 1-аномалия-шум-и-новизна
+    title: 1. Аномалия, шум и новизна
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 1, с. 4–7
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 2-методы-обнаружения-аномалий-в-табличных-данных
+    title: 2. Методы обнаружения аномалий в табличных данных
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 2, с. 7–16
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 2-2-методы-машинного-обучения
+    title: 2.2. Методы машинного обучения
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 2.2, с. 17–19
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 2-2-2-prediction-based-подход
+    title: 2.2.2. Prediction-based-подход
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 2.2.2, с. 19–21
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 2-2-3-one-class-svm
+    title: 2.2.3. One-Class SVM
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 2.2.3, с. 21–23
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 2-2-4-изолирующий-лес
+    title: 2.2.4. Изолирующий лес
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 2.2.4, с. 23–27
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 2-2-5-ансамблевые-методы-обнаружения-аномалий
+    title: 2.2.5. Ансамблевые методы обнаружения аномалий
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 2.2.5, с. 27–32
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 2-3-нейросетевые-подходы
+    title: 2.3. Нейросетевые подходы
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 2.3, с. 32–36
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 3-аномалии-во-временных-рядах
+    title: 3. Аномалии во временных рядах
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 3, с. 37
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 3-2-статистические-методы-для-простых-рядов
+    title: 3.2. Статистические методы для простых рядов
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 3.2, с. 37–43
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 3-3-forecasting-based-подходы
+    title: 3.3. Forecasting-based-подходы
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 3.3, с. 43–45
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 3-4-reconstruction-based-подходы
+    title: 3.4. Reconstruction-based-подходы
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 3.4, с. 45–47
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 3-6-обнаружение-разладок-change-point-detection-cpd
+    title: 3.6. Обнаружение разладок (Change Point Detection, CPD)
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 3.6, с. 48–53
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 4-предобработка-данных-для-задачи-детекции-аномалий
+    title: 4. Предобработка данных для задачи детекции аномалий
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 4, с. 54
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef
+  - anchor: 5-метрики-качества-для-детекции-аномалий
+    title: 5. Метрики качества для детекции аномалий
+    reference: Неделя 12_Машинное обучение_Лонгрид.pdf, разд. 5, с. 54–56
+    source_sha256: 141899f57bd06d2d0c0e852c92380726724bdef5ede309cb9bf5e079e4b0ddef

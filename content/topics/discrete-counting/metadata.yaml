@@ -4,6 +4,7 @@ widget: null
 skill_ids:
 - v2.DS.01
 prerequisites:
+- discrete-foundations
 - bh-probability-counting
 provenance:
   kind: source_theory

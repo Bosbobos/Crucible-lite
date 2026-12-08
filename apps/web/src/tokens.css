@@ -58,6 +58,8 @@
   --atlas-hover-time: 120ms;
   --atlas-panel-time: 180ms;
   --atlas-frame-time: 120ms;
+  --atlas-reward-time: 500ms;
+  --atlas-ease-settle: cubic-bezier(.22,1,.36,1);
   /* Рамка и листы v8 */
   --v8-frame: #FBFAF7;
   --v8-frame-line: #DCD8CE;
@@ -105,7 +107,7 @@
   :root { --atlas-nav: 0px; --atlas-topbar: 56px; --atlas-page-padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --atlas-hover-time: 0ms; --atlas-panel-time: 0ms; --atlas-frame-time: 0ms; }
+  :root { --atlas-hover-time: 0ms; --atlas-panel-time: 0ms; --atlas-frame-time: 0ms; --atlas-reward-time: 0ms; }
 }
 /* Компактная верхняя панель на странице задачи: карточка начинается у верха экрана. */
 @media (min-width: 768px) {

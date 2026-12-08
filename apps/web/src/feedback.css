@@ -41,13 +41,13 @@
 .boot-loading .brandmark{color:var(--v8-gold);animation:feedback-breathe 1.8s ease-in-out infinite}
 
 /* Смена экрана: лист «ложится» на стол. Только прозрачность и короткий сдвиг — без смены раскладки. */
-.main.is-entering{animation:feedback-enter 200ms cubic-bezier(.2,.7,.2,1)}
+.main.is-entering{animation:feedback-enter var(--atlas-hover-time) ease-out}
 
 @keyframes feedback-appear{to{opacity:1}}
 @keyframes feedback-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
 @keyframes feedback-segment{0%,100%{background:rgba(31,42,49,.16)}40%{background:var(--v8-gold)}}
 @keyframes feedback-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes feedback-enter{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes feedback-enter{from{opacity:.85}to{opacity:1}}
 @keyframes feedback-breathe{50%{opacity:.55}}
 
 /* Системная настройка «уменьшить движение» действует на всё приложение, а не только на атлас. */

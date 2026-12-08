@@ -273,7 +273,7 @@ export function TheoryReader({
   useLayoutEffect(()=>{
     const chapterEl=text.current?.querySelector<HTMLElement>('.reader-chapter:not([hidden])');
     if(lab||!chapterEl||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const animation=chapterEl.animate([{opacity:0,transform:`translateX(${turnDirection.current*28}px)`},{opacity:1,transform:'translateX(0)'}],{duration:360,easing:'cubic-bezier(.2,.75,.25,1)'});
+    const animation=chapterEl.animate([{opacity:0,transform:`translateX(${turnDirection.current*8}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
     return()=>animation.cancel();
   },[index,material.text,lab]);
 

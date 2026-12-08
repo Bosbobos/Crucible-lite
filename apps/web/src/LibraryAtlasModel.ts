@@ -203,7 +203,14 @@ export const atlasDisciplines: AtlasDiscipline[] = [
   ]},
   // Курс «Безопасность высоконагруженных систем» (VK × ВШЭ): текстов нет, теория составлена по слайдам лекций и семинаров.
   {id:'hls', title:'Безопасность высоконагруженных систем', hall:'Зал Бастионов', color:'#4F5B6B', sections:[], topics:[
+    {id:'hls-w01', title:'Неделя 1 · Введение в архитектуру ИТ-систем', description:'Лекция и семинар 1 по слайдам: что такое архитектура ИТ-системы, девять доменов, модель C4, компоненты системы и границы доверия.', skills:['HLS.01'], materials:['hls-w01-architecture-intro']},
     {id:'hls-w02', title:'Неделя 2 · Монолиты и микросервисы', description:'Лекция и семинар 2 по слайдам: монолит и микросервисы, плюсы и минусы по пяти аспектам, кейс «Мессенджер M», оценка целесообразности перехода и блокеры, подходы к разбивке, минимальность и защита сервисов, выбор PoC.', skills:['HLS.02'], materials:['hls-w02-monolith-microservices']},
+    {id:'hls-w03', title:'Неделя 3 · Переход от монолита к микросервису', description:'Лекция и семинар 3 по слайдам: основы отказоустойчивости, интернет-магазин и API Gateway, база данных, кеш и брокер, кейс сервиса бронирования билетов, согласованность и идемпотентность, наблюдаемость.', skills:['HLS.03'], materials:['hls-w03-monolith-to-microservices']},
+    {id:'hls-w04', title:'Неделя 4 · Безопасная архитектура', description:'Лекция и семинар 4 по слайдам: принципы безопасной архитектуры, модель OSI, VLAN, VPN и VxLAN, маршрутизация, NAT и proxy, TCP-соединения, сетевые зоны, защита сервисов, сегментированная сеть магазина и правила межсетевых экранов.', skills:['HLS.04'], materials:['hls-w04-secure-architecture']},
+    {id:'hls-w05', title:'Неделя 5 · Построение надёжных систем', description:'Лекция и семинар 5 по слайдам: надёжность в терминах ITIL и её измерение, DevOps, SRE и золотые сигналы, отказоустойчивая архитектура и база данных, резервные копии, распределение нагрузки.', skills:['HLS.05'], materials:['hls-w05-reliable-systems']},
+    {id:'hls-w06', title:'Неделя 6 · Балансировка нагрузки', description:'Лекция и семинар 6 по слайдам: почему одного сервера мало, балансировка L4, L7 и DNS, сессии и алгоритмы, health checks, защита от перегрузки, автоскейлинг и circuit breaker.', skills:['HLS.06'], materials:['hls-w06-load-balancing']},
+    {id:'hls-w07', title:'Неделя 7 · Встроенные меры защиты', description:'Лекция и семинар 7 по слайдам: Zero Trust, ACL и RBAC в Kubernetes, TLS и mTLS на NGINX, service mesh, метрики, логи и алерты.', skills:['HLS.07'], materials:['hls-w07-built-in-protection']},
+    {id:'hls-w08', title:'Неделя 8 · Наложенные СЗИ: Anti-DDoS и WAF', description:'Лекция и семинар 8 по слайдам: встроенные и наложенные СЗИ, типы DDoS и методы защиты, rate limiting и ufw, WAF и ModSecurity, зоны DMZ/Internal/Secure, egress и внешние API.', skills:['HLS.08'], materials:['hls-w08-overlay-protection']},
   ]},
 ];
 
@@ -275,7 +282,14 @@ const TOPIC_ORDER: Record<string, number> = {
   'sq-ml-08-rf-gbdt-1': 2090, 'sq-ml-09-gbdt-2': 2100,
   'sq-ml-10-uplift': 2110, 'sq-ml-11-unsupervised': 2120, 'sq-ml-12-anomalies': 2130,
   // Безопасность высоконагруженных систем (VK × ВШЭ)
+  'hls-w01-architecture-intro': 2140,
   'hls-w02-monolith-microservices': 2150,
+  'hls-w03-monolith-to-microservices': 2155,
+  'hls-w04-secure-architecture': 2160,
+  'hls-w05-reliable-systems': 2165,
+  'hls-w06-load-balancing': 2170,
+  'hls-w07-built-in-protection': 2175,
+  'hls-w08-overlay-protection': 2180,
   // Сайд-квесты · Подготовка к Middle DS (AutoML и Антифрод-правила)
   'sq-af-01-ml-core': 2200, 'sq-af-02-rule-learning': 2210, 'sq-af-03-automl-opt': 2220,
   'sq-af-04-antifraud-domain': 2230, 'sq-af-05-sql-bigdata': 2240,

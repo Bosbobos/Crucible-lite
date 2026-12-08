@@ -1,0 +1,52 @@
+id: hls-w06-load-balancing
+title: Балансировка нагрузки и распределение ресурсов
+widget: null
+skill_ids:
+- HLS.06
+prerequisites:
+- hls-w05-reliable-systems
+provenance:
+  kind: library_course
+  course: highload-security-vk-hse
+  week: 6
+  content_language: ru
+  narration: slides
+  narration_note: Текста лекции и семинара нет — текст составлен по слайдам; связки пересказывают слайды, пояснения вне слайдов вынесены в блоки «Пояснение не из слайдов», схемы перерисованы без изменения содержания.
+  sources:
+  - file: Лекция 6. Балансировка нагрузки и распределение ресурсов.pdf
+    role: lecture_slides
+    sha256: ea8f2eecdbee81212724b056a9ff2efc1914ba255c55c8791a7f89f46ee19917
+    pages: 17
+  - file: Семинар 6. Защита от DDoS через автоскейлинг.pdf
+    role: seminar_slides
+    sha256: ee3501da8a3e6cfcedbb1ffec673a4b3c81c67d154ade373fc0cad9c3a861771
+    pages: 16
+  sections:
+  - anchor: 1-почему-одного-сервера-мало
+    title: 1. Почему одного сервера мало
+    reference: Лекция 6 «Балансировка нагрузки и распределение ресурсов», слайды 4–5.
+    source_sha256: ea8f2eecdbee81212724b056a9ff2efc1914ba255c55c8791a7f89f46ee19917
+  - anchor: 2-уровни-балансировки-l4-l7-и-dns
+    title: '2. Уровни балансировки: L4, L7 и DNS'
+    reference: Лекция 6 «Балансировка нагрузки и распределение ресурсов», слайды 6–7.
+    source_sha256: ea8f2eecdbee81212724b056a9ff2efc1914ba255c55c8791a7f89f46ee19917
+  - anchor: 3-сессии-и-алгоритмы-балансировки
+    title: 3. Сессии и алгоритмы балансировки
+    reference: Лекция 6 «Балансировка нагрузки и распределение ресурсов», слайды 8–10.
+    source_sha256: ea8f2eecdbee81212724b056a9ff2efc1914ba255c55c8791a7f89f46ee19917
+  - anchor: 4-health-checks-и-инструменты
+    title: 4. Health checks и инструменты
+    reference: Лекция 6 «Балансировка нагрузки и распределение ресурсов», слайды 11–12.
+    source_sha256: ea8f2eecdbee81212724b056a9ff2efc1914ba255c55c8791a7f89f46ee19917
+  - anchor: 5-распределение-ресурсов-и-защита-от-перегрузки
+    title: 5. Распределение ресурсов и защита от перегрузки
+    reference: Лекция 6 «Балансировка нагрузки и распределение ресурсов», слайды 13–15.
+    source_sha256: ea8f2eecdbee81212724b056a9ff2efc1914ba255c55c8791a7f89f46ee19917
+  - anchor: 6-практика-автоскейлинг-и-circuit-breaker
+    title: '6. Практика: автоскейлинг и circuit breaker'
+    reference: Семинар 6 «Защита от DDoS через автоскейлинг», слайды 3–13.
+    source_sha256: ee3501da8a3e6cfcedbb1ffec673a4b3c81c67d154ade373fc0cad9c3a861771
+  - anchor: 7-итоги
+    title: 7. Итоги
+    reference: Лекция 6 «Балансировка нагрузки и распределение ресурсов», слайды 16–17; Семинар 6 «Защита от DDoS через автоскейлинг», слайды 15–16.
+    source_sha256: ea8f2eecdbee81212724b056a9ff2efc1914ba255c55c8791a7f89f46ee19917

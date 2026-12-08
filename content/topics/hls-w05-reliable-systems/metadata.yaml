@@ -1,0 +1,52 @@
+id: hls-w05-reliable-systems
+title: Построение надёжных систем
+widget: null
+skill_ids:
+- HLS.05
+prerequisites:
+- hls-w04-secure-architecture
+provenance:
+  kind: library_course
+  course: highload-security-vk-hse
+  week: 5
+  content_language: ru
+  narration: slides
+  narration_note: Текста лекции и семинара нет — текст составлен по слайдам; связки пересказывают слайды, пояснения вне слайдов вынесены в блоки «Пояснение не из слайдов», схемы перерисованы без изменения содержания.
+  sources:
+  - file: Лекция 5. Построение надежных систем.pdf
+    role: lecture_slides
+    sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b
+    pages: 32
+  - file: Семинар 5. Построение надежных систем.pdf
+    role: seminar_slides
+    sha256: f00775f02aec5fc365c529b929af9bde47a993d595e8dfa92359d132e094a3ff
+    pages: 18
+  sections:
+  - anchor: 1-надёжность-в-терминах-itil
+    title: 1. Надёжность в терминах ITIL
+    reference: Лекция 5 «Построение надежных систем», слайды 5–8.
+    source_sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b
+  - anchor: 2-как-измеряют-надёжность
+    title: 2. Как измеряют надёжность
+    reference: Лекция 5 «Построение надежных систем», слайды 9–12.
+    source_sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b
+  - anchor: 3-devops-sre-и-золотые-сигналы
+    title: 3. DevOps, SRE и золотые сигналы
+    reference: Лекция 5 «Построение надежных систем», слайды 13–14; Семинар 5 «Построение надежных систем», слайды 7–12.
+    source_sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b
+  - anchor: 4-отказоустойчивая-архитектура
+    title: 4. Отказоустойчивая архитектура
+    reference: Лекция 5 «Построение надежных систем», слайды 16–19.
+    source_sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b
+  - anchor: 5-отказоустойчивость-базы-данных
+    title: 5. Отказоустойчивость базы данных
+    reference: Лекция 5 «Построение надежных систем», слайды 21–22, 26.
+    source_sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b
+  - anchor: 6-резервные-копии
+    title: 6. Резервные копии
+    reference: Лекция 5 «Построение надежных систем», слайды 23–25; Семинар 5 «Построение надежных систем», слайды 14–15.
+    source_sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b
+  - anchor: 7-распределение-нагрузки-и-итоги
+    title: 7. Распределение нагрузки и итоги
+    reference: Лекция 5 «Построение надежных систем», слайды 28–31; Семинар 5 «Построение надежных систем», слайд 18.
+    source_sha256: 91a6d5d10ff9dc7c6c41b6272fead59f5955823b3d24a54276dfb4ef241bf19b

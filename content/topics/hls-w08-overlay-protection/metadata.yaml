@@ -1,0 +1,52 @@
+id: hls-w08-overlay-protection
+title: 'Наложенные СЗИ: Anti-DDoS и WAF'
+widget: null
+skill_ids:
+- HLS.08
+prerequisites:
+- hls-w07-built-in-protection
+provenance:
+  kind: library_course
+  course: highload-security-vk-hse
+  week: 8
+  content_language: ru
+  narration: slides
+  narration_note: Текста лекции и семинара нет — текст составлен по слайдам; связки пересказывают слайды, пояснения вне слайдов вынесены в блоки «Пояснение не из слайдов», схемы перерисованы без изменения содержания.
+  sources:
+  - file: Лекция 8. Наложенные СЗИ_Anti-DDoS и WAF.pdf
+    role: lecture_slides
+    sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc
+    pages: 18
+  - file: Семинар 8. Наложенная защита_фильтры, WAF, зоны.pdf
+    role: seminar_slides
+    sha256: 06f9c08c7f037f670cf759ae5961a17dd0e6494ef658700a8d26ac2a122f8195
+    pages: 16
+  sections:
+  - anchor: 1-встроенные-и-наложенные-средства-защиты
+    title: 1. Встроенные и наложенные средства защиты
+    reference: 'Лекция 8 «Наложенные СЗИ: Anti-DDoS и WAF», слайды 4–5.'
+    source_sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc
+  - anchor: 2-ddos-и-методы-защиты
+    title: 2. DDoS и методы защиты
+    reference: 'Лекция 8 «Наложенные СЗИ: Anti-DDoS и WAF», слайды 6–8.'
+    source_sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc
+  - anchor: 3-фильтрация-и-ограничение-скорости
+    title: 3. Фильтрация и ограничение скорости
+    reference: 'Лекция 8 «Наложенные СЗИ: Anti-DDoS и WAF», слайд 9; Семинар 8 «Наложенная защита: фильтры, WAF, зоны», слайды 4–6, 12.'
+    source_sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc
+  - anchor: 4-waf
+    title: 4. WAF
+    reference: 'Лекция 8 «Наложенные СЗИ: Anti-DDoS и WAF», слайды 10–13; Семинар 8 «Наложенная защита: фильтры, WAF, зоны», слайды 7–9.'
+    source_sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc
+  - anchor: 5-межсетевая-безопасность-зоны-и-исходящий-трафик
+    title: '5. Межсетевая безопасность: зоны и исходящий трафик'
+    reference: 'Лекция 8 «Наложенные СЗИ: Anti-DDoS и WAF», слайды 14–15.'
+    source_sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc
+  - anchor: 6-внешние-системы-bff-и-api-шлюз
+    title: '6. Внешние системы: BFF и API-шлюз'
+    reference: 'Лекция 8 «Наложенные СЗИ: Anti-DDoS и WAF», слайд 16.'
+    source_sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc
+  - anchor: 7-сборка-защита-интернет-магазина
+    title: '7. Сборка: защита интернет-магазина'
+    reference: 'Лекция 8 «Наложенные СЗИ: Anti-DDoS и WAF», слайды 17–18; Семинар 8 «Наложенная защита: фильтры, WAF, зоны», слайды 10–13, 16.'
+    source_sha256: 5ea7c689e8392c5a63986bb85cde289b6fad3092204624190ed2adbd2141fbfc

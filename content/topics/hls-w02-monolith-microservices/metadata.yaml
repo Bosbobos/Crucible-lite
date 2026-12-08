@@ -3,7 +3,8 @@ title: Монолиты и микросервисы
 widget: null
 skill_ids:
 - HLS.02
-prerequisites: []
+prerequisites:
+- hls-w01-architecture-intro
 provenance:
   kind: library_course
   course: highload-security-vk-hse

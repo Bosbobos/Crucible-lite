@@ -1,0 +1,52 @@
+id: hls-w07-built-in-protection
+title: Встроенные меры защиты
+widget: null
+skill_ids:
+- HLS.07
+prerequisites:
+- hls-w06-load-balancing
+provenance:
+  kind: library_course
+  course: highload-security-vk-hse
+  week: 7
+  content_language: ru
+  narration: slides
+  narration_note: Текста лекции и семинара нет — текст составлен по слайдам; связки пересказывают слайды, пояснения вне слайдов вынесены в блоки «Пояснение не из слайдов», схемы перерисованы без изменения содержания.
+  sources:
+  - file: Лекция 7. Встроенные меры защиты.pdf
+    role: lecture_slides
+    sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf
+    pages: 18
+  - file: Семинар 7. Встроенные меры защиты.pdf
+    role: seminar_slides
+    sha256: 590b7808de762bac18f051f3d98b11676e37545cba817fb858890f6243703217
+    pages: 18
+  sections:
+  - anchor: 1-периметра-недостаточно-zero-trust
+    title: '1. Периметра недостаточно: Zero Trust'
+    reference: Лекция 7 «Встроенные меры защиты», слайды 4–5.
+    source_sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf
+  - anchor: 2-контроль-доступа-acl-и-rbac
+    title: '2. Контроль доступа: ACL и RBAC'
+    reference: Лекция 7 «Встроенные меры защиты», слайды 6–8; Семинар 7 «Встроенные меры защиты», слайды 5–6, 15.
+    source_sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf
+  - anchor: 3-защита-трафика-tls-и-mtls
+    title: '3. Защита трафика: TLS и mTLS'
+    reference: Лекция 7 «Встроенные меры защиты», слайды 9–10; Семинар 7 «Встроенные меры защиты», слайды 7–10, 15.
+    source_sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf
+  - anchor: 4-service-mesh
+    title: 4. Service mesh
+    reference: Лекция 7 «Встроенные меры защиты», слайды 11–14.
+    source_sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf
+  - anchor: 5-наблюдаемость-метрики-и-логи
+    title: '5. Наблюдаемость: метрики и логи'
+    reference: Лекция 7 «Встроенные меры защиты», слайды 15–16.
+    source_sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf
+  - anchor: 6-оповещения
+    title: 6. Оповещения
+    reference: Лекция 7 «Встроенные меры защиты», слайд 17; Семинар 7 «Встроенные меры защиты», слайды 11–12, 15.
+    source_sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf
+  - anchor: 7-пакет-безопасности-продукта-и-итоги
+    title: 7. Пакет безопасности продукта и итоги
+    reference: Лекция 7 «Встроенные меры защиты», слайд 18; Семинар 7 «Встроенные меры защиты», слайды 13–18.
+    source_sha256: 8e715f3ffe2ffdfd39820a56f73ddf6700cd6ea95b1b0221c11c46bfcc69c8cf

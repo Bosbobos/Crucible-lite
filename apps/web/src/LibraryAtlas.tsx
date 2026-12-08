@@ -87,9 +87,10 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
   // Трек больше не фильтрует материалы: всё видно, а то, что вне трека, только приглушается.
   const trackFilterActive=Boolean(activeTrack);
   const mapHasAlgorithms=Boolean(activeTrack?.sections?.includes('algorithms'));
-  // На цветке ровно пять лепестков (positions); библиотечные курсы живут только на полке архива.
-  const offMapIds=[mapHasAlgorithms?'ode':'algorithms','ml','hls'];
-  const mapDisciplines=atlasDisciplines.filter(d=>!offMapIds.includes(d.id));
+  // На цветке ровно пять лепестков (positions): явный список залов основного курса.
+  // Всё остальное — ML, библиотечные курсы и любые будущие дисциплины — живёт только на полке архива.
+  const mapIds=['linalg','calculus','probability','discrete',mapHasAlgorithms?'algorithms':'ode'];
+  const mapDisciplines=atlasDisciplines.filter(d=>mapIds.includes(d.id));
   const doneTopics=(d:AtlasDiscipline)=>progressPending||!skills?0:d.topics.filter(t=>skills.some(s=>t.skills.includes(s.skill_id)&&s.transfer_confirmed)).length;
   const grouped=new Set(archiveLayout.flatMap(g=>g.ids));
   const archiveGroups=[

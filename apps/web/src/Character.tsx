@@ -22,12 +22,15 @@ export function useCharacter(logged:boolean,api:API){
  async function refresh(full=false){
   const token=++generation.current;
   const keys=['summary','catalog','preferences','inventory','path',...(full?['journal']:[])];
-  const results=await Promise.allSettled(keys.map(k=>k==='inventory'?inventory():api(prefix+(k==='catalog'?k:'me/'+k))));
+  // Каждый ответ применяем сразу: образ на «Сегодня» не ждёт постраничного инвентаря.
+  const results=await Promise.allSettled(keys.map(k=>(k==='inventory'?inventory():api(prefix+(k==='catalog'?k:'me/'+k))).then(value=>{
+   if(token!==generation.current)return value;
+   if(k==='inventory'&&value?.items)catalogRef.current=value.items;
+   else if(k==='catalog'&&value?.items&&!catalogRef.current.length)catalogRef.current=value.items;
+   setData(previous=>({...previous,[k]:value}));
+   return value;
+  })));
   if(token!==generation.current)return;
-  const nextEntries=Object.fromEntries(results.flatMap((r,i)=>r.status==='fulfilled'?[[keys[i],r.value]]:[]));
-  if(nextEntries.inventory?.items)catalogRef.current=nextEntries.inventory.items;
-  else if(nextEntries.catalog?.items)catalogRef.current=nextEntries.catalog.items;
-  setData(previous=>({...previous,...nextEntries}));
   setStatus(results.some(r=>r.status==='rejected')?'stale':'current');
  }
  useEffect(()=>{if(logged){void controller.initialize();void refresh();}else{generation.current++;controller.reset();setData({});setRecentRewards([]);setLastOperation(null);setDailyCheckinBanner(null);checkinClaimedRef.current=null;setStatus('loading');}return()=>{generation.current++;controller.reset();};},[logged]);

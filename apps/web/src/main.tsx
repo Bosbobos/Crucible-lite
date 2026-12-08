@@ -29,6 +29,7 @@ import {buildPageTitle} from './PageTitle';
 import {classifyAttempt, isSolved} from './attemptOutcome';
 import {configureReadingSync, focusNormOf, isEngaged, takeLegacyFocusNorm, useReadingTimer} from './focusTime';
 import {useCharacter} from './Character';
+import {forgetHeroFrame} from './CharacterScene';
 import {useTodayStats,TodayHud,TodayRhythm,CheckinToast} from './TodayStats';
 import {TodayBanner} from './TodayBanner';
 import type {BannerTask} from './TodayBanner';
@@ -963,7 +964,7 @@ function App(){
        onPreference={(key,value)=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences.revision,...character.data.preferences.preferences,[key]:value});await character.refresh();})}
        onExport={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}
        onCheckExport={exportStudyData}
-       onLogout={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');setLogged(false);setCsrf('');})}
+       onLogout={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');forgetHeroFrame();setLogged(false);setCsrf('');})}
      />}
      {page==='review'&&<ReviewPage route={route} go={go} history={history} questions={questions} errorNotes={errorNotes} busy={busy}
        onOpenAttempt={openAttempt}

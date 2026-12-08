@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Emblem} from './Emblem';
 type Obj=Record<string,any>;
 export const slotLabels:Record<string,string>={chest:'Нагрудник',shoulders:'Наплечники',bracers:'Наручи',legs:'Нижняя броня',sword:'Меч',shield:'Щит',cloak:'Мантия',back_ornament:'Орнамент',insignia:'Инсигния'};
@@ -76,46 +76,95 @@ function characterFrame(manifest:Obj,key:string,slots:Obj,items:Obj[]){
  return next;
 }
 
-type CanvasProps={slots:Obj;items:Obj[];revision?:number;manifestOverride?:Obj};
-function useCharacterFrame({slots,items,revision,manifestOverride}:CanvasProps,onMissing?:(ids:string[])=>void){
- const canvas=useRef<HTMLCanvasElement>(null),hasFrame=useRef(false);
+// Последний собранный образ героя переживает перезагрузку страницы (Cache API):
+// «Сегодня» рисует его сразу, не дожидаясь API, манифеста и попиксельной сборки.
+const LAST_CACHE='crucible-hero-frame-v1',LAST_URL='/__crucible/hero-frame.webp';
+type LastFrame={key:string;bitmap:ImageBitmap};
+let lastLoad:Promise<LastFrame|null>|undefined,lastResolved:LastFrame|null=null;
+export function lastHeroFrame(){
+ return lastLoad??=(async()=>{
+  try{
+   if(typeof caches==='undefined')return null;
+   const response=await (await caches.open(LAST_CACHE)).match(LAST_URL);
+   if(!response)return null;
+   const frame={key:response.headers.get('x-frame-key')||'',bitmap:await createImageBitmap(await response.blob())};
+   return lastResolved??=frame;
+  }catch{return null;}
+ })();
+}
+async function rememberHeroFrame(key:string,frame:HTMLCanvasElement){
+ if(lastResolved?.key===key)return;
+ try{
+  const bitmap=await createImageBitmap(frame);
+  lastResolved={key,bitmap};lastLoad=Promise.resolve(lastResolved);
+  if(typeof caches==='undefined')return;
+  const blob=await new Promise<Blob|null>(resolve=>frame.toBlob(resolve,'image/webp',0.92));
+  if(blob&&lastResolved?.key===key)await (await caches.open(LAST_CACHE)).put(LAST_URL,new Response(blob,{headers:{'content-type':blob.type,'x-frame-key':key}}));
+ }catch{/* кэш — ускорение, а не источник истины */}
+}
+export function forgetHeroFrame(){
+ lastResolved=null;lastLoad=Promise.resolve(null);
+ if(typeof caches!=='undefined')void caches.delete(LAST_CACHE).catch(()=>{});
+}
+
+type CanvasProps={slots?:Obj;items?:Obj[];revision?:number;manifestOverride?:Obj};
+function useCharacterFrame({slots,items,revision,manifestOverride}:CanvasProps,onMissing?:(ids:string[])=>void,persist=false){
+ const canvas=useRef<HTMLCanvasElement>(null),hasFrame=useRef(false),shownKey=useRef('');
  const missingCallback=useRef(onMissing);missingCallback.current=onMissing;
- const [state,setState]=useState({loading:true,unavailable:false,missing:[] as string[]});
- const signature=Object.keys(slotLabels).map(slot=>{
+ const [state,setState]=useState({loading:true,unavailable:false,missing:[] as string[],ready:false});
+ const paint=(source:CanvasImageSource,key:string)=>{
+  const target=canvas.current;if(!target)return false;
+  if(shownKey.current!==key){target.width=width;target.height=height;const ctx=target.getContext('2d')!;ctx.clearRect(0,0,width,height);ctx.drawImage(source,0,0,width,height);shownKey.current=key;}
+  hasFrame.current=true;return true;
+ };
+ // Мгновенный кадр до данных: синхронно из памяти, иначе из Cache API.
+ useLayoutEffect(()=>{
+  if(!persist||hasFrame.current)return;
+  if(lastResolved){if(paint(lastResolved.bitmap,lastResolved.key))setState(s=>({...s,loading:false,ready:true}));return;}
+  let cancelled=false;
+  void lastHeroFrame().then(last=>{if(!cancelled&&last&&!hasFrame.current&&paint(last.bitmap,last.key))setState(s=>({...s,loading:false,ready:true}));});
+  return()=>{cancelled=true;};
+ },[persist]);
+ const signature=slots&&items?Object.keys(slotLabels).map(slot=>{
   const id=slots[slot],item=id&&items.find(i=>i.id===id);
   return [slot,id||null,item?.asset_id,item?.render_part];
- });
- const key=JSON.stringify([revision,width,height,signature]);
+ }):null;
+ const key=signature?JSON.stringify([revision,width,height,signature]):'';
  const plan=useRef({slots,items});plan.current={slots,items};
  useEffect(()=>{
+  if(!key)return;
   let cancelled=false;
   setState(previous=>({...previous,loading:!hasFrame.current}));
   const {slots,items}=plan.current;
   (manifestOverride?Promise.resolve(manifestOverride):characterManifest())
-   .then(manifest=>cancelled?undefined:characterFrame(manifest,manifest.rig_id+':'+key,slots,items))
+   .then(async manifest=>{
+    if(cancelled)return undefined;
+    const fullKey=manifest.rig_id+':'+key;
+    if(persist&&!manifestOverride){const last=await lastHeroFrame();if(last?.key===fullKey)return {fullKey,frame:last.bitmap as CanvasImageSource,missing:[] as string[]};}
+    const result=await characterFrame(manifest,fullKey,slots!,items!);
+    return {fullKey,frame:result.frame as CanvasImageSource,missing:result.missing};
+   })
    .then(result=>{
-    if(cancelled||!result||!canvas.current)return;
-    const target=canvas.current;
-    target.width=width;target.height=height;
-    target.getContext('2d')!.drawImage(result.frame,0,0);
-    hasFrame.current=true;
-    setState({loading:false,unavailable:false,missing:result.missing});
+    if(cancelled||!result||!paint(result.frame,result.fullKey))return;
+    setState({loading:false,unavailable:false,missing:result.missing,ready:true});
     missingCallback.current?.(result.missing);
+    if(persist&&!manifestOverride&&!result.missing.length&&result.frame instanceof HTMLCanvasElement)void rememberHeroFrame(result.fullKey,result.frame);
    }).catch(()=>{if(!cancelled)setState(previous=>({...previous,unavailable:true,loading:false}));});
   return()=>{cancelled=true;};
- },[key,manifestOverride]);
+ },[key,manifestOverride,persist]);
  return {canvas,state,hasFrame:hasFrame.current};
 }
 
+/** Образ героя на «Сегодня» и в Библиотеке. Без slots/items показывает последний сохранённый кадр. */
 export function CharacterCanvas(props:CanvasProps){
- const {canvas,state,hasFrame}=useCharacterFrame(props);
+ const {canvas,state,hasFrame}=useCharacterFrame(props,undefined,true);
  return <>
-  <canvas ref={canvas} width={width} height={height} aria-hidden="true" data-ready={hasFrame}/>
+  <canvas ref={canvas} width={width} height={height} aria-hidden="true" data-ready={state.ready}/>
   {state.unavailable&&!hasFrame&&<span className="atlas-owner-status">Образ временно недоступен</span>}
  </>;
 }
 
-export function CharacterScene({slots,items,revision,compact=false,preview=false,manifestOverride,onMissing}:CanvasProps&{compact?:boolean;preview?:boolean;onMissing?:(ids:string[])=>void}){
+export function CharacterScene({slots={},items=[],revision,compact=false,preview=false,manifestOverride,onMissing}:CanvasProps&{compact?:boolean;preview?:boolean;onMissing?:(ids:string[])=>void}){
  const {canvas,state,hasFrame}=useCharacterFrame({slots,items,revision,manifestOverride},onMissing);
  const description=Object.entries(slots).filter(([,id])=>id).map(([slot,id])=>slotLabels[slot]+': '+(items.find(i=>i.id===id)?.name||id)).join('. ');
  return <figure className={'character-scene'+(compact?' compact':'')}>

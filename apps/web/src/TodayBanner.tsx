@@ -39,7 +39,12 @@ function levelXp(s: Obj) {
 
 function HeroInNiche({character, onOpen}: {character: CharacterState; onOpen: (opener: HTMLElement) => void}) {
   const {data} = character, s = data.summary;
-  if (!s) return null;
+  const ready = !!(data.loadout && data.catalog);
+  // Фигура видна сразу: до ответа API — последний сохранённый кадр образа.
+  const figure = <><span className="today-hero-shadow" aria-hidden="true"/><button type="button" className="today-hero-figure" aria-label="Открыть экипировку" disabled={!ready} onClick={e => onOpen(e.currentTarget)}>
+    {ready ? <CharacterCanvas revision={data.loadout.revision} slots={data.loadout.slots} items={data.catalog.items}/> : <CharacterCanvas/>}
+  </button></>;
+  if (!s) return <div className="character-dashboard today-hero">{figure}</div>;
   const xp = levelXp(s);
   const xpText = s.level === 60 ? 'Хроники' : `${xp.value} / ${xp.max} XP`;
   // Живой прогресс до следующей награды: условие из каталога, а не только название.
@@ -47,10 +52,7 @@ function HeroInNiche({character, onOpen}: {character: CharacterState; onOpen: (o
   const goalProgress = reward ? rewardProgressShort(reward, s) : null;
   const goalTitle = reward ? `Следующая награда: ${s.next_reward?.name} — ${rewardCriteria(reward, s) || ''}` : undefined;
   return <div className="character-dashboard today-hero">
-    <span className="today-hero-shadow" aria-hidden="true"/>
-    {data.loadout && data.catalog && <button type="button" className="today-hero-figure" aria-label="Открыть экипировку" onClick={e => onOpen(e.currentTarget)}>
-      <CharacterCanvas revision={data.loadout.revision} slots={data.loadout.slots} items={data.catalog.items}/>
-    </button>}
+    {figure}
     <button type="button" className="today-hero-plaque" aria-label={`Открыть персонажа: ${s.rank.name}, уровень ${s.level}`} onClick={e => onOpen(e.currentTarget)}>
       <span className="v8-level-sigil" aria-hidden="true"><i/><b>{s.level}</b></span>
       <span className="today-hero-name">{s.rank.name}</span>

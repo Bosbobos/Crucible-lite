@@ -154,6 +154,19 @@ test('Экран Сегодня v8: баннер с HUD и героем, Кон�
   const hudBox = await page.locator('.today-hud').boundingBox();
   const heroBox = await page.locator('.today-hero-figure').boundingBox();
   expect(hudBox!.x + hudBox!.width).toBeLessThan(heroBox!.x);
+  // Собранный образ сохраняется в Cache API: после перезагрузки он виден до ответа сервиса персонажа.
+  const heroCanvas = page.locator('.today-hero-figure canvas');
+  await expect(heroCanvas).toHaveAttribute('data-ready', 'true');
+  await expect.poll(() => page.evaluate(async () => !!(await (await caches.open('crucible-hero-frame-v1')).match('/__crucible/hero-frame.webp')))).toBe(true);
+  let releaseCharacter!: () => void;
+  const characterHeld = new Promise<void>(resolve => { releaseCharacter = resolve; });
+  await page.route('**/api/character/v1/**', async route => { await characterHeld; await route.fallback(); });
+  await page.reload();
+  await expect(heroCanvas).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.today-hero-plaque')).toHaveCount(0);
+  releaseCharacter();
+  await expect(page.locator('.today-hero-plaque')).toBeVisible();
+
   // Главная кнопка на экране одна
   await expect(page.locator('.v8-primary')).toHaveCount(1);
 

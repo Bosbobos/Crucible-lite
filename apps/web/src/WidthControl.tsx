@@ -1,5 +1,5 @@
-import {useCallback, useSyncExternalStore} from 'react';
-import type {CSSProperties} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore} from 'react';
+import type {CSSProperties, PointerEvent as ReactPointerEvent, RefObject} from 'react';
 
 export interface WidthSpec {
   readonly key: string;
@@ -7,6 +7,16 @@ export interface WidthSpec {
   readonly max: number;
   readonly step: number;
   readonly defaultValue: number;
+  /**
+   * Как узнать реальный предел: CSS-переменная, контейнер, где она задана, и элемент,
+   * чью фактическую ширину она ограничивает. Без этого слайдер «насыщается» —
+   * дальше ширины экрана текст не растёт, а ползунок продолжает ехать.
+   */
+  readonly probe?: {
+    readonly cssVar: string;
+    readonly scope: string;
+    readonly target: string;
+  };
 }
 
 export const THEORY_WIDTH: WidthSpec = {
@@ -15,6 +25,7 @@ export const THEORY_WIDTH: WidthSpec = {
   max: 1280,
   step: 10,
   defaultValue: 720,
+  probe: {cssVar: '--theory-width', scope: '.theory-view', target: '.theory-text'},
 } as const;
 
 export const PRACTICE_WIDTH: WidthSpec = {
@@ -133,6 +144,46 @@ export function useLayoutWidth(spec: WidthSpec): {
   };
 }
 
+/** Реальный максимум: какой ширины станет элемент, если снять ограничение переменной. */
+function useWidthCapacity(
+  root: RefObject<HTMLElement | null>,
+  probe: WidthSpec['probe'],
+  max: number,
+): number {
+  const [capacity, setCapacity] = useState(max);
+  useEffect(() => {
+    const element = root.current;
+    const scope = probe ? element?.closest<HTMLElement>(probe.scope) : null;
+    if (!probe || !scope) return;
+    const holders = [scope, scope.closest<HTMLElement>('.shell')].filter((node): node is HTMLElement => !!node);
+    const measure = () => {
+      const target = scope.querySelector<HTMLElement>(probe.target);
+      if (!target) return;
+      const saved = holders.map(node => node.style.getPropertyValue(probe.cssVar));
+      for (const node of holders) node.style.setProperty(probe.cssVar, `${max}px`);
+      const width = target.getBoundingClientRect().width;
+      holders.forEach((node, i) => node.style.setProperty(probe.cssVar, saved[i]));
+      if (width > 0) setCapacity(Math.min(max, Math.floor(width)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    const main = scope.parentElement;
+    if (main) observer.observe(main);
+    // Панели (пометы, задачи, черновик) меняют раскладку без изменения размеров окна.
+    const mutations = new MutationObserver(measure);
+    mutations.observe(scope, {attributes: true, attributeFilter: ['class']});
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [root, probe, max]);
+  return capacity;
+}
+
+const THUMB = 14;
+
 export function WidthSlider({
   value,
   min,
@@ -143,6 +194,7 @@ export function WidthSlider({
   label,
   compact = false,
   className = '',
+  probe,
   onChange,
   onReset,
 }: {
@@ -155,12 +207,75 @@ export function WidthSlider({
   label: string;
   compact?: boolean;
   className?: string;
+  probe?: WidthSpec['probe'];
   onChange: (next: number) => void;
   onReset: () => void;
 }) {
-  const span = Math.max(1, max - min);
-  const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const capacity = useWidthCapacity(rootRef, probe, max);
+  const limit = Math.max(min + step, min + Math.floor((capacity - min) / step) * step);
+  const shown = Math.min(value, limit);
+  const span = Math.max(1, limit - min);
+  const pct = Math.max(0, Math.min(100, ((shown - min) / span) * 100));
   const defaultRatio = Math.max(0, Math.min(1, (defaultValue - min) / span));
+
+  // Перетаскивание: дорожка «заморожена» там, где её схватили. Панель с контролом
+  // центрируется и растёт вместе с текстом, и без этого ползунок уезжает из-под курсора,
+  // а нативный range пересчитывает значение по новой позиции — отсюда рывки.
+  const drag = useRef<{pointerId: number; left: number; width: number; rootLeft: number} | null>(null);
+
+  const valueAt = (clientX: number) => {
+    const state = drag.current;
+    if (!state) return shown;
+    const ratio = (clientX - state.left - THUMB / 2) / Math.max(1, state.width - THUMB);
+    const raw = min + Math.max(0, Math.min(1, ratio)) * span;
+    return Math.min(limit, min + Math.round((raw - min) / step) * step);
+  };
+
+  const pin = () => {
+    const root = rootRef.current;
+    const state = drag.current;
+    if (!root || !state) return;
+    root.style.transition = 'none';
+    root.style.transform = '';
+    const natural = root.getBoundingClientRect().left;
+    const shift = state.rootLeft - natural;
+    if (Math.abs(shift) > 0.5) root.style.transform = `translateX(${shift}px)`;
+  };
+
+  useLayoutEffect(pin, [value]);
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLInputElement>) => {
+    if (event.button !== 0 || !rootRef.current) return;
+    event.preventDefault();
+    const input = event.currentTarget;
+    input.focus();
+    input.setPointerCapture(event.pointerId);
+    const rect = input.getBoundingClientRect();
+    drag.current = {
+      pointerId: event.pointerId,
+      left: rect.left,
+      width: rect.width,
+      rootLeft: rootRef.current.getBoundingClientRect().left,
+    };
+    const next = valueAt(event.clientX);
+    if (next !== shown) onChange(next);
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLInputElement>) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    const next = valueAt(event.clientX);
+    if (next !== shown) onChange(next);
+  };
+
+  const endDrag = (event: ReactPointerEvent<HTMLInputElement>) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    const root = rootRef.current;
+    if (!root || !root.style.transform) return;
+    root.style.transition = 'transform .18s ease-out';
+    root.style.transform = '';
+  };
 
   const rootClass = [
     'width-control',
@@ -172,7 +287,7 @@ export function WidthSlider({
     .join(' ');
 
   return (
-    <div className={rootClass}>
+    <div className={rootClass} ref={rootRef}>
       <svg
         className="width-control-icon"
         viewBox="0 0 16 16"
@@ -196,18 +311,24 @@ export function WidthSlider({
           } as CSSProperties
         }
       >
-        <span className="width-slider-default-tick" aria-hidden="true" />
+        <span className="width-slider-default-tick" aria-hidden="true" hidden={defaultValue > limit} />
         <input
           type="range"
           className="width-slider-input"
           min={min}
-          max={max}
+          max={limit}
           step={step}
-          value={value}
+          value={shown}
           aria-label={label}
-          aria-valuetext={`${value} пикселей`}
-          title={`${label}: ${value} px (двойной клик — сброс)`}
+          aria-valuetext={`${shown} пикселей`}
+          title={`${label}: ${shown} px (двойной клик — сброс)`}
+          style={{touchAction: 'none'}}
           onChange={event => onChange(Number(event.target.value))}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
           onDoubleClick={onReset}
         />
       </div>
@@ -219,11 +340,11 @@ export function WidthSlider({
           aria-label={`Сбросить ширину (${defaultValue} px)`}
           onClick={onReset}
         >
-          {value}px
+          {shown}px
         </button>
       ) : (
         <span className="width-control-value" aria-hidden="true">
-          {value}px
+          {shown}px
         </span>
       )}
     </div>

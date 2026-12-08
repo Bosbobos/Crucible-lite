@@ -723,9 +723,35 @@ test('слайдер ширины теории сохраняется и сбр�
 
   const slider = page.locator('.reader-width-control input[type="range"]');
   await expect(slider).toBeVisible();
-  await slider.fill('1060');
+
+  // Предел слайдера — реальная ширина, до которой текст может вырасти на этом экране.
+  await slider.fill('1280');
+  const capped = Number(await slider.inputValue());
+  expect(Number(await slider.getAttribute('max'))).toBe(capped);
+  const cappedWidth = await page.locator('.theory-text').evaluate(el => el.getBoundingClientRect().width);
+  expect(Math.abs(cappedWidth - capped)).toBeLessThanOrEqual(10);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // Протяжка мышью: ползунок не уезжает из-под курсора, ширина растёт монотонно.
+  await slider.fill('560');
+  const box = (await slider.boundingBox())!;
+  const rootLeft = () => page.locator('.reader-width-control').evaluate(el => el.getBoundingClientRect().left);
+  const startLeft = await rootLeft();
+  await page.mouse.move(box.x + 7, box.y + box.height / 2);
+  await page.mouse.down();
+  const seen: number[] = [];
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(box.x + 7 + (box.width - 14) * i / 12, box.y + box.height / 2);
+    seen.push(Number(await slider.inputValue()));
+    expect(Math.abs(await rootLeft() - startLeft)).toBeLessThanOrEqual(1);
+  }
+  await page.mouse.up();
+  for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1]);
+  expect(seen.at(-1)).toBe(capped);
 
   await page.setViewportSize({width: 1920, height: 1000});
+  await expect.poll(async () => Number(await slider.getAttribute('max'))).toBeGreaterThan(1060);
+  await slider.fill('1060');
   const widerProseWidth = await theoryText.evaluate(el => el.getBoundingClientRect().width);
   expect(widerProseWidth).toBeGreaterThan(980);
   expect(widerProseWidth).toBeLessThanOrEqual(1062);

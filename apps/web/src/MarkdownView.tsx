@@ -54,6 +54,15 @@ function plainText(value: ReactNode): string {
   return '';
 }
 
+// Номер из источника («2.1. …») выносим в отдельный span, чтобы показать его тем же золотом, что и авто-нумерацию.
+function withSourceNumber(children: ReactNode): ReactNode {
+  const items = Children.toArray(children);
+  const first = items[0];
+  const match = typeof first === 'string' ? first.match(/^(\d+(?:\.\d+)+\.?|\d+\.)\s+/) : null;
+  if (!match) return children;
+  return [<span key="source-number" className="heading-source-number">{match[1].replace(/\.$/, '')}</span>, (first as string).slice(match[0].length), ...items.slice(1)];
+}
+
 export function headingId(text: string) {
   return 'theory-' + text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 }
@@ -102,7 +111,7 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
       },
       ...(anchors ? {
       h2: ({children}) => <h2 id={headingId(plainText(children))}>{children}</h2>,
-      h3: ({children}) => <h3 id={headingId(plainText(children))}>{children}</h3>,
+      h3: ({children}) => <h3 id={headingId(plainText(children))}>{withSourceNumber(children)}</h3>,
     } : {}),
     }),[anchors,inline]);
   const katexOptions = useMemo(

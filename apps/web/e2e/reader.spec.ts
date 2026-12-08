@@ -769,3 +769,36 @@ test('время чтения уходит в practice командой с comma
   expect(post.seconds).toBeLessThan(60);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('crucible-focus-outbox'))).toBeNull();
 });
+
+test('нумерация: «Контекст» не нумеруется, номера из источника не дублируются авто-счётчиком', async ({page}) => {
+  const numbered = {
+    id: 'reader-numbered', kind: 'theory', section: 'theory', title: 'Логистическая регрессия', content_release_id: 'synthetic',
+    text: [
+      '# Логистическая регрессия',
+      '## Контекст', 'Вводный текст.',
+      '## Глава 2. Логистическая регрессия', 'Лид главы.',
+      '### 2.1. Функция сигмоиды', 'Текст.',
+      '### 2.2. Почему именно сигмоида?', 'Текст.',
+      '## Итоги', 'Лид.',
+      '### Первое', 'Текст.', '### Второе', 'Текст.',
+    ].join('\n\n'),
+  };
+  await page.route('**/api/v1/content/topics/reader-numbered/theory**', route => route.fulfill({json: numbered}));
+  await page.goto('/materials/reader-numbered?part=theory&release=synthetic');
+  await expect(page.locator('.reading-paper h1')).toHaveText(numbered.title);
+
+  const outline = page.locator('#reader-outline .chapter-number');
+  await expect(outline).toHaveText(['', '02', '03']);
+
+  await page.keyboard.press('ArrowRight');
+  const chapter = current(page);
+  await expect(chapter.locator('.chapter-opener-index')).toHaveText(['2.1', '2.2']);
+  await expect(chapter.locator('.chapter-opener li').first()).toHaveText('2.1Функция сигмоиды');
+  const heading = chapter.locator('.markdown > h3').first();
+  await expect(heading.locator('.heading-source-number')).toHaveText('2.1');
+  expect(await heading.evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(current(page).locator('.chapter-opener-index')).toHaveText(['3.1', '3.2']);
+  expect(await current(page).locator('.markdown > h3').first().evaluate(el => getComputedStyle(el, '::before').content)).not.toBe('none');
+});

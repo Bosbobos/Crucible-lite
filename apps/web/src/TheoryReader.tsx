@@ -122,7 +122,22 @@ function chapterSpread(text:string):{head:string;body:string;plan:string[]}{
   return {head:lead?lines[0]:'',body:lead?lines.slice(1).join('\n').trim():text,plan};
 }
 
-function ChapterOpener({number,plan}:{number:number;plan:string[]}){
+const UNNUMBERED_CHAPTER=/^(контекст|context|введение|introduction|предисловие|preface)$/i;
+const SOURCE_NUMBER=/^(\d+(?:\.\d+)+|\d+(?=\.))\.?\s+(.+)$/;
+const SOURCE_NUMBERED_SUBSECTION=/^###\s+(?:\d+(?:\.\d+)+\.?|\d+\.)\s/m;
+
+/** Номера разделов: «Контекст» не нумеруется, номер «Главы N» берётся из источника. */
+function chapterNumbers(titles:string[]):(number|null)[]{
+  let next=0;
+  return titles.map(title=>{
+    if(UNNUMBERED_CHAPTER.test(title.trim()))return null;
+    const own=title.match(/^(?:глава|chapter|часть|part)?\s*(\d+)\b/i);
+    next=own?Number(own[1]):next+1;
+    return next;
+  });
+}
+
+function ChapterOpener({number,plan}:{number:number|null;plan:string[]}){
   const jump=(event:ReactMouseEvent<HTMLButtonElement>,title:string)=>{
     const chapter=event.currentTarget.closest('.reader-chapter');
     const target=chapter?.querySelector<HTMLElement>('#'+CSS.escape(headingId(title)));
@@ -131,7 +146,10 @@ function ChapterOpener({number,plan}:{number:number;plan:string[]}){
   return <div className="chapter-opener" data-theory-ui>
     <nav aria-label="В этом разделе">
       <p className="chapter-opener-label">В этом разделе</p>
-      <ol>{plan.map((title,i)=><li key={i}><button type="button" onClick={event=>jump(event,title)}><span className="chapter-opener-index">{number}.{i+1}</span><MathText text={title} inline/></button></li>)}</ol>
+      <ol>{plan.map((title,i)=>{
+        const own=title.match(SOURCE_NUMBER);
+        return <li key={i}><button type="button" onClick={event=>jump(event,title)}><span className="chapter-opener-index">{own?own[1]:number==null?i+1:`${number}.${i+1}`}</span><MathText text={own?own[2]:title} inline/></button></li>;
+      })}</ol>
     </nav>
   </div>;
 }
@@ -207,7 +225,7 @@ export function TheoryReader({
   const [reading,setReading]=useState({text:material.text,index:0,seen:[0]});
   function setFontSize(value:number){setFontSizeState(value);writeFontSize(value);}
   const title=material.text.match(/^# (.+)$/m)?.[1]||material.title||'Материал';
-  const body=material.text.replace(/^# .+\n?/,'').trim(),chapters=useMemo(()=>chaptersOf(body),[body]);
+  const body=material.text.replace(/^# .+\n?/,'').trim(),chapters=useMemo(()=>chaptersOf(body),[body]),numbers=useMemo(()=>chapterNumbers(chapters.map(chapter=>chapter.title)),[chapters]);
   const index=Math.max(0,Math.min(chapter??(reading.text===material.text?reading.index:0),chapters.length-1));
   const problemsEnabled=!!fetchProblem&&!!onStartProblem&&!!onResumeAttempt;
   const seen=[...new Set([...(reading.text===material.text?reading.seen:[]),index])],contentsInRail=wideScreen&&!alongside&&!notesOpen&&!problemsOpen;
@@ -737,7 +755,7 @@ export function TheoryReader({
             {chapters.map((chapterItem,i)=>{
               const count=notesByChapter.get(i)?.length||0;
               return <button key={i} aria-label={chapterItem.title} className={i===index&&!lab?'current':''} aria-current={i===index&&!lab?'step':undefined} onClick={()=>visit(i)}>
-                <span className="chapter-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+                <span className="chapter-number" aria-hidden="true">{numbers[i]==null?'':String(numbers[i]).padStart(2,'0')}</span>
                 <MathText text={chapterItem.title} inline/>
                 {readSet.has(i)&&<span className="outline-read-mark" aria-label="прочитано" title="Раздел прочитан">✓</span>}
                 {count>0&&<span className="outline-note-badge" aria-hidden="true" title={pluralNotes(count)}>{count}</span>}
@@ -792,11 +810,11 @@ export function TheoryReader({
             {chapters.map((chapterItem,i)=>{
               if(!seen.includes(i))return null;
               const spread=editorial?chapterSpread(chapterItem.text):null,opener=!!spread&&spread.plan.length>1;
-              return <div key={material.text+':'+i} hidden={index!==i} className="reader-chapter" aria-label={chapterItem.title} style={{'--section':`"${i+1}."`} as CSSProperties}>
+              return <div key={material.text+':'+i} hidden={index!==i} className={'reader-chapter'+(SOURCE_NUMBERED_SUBSECTION.test(chapterItem.text)?' source-numbered':'')} aria-label={chapterItem.title} style={{'--section':numbers[i]==null?'""':`"${numbers[i]}."`} as CSSProperties}>
                 {!chapterItem.text.startsWith('## ')&&<h2 className="chapter-intro-title">{chapterItem.title}</h2>}
                 {opener?<>
                   {spread.head&&<MathText text={spread.head} anchors spaciousMath/>}
-                  <ChapterOpener number={i+1} plan={spread.plan}/>
+                  <ChapterOpener number={numbers[i]} plan={spread.plan}/>
                   <MathText text={spread.body} anchors spaciousMath/>
                 </>:<MathText text={chapterItem.text} anchors spaciousMath/>}
               </div>;

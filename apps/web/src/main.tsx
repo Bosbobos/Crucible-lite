@@ -9,6 +9,7 @@ import './theory-notes.css';
 import './antifraud-widgets.css';
 import './asd-widgets.css';
 import './interactive-theory.css';
+import './sun-moon.css';
 import './crucible-v8.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';

@@ -606,20 +606,3 @@
 .arch-score-pills {display: flex; gap: 4px; justify-content: center}
 .arch-score-label {margin: 14px 0 6px; color: var(--atlas-muted); font-weight: 600}
 .arch-score-blockers {flex-wrap: wrap}
-
-/* Схема «плюсы и минусы» (pros-cons-diagram): лист с двумя колонками, цвет — только в кромках */
-.arch-pc {margin: 18px 0; padding: 20px 24px 28px; container-type: inline-size}
-.arch-pc::before {content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--atlas-gold), transparent)}
-.arch-pc-caption {display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px}
-.arch-pc-title {font: 600 22px/1.15 var(--atlas-display); color: var(--atlas-ink)}
-.arch-pc-grid {display: grid; grid-template-columns: 1fr 1fr; gap: 18px}
-@container (max-width: 520px) {.arch-pc-grid {grid-template-columns: 1fr}}
-.arch-pc-head {display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--atlas-line); font: 600 11px/1 var(--atlas-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--atlas-muted)}
-.arch-pc-glyph {display: grid; place-items: center; width: 18px; height: 18px; border-radius: 2px; font-size: 14px; letter-spacing: 0; color: var(--atlas-white)}
-.arch-pc-col.is-pros .arch-pc-glyph {background: var(--atlas-ok)}
-.arch-pc-col.is-cons .arch-pc-glyph {background: var(--disc-ds-a)}
-.arch-pc-count {margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: 0}
-.arch-pc-list {list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px}
-.arch-pc-list li {margin: 0; padding: 7px 10px; font: 13.5px/1.35 var(--atlas-ui); color: var(--atlas-ink); background: var(--atlas-white); border: 1px solid var(--atlas-line); border-left-width: 3px}
-.arch-pc-col.is-pros li {border-left-color: var(--atlas-ok)}
-.arch-pc-col.is-cons li {border-left-color: var(--disc-ds-a)}

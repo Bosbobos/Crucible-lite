@@ -1,0 +1,42 @@
+/* Схема «Солнце и луна»: плюсы и минусы в теории (rehypeSunMoon + SunMoon в MarkdownView). */
+.sun-moon{position:relative;margin:20px 0;background:var(--atlas-paper);box-shadow:0 0 0 1px #E6DFD0,0 8px 22px rgba(31,42,49,.06);overflow:hidden;container-type:inline-size}
+.sun-moon::before,.sun-moon::after{content:'';position:absolute;top:8px;width:14px;height:14px;z-index:3;pointer-events:none;border-top:1.5px solid}
+.sun-moon::before{left:8px;border-left:1.5px solid;border-color:var(--atlas-gold)}
+.sun-moon::after{right:8px;border-right:1.5px solid;border-color:var(--moon-line)}
+.sun-moon.is-pros::after{border-color:var(--atlas-gold)}
+.sun-moon.is-cons::before{border-color:var(--moon-line)}
+.sun-moon-title{margin:0;padding:20px 28px 14px;text-align:center;font:600 21px/1.2 var(--atlas-display);color:var(--atlas-ink);background:linear-gradient(90deg,#FAF3E3,var(--atlas-paper) 40%,var(--atlas-paper) 60%,#ECEEF7)}
+.sun-moon-halves{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sun-moon.is-pair .sun-moon-halves::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--moon-seam);z-index:2}
+.sun-moon.is-pair:has(.sun-moon-title) .sun-moon-halves::after{content:'';position:absolute;left:50%;top:-5px;width:9px;height:9px;margin-left:-4.5px;background:#C29A4E;transform:rotate(45deg);box-shadow:0 0 0 3px var(--atlas-paper);z-index:2}
+.sun-moon:not(.is-pair) .sun-moon-halves{grid-template-columns:minmax(0,1fr)}
+.sun-moon-half{position:relative;overflow:hidden;padding:16px 24px 18px;min-width:0}
+.sun-moon-half>:not(.sun-moon-deco){position:relative;z-index:1}
+.sun-moon-half.is-sun{background:radial-gradient(130% 100% at 0% 0%,var(--sun-1) 0%,var(--sun-2) 50%,var(--sun-3) 100%);border-top:1.5px solid var(--sun-line)}
+.sun-moon-half.is-moon{background:radial-gradient(130% 100% at 100% 0%,var(--moon-1) 0%,var(--moon-2) 50%,var(--moon-3) 100%);border-top:1.5px solid var(--moon-line)}
+.sun-moon:not(:has(.sun-moon-title)) .sun-moon-half{padding-top:28px}
+.sun-moon-deco{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sun-moon-rays{stroke:var(--sun-ray);stroke-width:1;opacity:.13}
+.sun-moon-disc{fill:#F6E6C2;opacity:.35}
+.sun-moon-halo{fill:none;stroke:#E2C27F;stroke-width:1;opacity:.2}
+.sun-moon-stars{fill:var(--moon-glyph)}
+.sun-moon-cap{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:500 11px/1.3 var(--atlas-ui);letter-spacing:.16em;text-transform:uppercase}
+.is-sun .sun-moon-cap{color:var(--sun-ink)}
+.is-moon .sun-moon-cap{color:var(--moon-ink)}
+.sun-moon-label.is-rich{font-size:13.5px;line-height:1.35;letter-spacing:0;text-transform:none}
+.sun-moon-icon{width:16px;height:16px;flex-shrink:0}
+.is-sun .sun-moon-icon{fill:var(--sun-glyph);stroke:var(--sun-glyph)}
+.is-moon .sun-moon-icon{fill:var(--moon-glyph)}
+.theory-text .sun-moon-body,.sun-moon-body{font-size:14.5px;line-height:1.45}
+.sun-moon-body>:first-child{margin-top:0}
+.sun-moon-body>:last-child{margin-bottom:0}
+.sun-moon-body ul,.sun-moon-body ol{list-style:none;margin:0;padding:0}
+.sun-moon-body li{margin:0;padding:7px 0;border-bottom:1px solid rgba(31,42,49,.07)}
+.sun-moon-body li:last-child{border-bottom:0}
+.sun-moon-body li::before,.sun-moon-body li::marker{content:none}
+.sun-moon-body p{margin:6px 0}
+@container (max-width:560px){
+  .sun-moon-halves{grid-template-columns:minmax(0,1fr)}
+  .sun-moon.is-pair .sun-moon-halves::before,.sun-moon.is-pair .sun-moon-halves::after{display:none}
+}
+.sun-moon-title code{background:none;border:0;padding:0;font-size:.82em;color:inherit}

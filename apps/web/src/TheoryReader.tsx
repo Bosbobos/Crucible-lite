@@ -228,6 +228,8 @@ export function TheoryReader({
   const body=material.text.replace(/^# .+\n?/,'').trim(),chapters=useMemo(()=>chaptersOf(body),[body]),numbers=useMemo(()=>chapterNumbers(chapters.map(chapter=>chapter.title)),[chapters]);
   const index=Math.max(0,Math.min(chapter??(reading.text===material.text?reading.index:0),chapters.length-1));
   const problemsEnabled=!!fetchProblem&&!!onStartProblem&&!!onResumeAttempt;
+  // Разделы задачи показываем, только пока читается одна из них: в постороннем материале этот список — шум.
+  const showProblemSections=!!material.id&&problemSections.length>1&&problemSections.some(item=>item.topicId===material.id&&item.kind===material.kind);
   const seen=[...new Set([...(reading.text===material.text?reading.seen:[]),index])],contentsInRail=wideScreen&&!alongside&&!notesOpen&&!problemsOpen;
 
   const materialKind:NoteMaterialKind|undefined=material.section==='core'||material.section==='theory'
@@ -843,16 +845,27 @@ export function TheoryReader({
             </button>}
           </div>
         </section>}
-        {!!material.id&&problemSections.length>1&&<nav className="reader-topic-links" aria-label="Разделы по задаче">
-          <h2>Разделы по задаче</h2>
-          <ul>{problemSections.map(({topicId,kind,anchor,title})=>{
-            const localChapter=topicId===material.id&&kind===material.kind?chapters.findIndex(item=>anchor&&headingId(item.title)===headingId(anchor)):-1;
-            return <li key={[topicId,kind,anchor].join('/')}><button aria-current={localChapter===index&&!lab?'location':undefined} onClick={()=>localChapter>=0?visit(localChapter):navigation.material(topicId,anchor,kind)}><MathText text={chapters[localChapter]?.title||title} inline/></button></li>;
-          })}</ul>
-        </nav>}
         </article>
 
         <aside className="reader-appendix" aria-label="Контекст и сведения о материале">
+          {showProblemSections&&<nav className="reader-prerequisites" aria-label="Разделы по задаче">
+            <header className="reader-appendix-head">
+              <span className="eyebrow">Теория к задаче</span>
+              <h2>Разделы по задаче</h2>
+            </header>
+            <ul className="reader-prerequisites-list">
+              {problemSections.map(({topicId,kind,anchor,title:sectionTitle})=>{
+                const localChapter=topicId===material.id&&kind===material.kind?chapters.findIndex(item=>anchor&&headingId(item.title)===headingId(anchor)):-1;
+                const current=localChapter===index&&!lab;
+                return <li key={[topicId,kind,anchor].join('/')}>
+                  <button type="button" className="reader-prerequisite-card" aria-current={current?'location':undefined} onClick={()=>localChapter>=0?visit(localChapter):navigation.material(topicId,anchor,kind)}>
+                    <span className="reader-prerequisite-arrow" aria-hidden="true">{current?'•':'→'}</span>
+                    <span className="reader-prerequisite-title"><MathText text={chapters[localChapter]?.title||sectionTitle} inline/></span>
+                  </button>
+                </li>;
+              })}
+            </ul>
+          </nav>}
           {!!material.prerequisites?.length&&<nav className="reader-prerequisites" aria-label="Предыдущие темы">
             <header className="reader-appendix-head">
               <span className="eyebrow">Опора и контекст</span>

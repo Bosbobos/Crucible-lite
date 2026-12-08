@@ -1166,3 +1166,12 @@ html[data-ui="plain"] .reader-appendix {
     justify-content: center;
   }
 }
+.reader-prerequisite-card[aria-current] {
+  border-color: var(--reader-accent, var(--atlas-gold));
+  background: var(--atlas-white);
+  font-weight: 600;
+}
+.reader-prerequisites + .reader-prerequisites {
+  border-top: 1px solid var(--atlas-line);
+  padding-top: 16px;
+}

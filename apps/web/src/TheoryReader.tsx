@@ -242,8 +242,16 @@ export function TheoryReader({
   const progressKey=material.id&&materialKind?material.id+':'+materialKind:'';
   const [readSet,setReadSet]=useState<Set<number>>(()=>progressKey?readChapters(progressKey):new Set());
   useEffect(()=>{setReadSet(progressKey?readChapters(progressKey):new Set());},[progressKey]);
-  const markRead=(chapterIndex:number)=>{if(progressKey&&!readSet.has(chapterIndex))setReadSet(markChapterRead(progressKey,chapterIndex));};
   const treatiseRead=chapters.length>0&&chapters.every((_,i)=>readSet.has(i));
+  // Торжественное появление плашки — только в момент, когда трактат дочитан, а не при каждом возврате.
+  const [justFinished,setJustFinished]=useState(false);
+  useEffect(()=>{setJustFinished(false);},[progressKey]);
+  const markRead=(chapterIndex:number)=>{
+    if(!progressKey||readSet.has(chapterIndex))return;
+    const next=markChapterRead(progressKey,chapterIndex);
+    setReadSet(next);
+    if(!treatiseRead&&chapters.length>0&&chapters.every((_,i)=>next.has(i)))setJustFinished(true);
+  };
 
   const treatiseNotes=useMemo(
     ()=>notesEnabled?notesForMaterial(notesController!.notes,material.id,materialKind):[],
@@ -829,7 +837,7 @@ export function TheoryReader({
 
         {!lab&&<nav className="chapter-navigation" aria-label="Переходы по конспекту"><button disabled={index===0} onClick={()=>visit(index-1)}>← Назад<span>{index>0?<MathText text={chapters[index-1].title} inline/>:'Начало конспекта'}</span></button><span>{index+1} / {chapters.length}</span><button disabled={index===chapters.length-1} onClick={()=>visit(index+1)}>Далее →<span>{index<chapters.length-1?<MathText text={chapters[index+1].title} inline/>:'Конец конспекта'}</span></button></nav>}
         {!lab&&index===chapters.length-1&&<div ref={endSentinel} className="reader-end-sentinel" aria-hidden="true"/>}
-        {!lab&&index===chapters.length-1&&(nextTopic||(problemsEnabled&&topicProblems.length>0)||treatiseRead)&&<section className="reader-topic-completion" aria-label="Завершение темы">
+        {!lab&&index===chapters.length-1&&(nextTopic||(problemsEnabled&&topicProblems.length>0)||treatiseRead)&&<section className={`reader-topic-completion${justFinished?' is-just-finished':''}`} aria-label="Завершение темы">
           <div className="reader-topic-completion-head">
             <span className="eyebrow">{treatiseRead?'✦ Трактат прочитан':'Конец темы'}</span>
             <h2>{treatiseRead?`Все ${chapters.length} ${chapters.length%10===1&&chapters.length%100!==11?'раздел':chapters.length%10>=2&&chapters.length%10<=4&&(chapters.length%100<10||chapters.length%100>=20)?'раздела':'разделов'} позади`:'Что дальше'}</h2>

@@ -882,8 +882,33 @@
 }
 .reader-topic-completion-actions > button > small {
   font-size: 12px;
+  /* глобальное small красит в --atlas-muted — на золотой кнопке это нечитаемо */
+  color: inherit;
   opacity: 0.85;
   line-height: 1.35;
+}
+/* Появление плашки — как панели; дочитали прямо сейчас — наградная длительность и вспышка золота */
+.reader-topic-completion {
+  animation: atlas-panel-reveal var(--atlas-panel-time) ease-out both;
+}
+.reader-topic-completion.is-just-finished {
+  animation:
+    atlas-panel-reveal var(--atlas-reward-time) var(--atlas-ease-settle) both,
+    reader-completion-glow var(--atlas-reward-time) var(--atlas-ease-settle) both;
+}
+.reader-topic-completion.is-just-finished .reader-topic-completion-head .eyebrow {
+  animation: reader-completion-eyebrow var(--atlas-reward-time) var(--atlas-ease-settle) 120ms both;
+}
+.reader-topic-completion.is-just-finished .reader-next-topic-btn {
+  animation: atlas-panel-reveal var(--atlas-reward-time) var(--atlas-ease-settle) 180ms both;
+}
+@keyframes reader-completion-glow {
+  from { box-shadow: 0 0 0 0 rgba(186, 149, 84, 0.45); }
+  to { box-shadow: 0 0 0 10px rgba(186, 149, 84, 0); }
+}
+@keyframes reader-completion-eyebrow {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 .dialog-actions {
   margin-top: 18px;

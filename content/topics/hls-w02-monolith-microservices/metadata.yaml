@@ -1,0 +1,50 @@
+id: hls-w02-monolith-microservices
+title: Монолиты и микросервисы
+widget: null
+skill_ids:
+- HLS.02
+prerequisites: []
+provenance:
+  kind: library_course
+  course: highload-security-vk-hse
+  week: 2
+  content_language: ru
+  narration: slides
+  narration_note: Текста лекции и семинара нет — текст составлен по слайдам; связки пересказывают слайды, пояснения вне слайдов вынесены в блоки «Пояснение не из слайдов».
+  sources:
+  - file: Лекция 2. Монолиты и микросервисы.pdf
+    role: lecture_slides
+    sha256: 4cd49ef6bc3109a74fe956ced99110dff6db333c7c652d200ea4fe41d1da2431
+    pages: 26
+  - file: Семинар 2. Монолиты и микросервисы.pdf
+    role: seminar_slides
+    sha256: 1f754004cefbeffb81c6de58ca4bda86e518e8567d3ea42337a0a9a565476778
+    pages: 40
+  - file: case_handout_sem2.md
+    role: handout
+    sha256: e0900d0086fb90763265311cd16d719bc5e28322b5d47543098c505f36b48949
+  sections:
+  - anchor: 1-монолит-и-микросервисы
+    title: 1. Монолит и микросервисы
+    reference: Лекция 2 «Монолиты и микросервисы», слайды 5–11; Семинар 2 «Монолиты и микросервисы», слайды 7–12.
+    source_sha256: 4cd49ef6bc3109a74fe956ced99110dff6db333c7c652d200ea4fe41d1da2431
+  - anchor: 2-кейс-мессенджер-m
+    title: 2. Кейс «Мессенджер M»
+    reference: Семинар 2 «Монолиты и микросервисы», слайды 14–20; раздаточный материал «Кейс „Мессенджер M“ — вводные факты».
+    source_sha256: 1f754004cefbeffb81c6de58ca4bda86e518e8567d3ea42337a0a9a565476778
+  - anchor: 3-когда-переход-целесообразен
+    title: 3. Когда переход целесообразен
+    reference: Лекция 2 «Монолиты и микросервисы», слайд 23; Семинар 2 «Монолиты и микросервисы», слайды 21–26.
+    source_sha256: 1f754004cefbeffb81c6de58ca4bda86e518e8567d3ea42337a0a9a565476778
+  - anchor: 4-как-делить-монолит-и-каким-должен-быть-сервис
+    title: 4. Как делить монолит и каким должен быть сервис
+    reference: Лекция 2 «Монолиты и микросервисы», слайды 13–21.
+    source_sha256: 4cd49ef6bc3109a74fe956ced99110dff6db333c7c652d200ea4fe41d1da2431
+  - anchor: 5-первый-микросервис-poc
+    title: 5. Первый микросервис — PoC
+    reference: Семинар 2 «Монолиты и микросервисы», слайды 27–32; раздаточный материал «Кейс „Мессенджер M“ — вводные факты».
+    source_sha256: 1f754004cefbeffb81c6de58ca4bda86e518e8567d3ea42337a0a9a565476778
+  - anchor: 6-решение-по-кейсу-и-итоги
+    title: 6. Решение по кейсу и итоги
+    reference: Лекция 2 «Монолиты и микросервисы», слайд 25; Семинар 2 «Монолиты и микросервисы», слайды 34–40.
+    source_sha256: 1f754004cefbeffb81c6de58ca4bda86e518e8567d3ea42337a0a9a565476778

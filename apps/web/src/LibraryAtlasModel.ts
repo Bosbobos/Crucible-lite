@@ -201,6 +201,10 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'ml-ensembles', title:'Легаси · Деревья, сложность и ансамбли', description:'Недели 6–9. Решающие деревья, Bias–Variance, бэггинг, случайный лес и градиентный бустинг.', skills:['SQ.ML.06','SQ.ML.07','SQ.ML.08','SQ.ML.09'], materials:['sq-ml-06-trees','sq-ml-07-complexity-ensembles','sq-ml-08-rf-gbdt-1','sq-ml-09-gbdt-2']},
     {id:'ml-unsupervised', title:'Легаси · Прикладные и unsupervised-методы', description:'Недели 10–12. Аплифт-моделирование, понижение размерности, кластеризация и обнаружение аномалий.', skills:['SQ.ML.10','SQ.ML.11','SQ.ML.12'], materials:['sq-ml-10-uplift','sq-ml-11-unsupervised','sq-ml-12-anomalies']},
   ]},
+  // Курс «Безопасность высоконагруженных систем» (VK × ВШЭ): текстов нет, теория составлена по слайдам лекций и семинаров.
+  {id:'hls', title:'Безопасность высоконагруженных систем', hall:'Зал Бастионов', color:'#4F5B6B', sections:[], topics:[
+    {id:'hls-w02', title:'Неделя 2 · Монолиты и микросервисы', description:'Лекция и семинар 2 по слайдам: монолит и микросервисы, плюсы и минусы по пяти аспектам, кейс «Мессенджер M», оценка целесообразности перехода и блокеры, подходы к разбивке, минимальность и защита сервисов, выбор PoC.', skills:['HLS.02'], materials:['hls-w02-monolith-microservices']},
+  ]},
 ];
 
 // Курс ML исторически хранится под префиксом sq-ml-, но живёт в Атласе, а не в Сайд-квестах.
@@ -270,6 +274,8 @@ const TOPIC_ORDER: Record<string, number> = {
   'sq-ml-06-trees': 2070, 'sq-ml-07-complexity-ensembles': 2080,
   'sq-ml-08-rf-gbdt-1': 2090, 'sq-ml-09-gbdt-2': 2100,
   'sq-ml-10-uplift': 2110, 'sq-ml-11-unsupervised': 2120, 'sq-ml-12-anomalies': 2130,
+  // Безопасность высоконагруженных систем (VK × ВШЭ)
+  'hls-w02-monolith-microservices': 2150,
   // Сайд-квесты · Подготовка к Middle DS (AutoML и Антифрод-правила)
   'sq-af-01-ml-core': 2200, 'sq-af-02-rule-learning': 2210, 'sq-af-03-automl-opt': 2220,
   'sq-af-04-antifraud-domain': 2230, 'sq-af-05-sql-bigdata': 2240,

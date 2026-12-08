@@ -2,6 +2,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {MathText} from './MarkdownView';
 import {WidgetShell} from './WidgetShell';
 import {isMlWidget, MlWidget} from './MlWidgets';
+import {ArchWidget, isArchWidget} from './ArchWidgets';
 
 export type AsdWidgetData = {
   type: string;
@@ -784,6 +785,7 @@ function AsdTrace({data, steps}: {data: AsdWidgetData; steps: AsdTraceStep[]}) {
 
 export function AsdWidget({data}: {data: AsdWidgetData}) {
   if (isMlWidget(data.type)) return <MlWidget data={data}/>;
+  if (isArchWidget(data.type)) return <ArchWidget data={data}/>;
   switch (data.type) {
     case 'big-o-explorer':
       return <BigOExplorer title={data.title}/>;

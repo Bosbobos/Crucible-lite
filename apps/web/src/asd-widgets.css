@@ -597,3 +597,12 @@
 .ml-vote-cell {min-width: 26px; padding: 2px 6px; border: 1px solid var(--scene-grid); border-radius: 6px; background: color-mix(in srgb, var(--disc-ml-a) 14%, transparent); color: inherit; font: inherit; cursor: pointer}
 .ml-vote-cell.is-wrong, .ml-vote-grid td.is-wrong {background: color-mix(in srgb, var(--atlas-error) 14%, transparent)}
 .ml-weight-bar {fill: var(--disc-ml-a)}
+
+/* Курс «Безопасность высоконагруженных систем»: оценка перехода на микросервисы */
+.arch-score-table th[scope="row"] {text-align: left; font-weight: 400}
+.arch-score-table th[scope="row"] strong {display: block; color: var(--atlas-ink)}
+.arch-score-question {display: block; color: var(--atlas-muted); font-size: .92em}
+.arch-score-fact {display: block; margin-top: 4px; padding-left: 8px; border-left: 2px solid var(--atlas-accent); font-size: .92em}
+.arch-score-pills {display: flex; gap: 4px; justify-content: center}
+.arch-score-label {margin: 14px 0 6px; color: var(--atlas-muted); font-weight: 600}
+.arch-score-blockers {flex-wrap: wrap}

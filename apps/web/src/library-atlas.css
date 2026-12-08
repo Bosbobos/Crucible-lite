@@ -147,7 +147,7 @@
 .atlas-sheet-meta{margin:0;font-size:13px;color:var(--v8-text-mid);font-variant-numeric:tabular-nums}
 .atlas-brow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--v8-gold-text)}
 .atlas-track-sheet .atlas-map{border:0;background:none;box-shadow:none}
-.atlas-district-progress{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:11px;color:var(--v8-text-3);font-variant-numeric:tabular-nums}
+.atlas-district-progress{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;margin-top:4px;font-size:11px;color:var(--v8-text-3);font-variant-numeric:tabular-nums}
 .atlas-segments{flex:0 0 64px;height:3px;background:
   linear-gradient(90deg,var(--v8-gold) 0 var(--segment-done),transparent var(--segment-done)),
   repeating-linear-gradient(90deg,rgba(31,42,49,.16) 0 calc(var(--segment-size) - 3px),transparent calc(var(--segment-size) - 3px) var(--segment-size))}

@@ -9,7 +9,7 @@ import {WidgetShell} from './WidgetShell';
 
 export type ArchWidgetData = {type: string; title?: string; eyebrow?: string; [key: string]: unknown};
 
-const ARCH_WIDGETS = new Set(['migration-score-lab']);
+const ARCH_WIDGETS = new Set(['migration-score-lab', 'pros-cons-diagram']);
 
 export function isArchWidget(type: string): boolean {
   return ARCH_WIDGETS.has(type);
@@ -89,6 +89,31 @@ function MigrationScoreLab({data, criteria, sectors, presets}: {data: ArchWidget
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// Статичная схема «плюсы и минусы» подхода. JSON: title, pros, cons, eyebrow.
+// ---------------------------------------------------------------------------
+function ProsConsDiagram({data, pros, cons}: {data: ArchWidgetData; pros: string[]; cons: string[]}) {
+  const column = (kind: 'pros' | 'cons', label: string, glyph: string, items: string[]) => (
+    <section className={`arch-pc-col is-${kind}`} aria-label={label}>
+      <h5 className="arch-pc-head"><span className="arch-pc-glyph" aria-hidden="true">{glyph}</span>{label}<span className="arch-pc-count">{items.length}</span></h5>
+      <ul className="arch-pc-list">{items.map(item => <li key={item}>{item}</li>)}</ul>
+    </section>
+  );
+  return (
+    <figure className="arch-pc desk-frame" data-theory-ui="true" aria-label={data.title || 'Плюсы и минусы'}>
+      <figcaption className="arch-pc-caption">
+        <span className="asd-widget-eyebrow">{data.eyebrow || 'Схема'}</span>
+        <span className="arch-pc-title">{data.title || 'Плюсы и минусы'}</span>
+      </figcaption>
+      <div className="arch-pc-grid">
+        {column('pros', 'Плюсы', '+', pros)}
+        {column('cons', 'Минусы', '−', cons)}
+      </div>
+    </figure>
+  );
+}
+
 function DataError() {
   return <WidgetShell eyebrow="Интерактивная схема" title="Нет данных"><p>Не удалось прочитать данные виджета.</p></WidgetShell>;
 }
@@ -109,6 +134,10 @@ export function ArchWidget({data}: {data: ArchWidgetData}) {
       return criteria.length && sectors.length && presets.length
         ? <MigrationScoreLab data={data} criteria={criteria} sectors={sectors} presets={presets}/>
         : <DataError/>;
+    }
+    case 'pros-cons-diagram': {
+      const pros = strings(data.pros), cons = strings(data.cons);
+      return pros.length && cons.length ? <ProsConsDiagram data={data} pros={pros} cons={cons}/> : <DataError/>;
     }
     default:
       return <DataError/>;

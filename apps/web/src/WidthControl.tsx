@@ -153,7 +153,8 @@ function useWidthCapacity(
   const [capacity, setCapacity] = useState(max);
   useEffect(() => {
     const element = root.current;
-    const scope = probe ? element?.closest<HTMLElement>(probe.scope) : null;
+    // Слайдер может жить вне контейнера (в верхней плашке) — тогда ищем его на странице.
+    const scope = probe && element ? element.closest<HTMLElement>(probe.scope) ?? document.querySelector<HTMLElement>(probe.scope) : null;
     if (!probe || !scope) return;
     const holders = [scope, scope.closest<HTMLElement>('.shell')].filter((node): node is HTMLElement => !!node);
     const measure = () => {

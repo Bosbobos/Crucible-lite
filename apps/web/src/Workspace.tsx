@@ -539,7 +539,6 @@ export function Workspace({
           material={panel}
           {...readerLocation}
           onClose={closeMaterial}
-          showWidthControl={false}
           assistance={active && helped}
           problemPeek={{
             id: attempt.problem.id,

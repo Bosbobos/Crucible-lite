@@ -3,6 +3,7 @@ import {useEffect, useLayoutEffect, useRef, useSyncExternalStore} from 'react';
 import {buttonClick, buttonHover, buttonPress, cardHover, finishAll, hasRunning, reducedMotion} from './engine';
 import {decideLevel, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
+import {afterSwap, screenSwapping} from './transition';
 
 /** Любое действие пользователя мгновенно завершает анимацию: ввод не ждёт движение. */
 function useInterrupt() {
@@ -58,7 +59,11 @@ export function useScreenMotion({key, ready, policy, scene}: {key: string | null
     finishAll();
     const level = decideLevel(key, policy);
     if (level === 'none') return;
-    try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}
+    const play = () => {try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}};
+    // при смене экрана лёгкий вариант не нужен — новый лист уже проступил волной;
+    // полному выжиганию волна открывает чистый стол, и сцена рисует экран, когда она прошла
+    if (level === 'full') afterSwap(play);
+    else if (!screenSwapping()) play();
   });
   useEffect(() => () => {finishAll(); if (currentScene === scene) setCurrentScene(null);}, []);
 }

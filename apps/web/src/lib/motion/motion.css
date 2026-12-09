@@ -11,3 +11,22 @@
 .dk-spark{fill:none!important;stroke:#fff6dc!important;stroke-width:2.2;stroke-linecap:round;stroke-opacity:1!important;filter:drop-shadow(0 0 3px rgba(255,200,110,1)) drop-shadow(0 0 7px rgba(255,140,40,.8))}
 .btn-ember{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--x) var(--y),rgba(255,214,140,.75),rgba(255,140,40,.45) var(--r),transparent calc(var(--r) + 26px))}
 @media (prefers-reduced-motion: reduce){.dk-svg,.btn-ember{display:none}}
+/* Смена экрана (transition.ts): новый лист проступает мягкой волной сверху вниз поверх старого, ~0.26 с, без огня.
+   Пустых кадров нет; лист не летит и не меняет размер; рамка приложения неподвижна. */
+@property --wave-y{syntax:'<length>';inherits:false;initial-value:-200px}
+/* имя — только на время перехода: постоянное view-transition-name делает лист отдельным слоем и ломает наложение фиксированных контролов;
+   фон стола — чтобы снимки листов были сплошными и новый экран не просвечивал сквозь щели старого */
+html.sheet-switching main.main{view-transition-name:crucible-sheet;background-color:#ECEAE4}
+/* полное выжигание: волна открывает чистый стол, сцена нарисует экран, когда она пройдёт */
+html.sheet-blank main.main>*{visibility:hidden}
+::view-transition{pointer-events:none}
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-group(crucible-sheet){animation:none;overflow:clip}
+::view-transition-old(crucible-sheet),::view-transition-new(crucible-sheet){height:auto;object-fit:none;object-position:left top;animation:none}
+::view-transition-old(crucible-sheet){
+  z-index:1;
+  -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--wave-y) - 200px),#000 var(--wave-y));
+  mask-image:linear-gradient(to bottom,transparent calc(var(--wave-y) - 200px),#000 var(--wave-y));
+  animation:sheet-wave 260ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes sheet-wave{from{--wave-y:0px}to{--wave-y:var(--wave-to,1200px)}}

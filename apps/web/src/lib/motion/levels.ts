@@ -1,4 +1,4 @@
-// Уровни анимации экрана: полное / лёгкое / без анимации (PRINCIPLES.md, «Три уровня и правило частоты»).
+// Уровни анимации экрана: полное / лёгкое / без анимации; смену листа между экранами делает волна (transition.ts) (PRINCIPLES.md, «Уровни и правило частоты»).
 // Чем чаще действие, тем меньше движения. Хранилище — только удобство: при недоступном storage работаем по памяти вкладки.
 import {reducedMotion} from './engine';
 
@@ -59,9 +59,8 @@ export function decideLevel(seenKey: string, policy: FullPolicy): MotionLevel {
   const now = performance.now(), fast = lastScreenAt > 0 && now - lastScreenAt < FAST_NAV_MS, history = now - lastPopAt < 400;
   lastScreenAt = now;
   const seen = readSeen();
-  const wasSeen = seen.has(seenKey);
   markSeen(seenKey);
   if (reducedMotion() || history || fast) return 'none';
   if (fullDue(policy, seenKey, seen)) {markFull(policy); return 'full';}
-  return wasSeen ? 'none' : 'light';
+  return 'light';
 }

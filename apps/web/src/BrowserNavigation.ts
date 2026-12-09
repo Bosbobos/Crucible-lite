@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MouseEvent} from 'react';
+import {afterScreenUpdate, screenTransition} from './lib/motion/transition';
 
 export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'settings';
 export type ReviewTab = 'errors' | 'questions' | 'history';
@@ -182,8 +183,25 @@ function restoredNavHistory(): {entries: NavHistoryEntry[]; index: number} | nul
   return null;
 }
 
+/** Какой экран открывает маршрут: смена экрана идёт уровнем «Переход», смена состояния внутри экрана — сразу. */
+function screenOf(r: Route) {
+  const page = r.page === 'practice' && r.bank ? 'library' : r.page;
+  // читалка — один экран, откуда бы её ни открыли (Библиотека, Сайд-квесты, Стол)
+  if (r.material && (r.page !== 'practice' || r.standaloneTheory)) return 'reader';
+  return page + (page === 'library' ? ':' + (r.atlasDiscipline || '') : '');
+}
+
 export function useBrowserNavigation() {
-  const [route, setRoute] = useState(readRoute);
+  const [route, setRouteState] = useState(readRoute);
+  const shownRef = useRef(route);
+  // replace уточняет текущий адрес, а не уводит на другой экран: применяется сразу
+  const setRoute = useCallback((next: Route, animate = true) => {
+    const prev = shownRef.current;
+    shownRef.current = next;
+    if (!animate || screenOf(prev) === screenOf(next)) setRouteState(next);
+    // в момент снимка берём самый свежий маршрут: за кадр ожидания его могли уточнить (replace того же экрана)
+    else screenTransition(() => setRouteState(shownRef.current));
+  }, []);
   const navRef = useRef<{entries: NavHistoryEntry[]; index: number} | null>(null);
   if (!navRef.current) {
     navRef.current = restoredNavHistory() || {entries: [{route, href: routeHref(route)}], index: 0};
@@ -216,7 +234,7 @@ export function useBrowserNavigation() {
       setRoute(next);
       // Атлас возвращает позицию и фокус по своей записи atlasPosition.
       const saved = event.state?.scrollY;
-      if (typeof saved === 'number' && !event.state?.atlasPosition) restoreScroll(saved);
+      if (typeof saved === 'number' && !event.state?.atlasPosition) afterScreenUpdate(() => restoreScroll(saved));
     };
     window.addEventListener('popstate', restore);
     return () => {
@@ -247,7 +265,7 @@ export function useBrowserNavigation() {
       }
       setNavState(navRef.current);
     }
-    setRoute(next);
+    setRoute(next, !replace);
   }, []);
 
   const goBack = useCallback(() => {

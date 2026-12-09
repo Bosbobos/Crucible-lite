@@ -1,5 +1,5 @@
 // React-обвязка системы «Тление»: запуск сцены экрана при входе и общий интерактив кнопок и карточек.
-import {useEffect, useLayoutEffect, useRef} from 'react';
+import {useEffect, useLayoutEffect, useRef, useSyncExternalStore} from 'react';
 import {buttonClick, buttonHover, buttonPress, cardHover, finishAll, hasRunning, reducedMotion} from './engine';
 import {decideLevel, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
@@ -23,19 +23,44 @@ function useInterrupt() {
  * Запускает сцену один раз на вход в экран: key — что именно открыто (экран, задача), ready — содержимое отрисовано.
  * Уровень (полное / лёгкое / без анимации) решает трекер по правилу частоты.
  */
+/* Текущий экран со сценой — для кнопки «Анимация», которая проигрывает полный вариант заново. */
+let currentScene: Scene | null = null;
+const listeners = new Set<() => void>();
+function setCurrentScene(scene: Scene | null) {
+  if (currentScene === scene) return;
+  currentScene = scene;
+  listeners.forEach(fn => fn());
+}
+
+/** Проигрывает полный вариант сцены текущего экрана; false — у экрана нет сцены. */
+export function replayScreenMotion(): boolean {
+  if (!currentScene) return false;
+  finishAll();
+  window.scrollTo({top: 0, behavior: 'instant'});
+  try {currentScene('full');} catch (error) {finishAll(); console.warn('motion scene failed', error);}
+  return true;
+}
+
+/** Есть ли у открытого экрана сцена движения. */
+export function useScreenHasMotion() {
+  return useSyncExternalStore(fn => {listeners.add(fn); return () => listeners.delete(fn);}, () => !!currentScene, () => false);
+}
+
 export function useScreenMotion({key, ready, policy, scene}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene}) {
   const done = useRef<string | null>(null);
   useInterrupt();
   useLayoutEffect(() => {
-    if (!key) {done.current = null; return;}
-    if (!ready || done.current === key) return;
+    if (!key) {done.current = null; if (currentScene === scene) setCurrentScene(null); return;}
+    if (!ready) return;
+    setCurrentScene(scene);
+    if (done.current === key) return;
     done.current = key;
     finishAll();
     const level = decideLevel(key, policy);
     if (level === 'none') return;
     try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}
   });
-  useEffect(() => () => finishAll(), []);
+  useEffect(() => () => {finishAll(); if (currentScene === scene) setCurrentScene(null);}, []);
 }
 
 const BUTTONS = '.v8-primary,.v8-secondary,.v8-tool,button.primary,.atlas-notes-trigger';

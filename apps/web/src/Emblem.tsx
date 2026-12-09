@@ -6,6 +6,7 @@ export function Emblem({name='star'}:{name?:string}) {
  sidequests:'M5 20V10a7 7 0 0 1 14 0v10M3 20h18M12 7v4m-2-2h4',
  contest:'M6 4h12v16H6z M9 9h6m-6 4h4m-4 4h6 M4 7h2m12 0h2',
  settings:'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',
+ motion:'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z',
  star:'M12 2l2 6 5-3-3 5 6 2-6 2 3 5-5-3-2 6-2-6-5 3 3-5-6-2 6-2-3-5 5 3z'};
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={paths[name]||paths.star}/></svg>;
 }

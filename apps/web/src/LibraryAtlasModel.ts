@@ -1,3 +1,4 @@
+import {atlasDiscipline, disciplineByMaterialId, type MaterialDiscipline} from './disciplines';
 // Навигационные группы: Task/curriculum_manifest.json (modules/types),
 // content/legacy-type-map.yaml и опубликованные metadata.yaml. Это не оценка освоения.
 export type AtlasTopic = {
@@ -451,4 +452,15 @@ export function isDisciplineInTrack(discipline: AtlasDiscipline, track?: TrackMe
     return discipline.topics.some(t => isTopicInTrack(t, track));
   }
   return true;
+}
+
+/** Дисциплина материала: по месту темы в атласе, иначе по префиксу идентификатора. */
+export function materialDiscipline(
+  materialId: string | undefined,
+  materials: AtlasMaterial[],
+  problems: AtlasProblem[],
+): MaterialDiscipline | undefined {
+  if (!materialId) return undefined;
+  const loc = findAtlasLocation(materialId, materials, problems);
+  return (loc && atlasDiscipline(loc.discipline.id, loc.discipline.title, loc.discipline.hall)) || disciplineByMaterialId(materialId);
 }

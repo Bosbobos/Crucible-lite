@@ -1,5 +1,5 @@
 import {ToolbarIcon} from './ToolbarIcon';
-import React, {useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import React, {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import 'katex/dist/katex.min.css';
 import './tokens.css';
@@ -11,6 +11,8 @@ import './asd-widgets.css';
 import './interactive-theory.css';
 import './sun-moon.css';
 import './crucible-v8.css';
+import './discipline-theme.css';
+import './reader-chrome.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 import {useContests, useErrorNotes} from './usePracticeLists';
@@ -42,6 +44,7 @@ import {LibraryAtlas} from './LibraryAtlas';
 import {
   atlasDisciplines,
   findAtlasLocation,
+  materialDiscipline,
   isDigestMaterial,
   isSideQuestId,
   materialProblems,
@@ -63,6 +66,7 @@ import {useTheoryCode, useTheoryNotes} from './useTheoryControllers';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {installLatexCopyHandler} from './latexCopy';
 import {PRACTICE_WIDTH, THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
+import {disciplineBySection} from './disciplines';
 import {api, fetchProblemStatement, getCsrf, send, setCsrf, unknownCommand} from './api';
 import type {Obj} from './api';
 import {displayReason, sections, skillLabels} from './studyLabels';
@@ -667,6 +671,9 @@ function App(){
    ? visiblePanel?.title||currentCatalogTopic?.title||deskTheory?.title||route.topicId
    : attempt?.problem.title;
  const deskContextId=standaloneTheoryReading?undefined:attempt?.problem.id;
+ // Дисциплина открытой теории и контекста Стола: акценты читалки и сигил в крошках шапки.
+ const readerDiscipline=useMemo(()=>materialDiscipline(visiblePanel?.id,catalog?.topics||[],catalog?.problems||[]),[visiblePanel?.id,catalog]);
+ const deskDiscipline=standaloneTheoryReading?readerDiscipline:disciplineBySection(attempt?.problem.section);
  const theoryCloseLabel=(()=>{
   const from=route.from;
   if(from==='side-quests')return 'К сайд-квестам';
@@ -712,6 +719,7 @@ function App(){
  // Итоговая карточка уже показывает опыт: нижняя строка о награде не дублирует её.
  const summaryOnScreen=inPracticeTask&&!standaloneTheoryReading&&attempt?.state==='completed'&&character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode;
  const theoryWidth=useLayoutWidth(THEORY_WIDTH);
+ const theoryWidthControl=readingTheory?<WidthSlider compact className="reader-width-control" label="Ширина текста теории" value={theoryWidth.value} min={THEORY_WIDTH.min} max={THEORY_WIDTH.max} step={THEORY_WIDTH.step} defaultValue={THEORY_WIDTH.defaultValue} probe={THEORY_WIDTH.probe} isCustom={theoryWidth.isCustom} onChange={theoryWidth.setValue} onReset={theoryWidth.reset}/>:undefined;
  const practiceWidth=useLayoutWidth(PRACTICE_WIDTH);
  const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
  const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt:attempt as any,panel:visiblePanel as any,catalogTopic:currentCatalogTopic as any});
@@ -736,7 +744,7 @@ function App(){
      <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
      <div className="sidebar-foot"><button aria-label="Настройки" aria-current={page==='settings'?'page':undefined} className={page==='settings'?'selected':''} onClick={()=>navigate('settings')}><span className="nav-icon" aria-hidden="true"><Emblem name="settings"/></span><span className="nav-label">Настройки</span></button></div>
    </aside>
-   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола">
+   <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола" data-discipline={deskDiscipline?.key}>
      <div className="desk-history-controls" ref={historyMenuRef}>
        <button type="button" className="desk-nav-btn" aria-label="Назад" title="Назад" disabled={!canGoBack} onClick={goBack}>←</button>
        <button type="button" className="desk-nav-btn" aria-label="Вперёд" title="Вперёд" disabled={!canGoForward} onClick={goForward}>→</button>
@@ -756,18 +764,19 @@ function App(){
          </div>
        </div>}
      </div>
+     {deskContextTitle&&<span className="desk-crumb">
+       {deskDiscipline&&<><span className="desk-crumb-sigil" data-discipline={deskDiscipline.key} title={deskDiscipline.name}><span>{deskDiscipline.code}</span></span><span className="desk-crumb-sep" aria-hidden="true">/</span></>}
+       <span className="desk-tab-meta"><MathText text={deskContextTitle} inline/></span>
+     </span>}
      <div className="desk-mode-tabs" role="tablist" aria-label="Переключение между задачей и теорией">
        <button type="button" role="tab" aria-selected={standaloneTheoryReading} disabled={!deskTheory&&!standaloneTheoryReading} title={!deskTheory&&!standaloneTheoryReading?'Откройте теорию из библиотеки или задачи':undefined} className={'desk-mode-tab'+(standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTheory}>
          <ToolbarIcon name="theory"/>Теория
        </button>
        <button type="button" role="tab" aria-selected={!standaloneTheoryReading} className={'desk-mode-tab'+(!standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTask}>
-         <ToolbarIcon name="practice"/>Практика
+         <ToolbarIcon name="practice"/>Практика{attempt?.problem.id&&<>{' '}<span className="desk-mode-id">{attempt.problem.id}</span></>}
        </button>
      </div>
-     {(deskContextId||deskContextTitle)&&<span className="desk-tab-meta">
-       {deskContextId}{deskContextId&&deskContextTitle&&' · '}{deskContextTitle&&<MathText text={deskContextTitle} inline/>}
-     </span>}
-   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}{readingTheory&&<WidthSlider compact className="reader-width-control" label="Ширина текста теории" value={theoryWidth.value} min={THEORY_WIDTH.min} max={THEORY_WIDTH.max} step={THEORY_WIDTH.step} defaultValue={THEORY_WIDTH.defaultValue} probe={THEORY_WIDTH.probe} isCustom={theoryWidth.isCustom} onChange={theoryWidth.setValue} onReset={theoryWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main ref={mainRef} onAnimationEnd={e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('is-entering');}} className={'main '+(page==='practice'?'practice-main':'')}>
      
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -857,7 +866,7 @@ function App(){
          })()}
        </aside></div>
      </>}
-     {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel={theoryCloseLabel}/>:materialPlaceholder):routePending?<SheetSkeleton label="Загрузка попытки" lines={5}/>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
+     {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} discipline={readerDiscipline} widthControl={theoryWidthControl} {...readerLocation} onClose={closeMaterial} closeLabel={theoryCloseLabel}/>:materialPlaceholder):routePending?<SheetSkeleton label="Загрузка попытки" lines={5}/>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
        updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRecheck={recheckAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution}
        codeJudge={attempt.problem.answer_format==='code' ? {path:'practice/attempts/'+attempt.id,request:api,mutate:(suffix:string,body:Obj)=>mutateCodeJudge(attempt.id,suffix,body)} : undefined} onFinish={finish}
@@ -936,7 +945,7 @@ function App(){
        }}
        onOpenAttempt={openAttempt}
      />}
-     {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="В библиотеку"/>:materialPlaceholder):<>
+     {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} discipline={readerDiscipline} widthControl={theoryWidthControl} {...readerLocation} onClose={closeMaterial} closeLabel="В библиотеку"/>:materialPlaceholder):<>
        <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt as any}
          character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateFromAtlas} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
          onSearch={()=>setPaletteOpen(true)}
@@ -953,7 +962,7 @@ function App(){
            busy={busy} onPreview={previewProblem} onStart={start}/>}
        </>}
      </>)}
-     {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
+     {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} discipline={readerDiscipline} widthControl={theoryWidthControl} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
      {page==='settings'&&<SettingsPage
        settings={today?.settings}
        preferences={character.data.preferences?.preferences}

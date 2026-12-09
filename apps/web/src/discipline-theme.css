@@ -1,0 +1,63 @@
+/* Тема дисциплины в читалке теории (docs/crucible/design/PRINCIPLES.md, «Дисциплина в теории»).
+   Тип блока — цвет из палитры «Пигменты», дисциплина — только акценты смягчённым тоном:
+   глиф и уголки блоков, ромб и черта у заголовков разделов, акцент читалки, схемы и интерактив. */
+.theory-view[data-discipline=ca]{--d-a:var(--disc-ca-a);--d-b:var(--disc-ca-b)}
+.theory-view[data-discipline=od]{--d-a:var(--disc-od-a);--d-b:var(--disc-od-b)}
+.theory-view[data-discipline=la]{--d-a:var(--disc-la-a);--d-b:var(--disc-la-b)}
+.theory-view[data-discipline=pr]{--d-a:var(--disc-pr-a);--d-b:var(--disc-pr-b)}
+.theory-view[data-discipline=ds]{--d-a:var(--disc-ds-a);--d-b:var(--disc-ds-b)}
+.theory-view[data-discipline=al]{--d-a:var(--disc-al-a);--d-b:var(--disc-al-b)}
+.theory-view[data-discipline=ml]{--d-a:var(--disc-ml-a);--d-b:var(--disc-ml-b)}
+.theory-view[data-discipline]{
+  /* Смягчённый тон: увод к тёплому серо-коричневому, чтобы сочетаться с пигментами типов. */
+  --d-soft-a:color-mix(in srgb,var(--d-a) 62%,var(--disc-soft-warm-a));
+  --d-soft-b:color-mix(in srgb,var(--d-b) 62%,var(--disc-soft-warm-b));
+  --reader-accent:var(--d-soft-a);
+  --reader-accent-soft:color-mix(in srgb,var(--d-soft-a) 5%,transparent);
+  --reader-accent-line:color-mix(in srgb,var(--d-soft-a) 25%,transparent);
+}
+
+/* Палитра типов «Пигменты»: не пересекается с цветами дисциплин. Ловушка остаётся оранжевой. */
+.theory-view .theory-text .source-callout.definition{--callout-accent:#5A6E1F;--callout-tint:#E8EBE0;--callout-border:#CED4BC;--callout-title:#4A5A19}
+.theory-view .theory-text .source-callout.theorem{--callout-accent:#7A4E2A;--callout-tint:#ECE6E1;--callout-border:#D7CABF;--callout-title:#644022}
+.theory-view .theory-text .source-callout.formula{--callout-accent:#83566E;--callout-tint:#EEE7EB;--callout-border:#DACCD4;--callout-title:#6B475A}
+.theory-view .theory-text .source-callout.steps, .theory-view .theory-text .source-callout.tip{--callout-accent:#4F7A66;--callout-tint:#E6ECEA;--callout-border:#CAD7D1;--callout-title:#416454}
+.theory-view .theory-text .source-callout.example{--callout-accent:#76551D;--callout-tint:#ECE7DF;--callout-border:#D6CCBB;--callout-title:#614618}
+.theory-view .theory-text .source-callout.summary{--callout-accent:#3A3F44;--callout-tint:#E3E4E5;--callout-border:#C4C5C7;--callout-title:#303438}
+
+/* Ступень 2 в блоках: глиф типа и уголки — тоном дисциплины. Знак ловушки ▲ не перекрашивается. */
+.theory-view[data-discipline] .theory-text .source-callout:is(.definition,.formula,.theorem,.steps,.tip,.pros,.cons,.example,.summary)>strong::before{color:var(--d-soft-a)}
+.theory-view[data-discipline] .theory-text .source-callout:is(.definition,.formula,.theorem,.trap,.steps,.tip,.pros,.cons,.example,.summary)::before,
+.theory-view[data-discipline] .theory-text .source-callout:is(.definition,.formula,.theorem,.trap,.steps,.tip,.pros,.cons,.example,.summary)::after{border-color:var(--d-soft-b)}
+
+/* Ступень 2 в тексте: ромб перед заголовком раздела и тонкая черта под ним. Текст остаётся чернильным. */
+.theory-view[data-discipline] .theory-text .markdown h2{
+  padding-bottom:8px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--d-soft-b) 65%,var(--atlas-paper)),transparent 70%) left bottom/100% 1px no-repeat;
+}
+.theory-view[data-discipline] .theory-text .markdown h2::before{
+  content:'';display:inline-block;width:8px;height:8px;margin:0 12px 0 1px;vertical-align:.2em;
+  transform:rotate(45deg);background:var(--d-soft-a);
+}
+
+/* Интерактив и схемы: цвет дисциплины получают выбранное и активное; структура и статусы не меняются. */
+.theory-view[data-discipline] .theory-interactive:not(.asd-code-block){--interactive-accent:var(--d-soft-a)}
+.theory-view[data-discipline] .arch-d-node.is-active .arch-d-shape,
+.theory-view[data-discipline] .arch-d-node.is-active .arch-d-shape :is(path,rect){stroke:var(--d-soft-a);fill:color-mix(in srgb,var(--d-soft-a) 8%,var(--atlas-paper))}
+.theory-view[data-discipline] .arch-d-edge.is-lit:not(.is-async,.is-auth,.is-threat) polyline{stroke:var(--d-soft-a)}
+.theory-view[data-discipline] .arch-d-note{border-left-color:var(--d-soft-a)}
+
+/* Водяной знак мотива дисциплины в шапке листа теории. */
+.reading-heading{position:relative}
+.reading-heading>:not(.discipline-mark){position:relative}
+.discipline-mark{position:absolute;pointer-events:none;color:var(--d-soft-a,var(--atlas-gold));opacity:.2;
+  -webkit-mask-image:linear-gradient(to left,#000 60%,transparent 100%);mask-image:linear-gradient(to left,#000 60%,transparent 100%)}
+.discipline-mark svg{display:block;width:100%;height:100%}
+.reading-heading .discipline-mark{right:0;top:-18px;width:168px;height:168px}
+.reading-heading.compact-title .discipline-mark{width:110px;height:110px;top:-14px}
+@media(max-width:767px){.reading-heading .discipline-mark{width:120px;height:120px;opacity:.14}}
+
+/* Мотив в карточках «Сегодня»: совсем мелко, за номером карточки. */
+.v8-contract-head{position:relative;overflow:hidden}
+.v8-contract-head>:not(.discipline-mark){position:relative}
+.v8-contract-mark{right:30px;top:calc(50% - 48px);width:96px;height:96px;opacity:.16;color:var(--da)}

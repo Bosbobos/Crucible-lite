@@ -4,6 +4,7 @@ const paths = {
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   download: 'M12 3v12m-5-5 5 5 5-5M3 20h18',
   bookmark: 'M5 3h14v18l-7-5-7 5V3Z',
+  task: 'M12 3l8 9-8 9-8-9 8-9Z',
 };
 
 export function ToolbarIcon({name}: {name: keyof typeof paths}) {

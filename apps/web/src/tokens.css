@@ -99,6 +99,8 @@
   --disc-ds-a: #8A3533; --disc-ds-b: #B55A55;
   --disc-al-a: #3B4F63; --disc-al-b: #5A7690;
   --disc-ml-a: #7A3560; --disc-ml-b: #A8578A;
+  /* Тёплые примеси смягчённого тона дисциплины (discipline-theme.css). */
+  --disc-soft-warm-a: #7A6A4F; --disc-soft-warm-b: #8C7C60;
   /* Мотив «Солнце и луна» (PRINCIPLES.md): солнце — сильная сторона, луна — слабая. */
   --sun-1: #FCF6E8; --sun-2: #FAF1DF; --sun-3: #F7EEDB; --sun-line: #D6BA80; --sun-ink: #7E6127; --sun-glyph: #D4AD62; --sun-ray: #D9B66E; --sun-wash: #FAF3E3; --sun-gem: #C29A4E; --sun-disc: #F6E6C2; --sun-halo: #E2C27F;
   --moon-1: #F1F3FA; --moon-2: #E9ECF6; --moon-3: #E4E8F3; --moon-line: #8390BC; --moon-ink: #3F4A7C; --moon-glyph: #7A88B8; --moon-seam: #A9B2D2; --moon-wash: #ECEEF7;

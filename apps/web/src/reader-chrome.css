@@ -1,0 +1,62 @@
+/* Шапка Стола и панель читалки (макет docs/crucible/design/mockups/reader-chrome.html).
+   Цвет дисциплины — смягчённым тоном, как в discipline-theme.css. */
+.desk-topbar-nav[data-discipline=ca],.desk-crumb-sigil[data-discipline=ca]{--d-a:var(--disc-ca-a);--d-b:var(--disc-ca-b)}
+.desk-topbar-nav[data-discipline=od],.desk-crumb-sigil[data-discipline=od]{--d-a:var(--disc-od-a);--d-b:var(--disc-od-b)}
+.desk-topbar-nav[data-discipline=la],.desk-crumb-sigil[data-discipline=la]{--d-a:var(--disc-la-a);--d-b:var(--disc-la-b)}
+.desk-topbar-nav[data-discipline=pr],.desk-crumb-sigil[data-discipline=pr]{--d-a:var(--disc-pr-a);--d-b:var(--disc-pr-b)}
+.desk-topbar-nav[data-discipline=ds],.desk-crumb-sigil[data-discipline=ds]{--d-a:var(--disc-ds-a);--d-b:var(--disc-ds-b)}
+.desk-topbar-nav[data-discipline=al],.desk-crumb-sigil[data-discipline=al]{--d-a:var(--disc-al-a);--d-b:var(--disc-al-b)}
+.desk-topbar-nav[data-discipline=ml],.desk-crumb-sigil[data-discipline=ml]{--d-a:var(--disc-ml-a);--d-b:var(--disc-ml-b)}
+.desk-topbar-nav[data-discipline]{--d-soft-a:color-mix(in srgb,var(--d-a) 62%,var(--disc-soft-warm-a))}
+
+/* История: призрачные кнопки без рамок, отделены тонкой чертой. Меню ▾ — утверждённое исключение. */
+.desk-history-controls{gap:0;padding-right:12px;border-right:1px solid var(--atlas-line-warm,#E6DFD0);height:30px}
+.desk-nav-btn{min-width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--atlas-ink-soft,#3C474C);font-size:14px}
+.desk-nav-btn:hover:not(:disabled){background:var(--atlas-soft);color:var(--atlas-ink);border:0}
+.desk-nav-btn:disabled{opacity:1;color:#BFC2BA}
+.desk-history-toggle{min-width:22px;font-size:11px;color:var(--atlas-gold-ink)}
+.desk-history-toggle.is-open{border:0;background:var(--atlas-soft);color:var(--atlas-gold-ink)}
+
+/* Крошки: сигил дисциплины с кодом, золотой «/», тема шрифтом мира. */
+.desk-crumb{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto}
+.desk-crumb-sigil{position:relative;flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.desk-crumb-sigil::before{content:'';position:absolute;inset:5px;transform:rotate(45deg);background:linear-gradient(135deg,var(--d-a),var(--d-b))}
+.desk-crumb-sigil span{position:relative;font:700 8px/1 var(--atlas-ui);color:#fff}
+.desk-crumb-sep{color:var(--atlas-gold);font-size:13px}
+.desk-crumb .desk-tab-meta{padding:0;border:0;font:700 19px/1.15 var(--atlas-display);color:var(--v8-ink,#141D25);min-width:0}
+.desk-topbar-nav .desk-mode-tabs{margin-left:auto}
+.desk-topbar-nav[data-discipline] .desk-mode-tab.is-active{box-shadow:inset 0 -2px var(--d-soft-a)}
+.desk-mode-id{font-size:11px;font-weight:500;color:var(--atlas-muted);font-variant-numeric:tabular-nums}
+
+/* Панель читалки: ссылка назад, шкала разделов, инструменты и группа «Вид». */
+.reader-toolbar{gap:8px 16px;flex-wrap:nowrap}
+.reader-toolbar .back-button{border:0;background:none;padding:0;min-height:44px;color:var(--atlas-gold-ink);font-weight:600}
+.reader-progress{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:14px;font-size:13px}
+.reader-progress-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--atlas-ink-soft,#3C474C);white-space:nowrap}
+.reader-progress-label b{color:var(--reader-accent);font-weight:700}
+.reader-segments{display:flex;gap:3px;flex:1 1 120px;max-width:300px;min-width:60px}
+.reader-segments button{flex:1;min-width:0;height:20px;min-height:20px;padding:0;border:0;background:transparent;position:relative;cursor:pointer}
+.reader-segments button::before{content:'';position:absolute;left:0;right:0;top:8px;height:4px;background:rgba(31,42,49,.14);transition:background .15s}
+.reader-segments button.is-read::before{background:color-mix(in srgb,var(--reader-accent) 40%,#fff)}
+.reader-segments button.is-current::before{background:var(--reader-accent);top:7px;height:6px}
+.reader-segments button:hover::before{background:color-mix(in srgb,var(--reader-accent) 60%,#fff)}
+.reader-segments button:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:1px}
+.reader-progress-name{min-width:0;color:var(--atlas-ink-soft,#3C474C);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-progress-arrows{display:flex;flex:none}
+.reader-progress-arrows button{width:32px;min-height:32px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--atlas-ink-soft,#3C474C)}
+.reader-progress-arrows button:hover:not(:disabled){background:var(--atlas-soft)}
+.reader-progress-arrows button:disabled{color:#BFC2BA;cursor:default}
+
+.reader-actions{flex:none;gap:2px}
+.reader-actions>button,.reader-actions .theory-pdf-action button{display:inline-flex;align-items:center;gap:7px;min-height:32px;height:32px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--atlas-ink)}
+.reader-actions>button:hover:not(:disabled){background:var(--atlas-soft)}
+.reader-actions .selected-control{background:color-mix(in srgb,var(--reader-accent) 9%,#fff);color:color-mix(in srgb,var(--reader-accent) 75%,#000);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--reader-accent) 35%,#fff)}
+.reader-actions .notes-count-pill{background:color-mix(in srgb,var(--reader-accent) 14%,#fff);color:color-mix(in srgb,var(--reader-accent) 80%,#000)}
+.reader-view{display:flex;align-items:center;gap:4px;margin-left:8px;padding:2px 4px;border:1px solid var(--atlas-line-warm,#E6DFD0);border-radius:4px;background:var(--atlas-white,#fff)}
+.reader-actions .reader-view .text-size{border:0;padding:0;background:transparent}
+.reader-view .text-size button{min-height:28px;height:28px;min-width:30px;border-radius:3px}
+.reader-actions .reader-view .reader-width-control{border-inline-start:1px solid var(--atlas-line-warm,#E6DFD0);padding-inline-start:6px}
+
+@media(max-width:1100px){.reader-progress-name{display:none}}
+@media(max-width:900px){.reader-toolbar{flex-wrap:wrap}.reader-progress{order:3;flex-basis:100%}.reader-progress-label{display:none}}
+@media(max-width:767px){.desk-crumb .desk-tab-meta,.desk-crumb-sep{display:none}.desk-history-controls{padding-right:4px}.reader-segments{max-width:none}}

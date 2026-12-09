@@ -1,4 +1,6 @@
 import {ToolbarIcon} from './ToolbarIcon';
+import {DisciplineMotif} from './DisciplineMotif';
+import type {MaterialDiscipline} from './disciplines';
 import {useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {markChapterRead, readChapters, readFontSize, writeFontSize} from './readingProgress';
 import type {CSSProperties, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
@@ -177,8 +179,14 @@ export function TheoryReader({
   onStartProblem,
   onResumeAttempt,
   problemPeek,
+  discipline,
+  widthControl,
 }:{
   material:Material;
+  /** Дисциплина темы: палитра акцентов, мотив и подпись. Без неё — нейтральное золото. */
+  discipline?:MaterialDiscipline;
+  /** Регулятор ширины текста для группы «Вид»; на Столе рядом с задачей его нет. */
+  widthControl?:ReactNode;
   onClose:()=>void;
   editor?:ReactNode;
   assistance?:boolean;
@@ -722,7 +730,7 @@ export function TheoryReader({
       +(problemsOpen&&problemsEnabled?' theory-with-problems':'')
       +(!contentsInRail?' theory-compact-contents':'')
     }
-    data-palette={/вероят|Байес|индикатор|ожидани/i.test(title)?'probability':/линей|матриц|вектор/i.test(title)?'linalg':/дифференциальн/i.test(title)?'ode':'calculus'}
+    data-discipline={discipline?.key}
     aria-label="Чтение материала"
     style={{'--reading-size':fontSize+'px','--prose-measure':'64ch','--theory-width':theoryWidth.value+'px'} as CSSProperties}
   >
@@ -731,6 +739,22 @@ export function TheoryReader({
         <button className="back-button" onClick={onClose}>← {closeLabel}</button>
         {libraryLink?.({chapter:index,laboratory:lab})}
       </div>
+      {!lab&&chapters.length>1&&<nav className="reader-turner reader-progress" aria-label="Перелистывание разделов">
+        <span className="reader-progress-label num" aria-hidden="true">Раздел <b>{String(index+1).padStart(2,'0')}</b> / {String(chapters.length).padStart(2,'0')}</span>
+        <span className="reader-segments">{chapters.map((chapterItem,i)=><button
+          key={i}
+          type="button"
+          className={(readSet.has(i)?'is-read':'')+(i===index?' is-current':'')}
+          aria-label={'Перейти к разделу '+(i+1)}
+          aria-current={i===index?'step':undefined}
+          onClick={()=>visit(i)}
+        />)}</span>
+        <span className="reader-progress-name"><MathText text={chapters[index].title} inline/></span>
+        <span className="reader-progress-arrows">
+          <button aria-label="Предыдущий раздел" title="Предыдущий раздел · ←" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button>
+          <button aria-label="Следующий раздел" title="Следующий раздел · →" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button>
+        </span>
+      </nav>}
       <div className="reader-actions">
         {material.id&&material.content_release_id&&(material.section==='core'||material.section==='theory')&&<TheoryPdfButton key={material.id+':'+material.section+':'+material.content_release_id} topicId={material.id} section={material.section} releaseId={material.content_release_id}/>}
         {problemsEnabled&&topicProblems.length>0&&<button
@@ -739,7 +763,7 @@ export function TheoryReader({
           aria-pressed={problemsOpen}
           aria-controls="reader-problem-panel"
           onClick={toggleProblemsPanel}
-        >Задачи<span className="notes-count-pill">{topicProblems.length}</span></button>}
+        ><ToolbarIcon name="task"/>Задачи<span className="notes-count-pill">{topicProblems.length}</span></button>}
         {notesEnabled&&<button
           type="button"
           className={'notes-toggle'+(notesOpen?' selected-control':'')}
@@ -748,9 +772,11 @@ export function TheoryReader({
           onClick={toggleNotesPanel}
         ><ToolbarIcon name="bookmark"/>Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
         {!contentsInRail&&<button className={'outline-toggle'+(contentsOpen?' selected-control':'')} aria-label="Содержание" aria-expanded={contentsOpen} aria-controls="reader-outline" onClick={()=>setContentsOpen(!contentsOpen)}>Содержание</button>}
-        {!lab&&chapters.length>1&&<nav className="reader-turner" aria-label="Перелистывание разделов"><button aria-label="Предыдущий раздел" title="Предыдущий раздел · ←" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button><span>{String(index+1).padStart(2,'0')} <span>/ {String(chapters.length).padStart(2,'0')}</span></span><button aria-label="Следующий раздел" title="Следующий раздел · →" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button></nav>}
         {editor&&<button aria-pressed={alongside} className={alongside?'selected-control':''} onClick={toggleAlongside}>{alongside?'Скрыть черновик':'Черновик рядом'}</button>}
-        <div className="text-size" aria-label="Размер текста"><button aria-label="Уменьшить текст" disabled={fontSize<=17} onClick={()=>setFontSize(fontSize-1)}>A−</button><button aria-label="Увеличить текст" disabled={fontSize>=23} onClick={()=>setFontSize(fontSize+1)}>A+</button></div>
+        <div className="reader-view" role="group" aria-label="Вид текста">
+          <div className="text-size" aria-label="Размер текста"><button aria-label="Уменьшить текст" disabled={fontSize<=17} onClick={()=>setFontSize(fontSize-1)}>A−</button><button aria-label="Увеличить текст" disabled={fontSize>=23} onClick={()=>setFontSize(fontSize+1)}>A+</button></div>
+          {widthControl}
+        </div>
       </div>
     </header>
 
@@ -789,7 +815,8 @@ export function TheoryReader({
         </div>}
         <article className="reading-paper" ref={paper}>
         <header className={'reading-heading'+(index===0?'':' compact-title')}>
-          <span className="eyebrow">{material.kind==='help'?'Помощь к задаче':/вероят|Байес|индикатор|ожидани/i.test(title)?'Теория вероятностей · Зал Возможностей':/линей|матриц|вектор/i.test(title)?'Линейная алгебра · Зал Оснований':/дифференциальн/i.test(title)?'Дифференциальные уравнения · Зал Потоков':'Библиотека Белого Атласа'}</span>
+          {discipline&&<DisciplineMotif discipline={discipline.key}/>}
+          <span className="eyebrow">{material.kind==='help'?'Помощь к задаче':discipline?discipline.name+(discipline.hall?' · '+discipline.hall:''):'Библиотека Белого Атласа'}</span>
           <h1><MathText text={title} inline/></h1>
           <div className="reader-location">
             <span className="reader-section-badge" aria-live="polite" aria-atomic="true">{lab?'Лаборатория':`Раздел ${index+1} из ${chapters.length}`}<span className="sr-only">{!lab&&<> · <MathText text={chapters[index].title} inline/></>}</span></span>

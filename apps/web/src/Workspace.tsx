@@ -1,3 +1,4 @@
+import {disciplineBySection} from './disciplines';
 import {useDeferredValue, useEffect, useRef, useState} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import {MathText} from './MarkdownView';
@@ -537,6 +538,7 @@ export function Workspace({
       <div className={'problem-column' + (splitActive && statementCollapsed ? ' is-collapsed' : '')}>
         <div className="desk-reader" hidden={!reading}>{reading && (materialPending || <TheoryReader
           material={panel}
+          discipline={disciplineBySection(attempt.problem.section)}
           {...readerLocation}
           onClose={closeMaterial}
           assistance={active && helped}

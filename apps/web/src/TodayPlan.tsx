@@ -1,3 +1,4 @@
+import {DisciplineMotif} from './DisciplineMotif';
 import {MathText} from './MarkdownView';
 import {ErrorNotice, SheetSkeleton} from './Feedback';
 import {DailyWorksheetPanels, useDailyWorksheet, type HandwrittenTransport} from './Handwritten';
@@ -65,6 +66,7 @@ export function TodayPlan({
         <span className="v8-band" aria-hidden="true"/>
         <span className="v8-corner-pair" aria-hidden="true"/>
         <header className="v8-contract-head">
+          {disc.code !== '✦' && <DisciplineMotif discipline={disc.key} className="v8-contract-mark"/>}
           <span className="v8-sigil" aria-hidden="true"><i/><b>{disc.code}</b></span>
           <span className="v8-contract-disc">{sections[p.section] || p.section}</span>
           <span className="v8-contract-num">{done ? '✓' : String(index + 1).padStart(2, '0')}</span>

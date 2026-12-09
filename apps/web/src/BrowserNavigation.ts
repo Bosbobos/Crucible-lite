@@ -128,6 +128,7 @@ export function routeHref(route: Route) {
     if (route.laboratory) params.set('view', 'lab');
   } else if (route.page === 'library' || route.page === 'side-quests' || route.bank && !route.attemptId) {
     if (route.page === 'library' && route.notes) params.set('notes', '1');
+    if (route.page === 'practice' && route.bank && route.topicId) params.set('topic', route.topicId);
     if (route.query) params.set('q', route.query);
     if (route.section) params.set('section', route.section);
   } else if (route.page === 'review') {

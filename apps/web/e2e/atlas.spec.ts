@@ -33,7 +33,7 @@ test('колоннада основного курса и адаптивные �
  for(const size of sizes){
   await page.setViewportSize(size);
   const count=await atlas(page).locator('.atlas-colonnade').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(count).toBe(size.width>=1280?5:size.width>=1024?2:1);
+  expect(count).toBe(size.width>=1024?5:1);
   await noOverflow(page);await shot(page,'overview-'+size.width);
  }
  await page.setViewportSize(sizes[0]);
@@ -177,9 +177,13 @@ test('состояния каталога различаются, поздний
  state.catalogFailure=false;state.catalogDelay=600;
  await atlas(page).getByRole('button',{name:'Повторить загрузку'}).click();
  await expect(atlas(page).getByText('Загрузка…').first()).toBeVisible();
- // В ДУ у всех глав уже есть материалы; пустая глава без теории и задач — «Олимпиадная логика».
+ // Пустая глава без теории и задач — «База ML к собеседованию» в вероятностях.
+ await atlas(page).getByRole('navigation',{name:'Дисциплины'}).getByText('Вероятности',{exact:true}).click();
+ await expect(chapter(page,'ml-interview')).toContainText('Материалы пока не опубликованы.');
+ // Олимпиадная логика — отдельный курс со своими материалами.
+ await atlas(page).getByRole('navigation',{name:'Дисциплины'}).getByText('Олимпиадная логика и комбинаторика',{exact:true}).click();
+ await expect(chapter(page,'olympiad-logic')).toContainText('Ленинградские математические кружки');
  await atlas(page).getByRole('navigation',{name:'Дисциплины'}).getByText('Дискретная математика',{exact:true}).click();
- await expect(chapter(page,'olympiad-logic')).toContainText('Материалы пока не опубликованы.');
  await expect(chapter(page,'recurrence')).toContainText('Задачи пока не опубликованы.');
  await expect(chapter(page,'counting').getByRole('link').first()).toHaveAttribute('href',/\/DS-C01\?/);
  await noOverflow(page);await shot(page,'catalog-recovered');

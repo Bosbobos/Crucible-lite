@@ -3,7 +3,8 @@ import {readFileSync, readdirSync} from 'node:fs';
 // Учебный текст берётся из опубликованных файлов, без выдуманных условий и проверок.
 const root=new URL('../../../content/',import.meta.url);
 function field(text:string,name:string){return text.match(new RegExp('^'+name+': (.+)$','m'))?.[1]||'';}
-function list(text:string,name:string){return text.match(new RegExp('^'+name+':\\n((?:- .+\\n)+)','m'))?.[1].trim().split('\n').map(s=>s.slice(2))||[];}
+// Список YAML с отступом или без: «- x» и «  - x».
+function list(text:string,name:string){return text.match(new RegExp('^'+name+':\\n((?: *- .+\\n)+)','m'))?.[1].trim().split('\n').map(s=>s.trim().slice(2))||[];}
 export const topics=readdirSync(new URL('topics/',root)).filter(id=>!id.startsWith('.')).map(id=>{
   const metadata=readFileSync(new URL(`topics/${id}/metadata.yaml`,root),'utf8');
   const files=readdirSync(new URL(`topics/${id}/`,root));

@@ -256,19 +256,20 @@ test('свод зала трека скрывает темы вне трека �
   await page.route('**/api/v1/learning/today?**', route => route.fulfill({json: {settings, tracks, plan: {items: []}, catalog_available: true}}));
   await page.goto('/materials?discipline=discrete');
   const chapters = page.locator('.atlas-chapter');
-  await expect(chapters).toHaveCount(2);
+  // Олимпиадная логика — отдельный курс; в треке у дискретки остаётся одна тема.
+  await expect(chapters).toHaveCount(1);
   await expect(page.locator('.atlas-chapter.is-outside-track')).toHaveCount(0);
   const bar = page.locator('.atlas-hidden-bar');
   await expect(bar).toContainText('Скрыты 4 темы вне трека');
   // Рейка показывает только залы трека.
   await expect(page.locator('.atlas-discipline-rail').getByRole('link', {name: 'Машинное обучение'})).toHaveCount(0);
   await bar.getByRole('button', {name: 'Показать ещё 4 темы вне трека'}).click();
-  await expect(chapters).toHaveCount(6);
+  await expect(chapters).toHaveCount(5);
   await expect(page.locator('.atlas-chapter.is-outside-track')).toHaveCount(4);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({path: new URL('../../../.private/evidence/ui-v7/track-hidden-topics-1440.png', import.meta.url).pathname});
   await bar.getByRole('button', {name: 'Скрыть темы вне трека'}).click();
-  await expect(chapters).toHaveCount(2);
+  await expect(chapters).toHaveCount(1);
 });
 
 test('библиотека с активным треком: колоннада трека и архив без дубля', async ({page}) => {
@@ -288,7 +289,7 @@ test('библиотека с активным треком: колоннада 
   await expect(page.getByRole('radio', {name: 'Весь архив'})).toHaveCount(0);
   const archive = page.getByRole('region', {name: 'Остальные залы архива'});
   // Архив без дубля: только залы, которых нет в колоннаде.
-  await expect(archive).toContainText(/\d+ дисциплин\S* вне текущего трека/);
+  await expect(archive).toContainText(/\d+ дисциплин\S* вне обзора трека/);
   for (const title of await columns.locator('h3').allTextContents()) await expect(archive.getByRole('link', {name: new RegExp(title)})).toHaveCount(0);
   await expect(archive.locator('.is-in-track')).toHaveCount(0);
   await expect(archive.getByRole('link', {name: /Машинное обучение/})).toContainText('Вне трека');
@@ -302,4 +303,43 @@ test('библиотека с активным треком: колоннада 
   await expect(chapters.first()).toBeVisible();
   await expect(page.locator('.atlas-chapter.is-outside-track')).toHaveCount(await chapters.count());
   await page.screenshot({path: shots + 'track-outside-discipline-1440.png'});
+});
+
+test('колоннада трека ЦУ: чистые серии, курс логики вместо дискретки, задачи справа от трактата', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await uiFixture(page, null);
+  const settings = {active_track_id: 'cu-ml-2026', daily_count: 3, daily_new_count: 3, daily_review_cap: 3, revision: 1, timezone: 'Europe/Moscow'};
+  await page.route('**/api/v1/learning/today?**', route => route.fulfill({json: {settings, tracks, plan: {items: []}, catalog_available: true}}));
+  await page.goto('/materials');
+  const sheet = page.getByRole('region', {name: 'Центральный университет · экзамен'});
+  await expect(sheet.locator('.atlas-column')).toHaveCount(5);
+  const titles = await sheet.locator('.atlas-column h3').allTextContents();
+  // Дискретка в обзоре ЦУ не выносится: её два трактата переехали в логику и алгоритмы (library_moves).
+  expect(titles).toHaveLength(5);
+  expect(titles).toContain('Олимпиадная логика и комбинаторика');
+  expect(titles).not.toContain('Дискретная математика');
+  const logic = sheet.getByRole('region', {name: 'Олимпиадная логика и комбинаторика'});
+  await expect(logic.locator('.atlas-column-topic').first()).toContainText('Ленинградские математические кружки');
+  await expect(logic.locator('.atlas-column-topic').last()).toContainText('Double counting');
+  await expect(sheet.getByRole('region', {name: 'Алгоритмы и структуры данных'}).locator('.atlas-column-topic').last()).toContainText('Graphs');
+  // Градиентный спуск — в матане, после серии Apostol.
+  await expect(sheet.getByRole('region', {name: 'Анализ'}).locator('.atlas-column-topic').last()).toContainText('Gradient descent');
+  // Строка ведёт в сам трактат, задачи стоят справа от названия.
+  const row = sheet.getByRole('region', {name: 'Вероятности'}).locator('li').filter({has: page.locator('.atlas-column-tasks')}).first();
+  const [topicBox, tasksBox] = await Promise.all([row.locator('.atlas-column-topic').boundingBox(), row.locator('.atlas-column-tasks').boundingBox()]);
+  expect(tasksBox!.x).toBeGreaterThan(topicBox!.x + topicBox!.width - 1);
+  await expect(row.locator('.atlas-column-topic')).toHaveAttribute('href', /^\/materials\/[a-z]/);
+  await expect(row.locator('.atlas-column-tasks')).toHaveAttribute('href', /bank=1.*topic=|topic=.*bank=1/);
+  await page.evaluate(() => document.fonts.ready);
+  const shots = new URL('../../../.private/evidence/ui-v7/', import.meta.url).pathname;
+  await sheet.screenshot({path: shots + 'track-cu-colonnade-1440.png'});
+  await page.setViewportSize({width: 1024, height: 768});
+  await sheet.screenshot({path: shots + 'track-cu-colonnade-1024.png'});
+  // Клик по строке открывает сам трактат, а не экран дисциплины.
+  const treatise = sheet.getByRole('region', {name: 'Линейная алгебра'}).locator('.atlas-column-topic').first();
+  const href = (await treatise.getAttribute('href'))!;
+  await treatise.click();
+  await expect(page).toHaveURL(new RegExp('topic=' + href.split('/')[2].split('?')[0]));
+  await expect(page).not.toHaveURL(/discipline=/);
 });

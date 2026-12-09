@@ -220,9 +220,10 @@
 .atlas-column h3 a{color:var(--v8-ink-strong);text-decoration:none}
 .atlas-column h3 a:is(:hover,:focus-visible){color:var(--da)}
 .atlas-column-topics{position:relative;z-index:1;list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--v8-rule)}
-.atlas-column-topics li{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px solid var(--v8-rule)}
+.atlas-column-topics li{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--v8-rule)}
+.atlas-column-topics li>.atlas-column-topic{flex:1 1 auto;min-width:0}
 .atlas-column-topic{
-  display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:2px 4px;margin:-2px -4px;border-radius:3px;
+  display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:2px 4px;margin:-2px 0 -2px -4px;overflow-wrap:break-word;hyphens:auto;border-radius:3px;
   font-size:13px;line-height:1.32;font-weight:500;color:var(--v8-ink-strong);text-decoration:none;transition:color 120ms,background 120ms;
 }
 .atlas-column-topic.is-done{color:var(--v8-text-3);font-weight:400}
@@ -231,7 +232,7 @@
 .atlas-column-topic:is(:hover,:focus-visible){color:var(--da);background:rgba(31,42,49,.035)}
 .atlas-column-topic:is(:hover,:focus-visible)>span[aria-hidden]{opacity:1;transform:none}
 .atlas-column-tasks{
-  display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:2px 5px;margin:0 -5px;border-radius:3px;
+  flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 5px;margin:-2px -5px -2px 0;border-radius:3px;white-space:nowrap;
   font-size:11.5px;color:var(--v8-text-3);text-decoration:none;font-variant-numeric:tabular-nums;transition:color 120ms,background 120ms;
 }
 .atlas-column-tasks>span{opacity:.6;transition:transform 120ms,opacity 120ms}

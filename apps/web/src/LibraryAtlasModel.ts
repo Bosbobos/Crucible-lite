@@ -27,6 +27,8 @@ export type TrackMeta = {
   default_contest_minutes?: number;
   pass_threshold_percent?: number | null;
   mock_contests?: MockContestMeta[];
+  /** Обзор библиотеки: трактат → колонна (id дисциплины) только в этом треке. */
+  library_moves?: Record<string, string>;
 };
 /** Пробный вариант экзамена из описания трека: фиксированный набор задач. */
 export type MockContestMeta = {id: string; title: string; description?: string; duration_minutes: number; problem_ids: string[]};
@@ -143,7 +145,7 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'derivatives', title:'Непрерывность и производная', description:'Непрерывность, логарифмическое и неявное дифференцирование.', skills:['v2.CA.04','v2.CA.05','CA-03','CA-08'], materials:['calculus-exponential']},
     {id:'extrema', title:'Экстремумы и неравенства', description:'Монотонность, экстремумы и доказательство неравенств.', skills:['v2.CA.06','CA-07','CA-11'], materials:[]},
     {id:'integrals', title:'Интегралы и ряды', description:'Вычисление, сходимость и параметр. Числовые и степенные ряды.', skills:['v2.CA.07','v2.CA.08','v2.CA.09','v2.CA.10','v2.CA.11','v2.CA.12','CA-04','CA-05','CA-10'], materials:['bh-gamma-gaussian-integrals','X-C02']},
-    {id:'multivariable', title:'Многомерный анализ и оптимизация', description:'Локальная геометрия, градиентный спуск, оптимизация, замена координат и многомерное интегрирование.', skills:['v2.MV.01','v2.MV.02','v2.MV.03','v2.MV.04','v2.OPT.01','v2.OPT.02','MV-01','MV-02','MV-03'], materials:[]},
+    {id:'multivariable', title:'Многомерный анализ и оптимизация', description:'Локальная геометрия, градиентный спуск, оптимизация, замена координат и многомерное интегрирование.', skills:['v2.MV.01','v2.MV.02','v2.MV.03','v2.MV.04','v2.OPT.01','v2.OPT.02','MV-01','MV-02','MV-03'], materials:['optimization-gradient-descent']},
   ]},
   {id:'probability', title:'Вероятности', hall:'Зал Возможностей', color:'#7450A4', sections:['probability','statistics','ml_interview'], topics:[
     {id:'outcomes', title:'Условие и пространство исходов', description:'Условная вероятность, независимость, формула полной вероятности и Байеса.', skills:['v2.PR.01','v2.PR.02','v2.PR.03','PR-01','PR-02','PR-10'], materials:['bh-probability-counting','bh-conditional-probability','vault-bayes']},
@@ -153,13 +155,17 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'limits-statistics', title:'Предельные оценки и статистика', description:'Вероятностные оценки, ЗБЧ и ЦПТ. Оценки параметров, интервалы и гипотезы.', skills:['v2.PR.11','v2.PR.12','v2.ST.01','v2.ST.02','v2.ST.03','v2.ST.04','v2.ST.05','PR-05','PR-11','PR-12','ST-01'], materials:['bh-limit-theorems','stat-sampling']},
     {id:'ml-interview', title:'База ML к собеседованию', description:'Метрики качества, линейные модели, деревья и регуляризация.', skills:['v2.ML.01','v2.ML.02'], materials:[]},
   ]},
-  {id:'discrete', title:'Дискретная математика', hall:'Зал Связей', color:'#A64744', sections:['discrete','combinatorics','logic'], topics:[
+  {id:'discrete', title:'Дискретная математика', hall:'Зал Связей', color:'#A64744', sections:['discrete','combinatorics'], topics:[
     {id:'counting', title:'Логика, индукция и подсчёт', description:'Высказывания, кванторы, индукция, биномиальные тождества и включения-исключения.', skills:['BR01','v2.DS.01','CO-01'], materials:['discrete-foundations','discrete-induction']},
     {id:'recurrence', title:'Состояние и переход', description:'Рекуррентности и динамическое программирование.', skills:['v2.DS.02','CO-02'], materials:[]},
     {id:'graphs', title:'Графы и инварианты', description:'Графы, раскраски, чётность и инварианты.', skills:['v2.DS.03','CO-03'], materials:[]},
     {id:'algorithms', title:'Алгоритмы и быстрый подсчёт', description:'Корректность и асимптотика. Сортировка, сканирующая прямая и инверсии.', skills:['v2.DS.04','v2.DS.05','CO-05'], materials:[]},
     {id:'probabilistic-dp', title:'Вероятностное ДП', description:'Вероятностное ДП и ограниченные последовательности.', skills:['v2.DS.06','CO-04'], materials:[]},
-    {id:'olympiad-logic', title:'Олимпиадная логика', description:'Турниры и взвешивания, принцип Дирихле, оценка + пример и целочисленные оценки.', skills:['v2.LG.01','v2.LG.02','v2.LG.03','v2.LG.04'], materials:[]},
+  ]},
+  // Олимпиадная логика и комбинаторика — отдельный курс трека ЦУ (слоты 1–5 экзамена), решение 2026-12-10.
+  {id:'logic', title:'Олимпиадная логика и комбинаторика', hall:'Зал Загадок', color:'#A64744', sections:['logic'], topics:[
+    {id:'olympiad-logic', title:'Олимпиадная логика', description:'Турниры и взвешивания, принцип Дирихле, оценка + пример и целочисленные оценки.', skills:['v2.LG.01','v2.LG.02','v2.LG.03','v2.LG.04'], materials:['logic-leningrad-circles','discrete-olympiad-logic','cu-logic-digest']},
+    {id:'combinatorics', title:'Комбинаторика', description:'Перестановки, «звёзды и полосы» и включения-исключения.', skills:['v2.DS.01'], materials:['discrete-counting']},
   ]},
   {id:'algorithms', title:'Алгоритмы и структуры данных', hall:'Зал Алгоритмов', color:'#137C70', sections:['algorithms'], topics:[
     {id:'asd-algorithms', title:'Основы алгоритмов', description:'Асимптотика, рекуррентные соотношения, линейные алгоритмы и теория чисел.', skills:['v2.AL.01'], materials:[
@@ -244,6 +250,7 @@ const TOPIC_ORDER: Record<string, number> = {
   // Многомерный анализ (Apostol, Calculus Vol. 2)
   'multivariable-fields': 500, 'multivariable-chain': 510, 'multivariable-extrema': 520, 'MV-C01': 530,
   'multivariable-integration': 540, 'multivariable-gaussian-forms': 550, 'MV-C02': 560,
+  'optimization-gradient-descent': 565,
   // Вероятности (Blitzstein & Hwang, гл. 1–10)
   'bh-probability-counting': 600, 'bh-conditional-probability': 610,
   'probability-conditional-independence': 620, 'vault-bayes': 625, 'PR-C01': 630,
@@ -265,7 +272,7 @@ const TOPIC_ORDER: Record<string, number> = {
   'asd-03-linear-algorithms': 1050, 'asd-04-number-theory': 1055, 'asd-05-binary-search': 1060,
   'asd-06-basic-sorting': 1065, 'asd-07-efficient-sorting': 1070, 'asd-08-array-techniques': 1075,
   'asd-09-linear-structures': 1080, 'asd-10-hashing': 1085,
-  'discrete-olympiad-logic': 1030, 'logic-leningrad-circles': 1032, 'cu-logic-digest': 1035,
+  'discrete-olympiad-logic': 1030, 'logic-leningrad-circles': 1032, 'discrete-counting': 1033, 'cu-logic-digest': 1035,
   // Дифференциальные уравнения (MIT 18.03SC + Apostol Vol. 2)
   'vault-first-order': 1100, 'ode-linear-first-order': 1110, 'ode-bernoulli-equations': 1120, 'OD-C01': 1130,
   'ode-complex-numbers': 1140, 'ode-second-order': 1150, 'ode-forcing': 1160,
@@ -337,6 +344,73 @@ export function topicMaterials(topic: AtlasTopic, materials: AtlasMaterial[], pr
       material.skill_ids?.some(skill=>topic.skills.includes(skill))
       || problems.some(problem=>problem.topic_id===material.id && topic.skills.includes(problem.primary_skill_id)))));
   return sortMaterials(matched, materials);
+}
+
+/**
+ * Чистый вид дисциплины для обзора библиотеки (решение 2026-12-10): серия трактатов одного источника
+ * в порядке источника. Полный состав со сводными модулями и добавками — на карточке дисциплины.
+ * Дисциплина без серии показывает материалы своих тем в учебном порядке (курсы ЦУ уже чистые).
+ */
+export const disciplineSeries: Record<string, string[]> = {
+  // Gilbert Strang, MIT 18.06SC
+  linalg: ['linalg-systems', 'linalg-spaces', 'linalg-maps', 'linalg-determinants', 'linalg-projections', 'linalg-spectrum', 'linalg-svd'],
+  // Tom M. Apostol, Calculus, vol. 1 и vol. 2; градиентный спуск (Kochenderfer–Wheeler) — по решению владельца в матане
+  calculus: [
+    'calculus-foundations', 'calculus-functions', 'calculus-continuity', 'calculus-derivatives', 'calculus-integration',
+    'calculus-exponential', 'calculus-sequences', 'calculus-taylor', 'calculus-improper', 'calculus-integral-estimates',
+    'calculus-parameter-integrals', 'calculus-power-series',
+    'multivariable-fields', 'multivariable-chain', 'multivariable-extrema', 'multivariable-integration',
+    'optimization-gradient-descent',
+  ],
+  // Blitzstein–Hwang, затем статистика по MIT 18.05
+  probability: [
+    'bh-probability-counting', 'bh-conditional-probability', 'probability-conditional-independence', 'bh-random-variables',
+    'bh-expectation', 'probability-tail-expectation', 'bh-continuous-distributions', 'bh-joint-distributions',
+    'bh-transformations', 'bh-conditional-expectation', 'bh-limit-theorems', 'probability-first-step-recurrences',
+    'stat-sampling', 'stat-likelihood', 'stat-testing', 'stat-confidence',
+  ],
+  // Lehman–Leighton–Meyer, Mathematics for Computer Science, и конспекты того же MIT 6.042J
+  discrete: ['discrete-foundations', 'discrete-induction', 'discrete-double-counting', 'discrete-correctness', 'discrete-complexity', 'discrete-graphs', 'discrete-probabilistic-method'],
+  // Генкин–Итенберг–Фомин, олимпиадная логика (Lehman–Leighton–Meyer), подсчёт (Levin), выжимка ЦУ
+  logic: ['logic-leningrad-circles', 'discrete-olympiad-logic', 'discrete-counting', 'cu-logic-digest'],
+  // Лонгриды ЦУ «Алгоритмы и структуры данных»
+  algorithms: [
+    'asd-01-asymptotics', 'asd-02-master-theorem', 'asd-03-linear-algorithms', 'asd-04-number-theory', 'asd-05-binary-search',
+    'asd-06-basic-sorting', 'asd-07-efficient-sorting', 'asd-08-array-techniques', 'asd-09-linear-structures', 'asd-10-hashing',
+  ],
+  // MIT 18.03SC
+  ode: ['ode-linear-first-order', 'ode-complex-numbers', 'ode-second-order', 'ode-forcing', 'ode-systems'],
+};
+
+export type ColumnRow<M extends AtlasMaterial = AtlasMaterial> = {material: M; problems: AtlasProblem[]};
+
+/** Строки колонны обзора: серия дисциплины с переносами трека, только опубликованное и относящееся к треку. */
+export function columnRows<M extends AtlasMaterial>(
+  discipline: AtlasDiscipline,
+  materials: M[],
+  problems: AtlasProblem[],
+  track?: TrackMeta | null,
+): ColumnRow<M>[] {
+  const moves = track?.library_moves || {};
+  const byId = new Map(materials.map(m => [m.id, m]));
+  const own = disciplineSeries[discipline.id]
+    || sortMaterials(discipline.topics.flatMap(t => topicMaterials(t, materials, problems)), materials).map(m => m.id);
+  const ids = [
+    ...own.filter(id => !moves[id] || moves[id] === discipline.id),
+    ...Object.keys(moves).filter(id => moves[id] === discipline.id && !own.includes(id)),
+  ];
+  const allowed = track?.skill_ids?.length ? new Set(track.skill_ids) : null;
+  const rows: ColumnRow<M>[] = [];
+  for (const id of new Set(ids)) {
+    const material = byId.get(id);
+    if (!material || !(material.materials.core || material.materials.theory)) continue;
+    if (material.role === 'digest' && !(track && material.track_ids?.includes(track.id))) continue;
+    const bound = problems.filter(p => p.topic_id === id && (!p.pool || p.pool === 'train'));
+    const scoped = allowed ? bound.filter(p => allowed.has(p.primary_skill_id)) : bound;
+    if (allowed && !scoped.length && !(material.skill_ids || []).some(s => allowed.has(s))) continue;
+    rows.push({material, problems: sortProblems(bound)});
+  }
+  return rows;
 }
 
 export function readingMarks(release: string): Record<string, {material: string; chapter?: number}> {

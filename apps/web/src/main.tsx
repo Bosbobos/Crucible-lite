@@ -635,6 +635,8 @@ function App(){
   onLocationChange:(location:{chapter:number;laboratory:boolean})=>{if((page==='library'||page==='side-quests'||(page==='practice'&&(route.material==='core'||route.material==='theory')))&&route.releaseId&&route.topicId&&route.material)rememberAtlasReading(route.releaseId,route.topicId,route.material,location.chapter);go({...route,...location,anchor:undefined,noteId:undefined},!!window.history.state?.fromAtlas);},
  };
  const bankTopic=atlasDisciplines.find(d=>d.id===route.atlasDiscipline)?.topics.find(t=>t.id===route.atlasTopic);
+ // Банк одного трактата (строка колонны Библиотеки): задачи, привязанные к нему по topic_id.
+ const bankTreatise=inBank&&route.topicId?(catalog?.topics||[]).find((t:Obj)=>t.id===route.topicId):undefined;
  const attemptUnavailable=page==='practice'&&!!route.attemptId&&attempt?.id!==route.attemptId;
  const handwriting={
    api,send,csrf:getCsrf(),openAttempt,start,
@@ -890,10 +892,10 @@ function App(){
      {inBank&&<section className="problem-bank">
        <a className="atlas-back" href={routeHref({page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic})}
          onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic},next=>window.history.state?.fromAtlas?window.history.back():navigateRoute(next))}>← В библиотеку</a>
-       <h1 className="problem-bank-heading">{bankTopic?<MathText text={bankTopic.title} inline/>:'Банк задач'}</h1>
+       <h1 className="problem-bank-heading">{bankTreatise?<MathText text={bankTreatise.title} inline/>:bankTopic?<MathText text={bankTopic.title} inline/>:'Банк задач'}</h1>
        {dataLoading?<SheetSkeleton label="Загрузка задач" heading={false}/>:catalogError?<ErrorNotice message="Не удалось загрузить задачи." onRetry={()=>run(load)} retryLabel="Повторить загрузку"/>:
          route.atlasTopic&&!bankTopic?<p>Тема недоступна.</p>:<ProblemBank
-           problems={topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
+           problems={route.topicId?topicProblems(undefined,(catalog?.problems||[]).filter((p:Obj)=>p.topic_id===route.topicId)):topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}/>}
      </section>}
      {page==='contest'&&<ContestWorkspace key={viewedContest?.id||'contest-list'}

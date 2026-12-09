@@ -41,6 +41,7 @@ const ATLAS_DISCIPLINE: Record<string, {key: DisciplineKey; code: string}> = {
   calculus: {key: 'ca', code: 'МА'},
   probability: {key: 'pr', code: 'ТВ'},
   discrete: {key: 'ds', code: 'ДМ'},
+  logic: {key: 'ds', code: 'ЛГ'},
   algorithms: {key: 'al', code: 'АЛ'},
   ode: {key: 'od', code: 'ДУ'},
   ml: {key: 'ml', code: 'МО'},

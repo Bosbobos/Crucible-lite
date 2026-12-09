@@ -10,10 +10,8 @@ mkdirSync(evidence,{recursive:true});
 const sizes=[{width:1440,height:900},{width:1280,height:800},{width:1024,height:768},{width:390,height:844}];
 const atlas=(page:Page)=>page.locator('.library-atlas');
 const chapter=(page:Page,id:string)=>atlas(page).locator('#atlas-chapter-'+id);
-const overview=(page:Page)=>atlas(page).getByRole('navigation',{name:'Дисциплины'}).getByRole('link');
-const hero=(page:Page)=>page.getByRole('button',{name:'Открыть экипировку персонажа',exact:true});
-const heroCanvas=(page:Page)=>hero(page).locator('canvas');
-const pixels=(page:Page)=>page.locator('.atlas-owner canvas').evaluate((canvas:HTMLCanvasElement)=>canvas.toDataURL());
+// Обзор: колоннада трека; ссылка зала — заголовок колонны.
+const overview=(page:Page)=>atlas(page).locator('.atlas-column h3 a');
 async function shot(page:Page,name:string){
  await page.evaluate(()=>document.fonts.ready);
  await page.screenshot({path:evidence+name+'.png'});
@@ -23,39 +21,24 @@ async function noOverflow(page:Page){
  await expect(page.locator('select')).toHaveCount(0);
 }
 
-test('цветок, пять направлений и адаптивные главы Свода',async({page})=>{
+test('колоннада основного курса и адаптивные главы Свода',async({page})=>{
  const {trace}=await uiFixture(page,null);await characterFixture(page);
  const reads:string[]=[];page.on('request',request=>{if(request.method()==='GET')reads.push(request.url());});
  await page.goto('/materials');
  await expect(overview(page)).toHaveCount(5);
- await expect(heroCanvas(page)).toHaveAttribute('data-ready','true');
+ await expect(page.locator('.atlas-engraving,.atlas-owner')).toHaveCount(0);
+ // Шкалы колонны: Свод — солнечная, Задачи — лунная.
+ await expect(atlas(page).locator('.atlas-column .atlas-lum-sun')).toHaveCount(5);
+ await expect(atlas(page).locator('.atlas-column .atlas-lum-moon').first()).toBeVisible();
  for(const size of sizes){
   await page.setViewportSize(size);
-  const image=(await hero(page).boundingBox())!;
-  expect(Math.abs(image.width/image.height-2/3)).toBeLessThan(.01);
-  const radial=size.width>=1280;
-  if(radial){
-   await expect(page.locator('.atlas-engraving')).toBeVisible();
-   for(const direction of await overview(page).all()){
-    const hit=(await direction.boundingBox())!;
-    const gap=Math.max(hit.x-image.x-image.width,image.x-hit.x-hit.width,hit.y-image.y-image.height,image.y-hit.y-hit.height);
-    expect(gap).toBeGreaterThanOrEqual(12);
-   }
-  }else{
-   await expect(page.locator('.atlas-engraving')).toBeHidden();
-   expect(image.height).toBe(192);
-  }
+  const count=await atlas(page).locator('.atlas-colonnade').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(count).toBe(size.width>=1280?5:size.width>=1024?2:1);
   await noOverflow(page);await shot(page,'overview-'+size.width);
  }
  await page.setViewportSize(sizes[0]);
- const petal=page.locator('.atlas-district-2 path');
- const point=await petal.evaluate(el=>{
-  const p=new DOMPoint(790,335).matrixTransform((el as SVGGraphicsElement).getScreenCTM());
-  return {x:p.x,y:p.y};
- });
- await page.mouse.click(point.x,point.y);
+ await overview(page).filter({hasText:'Вероятности'}).click();
  await expect(page).toHaveURL(/discipline=probability/);
- await expect(page.locator('.atlas-engraving,.atlas-owner')).toHaveCount(0);
  // Пять глав курса и шестая — «База ML к собеседованию» из секции ml_interview.
  await expect(page.locator('.atlas-chapter')).toHaveCount(6);
  for(const [i,size] of sizes.entries()){
@@ -195,7 +178,7 @@ test('состояния каталога различаются, поздний
  await atlas(page).getByRole('button',{name:'Повторить загрузку'}).click();
  await expect(atlas(page).getByText('Загрузка…').first()).toBeVisible();
  // В ДУ у всех глав уже есть материалы; пустая глава без теории и задач — «Олимпиадная логика».
- await overview(page).getByText('Дискретная математика',{exact:true}).click();
+ await atlas(page).getByRole('navigation',{name:'Дисциплины'}).getByText('Дискретная математика',{exact:true}).click();
  await expect(chapter(page,'olympiad-logic')).toContainText('Материалы пока не опубликованы.');
  await expect(chapter(page,'recurrence')).toContainText('Задачи пока не опубликованы.');
  await expect(chapter(page,'counting').getByRole('link').first()).toHaveAttribute('href',/\/DS-C01\?/);
@@ -214,72 +197,10 @@ test('открытие материала своей попытки учитыв
  await expect(link).toBeFocused();
 });
 
-test('обе точки входа используют одну экипировку и подтверждённые пиксели',async({page})=>{
- await uiFixture(page,null);
- const {items,writes,state}=await characterFixture(page,{mixed:true});
- await page.addInitScript(()=>{
-  let reads=0;
-  const read=CanvasRenderingContext2D.prototype.getImageData;
-  CanvasRenderingContext2D.prototype.getImageData=function(...args:Parameters<typeof read>){
-   reads++;
-   return read.apply(this,args);
-  };
-  Object.defineProperty(window,'characterFrameReads',{get:()=>reads});
- });
- const frameReads=()=>page.evaluate(()=>Reflect.get(window,'characterFrameReads'));
- await page.goto('/materials');
- await expect(heroCanvas(page)).toHaveAttribute('data-ready','true');
- const initial=await pixels(page),initialReads=await frameReads();
- await shot(page,'hero-initial');
- await page.getByRole('button',{name:'Открыть персонажа',exact:true}).focus();
- for(let i=0;i<14&&!(await hero(page).evaluate(el=>document.activeElement===el));i++)await page.keyboard.press('Tab');
- await expect(hero(page)).toBeFocused();
- await page.keyboard.press('Enter');
- const dock=page.getByRole('dialog',{name:'Экипировка персонажа'});
- await expect(dock).toHaveCount(1);
- const close=dock.getByRole('button',{name:'Закрыть персонажа'});
- await expect(close).toBeFocused();
- expect(await frameReads()).toBe(initialReads);
- const item=dock.getByRole('button',{name:items.find(i=>i.slot==='chest')!.name,exact:true});
- state.delay=700;
- await item.click();
- await expect(item).toHaveAttribute('aria-pressed','true');
- await expect.poll(()=>writes.length).toBe(1);
- expect(await pixels(page)).toBe(initial);
- await expect.poll(async()=>await pixels(page)===initial).toBe(false);
- const mixed=await pixels(page);
- await expect.poll(()=>dock.locator('canvas').evaluate((canvas:HTMLCanvasElement)=>canvas.toDataURL())).toBe(mixed);
- await page.keyboard.press('Escape');
- await expect(hero(page)).toBeFocused();
- await shot(page,'hero-mixed');
- const launcher=page.getByRole('button',{name:'Открыть персонажа',exact:true});
- await launcher.press('Enter');await expect(dock).toBeVisible();
- state.delay=0;state.fail=true;
- await item.click();
- await expect(dock.getByRole('alert')).toBeVisible();
- expect(await pixels(page)).toBe(mixed);
- await close.press('Enter');
- await expect(launcher).toBeFocused();
- expect(writes[0]).toMatchObject({expected_revision:1,command_id:expect.any(String)});
- const beforePreview=await frameReads();
- await launcher.press('Enter');await expect(dock).toBeVisible();
- expect(await frameReads()).toBe(beforePreview);
- await dock.getByRole('button',{name:/Будущие награды/}).click();
- const future=items.find(i=>i.slot==='chest'&&!i.owned)!;
- await dock.getByRole('button',{name:future.name,exact:true}).click();
- await dock.getByRole('button',{name:'Примерить',exact:true}).click();
- await expect(dock.getByText('Примерка · без сохранения')).toBeVisible();
- await expect.poll(async()=>await dock.locator('canvas').evaluate((canvas:HTMLCanvasElement)=>canvas.toDataURL())===mixed).toBe(false);
- expect(await pixels(page)).toBe(mixed);
- expect(writes).toHaveLength(2);
- await shot(page,'hero-preview');
-});
-
-test('скрытая RPG-оболочка сохраняет знак и навигацию',async({page})=>{
+test('скрытая RPG-оболочка сохраняет навигацию по колоннаде',async({page})=>{
  await uiFixture(page,null);await characterFixture(page,{rpgVisible:false});
  await page.goto('/materials');
- await expect(page.locator('.atlas-center-mark')).toBeVisible();
- await expect(hero(page)).toHaveCount(0);
+ await expect(overview(page)).toHaveCount(5);
  await overview(page).filter({hasText:'Вероятности'}).press('Enter');
  await expect(chapter(page,'distributions').locator('.atlas-material-group-textbook a')).toHaveCount(3);
 });
@@ -325,15 +246,17 @@ test('привязки сохраняют реальные материалы и
  writeFileSync(evidence+'bindings.json',JSON.stringify(bindings,null,2));
 });
 
-test('архив показывает все дисциплины без переключателя трека',async({page})=>{
+test('архив под колоннадой показывает только остальные залы',async({page})=>{
  await uiFixture(page,null);await characterFixture(page);
  await page.goto('/materials');
  await expect(page.getByRole('radio',{name:'Весь архив'})).toHaveCount(0);
  await expect(overview(page)).toHaveCount(5);
- const archive=atlas(page).getByRole('region',{name:'Архив Белого Атласа'});
+ const archive=atlas(page).getByRole('region',{name:'Остальные залы архива'});
  const cards=archive.locator('.atlas-archive-card');
- await expect(cards).toHaveCount(atlasDisciplines.length);
- for(const d of atlasDisciplines)await expect(archive.getByRole('link',{name:new RegExp(d.title)})).toHaveCount(1);
+ const columnTitles=await overview(page).allTextContents();
+ const rest=atlasDisciplines.filter(d=>!columnTitles.includes(d.title));
+ await expect(cards).toHaveCount(rest.length);
+ for(const d of rest)await expect(archive.getByRole('link',{name:new RegExp(d.title)})).toHaveCount(1);
  await page.setViewportSize({width:1440,height:900});
  await noOverflow(page);await shot(page,'archive-1440');
  await archive.screenshot({path:evidence+'archive-shelf-1440.png'});

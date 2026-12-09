@@ -48,7 +48,7 @@
 .atlas-discipline-rail a{display:inline-flex;align-items:center;min-height:44px;border-bottom:2px solid transparent;color:var(--atlas-ink);text-decoration:none;font-size:14px}
 .atlas-discipline-rail a:is(:hover,[aria-current=page]){border-color:var(--discipline-color);color:var(--discipline-color)}
 .atlas-catalog-message{margin:16px 28px}
-.atlas-chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:24px 28px 18px}
+.atlas-chapters{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));padding:24px 28px 18px}
 .atlas-chapter{
   position:relative;display:flex;flex-direction:column;min-width:0;min-height:420px;margin-top:58px;padding:4px 18px 18px;
   border-inline-start:1px solid var(--atlas-line);scroll-margin-block:90px;
@@ -191,4 +191,83 @@
 @container (width < 720px){
   .atlas-archive-group{grid-template-columns:minmax(0,1fr)}
   .atlas-sheet-heading{padding:20px 18px 0}
+}
+
+/* Колоннада трека вместо цветка (макет docs/crucible/design/mockups/library-track.html, вариант P1). */
+.atlas-track-sheet .atlas-sheet-heading{justify-content:space-between;align-items:flex-end;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--v8-rule)}
+.atlas-hud{display:flex}
+.atlas-hud>div{display:flex;flex-direction:column;justify-content:center;padding:4px 18px 2px;border-left:1px solid rgba(31,42,49,.12)}
+.atlas-hud>div:first-child{border-left:0;padding-left:0}
+.atlas-hud span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--v8-gold-text)}
+.atlas-hud b{font:300 28px/1.05 var(--atlas-ui);letter-spacing:-.03em;color:var(--v8-ink-strong);font-variant-numeric:tabular-nums;margin-top:2px}
+.atlas-hud small{font-size:12px;font-weight:500;color:var(--v8-text-3);letter-spacing:0;margin-left:4px}
+.atlas-colonnade{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));padding:20px 24px 26px}
+.atlas-column{
+  --discipline-color:var(--da);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:310px;
+  padding:58px 16px 16px;border-inline-start:1px solid var(--v8-rule);transition:background 120ms;
+}
+.atlas-column:last-child{border-inline-end:1px solid var(--v8-rule)}
+.atlas-column:hover{background:var(--v8-paper-shade)}
+.atlas-column .atlas-vault{top:0;height:40px}
+.atlas-column-motif{position:absolute;right:-26px;bottom:-26px;width:140px;height:140px;opacity:.10;pointer-events:none}
+.atlas-column-head{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.atlas-column-head .atlas-brow{font-size:9px}
+.atlas-sigil.is-sm{flex-basis:28px;width:28px;height:28px}
+.atlas-sigil.is-sm:before{inset:4px}
+.atlas-sigil.is-sm span{font-size:8px}
+.atlas-column h3{position:relative;z-index:1;margin:10px 0 12px;font:700 21px/1.12 var(--atlas-display);overflow-wrap:break-word;hyphens:auto}
+.atlas-column h3 a{color:var(--v8-ink-strong);text-decoration:none}
+.atlas-column h3 a:is(:hover,:focus-visible){color:var(--da)}
+.atlas-column-topics{position:relative;z-index:1;list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--v8-rule)}
+.atlas-column-topics li{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px solid var(--v8-rule)}
+.atlas-column-topic{
+  display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:2px 4px;margin:-2px -4px;border-radius:3px;
+  font-size:13px;line-height:1.32;font-weight:500;color:var(--v8-ink-strong);text-decoration:none;transition:color 120ms,background 120ms;
+}
+.atlas-column-topic.is-done{color:var(--v8-text-3);font-weight:400}
+.atlas-column-check{color:var(--v8-gold);font-size:10px}
+.atlas-column-topic>span[aria-hidden]{flex:none;font-size:11px;color:var(--da);opacity:0;transform:translateX(-3px);transition:opacity 120ms,transform 120ms}
+.atlas-column-topic:is(:hover,:focus-visible){color:var(--da);background:rgba(31,42,49,.035)}
+.atlas-column-topic:is(:hover,:focus-visible)>span[aria-hidden]{opacity:1;transform:none}
+.atlas-column-tasks{
+  display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:2px 5px;margin:0 -5px;border-radius:3px;
+  font-size:11.5px;color:var(--v8-text-3);text-decoration:none;font-variant-numeric:tabular-nums;transition:color 120ms,background 120ms;
+}
+.atlas-column-tasks>span{opacity:.6;transition:transform 120ms,opacity 120ms}
+.atlas-column-tasks:is(:hover,:focus-visible){color:var(--v8-gold-text);background:rgba(184,137,46,.10)}
+.atlas-column-tasks:is(:hover,:focus-visible)>span{opacity:1;transform:translateX(2px)}
+.atlas-column-tasks.is-wip{
+  color:var(--v8-gold-text);font-weight:600;border-left:2px solid var(--v8-gold);border-radius:0;padding-left:7px;margin-left:0;
+  background:linear-gradient(90deg,rgba(184,137,46,.14),transparent);
+}
+.atlas-column-meters{position:relative;z-index:1;margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--v8-rule)}
+.atlas-column-meter{display:flex;flex-direction:column;gap:4px;padding:4px 6px;margin:-4px -6px;border-radius:3px;color:inherit;text-decoration:none;transition:background 120ms}
+a.atlas-column-meter:is(:hover,:focus-visible){background:rgba(184,137,46,.08)}
+.atlas-column-meter-top{display:flex;justify-content:space-between;font-size:11px;color:var(--v8-text-3);font-variant-numeric:tabular-nums}
+.atlas-column-meter-top b{color:var(--v8-ink);font-weight:600}
+.atlas-column a:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:2px}
+/* Шкала колонны: Свод — солнце, Задачи — луна; пройденное одним градиентом, светило на границе. */
+.atlas-lum{position:relative;display:flex;gap:3px;height:4px;align-items:center}
+.atlas-lum i{flex:1;height:3px;background:rgba(31,42,49,.14)}
+.atlas-lum i.is-lit{background-repeat:no-repeat}
+.atlas-lum-sun i.is-lit{background-image:linear-gradient(90deg,var(--sun-line),var(--v8-gold))}
+.atlas-lum-moon i.is-lit{background-image:linear-gradient(90deg,var(--moon-seam),var(--moon-line))}
+.atlas-lum-mark{position:absolute;top:50%;pointer-events:none}
+.atlas-lum-sun .atlas-lum-mark{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--sun-glyph);box-shadow:0 0 0 2px var(--v8-paper),0 0 6px 2px rgba(226,194,127,.55)}
+.atlas-lum-moon .atlas-lum-mark{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--v8-paper)}
+.atlas-lum-mark svg{display:block;width:9px;height:9px;fill:var(--moon-glyph)}
+/* Свод: темы вне трека скрыты, тихая полоса раскрытия внизу. */
+.atlas-hidden-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 28px;border-top:1px dashed var(--v8-line-soft);background:var(--v8-paper-shade);font-size:13px;color:var(--v8-text-3)}
+.atlas-hidden-bar b{color:var(--v8-ink);font-weight:600}
+.atlas-hidden-bar button{flex-shrink:0;font-size:13px}
+@container (width < 1100px){
+  .atlas-colonnade{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
+  .atlas-column:nth-child(even){border-inline-end:1px solid var(--v8-rule)}
+}
+@container (width < 720px){
+  .atlas-colonnade{grid-template-columns:minmax(0,1fr);padding:16px 18px 20px}
+  .atlas-column{border-inline-end:1px solid var(--v8-rule);min-height:0}
+  .atlas-hud>div{padding-inline:12px}
+  .atlas-hidden-bar{padding:14px 18px}
 }

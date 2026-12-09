@@ -249,7 +249,29 @@ test('контест сохраняет последние черновики п
   await expect(review.getByLabel('Что стоит запомнить?')).toHaveValue('Вернуться к переходу');
 });
 
-test('библиотека с активным треком: лепестки трека, пометы на полке, ничего не скрыто', async ({page}) => {
+test('свод зала трека скрывает темы вне трека и раскрывает их по кнопке', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await uiFixture(page, null);
+  const settings = {active_track_id: 'cu-ml-2026', daily_count: 3, daily_new_count: 3, daily_review_cap: 3, revision: 1, timezone: 'Europe/Moscow'};
+  await page.route('**/api/v1/learning/today?**', route => route.fulfill({json: {settings, tracks, plan: {items: []}, catalog_available: true}}));
+  await page.goto('/materials?discipline=discrete');
+  const chapters = page.locator('.atlas-chapter');
+  await expect(chapters).toHaveCount(2);
+  await expect(page.locator('.atlas-chapter.is-outside-track')).toHaveCount(0);
+  const bar = page.locator('.atlas-hidden-bar');
+  await expect(bar).toContainText('Скрыты 4 темы вне трека');
+  // Рейка показывает только залы трека.
+  await expect(page.locator('.atlas-discipline-rail').getByRole('link', {name: 'Машинное обучение'})).toHaveCount(0);
+  await bar.getByRole('button', {name: 'Показать ещё 4 темы вне трека'}).click();
+  await expect(chapters).toHaveCount(6);
+  await expect(page.locator('.atlas-chapter.is-outside-track')).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({path: new URL('../../../.private/evidence/ui-v7/track-hidden-topics-1440.png', import.meta.url).pathname});
+  await bar.getByRole('button', {name: 'Скрыть темы вне трека'}).click();
+  await expect(chapters).toHaveCount(2);
+});
+
+test('библиотека с активным треком: колоннада трека и архив без дубля', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 900});
   await uiFixture(page, null);
   const settings = {active_track_id: 'mml-2027', daily_count: 3, daily_new_count: 3, daily_review_cap: 3, revision: 1, timezone: 'Europe/Moscow'};
@@ -258,14 +280,17 @@ test('библиотека с активным треком: лепестки т
   const sheet = page.getByRole('region', {name: 'ММО 2027 · Полный курс'});
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText('Твой трек');
-  // Лепестки окрашены палитрой дисциплин: ЛА — синий, Вероятности — фиолетовый.
-  await expect(page.locator('.atlas-district-0 path')).toHaveCSS('stroke', 'rgb(42, 69, 151)');
-  await expect(page.locator('.atlas-district-2 path')).toHaveCSS('fill', 'rgb(122, 91, 184)');
+  const columns = sheet.locator('.atlas-column');
+  await expect(columns).toHaveCount(5);
+  // Сигилы окрашены палитрой дисциплин: ЛА — синий.
+  await expect(sheet.getByRole('region', {name: 'Линейная алгебра'}).locator('.atlas-sigil')).toBeVisible();
+  await expect(sheet.locator('.atlas-lum-sun')).toHaveCount(5);
   await expect(page.getByRole('radio', {name: 'Весь архив'})).toHaveCount(0);
-  const archive = page.getByRole('region', {name: 'Архив Белого Атласа'});
-  await expect(archive).toContainText('7 дисциплин · 5 в треке');
-  await expect(archive.locator('.is-in-track')).toHaveCount(5);
-  await expect(archive.getByText('Вне трека', {exact: true})).toHaveCount(2);
+  const archive = page.getByRole('region', {name: 'Остальные залы архива'});
+  // Архив без дубля: только залы, которых нет в колоннаде.
+  await expect(archive).toContainText(/\d+ дисциплин\S* вне текущего трека/);
+  for (const title of await columns.locator('h3').allTextContents()) await expect(archive.getByRole('link', {name: new RegExp(title)})).toHaveCount(0);
+  await expect(archive.locator('.is-in-track')).toHaveCount(0);
   await expect(archive.getByRole('link', {name: /Машинное обучение/})).toContainText('Вне трека');
   const shots = new URL('../../../.private/evidence/ui-v7/', import.meta.url).pathname;
   await page.evaluate(() => document.fonts.ready);

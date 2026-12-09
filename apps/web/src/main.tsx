@@ -73,6 +73,7 @@ import {displayReason, sections, skillLabels} from './studyLabels';
 import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
+import {deskScene, todayScene, useMotionInteractions, useScreenMotion} from './lib/motion';
 
 
 
@@ -735,6 +736,11 @@ function App(){
    .then(settings=>setToday((t:Obj|null)=>t?{...t,settings}:t)).catch(()=>{/* Останется норма по умолчанию; её можно выбрать в настройках. */});
  },[today?.settings?.revision]);
  const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow',focusNormHours:focusNormOf(today?.settings)});
+ // Движение «Тление»: «Сегодня» — полный вариант раз в день, Стол — при первом открытии задачи (PRINCIPLES.md, «Движение»).
+ useMotionInteractions();
+ useScreenMotion({key:logged&&page==='today'?'today':null,ready:!loading&&!dataLoading,policy:{kind:'daily',storageKey:'crucible-motion-today'},scene:todayScene});
+ const deskProblem=page==='practice'&&!inBank&&!standaloneTheoryReading&&!routePending&&attempt?attempt.problem?.id:null;
+ useScreenMotion({key:logged&&deskProblem?'desk:'+attempt!.id:null,ready:!loading,policy:{kind:'once',storageKey:'crucible-motion-desk',id:String(deskProblem)},scene:deskScene});
  if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><Emblem/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;
  if(!logged)return <LoginScreen password={password} onPassword={setPassword} onSubmit={login} error={error}/>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
@@ -946,7 +952,7 @@ function App(){
        onOpenAttempt={openAttempt}
      />}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel as any} discipline={readerDiscipline} widthControl={theoryWidthControl} {...readerLocation} onClose={closeMaterial} closeLabel="В библиотеку"/>:materialPlaceholder):<>
-       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt as any}
+       <LibraryAtlas catalog={catalog as any} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt as any} solvedProblemIds={solvedProblemIds}
          character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateFromAtlas} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
          onSearch={()=>setPaletteOpen(true)}
          onTrial={trial=>{try{sessionStorage.setItem('crucible-contest-preset',JSON.stringify({count:trial.problem_count,minutes:trial.suggested_minutes,title:'Пробник · '+trial.id}));}catch{/* Без пресета откроется обычный конструктор. */}navigate('contest');}}/>

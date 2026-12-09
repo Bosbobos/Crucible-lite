@@ -21,11 +21,11 @@ test('курс ML в Атласе, боковой флигель с треком
   await uiFixture(page, null);
   await characterFixture(page);
 
-  // 1. Карта Атласа: 5 залов в цветке, курс ML — в «Архиве Белого Атласа», флигель — в подвале
+  // 1. Колоннада основного курса: 5 залов, курс ML — в «Остальных залах архива», флигель — в подвале
   await page.goto('/materials');
-  const overviewLinks = page.locator('.library-atlas').getByRole('navigation', {name: 'Дисциплины'}).getByRole('link');
+  const overviewLinks = page.locator('.library-atlas .atlas-column h3 a');
   await expect(overviewLinks).toHaveCount(5);
-  const mlLink = page.getByRole('region', {name: 'Архив Белого Атласа'}).getByRole('link', {name: /Машинное обучение/});
+  const mlLink = page.getByRole('region', {name: 'Остальные залы архива'}).getByRole('link', {name: /Машинное обучение/});
   await expect(mlLink).toBeVisible();
   await expect(page.getByRole('link', {name: /Боковой флигель · Сайд-квесты/})).toBeVisible();
   await shot(page, 'library-with-ml-hall');

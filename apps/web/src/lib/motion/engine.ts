@@ -102,24 +102,32 @@ function textRange(el: Element) {
 
 type BurnOptions = {delay?: number; dur?: number; moon?: boolean; ember?: number};
 
-/** Тление: текст сразу на месте и тёмный, жар — только в тонкой кромке вокруг штрихов. */
+/**
+ * Тление: текст сразу на месте и тёмный, затем остывает до чернил.
+ * Иерархия жара: тонкая тёмно-янтарная кромка — только у акцентов (ember > 1: заголовки, подпись нажатой кнопки);
+ * основной текст, подписи и кнопки (ember ≤ 1) проступают из обугленного цвета в чернила без свечения.
+ */
 export function smolder(el: Element | null | undefined, {delay = 0, dur = 600, moon = false, ember = .7}: BurnOptions = {}) {
   if (!el || reducedMotion()) return;
   const b = el as Burnable;
   unburn(b);
   const base = getComputedStyle(b).color;
   const lum = (base.match(/[\d.]+/g) || ['0', '0', '0']).slice(0, 3).reduce((acc, v, i) => acc + Number(v) * [.299, .587, .114][i], 0) / 255;
-  const light = lum > .6, k = ember;
-  const ch = light ? base : moon ? '#2b3360' : '#4a2410', ch2 = light ? base : moon ? '#30395f' : '#3a2216';
-  const hot = moon
-    ? `0 0 ${.8 * k}px rgba(200,214,255,1), 0 0 ${3 * k}px rgba(150,170,240,${.6 * k})`
-    : `0 0 ${.8 * k}px rgba(255,176,70,1), 0 0 ${3 * k}px rgba(255,120,30,${.6 * k})`;
-  const mid = `0 0 ${.5 * k}px rgba(230,120,40,.75), 0 0 ${1.8 * k}px rgba(200,80,20,${.3 * k})`;
-  const off = '0 0 0 transparent, 0 0 0 transparent';
+  const light = lum > .6, accent = ember > 1, k = Math.min(ember, 1.6);
+  const ch = light ? base : moon ? '#2b3360' : '#3b2618';
+  const off = '0 0 0 transparent';
+  if (!accent) {
+    b._mAnims = [play(b, [
+      {opacity: 0, color: ch},
+      {opacity: 1, color: ch, offset: .15},
+      {opacity: 1, color: base},
+    ], {duration: Math.min(dur, 480), delay, easing: SMOOTH, fill: 'backwards'})];
+    return;
+  }
+  const edge = moon ? `0 0 ${.7 * k}px rgba(120,140,210,.55)` : `0 0 ${.7 * k}px rgba(176,96,34,.55)`;
   b._mAnims = [play(b, [
-    {opacity: 0, color: ch, textShadow: hot},
-    {opacity: 1, color: ch, textShadow: hot, offset: .12},
-    {color: ch2, textShadow: mid, offset: .45},
+    {opacity: 0, color: ch, textShadow: edge},
+    {opacity: 1, color: ch, textShadow: edge, offset: .15},
     {opacity: 1, color: base, textShadow: off},
   ], {duration: dur, delay, easing: SMOOTH, fill: 'backwards'})];
 }
@@ -156,9 +164,9 @@ export function inscribe(el: Element | null | undefined, {delay = 0, moon = fals
   const a = play(lay, [
     {'--c': 'transparent', '--h': 'transparent', '--p': '-40%', filter: g(0, 'transparent')},
     {'--c': H.deep, '--h': H.mid, offset: .2, filter: g(4, H.g2)},
-    {'--c': H.mid, '--h': H.white, offset: .42, filter: g(9, H.g2)},
-    {'--c': H.white, '--h': H.white, offset: .55, filter: g(12, H.g1)},
-    {'--c': H.mid, '--h': H.white, offset: .72, filter: g(6, H.g2)},
+    {'--c': H.mid, '--h': H.white, offset: .42, filter: g(5, H.g2)},
+    {'--c': H.white, '--h': H.white, offset: .55, filter: g(7, H.g2)},
+    {'--c': H.mid, '--h': H.white, offset: .72, filter: g(3, H.g2)},
     {'--c': base, '--h': base, '--p': '140%', filter: g(0, 'transparent')},
   ] as Keyframe[], {duration: 1800, delay, easing: 'ease-in-out', fill: 'backwards'});
   b._mAnims = [a];
@@ -171,11 +179,18 @@ export function inscribe(el: Element | null | undefined, {delay = 0, moon = fals
 }
 
 /* ---------- Искра и выжигание ---------- */
+/** Мягкий почерк искры: тоньше и с коротким свечением. */
+function softSpark(trail: SVGElement | null, head: SVGElement | null) {
+  if (trail) {trail.style.strokeWidth = '1.2'; trail.style.strokeOpacity = '.7'; trail.style.filter = 'drop-shadow(0 0 1px rgba(232,134,46,.45))';}
+  if (head) {head.style.strokeWidth = '1.6'; head.style.filter = 'drop-shadow(0 0 2px rgba(255,190,110,.75))';}
+}
+
 /** Искра бежит по линии, за ней короткий тлеющий хвост; постоянной линии не остаётся. */
 export function spark(svg: SVGSVGElement, d: string, delay = 0, durFix = 0): number {
   const tr = document.createElementNS(NS, 'path'), hd = document.createElementNS(NS, 'path');
   tr.setAttribute('d', d); hd.setAttribute('d', d);
   tr.setAttribute('class', 'dk-trail'); hd.setAttribute('class', 'dk-spark');
+  softSpark(tr, hd);
   svg.append(tr, hd);
   const L = tr.getTotalLength(), dur = durFix || Math.min(340, 90 + L * .2), hl = Math.min(26, L * .25), tl = Math.min(90, L * .6);
   tr.style.strokeDasharray = `${tl} ${L + tl}`;
@@ -212,6 +227,8 @@ export function outlinePaths(paths: string[], delay: number, svg: SVGSVGElement,
     const ln = document.createElementNS(NS, 'path');
     ln.setAttribute('d', d);
     ln.setAttribute('class', 'dk-scorch');
+    ln.style.filter = 'none';
+    ln.style.strokeWidth = '1.1';
     svg.insertBefore(ln, svg.firstChild);
     const L = ln.getTotalLength(), dur = durFix || Math.min(560, 160 + L * .3);
     ln.style.strokeDasharray = `${L} ${L}`;
@@ -232,9 +249,9 @@ export function outline(el: Element | null | undefined, e: Edge, delay: number, 
 export function materialize(el: Element | null | undefined, at: number, o?: Outline | null) {
   if (!el) return;
   play(el, [
-    {opacity: 0, filter: 'sepia(1) saturate(1.5) brightness(.8) contrast(.9)'},
-    {opacity: .75, filter: 'sepia(.85) saturate(1.4) brightness(.86) contrast(.95)', offset: .3},
-    {opacity: 1, filter: 'sepia(0) saturate(1) brightness(1) contrast(1)'},
+    {opacity: 0, filter: 'sepia(.35)'},
+    {opacity: .8, filter: 'sepia(.12)', offset: .35},
+    {opacity: 1, filter: 'sepia(0)'},
   ], {duration: 480, delay: at, fill: 'backwards', easing: SMOOTH});
   o?.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 420, delay: at + 60, fill: 'forwards', easing: 'ease-in'})
     .addEventListener('finish', () => ln.remove()));
@@ -259,6 +276,7 @@ export function drawLine(p: SVGGeometryElement | null | undefined, d: number, du
   sp.removeAttribute('style');
   sp.setAttribute('class', 'dk-spark');
   sp.setAttribute('pathLength', '1');
+  softSpark(null, sp);
   p.after(sp);
   play(sp, [{strokeDasharray: '.025 1.2', strokeDashoffset: .025, opacity: 0}, {opacity: 1, offset: .05}, {strokeDashoffset: -.975, opacity: 1, offset: .94}, {strokeDasharray: '.025 1.2', strokeDashoffset: -1, opacity: 0}], {duration: dur, delay: d, fill: 'both', easing: SPARK_EASE})
     .addEventListener('finish', () => sp.remove());
@@ -277,7 +295,7 @@ export function cornerSpark(gc: HTMLElement, delay = 0) {
   const right = c.contains('tr') || c.contains('br') || /right/.test(c.value), bottom = c.contains('bl') || c.contains('br') || /bottom/.test(c.value);
   const d = right && !bottom ? `M0 ${o}H${w - o}V${h}` : !right && bottom ? `M${o} 0V${h - o}H${w}` : right && bottom ? `M0 ${h - o}H${w - o}V0` : `M${o} ${h}V${o}H${w}`;
   spark(svg, d, delay, 240);
-  play(gc, [{filter: 'drop-shadow(0 0 0 transparent)'}, {filter: 'drop-shadow(0 0 2.5px rgba(255,150,50,.9))', offset: .35}, {filter: 'drop-shadow(0 0 0 transparent)'}], {duration: 560, delay});
+  play(gc, [{filter: 'drop-shadow(0 0 0 transparent)'}, {filter: 'drop-shadow(0 0 1.5px rgba(220,140,60,.55))', offset: .35}, {filter: 'drop-shadow(0 0 0 transparent)'}], {duration: 560, delay});
   later(delay + 500, () => svg.remove());
 }
 
@@ -292,7 +310,7 @@ export function heroDawn(img: Element | null | undefined, d: number, ms = 1500) 
   play(img, [
     {opacity: 0, filter: 'brightness(0) sepia(0)'},
     {opacity: .9, filter: 'brightness(.08) sepia(1)', offset: .22},
-    {opacity: 1, filter: 'brightness(1.12) sepia(.25) drop-shadow(0 0 14px rgba(255,190,110,.55))', offset: .7},
+    {opacity: 1, filter: 'brightness(1.06) sepia(.15) drop-shadow(0 0 8px rgba(255,190,110,.3))', offset: .7},
     {opacity: 1, filter: 'brightness(1) sepia(0) drop-shadow(0 0 0 transparent)'},
   ], {duration: ms, delay: d, fill: 'backwards', easing: SMOOTH});
 }
@@ -319,7 +337,7 @@ export function countUp(el: Element | null | undefined, d: number, ms = 640) {
       if (k < 1) frame = requestAnimationFrame(step);
       else {
         restore();
-        play(el, [{textShadow: '0 0 0 transparent, 0 0 0 transparent'}, {textShadow: '0 0 .9px rgba(255,176,70,.9), 0 0 4px rgba(255,120,30,.45)', offset: .22}, {textShadow: '0 0 0 transparent, 0 0 0 transparent'}], {duration: 420, easing: SMOOTH});
+        play(el, [{textShadow: '0 0 0 transparent, 0 0 0 transparent'}, {textShadow: '0 0 .7px rgba(176,96,34,.55), 0 0 0 transparent', offset: .22}, {textShadow: '0 0 0 transparent, 0 0 0 transparent'}], {duration: 420, easing: SMOOTH});
       }
     };
     frame = requestAnimationFrame(step);
@@ -358,7 +376,7 @@ export function buttonPress(b: HTMLElement, e: PointerEvent) {
   em.style.setProperty('--x', (e.clientX - r.left) + 'px');
   em.style.setProperty('--y', (e.clientY - r.top) + 'px');
   b.appendChild(em);
-  play(em, [{'--r': '0px', opacity: 1}, {'--r': r.width + 'px', opacity: 0}] as Keyframe[], {duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)'})
+  play(em, [{'--r': '0px', opacity: .55}, {'--r': r.width + 'px', opacity: 0}] as Keyframe[], {duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)'})
     .addEventListener('finish', () => em.remove());
   const w = b.offsetWidth, h = b.offsetHeight, svg = overlay(b);
   svg.style.zIndex = '2';
@@ -385,6 +403,6 @@ export function cardHover(card: HTMLElement, {band, title}: {band?: string; titl
   spark(svg, `M0 0.75H${card.offsetWidth}`, 0, 320);
   later(520, () => svg.remove());
   const bd = band ? card.querySelector(band) : null;
-  if (bd) play(bd, [{filter: 'none'}, {filter: 'brightness(1.35) saturate(1.2) drop-shadow(0 0 3px rgba(255,160,60,.8))', offset: .3}, {filter: 'none'}], {duration: 620});
+  if (bd) play(bd, [{filter: 'none'}, {filter: 'brightness(1.15)', offset: .3}, {filter: 'none'}], {duration: 620});
   smolder(title ? card.querySelector(title) : null, {ember: .45, dur: 420, delay: 60});
 }

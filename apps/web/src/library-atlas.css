@@ -261,7 +261,7 @@ a.atlas-column-meter:is(:hover,:focus-visible){background:rgba(184,137,46,.08)}
 .atlas-hidden-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 28px;border-top:1px dashed var(--v8-line-soft);background:var(--v8-paper-shade);font-size:13px;color:var(--v8-text-3)}
 .atlas-hidden-bar b{color:var(--v8-ink);font-weight:600}
 .atlas-hidden-bar button{flex-shrink:0;font-size:13px}
-@container (width < 1100px){
+@container (width < 860px){
   .atlas-colonnade{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
   .atlas-column:nth-child(even){border-inline-end:1px solid var(--v8-rule)}
 }

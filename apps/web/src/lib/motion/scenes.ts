@@ -176,21 +176,27 @@ export const deskScene: Scene = level => {
   }
 
   // Первое открытие: контуры слоёв выжигаются от дальнего к ближнему, затем слои проступают в том же порядке.
+  // Внутри слоя — одна волна сверху вниз; текст тлеет в тот же момент, что и его слой, без перескоков между колонками.
   const svg = pageOverlay();
   const heading = q('.workspace-heading', frame), problem = q('.problem-column', frame), solution = q('.solution-column', frame);
   const actions = q('.attempt-actions', frame) || q('.attempt-actions');
   const primary = actions ? q('.primary', actions) : null;
+  // 2 — лист; 3 — шапка и колонки (с условием и полем); 4 — то, что лежит на них: кнопки, ссылки, полоса действий; 5 — золото и главная кнопка
+  const controls = qa('.problem-column button, .problem-column summary, .solution-column button, .solution-column summary', frame)
+    .filter(el => !el.closest('.cm-editor') && el.parentElement?.closest('button,summary') == null);
   const layers: {L: number; el: HTMLElement | null; edge: 'rect' | 'b' | 'r' | 't' | null; lag?: number}[] = [
     {L: 2, el: frame, edge: 'rect'},
     {L: 3, el: heading, edge: 'b'},
     {L: 3, el: problem, edge: 'r', lag: 90},
     {L: 3, el: solution, edge: null},
+    ...controls.map(el => ({L: 4, el, edge: null as null})),
     {L: 4, el: actions, edge: 't'},
-    ...qa('.hint-buttons button, .resource-links button, .notebook-header', frame).map(el => ({L: 4, el, edge: null as null})),
     {L: 5, el: q('.desk-joint', frame), edge: null},
     {L: 5, el: primary, edge: 'rect'},
   ];
-  const STEP = 120, UP = 110;
+  const STEP = 120, UP = 140, SWEEP = 180;
+  const fr = frame.getBoundingClientRect();
+  const sweep = (el: Element) => Math.round(Math.min(1, Math.max(0, (el.getBoundingClientRect().top - fr.top) / Math.max(fr.height, 1))) * SWEEP);
   let ready = 0;
   const planned = layers.filter(x => visible(x.el)).map(x => {
     const o = x.edge ? outline(x.el, x.edge, (x.L - 2) * STEP + (x.lag || 0), root, svg) : null;
@@ -198,14 +204,24 @@ export const deskScene: Scene = level => {
     return {...x, o};
   });
   const up = (L: number) => ready + 60 + (L - 2) * UP;
-  planned.forEach(({L, el, o}) => materialize(el, up(L), o && o.lines.length ? o : null));
+  const appear = new Map<Element, number>();
+  planned.forEach(({L, el, o}) => {
+    const t = up(L) + (L >= 3 && el !== heading ? sweep(el!) : 0);
+    appear.set(el!, t);
+    materialize(el, t, o && o.lines.length ? o : null);
+  });
+  const layerTime = (el: Element) => {
+    for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+      const t = appear.get(n);
+      if (t !== undefined) return n === frame ? up(3) : t;
+    }
+    return up(3);
+  };
 
-  // текст тлеет вслед за своим слоем; название задачи — «Надписью»
-  inscribe(h1, {delay: up(3) + 80});
-  const textLayer = (el: HTMLElement) => el.closest('.attempt-actions') ? (primary?.contains(el) ? 5 : 4)
-    : el.closest('.hint-buttons,.resource-links,.notebook-header') ? 4 : 3;
-  leaves(frame, [h1]).forEach((el, i) => emb(el, up(textLayer(el)) + 80 + Math.min(i, 40) * 12, .8, 620));
-  later(up(5) + 1200, () => removeOverlay(svg));
+  // название задачи — «Надписью» вместе с шапкой; остальной текст — тлением в момент появления своего слоя
+  inscribe(h1, {delay: (appear.get(heading!) ?? up(3)) + 60});
+  leaves(frame, [h1]).forEach(el => emb(el, layerTime(el) + 40, .8, 620));
+  later(up(5) + SWEEP + 1200, () => removeOverlay(svg));
 };
 
 /* ---------- Библиотека: обзор (лист трека с колоннадой, архив) и свод дисциплины ---------- */

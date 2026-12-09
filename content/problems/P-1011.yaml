@@ -1,0 +1,89 @@
+schema_version: 1
+id: P-1011
+title: Many-one functions whose range contains 1
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: 'Дополнение: все функции минус инъекции.'
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 22 January 2025, Evening Shift (Shift 2), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 22-01-2025, Shift 2
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/22-jan-shift-2-mathematics-ans.pdf
+  source_sha256: c94ed796f0b0477530cf6c52ac8f8f853fde33bdee05cf259ab94520fff0ab5b
+  section: Question 13
+  exercise_label: Question 13
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 22 January 2025, Evening Shift (Shift 2), Mathematics, Question 13. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $127$
+- id: '2'
+  text: $151$
+- id: '3'
+  text: $163$
+- id: '4'
+  text: $139$
+choice_correct_id: '2'
+statement: |
+  Let $A = \{1,2,3,4\}$ and $B = \{1,4,9,16\}$. Then the number of many-one functions $f : A\to B$ such that $1\in f(A)$ is equal to :
+hints: []
+solution: |
+  Answer from the source: (2) $151$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Functions with $1$ in the range: $4^4 - 3^4 = 256 - 81 = 175$.
+  > Among them the one-one functions are the $4! = 24$ bijections (each hits $1$). Many-one means not one-one: $175 - 24 = 151$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#advanced-counting-using-pie

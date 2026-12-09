@@ -1,0 +1,94 @@
+schema_version: 1
+id: P-1019
+title: Parameter for a system with infinitely many solutions
+primary_skill_id: v2.LA.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Вырожденность матрицы и ранг расширенной матрицы.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-systems
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 23 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 23-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/23-jan-shift-1-mathematics-ans.pdf
+  source_sha256: 17fcc1f8a391a3f6d129afbc6d826d9ffc8413ae60d0685e28e825ccf2b8c463
+  section: Question 19
+  exercise_label: Question 19
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 23 January 2025, Morning Shift (Shift 1), Mathematics, Question 19. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $10$
+- id: '2'
+  text: $12$
+- id: '3'
+  text: $6$
+- id: '4'
+  text: $20$
+choice_correct_id: '2'
+statement: |
+  If the system of equations
+  $$(\lambda - 1)x + (\lambda - 4)y + \lambda z = 5,$$
+  $$\lambda x + (\lambda - 1)y + (\lambda - 4)z = 7,$$
+  $$(\lambda + 1)x + (\lambda + 2)y - (\lambda + 2)z = 9$$
+  has infinitely many solutions, then $\lambda^2 + \lambda$ is equal to
+hints: []
+solution: |
+  Answer from the source: (2) $12$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > The determinant of the coefficient matrix factors as $-2(\lambda - 3)(2\lambda + 1)$, so $\lambda = 3$ or $\lambda = -\frac12$.
+  > For $\lambda = -\frac12$ the augmented matrix has rank $3$ while the coefficient matrix has rank $2$ — no solutions.
+  > For $\lambda = 3$ both ranks equal $2$ — infinitely many solutions, and $\lambda^2 + \lambda = 12$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-systems/theory#solvability-and-the-complete-solution

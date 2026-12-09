@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-1042
+title: A vector determined by dot, norm and angle conditions
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Система условий на вектор, векторное произведение.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 8
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 28 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 28-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/28-jan-shift-1-mathematics-ans.pdf
+  source_sha256: 4e3f460585bbd7b296205d8b57a45588c6d41b23cf9b368116e2657b1cac5ef9
+  section: Question 23
+  exercise_label: Question 23
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 28 January 2025, Morning Shift (Shift 1), Mathematics, Question 23. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: numeric
+numeric_check:
+  expected: 6
+  tolerance: 0.001
+  rounding_digits: 0
+  unit_hint: null
+statement: |
+  Let $\vec a = \hat i + \hat j + \hat k$, $\vec b = 2\hat i + 2\hat j + \hat k$ and $\vec d = \vec a\times\vec b$. If $\vec c$ is a vector such that $\vec a\cdot\vec c = |\vec c|$, $|\vec c - 2\vec a|^2 = 8$ and the angle between $\vec d$ and $\vec c$ is $\dfrac{\pi}{4}$, then $|10 - 3\vec b\cdot\vec c| + |\vec d\times\vec c|^2$ is equal to ______.
+hints: []
+solution: |
+  Answer from the source: 6.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $|\vec c - 2\vec a|^2 = |\vec c|^2 - 4\,\vec a\cdot\vec c + 12 = |\vec c|^2 - 4|\vec c| + 12 = 8$, so $|\vec c| = 2$ and $\vec a\cdot\vec c = 2$.
+  > $\vec d = (-1, 1, 0)$, $|\vec d| = \sqrt2$; then $\vec d\cdot\vec c = \sqrt2\cdot2\cos\frac\pi4 = 2$ and $|\vec d\times\vec c|^2 = 2\cdot4\cdot\frac12 = 4$.
+  > With $\vec c = (x, y, z)$: $x + y + z = 2$, $y - x = 2$, $x^2 + y^2 + z^2 = 4$ give $x = 0$ or $x = -\frac23$, and $\vec b\cdot\vec c = 2x + 4$ equals $4$ or $\frac83$.
+  > In both cases $|10 - 3\vec b\cdot\vec c| = 2$, so the value is $2 + 4 = 6$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-products-and-inverses

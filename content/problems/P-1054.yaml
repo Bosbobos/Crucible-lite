@@ -1,0 +1,85 @@
+schema_version: 1
+id: P-1054
+title: Six-letter words from MATHS with every used letter repeated
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Разбор по типу кратностей и мультиномиальные коэффициенты.
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 29 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 29-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/29-jan-shift-1-mathematics-ans.pdf
+  source_sha256: efa4852746d8282575274f0c90e193636a514bfd0b05b45a1aa5f9ac0f4e6144
+  section: Question 24
+  exercise_label: Question 24
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: В источнике после «is» напечатано лишнее «4» перед пропуском ответа; ответ ключа 1405 соответствует числу слов.
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 29 January 2025, Morning Shift (Shift 1), Mathematics, Question 24. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: numeric
+numeric_check:
+  expected: 1405
+  tolerance: 0.001
+  rounding_digits: 0
+  unit_hint: null
+statement: |
+  The number of $6$-letter words, with or without meaning, that can be formed using the letters of the word MATHS such that any letter that appears in the word must appear at least twice, is ______.
+hints: []
+solution: |
+  Answer from the source: 1405.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Multiplicity patterns of a $6$-letter word with every used letter at least twice: $(6)$, $(4,2)$, $(3,3)$, $(2,2,2)$.
+  > $(6)$: $5$ words. $(4,2)$: $5\cdot4\cdot\frac{6!}{4!\,2!} = 300$. $(3,3)$: $\binom52\cdot\frac{6!}{3!\,3!} = 200$. $(2,2,2)$: $\binom53\cdot\frac{6!}{2!\,2!\,2!} = 900$.
+  > Total $5 + 300 + 200 + 900 = 1405$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#permutations-and-combinations

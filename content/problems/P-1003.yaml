@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-1003
+title: Five letters in alphabetical order with M in the middle
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Произведение двух сочетаний.
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 22 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 22-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/22-jan-shift-1-mathematics-ans.pdf
+  source_sha256: 037ee78d2a35c79599aa86b9d983a08977ad77c484c1b1585a1bc8f3d79914ce
+  section: Question 11
+  exercise_label: Question 11
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 22 January 2025, Morning Shift (Shift 1), Mathematics, Question 11. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $14950$
+- id: '2'
+  text: $6084$
+- id: '3'
+  text: $4356$
+- id: '4'
+  text: $5148$
+choice_correct_id: '4'
+statement: |
+  From all the English alphabets, five letters are chosen and are arranged in alphabetical order. The total number of ways, in which the middle letter is 'M', is :
+hints: []
+solution: |
+  Answer from the source: (4) $5148$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > In alphabetical order the arrangement is fixed by the chosen set, so we only choose letters.
+  > Two letters must come before M (from the $12$ letters A–L) and two after M (from the $13$ letters N–Z):
+  > $$\binom{12}{2}\binom{13}{2} = 66\cdot 78 = 5148.$$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#permutations-and-combinations

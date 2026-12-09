@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-1027
+title: 'Alternating dice throws: sum 5 before sum 8'
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Геометрическая прогрессия / условие на первый шаг.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 24 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 24-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/24-jan-shift-1-mathematics-ans.pdf
+  source_sha256: 517f370c070448d964f676bd2c0ba98f64fc693eb6a204b07e40985a3fe9f1be
+  section: Question 11
+  exercise_label: Question 11
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 24 January 2025, Morning Shift (Shift 1), Mathematics, Question 11. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $\frac{9}{17}$
+- id: '2'
+  text: $\frac{9}{19}$
+- id: '3'
+  text: $\frac{8}{17}$
+- id: '4'
+  text: $\frac{8}{19}$
+choice_correct_id: '2'
+statement: |
+  $A$ and $B$ alternately throw a pair of dice. $A$ wins if he throws a sum of $5$ before $B$ throws a sum of $8$, and $B$ wins if he throws a sum of $8$ before $A$ throws a sum of $5$. The probability, that $A$ wins if $A$ makes the first throw, is
+hints: []
+solution: |
+  Answer from the source: (2) $\frac{9}{19}$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $P(\text{sum }5) = \frac{4}{36} = \frac19$, $P(\text{sum }8) = \frac{5}{36}$.
+  > A round with nobody winning has probability $\frac89\cdot\frac{31}{36} = \frac{62}{81}$. Conditioning on the first round:
+  > $$p = \frac19 + \frac{62}{81}\,p\quad\Rightarrow\quad p = \frac{1/9}{19/81} = \frac{9}{19}.$$
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step

@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-1021
+title: When a 3×3 system has no solution
+primary_skill_id: v2.LA.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Вырожденность и несовместность системы с параметрами.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-systems
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 23 January 2025, Evening Shift (Shift 2), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 23-01-2025, Shift 2
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/23-jan-shift-2-mathematics-ans.pdf
+  source_sha256: c33c8730c81d568ae20bcc81f7d9b6366ffeec53458e1cf22beedbe889197a70
+  section: Question 3
+  exercise_label: Question 3
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 23 January 2025, Evening Shift (Shift 2), Mathematics, Question 3. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $\lambda = 17,\ \mu \ne 18$
+- id: '2'
+  text: $\lambda \ne 17,\ \mu \ne 18$
+- id: '3'
+  text: $\lambda = 15,\ \mu \ne 17$
+- id: '4'
+  text: $\lambda = 17,\ \mu = 18$
+choice_correct_id: '1'
+statement: |
+  The system of equations
+  $$x + y + z = 6,\qquad x + 2y + 5z = 9,\qquad x + 5y + \lambda z = \mu,$$
+  has no solution if
+hints: []
+solution: |
+  Answer from the source: (1) $\lambda = 17,\ \mu \ne 18$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $\det\begin{pmatrix}1&1&1\\1&2&5\\1&5&\lambda\end{pmatrix} = \lambda - 17$, so for $\lambda\ne17$ the solution is unique.
+  > For $\lambda = 17$: subtracting gives $y + 4z = 3$ and $4y + 16z = \mu - 6$, i.e. $4\cdot 3 = \mu - 6$ is needed for consistency, $\mu = 18$.
+  > No solution exactly when $\lambda = 17$, $\mu\ne18$ — option (1).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-systems/theory#solvability-and-the-complete-solution

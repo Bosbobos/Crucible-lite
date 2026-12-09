@@ -1,0 +1,288 @@
+// Сцены экранов для системы «Тление»: «Сегодня» (вариант «всё разом») и Стол (появление по глубине).
+// Перенесены из макетов docs/crucible/design/mockups/snap/today.html и motion.html («Стол: появление по глубине»).
+import {
+  countUp, cornerSpark, drawLine, edgeIn, edgePaths, fadeIn, heroDawn, inscribe, later, leaves, materialize, outline, outlinePaths,
+  pageOverlay, play, removeOverlay, segsIn, smolder, spark, SMOOTH, type Outline,
+} from './engine';
+import type {MotionLevel} from './levels';
+
+export type Scene = (level: Exclude<MotionLevel, 'none'>) => void;
+
+const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
+const qa = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+const emb = (el: Element | null | undefined, d: number, k: number, ms = 600) => smolder(el, {delay: d, ember: k, dur: ms});
+const visible = (el: Element | null | undefined): el is HTMLElement => !!el && (el as HTMLElement).offsetParent !== null;
+
+/* ---------- «Сегодня» ---------- */
+export const todayScene: Scene = level => {
+  const root = document.documentElement;
+  const banner = q('.today-banner'), h1 = q('.today-banner h1');
+  if (level === 'light') {
+    // лёгкий вариант: заголовок тлеет заметнее, остальное — едва, одна быстрая искра по косому разделителю
+    emb(h1, 0, 1.1, 440);
+    leaves(q('main.main'), [h1]).forEach(el => emb(el, 0, .35, 360));
+    const cut = q('.today-banner-cut');
+    if (banner && visible(cut)) {
+      const svg = pageOverlay(), b = banner.getBoundingClientRect(), r = root.getBoundingClientRect();
+      const x = b.left - r.left, y = b.top - r.top;
+      spark(svg, `M${x + b.width * .6} ${y + .75}L${x + b.width * .54} ${y + b.height - .75}`, 0, 260);
+      later(500, () => removeOverlay(svg));
+    }
+    return;
+  }
+
+  const svg = pageOverlay();
+  const plate = q('.today-task-plate'), pl = q('.today-hero-plaque'), hud = q('.today-hud');
+  const cards = qa('.v8-contract'), deck = q('.v8-deck'), deckCard = q('.v8-deck-card');
+  const rh = q('.today-rhythm'), ra = q('.recent-attempts-card');
+
+  // 1. Единый чертёж всего экрана: контуры баннера (с косым разделителем), плашек, контрактов, колоды и правой колонки.
+  let ready = 0;
+  const add = (o: Outline) => {ready = Math.max(ready, o.end); return o;};
+  const bo = add(outline(banner, 'rect', 0, root, svg));
+  const cut = q('.today-banner-cut');
+  if (banner && visible(cut)) {
+    const b = banner.getBoundingClientRect(), r = root.getBoundingClientRect(), x = b.left - r.left, y = b.top - r.top;
+    const co = add(outlinePaths([`M${x + b.width * .6} ${y + .75}L${x + b.width * .54} ${y + b.height - .75}`], 220, svg, 280));
+    bo.lines.push(...co.lines);
+  }
+  const po = add(outline(plate, 'rect', 110, root, svg));
+  const plSigEl = pl ? q('.v8-level-sigil', pl) : null;
+  const plo = add(outline(pl, 'rect', 160, root, svg)), plSig = add(outline(plSigEl, 'dia', 220, root, svg));
+  const plan = cards.map((card, i) => {
+    const sig = q('.v8-sigil', card), d = 80 + i * 85;
+    return {card, sig, co: add(outline(card, 'rect', d, root, svg)), so: add(outline(sig, 'dia', d + 90, root, svg)), i};
+  });
+  const deckSigEl = deckCard ? q('.v8-sigil', deckCard) : null;
+  const dko = add(outline(deckCard, 'rect', 260, root, svg)), dkSig = add(outline(deckSigEl, 'dia', 330, root, svg));
+  const rho = add(outline(rh, 'rect', 120, root, svg)), rao = add(outline(ra, 'rect', 220, root, svg));
+
+  // 2. Чертёж готов — верх и низ проступают согласованно.
+  const A = ready + 60, O = A - 80;
+  materialize(banner, A, bo);
+  const wall = q('.today-banner-wall');
+  if (wall) play(wall, [
+    {filter: 'brightness(.3) saturate(.4) sepia(0) hue-rotate(-14deg)'},
+    {filter: 'brightness(.78) saturate(.85) sepia(.35) hue-rotate(0deg)', offset: .45},
+    {filter: 'brightness(1) saturate(1) sepia(0) hue-rotate(0deg)'},
+  ], {duration: 1650, delay: A, fill: 'backwards', easing: SMOOTH});
+  heroDawn(q('.today-hero-figure img'), O + 180, 1500);
+  fadeIn(q('.today-hero-shadow'), O + 420, 560);
+  const dt = q('.today-banner-date');
+  fadeIn(dt, O + 120, 200);
+  emb(dt, O + 140, .9, 600);
+  inscribe(h1, {delay: O + 220});
+  emb(q('.today-banner-sub p'), O + 480, .6, 560);
+
+  // показатели: верхняя черта и разделители — искрами, числа набегают, сегменты заполняются
+  if (hud) {
+    const ho = outline(hud, 't', O + 420, root, svg);
+    fadeIn(hud, O + 520, 180);
+    ho.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 360, delay: O + 620, fill: 'forwards', easing: 'ease-in'}).addEventListener('finish', () => ln.remove()));
+  }
+  qa('.hud-cell').forEach((cell, i) => {
+    const d = O + 540 + i * 95;
+    if (i > 0) edgePaths(cell, root, 'l').forEach(p => spark(svg, p, d - 60, 260));
+    fadeIn(cell, d, 160);
+    leaves(q('.hud-head', cell)).forEach(el => emb(el, d, .6, 500));
+    countUp(q('.hud-value', cell), d + 50, 580);
+    segsIn(q('.hud-segs', cell), d + 70, 520);
+    emb(q('.hud-note', cell), d + 110, .4, 480);
+  });
+  qa('.today-banner > .v8-corner').forEach((g, i) => {fadeIn(g, O + 1180, 60); later(O + 1200 + i * 70, () => cornerSpark(g));});
+
+  if (plate) {
+    const a = A + 260;
+    materialize(plate, a, po);
+    leaves(plate).forEach(el => emb(el, a + 60, .8, 580));
+    const sm = q('.v8-corner-sm', plate);
+    if (sm) later(a + 160, () => cornerSpark(sm));
+    const bt = q('.v8-primary', plate);
+    if (bt) edgePaths(bt, root, 'b').forEach(p => spark(svg, p, a + 160, 320));
+  }
+  if (pl) {
+    const a = A + 320;
+    materialize(pl, a, plo);
+    materialize(plSigEl, A + 350, plSig);
+    leaves(pl).forEach((el, i) => emb(el, a + 60 + i * 35, .8, 560));
+    const xb = q('.today-hero-xpbar i');
+    if (xb) play(xb, [{transform: 'scaleX(0)', transformOrigin: 'left'}, {transform: 'scaleX(1)', transformOrigin: 'left'}], {duration: 650, delay: a + 120, fill: 'backwards', easing: SMOOTH});
+  }
+
+  qa('.v8-section-head').forEach((h, i) => {
+    const at = A + 60 + i * 140;
+    fadeIn(h, at, 220);
+    leaves(h).forEach(el => emb(el, at + 30, .7, 540));
+  });
+  const animateCard = (card: HTMLElement, a: number) => {
+    const band = q('.v8-band', card);
+    if (band) play(band, [{clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0 0 0)'}], {duration: 380, delay: a, fill: 'backwards', easing: SMOOTH});
+    leaves(card).forEach(el => emb(el, a + 80, .75, 580));
+  };
+  plan.forEach(({card, sig, co, so, i}) => {
+    const a = A + 100 + i * 70;
+    materialize(card, a, co);
+    materialize(sig, a + 30, so);
+    animateCard(card, a);
+  });
+  if (deckCard && deck) {
+    const a = A + 280;
+    materialize(deckCard, a, dko);
+    materialize(deckSigEl, a + 30, dkSig);
+    animateCard(deckCard, a);
+    qa('.v8-deck-sheet', deck).forEach((sh, i) => fadeIn(sh, a + 160 + i * 60, 220));
+  }
+  fadeIn(q('.v8-marginalia'), A + 440, 240);
+
+  if (rh) {
+    const a = A + 140;
+    materialize(rh, a, rho);
+    leaves(q('.v8-panel-head', rh)).forEach(el => emb(el, a + 60, .8, 560));
+    fadeIn(q('.rhythm-head', rh), a + 80, 200);
+    qa('.heatmap-col', rh).forEach((col, ci) => [...col.children].forEach((cell, ri) => {
+      const d = a + 120 + ci * 24 + ri * 8, hot = /heat-[34]/.test(cell.className);
+      play(cell, hot
+        ? [{opacity: 0, filter: 'brightness(1.8) sepia(.6)', boxShadow: '0 0 6px 1px rgba(255,150,50,.85)'}, {opacity: 1, filter: 'brightness(1.8) sepia(.6)', boxShadow: '0 0 6px 1px rgba(255,150,50,.85)', offset: .25}, {filter: 'none', boxShadow: '0 0 0 0 transparent'}]
+        : [{opacity: 0}, {opacity: 1}], {duration: hot ? 600 : 200, delay: d, fill: 'backwards', easing: 'ease-out'});
+    }));
+    fadeIn(q('.heatmap-months', rh), a + 120, 280);
+    fadeIn(q('.heatmap-weekdays', rh), a + 120, 280);
+  }
+  if (ra) {
+    const a = A + 240;
+    materialize(ra, a, rao);
+    leaves(q('.v8-panel-head', ra)).forEach(el => emb(el, a + 60, .8, 560));
+    qa('.fdot', ra).forEach((dot, i) => fadeIn(dot, a + 100 + i * 35, 160));
+    qa('.recent-item', ra).forEach((it, i) => {fadeIn(it, a + 130 + i * 65, 180); leaves(it).forEach(el => emb(el, a + 130 + i * 65, .5, 520));});
+  }
+  later(A + 2400, () => removeOverlay(svg));
+};
+
+/* ---------- Стол ---------- */
+export const deskScene: Scene = level => {
+  const root = document.documentElement;
+  const frame = q('.study-workspace:not(.desk-reading) .desk-frame');
+  if (!frame) return;
+  const h1 = q('.workspace-heading h1', frame);
+  if (level === 'light') {
+    // лёгкий вариант: лист проступает, по его кромке один раз бежит искра, название тлеет заметно, остальное — едва
+    const svg = pageOverlay();
+    fadeIn(frame, 0, 180);
+    edgePaths(frame, root, 'rect').forEach(d => spark(svg, d, 0));
+    emb(h1, 40, 1.4, 600);
+    leaves(frame, [h1]).forEach(el => emb(el, 40, .4, 380));
+    later(700, () => removeOverlay(svg));
+    return;
+  }
+
+  // Первое открытие: контуры слоёв выжигаются от дальнего к ближнему, затем слои проступают в том же порядке.
+  const svg = pageOverlay();
+  const heading = q('.workspace-heading', frame), problem = q('.problem-column', frame), solution = q('.solution-column', frame);
+  const actions = q('.attempt-actions', frame) || q('.attempt-actions');
+  const primary = actions ? q('.primary', actions) : null;
+  const layers: {L: number; el: HTMLElement | null; edge: 'rect' | 'b' | 'r' | 't' | null; lag?: number}[] = [
+    {L: 2, el: frame, edge: 'rect'},
+    {L: 3, el: heading, edge: 'b'},
+    {L: 3, el: problem, edge: 'r', lag: 90},
+    {L: 3, el: solution, edge: null},
+    {L: 4, el: actions, edge: 't'},
+    ...qa('.hint-buttons button, .resource-links button, .notebook-header', frame).map(el => ({L: 4, el, edge: null as null})),
+    {L: 5, el: q('.desk-joint', frame), edge: null},
+    {L: 5, el: primary, edge: 'rect'},
+  ];
+  const STEP = 120, UP = 110;
+  let ready = 0;
+  const planned = layers.filter(x => visible(x.el)).map(x => {
+    const o = x.edge ? outline(x.el, x.edge, (x.L - 2) * STEP + (x.lag || 0), root, svg) : null;
+    if (o) ready = Math.max(ready, o.end);
+    return {...x, o};
+  });
+  const up = (L: number) => ready + 60 + (L - 2) * UP;
+  planned.forEach(({L, el, o}) => materialize(el, up(L), o && o.lines.length ? o : null));
+
+  // текст тлеет вслед за своим слоем; название задачи — «Надписью»
+  inscribe(h1, {delay: up(3) + 80});
+  const textLayer = (el: HTMLElement) => el.closest('.attempt-actions') ? (primary?.contains(el) ? 5 : 4)
+    : el.closest('.hint-buttons,.resource-links,.notebook-header') ? 4 : 3;
+  leaves(frame, [h1]).forEach((el, i) => emb(el, up(textLayer(el)) + 80 + Math.min(i, 40) * 12, .8, 620));
+  later(up(5) + 1200, () => removeOverlay(svg));
+};
+
+/* ---------- Библиотека: обзор (лист трека с колоннадой, архив) и свод дисциплины ---------- */
+export const libraryScene: Scene = level => {
+  const root = document.documentElement, lib = q('.library-atlas');
+  if (!lib) return;
+  const h1 = q('.atlas-heading h1', lib);
+  const sheet = q('.atlas-track-sheet', lib) || q('.atlas-chapters', lib);
+  if (level === 'light') {
+    // лёгкий вариант: заголовок тлеет заметнее, остальное — едва, одна быстрая искра по верхней кромке листа
+    emb(h1, 0, 1.1, 440);
+    leaves(lib, [h1]).forEach(el => emb(el, 0, .35, 360));
+    if (visible(sheet)) {
+      const svg = pageOverlay();
+      edgePaths(sheet, root, 't').forEach(p => spark(svg, p, 0, 260));
+      later(500, () => removeOverlay(svg));
+    }
+    return;
+  }
+
+  const svg = pageOverlay();
+  emb(q('.atlas-heading .eyebrow', lib), 0, .8, 600);
+  emb(h1, 60, 1.6, 760);
+  emb(q('.atlas-heading p', lib), 140, .6, 560);
+  const nt = q('.atlas-notes-trigger', lib);
+  if (visible(nt)) {const a = edgeIn(nt, 'rect', 120, root, svg); emb(nt, a + 40, .7, 520);}
+  let end = 0;
+
+  const track = q('.atlas-track-sheet', lib);
+  if (track) {
+    // лист трека: контур, уголки, шапка и показатели; затем колонны зала за залом
+    const S = edgeIn(track, 'rect', 120, root, svg);
+    fadeIn(q('.atlas-sheet-corners', track), S, 120);
+    leaves(q('.atlas-sheet-heading', track)).forEach((el, i) => emb(el, S + 40 + i * 40, el.tagName === 'H2' ? 1.2 : .7, 640));
+    qa('.atlas-hud b', track).forEach((b, i) => countUp(b, S + 120 + i * 90, 560));
+    qa('.atlas-column', track).forEach((col, k) => {
+      const d = S - 140 + k * 120, a = edgeIn(col, 'rect', d, root, svg);
+      qa<SVGGeometryElement>('.atlas-vault path', col).forEach((p, i) => drawLine(p, a + 40 + i * 80, 640, i === 0));
+      const sig = q('.atlas-sigil', col);
+      if (visible(sig)) edgeIn(sig, 'dia', d + 90, root, svg, a + 30);
+      fadeIn(q('.atlas-column-motif', col), a + 160, 420);
+      leaves(col).forEach((el, i) => emb(el, a + 80 + Math.min(i, 24) * 18, el.closest('h3') ? 1.1 : .55, 600));
+      qa('.atlas-column-meter', col).forEach((m, i) => segsIn(m.lastElementChild, a + 220 + i * 90, 480));
+      end = Math.max(end, a + 600);
+    });
+  }
+
+  const chapters = q('.atlas-chapters', lib);
+  if (chapters) {
+    // свод дисциплины: рейка дисциплин, затем главы по очереди со сводом над каждой
+    qa('.atlas-discipline-rail a', lib).forEach((a, i) => {fadeIn(a, 120 + i * 40, 200); emb(a, 140 + i * 40, .5, 480);});
+    qa('.atlas-chapter', chapters).forEach((ch, k) => {
+      const d = 160 + k * 110, a = edgeIn(ch, 'rect', d, root, svg);
+      qa<SVGGeometryElement>('.atlas-vault path', ch).forEach((p, i) => drawLine(p, a + 40 + i * 80, 640, i === 0));
+      emb(q('.atlas-chapter-number', ch), a + 60, 1.2, 640);
+      leaves(ch).forEach((el, i) => emb(el, a + 80 + Math.min(i, 24) * 16, el.closest('h2') ? 1.1 : .55, 600));
+      end = Math.max(end, a + 600);
+    });
+  }
+
+  // архив: шапка секции с ромбом, группы и карточки с сигилами
+  const archive = q('.atlas-archive', lib);
+  if (archive) {
+    const o = Math.max(end - 500, 600);
+    const head = q('.atlas-section-heading', archive);
+    fadeIn(head, o, 240);
+    leaves(head).forEach(el => emb(el, o + 40, .8, 600));
+    qa('.atlas-archive-group-label', archive).forEach((g, i) => {fadeIn(g, o + 80 + i * 110, 200); leaves(g).forEach(el => emb(el, o + 100 + i * 110, .6, 560));});
+    qa('.atlas-archive-card', archive).forEach((card, i) => {
+      const d = o + 60 + i * 85, a = edgeIn(card, 'rect', d, root, svg);
+      const sig = q('.atlas-sigil', card);
+      if (visible(sig)) edgeIn(sig, 'dia', d + 90, root, svg, a + 30);
+      leaves(card).forEach(el => emb(el, a + 80, el.classList.contains('atlas-archive-card-title') ? 1 : .55, 600));
+      segsIn(q('.atlas-segments', card), a + 120, 420);
+      end = Math.max(end, a + 600);
+    });
+  }
+  qa('.path-seals,.atlas-footer-rooms', lib).forEach(el => fadeIn(el, Math.max(end - 200, 400), 300));
+  later(end + 1600, () => removeOverlay(svg));
+};

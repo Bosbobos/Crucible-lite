@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-1108
+title: One stochastic step for logistic regression
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Градиент логистической функции потерь на одном объекте.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: composed_exercise
+  catalog_id: null
+  composed_by: Claude (claude-opus-5-5)
+  owner_permission: 'Владелец 2026-12-10: для слота градиентного спуска разрешено брать реальный пример нужного уровня из ML, «почти придумать, но с основанием в реальности».'
+  basis_source: Лонгрид ЦУ «Машинное обучение», неделя 5, раздел 2.5 «Логарифмическая функция потерь» (тема ml-w05-logreg-svm)
+  basis_section: '2.5'
+  basis_note: null
+  language: en
+  role: training
+  track: cu-ml-2026
+  source_check_status: composed_not_source
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: composed_solution
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: verified
+  method: Задача составлена по реальной постановке (см. provenance.basis_source); ответ и каждый шаг пересчитаны sympy.
+  reviewed_at: '2026-12-10'
+answer_format: numeric
+numeric_check:
+  expected: 0.777
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability, 3 decimals
+statement: |
+  A logistic regression model predicts $p(x) = \sigma(w^Tx)$, $\sigma(z) = \dfrac{1}{1 + e^{-z}}$, and is trained with the log loss $\ell(w) = -\left[y\ln p + (1 - y)\ln(1 - p)\right]$, whose gradient on one object is $(p - y)\,x$.
+
+  The current weights are $w = (0, 0)$. One stochastic gradient step with learning rate $\eta = 0.5$ is made on the object $x = (1, 2)$ (the first coordinate is the bias) with label $y = 1$.
+
+  What probability does the updated model assign to this object? Round to three decimal places.
+hints: []
+solution: |
+  Answer: 0.777.
+
+  > [!derived] Задача и разбор составлены Claude по реальной постановке (не из источника)
+  > At $w = 0$: $p = \sigma(0) = \frac12$, gradient $(p - y)x = -\frac12(1, 2) = (-0.5, -1)$.
+  > Update: $w = (0,0) - 0.5\cdot(-0.5, -1) = (0.25, 0.5)$.
+  > New score $w^Tx = 0.25 + 1 = 1.25$, probability $\sigma(1.25) = \frac{1}{1 + e^{-1.25}}\approx 0.777$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent

@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-1113
+title: Gradient descent with an L2 penalty
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Градиент регуляризованной MSE.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: composed_exercise
+  catalog_id: null
+  composed_by: Claude (claude-opus-5-5)
+  owner_permission: 'Владелец 2026-12-10: для слота градиентного спуска разрешено брать реальный пример нужного уровня из ML, «почти придумать, но с основанием в реальности».'
+  basis_source: 'Лонгрид ЦУ «Машинное обучение», неделя 3 «Линейная регрессия», раздел 13 «Градиентный спуск для линейной регрессии» (тема ml-w03-linreg-1) (L2-регуляризация, Ridge — там же, раздел 14); данные — Лонгрид ЦУ «Машинное обучение», неделя 8, разделы 1.5 и 2.2 — сквозной пример «пять квартир»: площадь 30–70 м², цена 6, 8, 7, 12, 12 млн ₽ (тема ml-w08-rf-gbdt-1)'
+  basis_section: '13'
+  basis_note: null
+  language: en
+  role: training
+  track: cu-ml-2026
+  source_check_status: composed_not_source
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: composed_solution
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: verified
+  method: Задача составлена по реальной постановке (см. provenance.basis_source); ответ и каждый шаг пересчитаны sympy.
+  reviewed_at: '2026-12-10'
+answer_format: numeric
+numeric_check:
+  expected: 1.388
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: w after two steps
+statement: |
+  Five apartments have areas $30, 40, 50, 60, 70$ m² and prices $6, 8, 7, 12, 12$ (million rubles). Measure the area in tens of square metres, so the inputs are $x = (3, 4, 5, 6, 7)$ and the targets are $y = (6, 8, 7, 12, 12)$.
+
+  Fit $a(x) = wx$ by minimizing the regularized loss $L(w) = \frac15\sum_{i=1}^{5}(wx_i - y_i)^2 + w^2$ with gradient descent from $w^{(0)} = 0$ and learning rate $\eta = 0.01$.
+
+  Find $w^{(2)}$. Round to three decimal places.
+hints: []
+solution: |
+  Answer: 1.388.
+
+  > [!derived] Задача и разбор составлены Claude по реальной постановке (не из источника)
+  > $L'(w) = \frac25(135w - 241) + 2w$.
+  > Step 1: $L'(0) = -96.4$, $w^{(1)} = 0.964$ (the penalty does not act at $w = 0$).
+  > Step 2: $L'(0.964) = -44.344 + 1.928 = -42.416$, $w^{(2)} = 0.964 + 0.42416 = 1.38816\approx 1.388$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent
+- ml-w03-linreg-1/theory#13-градиентный-спуск-для-линейной-регрессии

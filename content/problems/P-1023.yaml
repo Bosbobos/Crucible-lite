@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-1023
+title: Recover a matrix entry from images of three vectors
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Матрица оператора по образам базиса.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 23 January 2025, Evening Shift (Shift 2), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 23-01-2025, Shift 2
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/23-jan-shift-2-mathematics-ans.pdf
+  source_sha256: c33c8730c81d568ae20bcc81f7d9b6366ffeec53458e1cf22beedbe889197a70
+  section: Question 16
+  exercise_label: Question 16
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 23 January 2025, Evening Shift (Shift 2), Mathematics, Question 16. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $-1$
+- id: '2'
+  text: $0$
+- id: '3'
+  text: $2$
+- id: '4'
+  text: $1$
+choice_correct_id: '1'
+statement: |
+  Let $A = [a_{ij}]$ be a $3\times3$ matrix such that $A\begin{bmatrix}0\\1\\0\end{bmatrix} = \begin{bmatrix}0\\0\\1\end{bmatrix}$, $A\begin{bmatrix}4\\1\\3\end{bmatrix} = \begin{bmatrix}0\\1\\0\end{bmatrix}$ and $A\begin{bmatrix}2\\1\\2\end{bmatrix} = \begin{bmatrix}1\\0\\0\end{bmatrix}$, then $a_{23}$ equals:
+hints: []
+solution: |
+  Answer from the source: (1) $-1$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > The first condition gives the second column: $(a_{12}, a_{22}, a_{32}) = (0, 0, 1)$.
+  > Second row of $A$: $a_{21}\cdot 4 + a_{22} + 3a_{23} = 1$ and $2a_{21} + a_{22} + 2a_{23} = 0$ with $a_{22} = 0$.
+  > From $4a_{21} + 3a_{23} = 1$ and $a_{21} = -a_{23}$: $-a_{23} = 1$, so $a_{23} = -1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-of-a-linear-transformation

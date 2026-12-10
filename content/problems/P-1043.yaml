@@ -1,0 +1,89 @@
+schema_version: 1
+id: P-1043
+title: Which bag a white ball came from
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Формула Байеса для трёх гипотез.
+pool: train
+status: published
+section: probability
+topic_id: bh-conditional-probability
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 28 January 2025, Evening Shift (Shift 2), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 28-01-2025, Shift 2
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/28-jan-shift-2-mathematics-ans.pdf
+  source_sha256: 1fc9377c232f9eb9b4ac6dbd79f5ced1a9bc5171cdf2b9ae37ad1b1021d3995f
+  section: Question 1
+  exercise_label: Question 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 28 January 2025, Evening Shift (Shift 2), Mathematics, Question 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $\frac{1}{3}$
+- id: '2'
+  text: $\frac{4}{15}$
+- id: '3'
+  text: $\frac{2}{3}$
+- id: '4'
+  text: $\frac{2}{5}$
+choice_correct_id: '2'
+statement: |
+  Bag $B_1$ contains $6$ white and $4$ blue balls, Bag $B_2$ contains $4$ white and $6$ blue balls, and Bag $B_3$ contains $5$ white and $5$ blue balls. One of the bags is selected at random and a ball is drawn from it. If the ball is white, then the probability, that the ball is drawn from Bag $B_2$, is :
+hints: []
+solution: |
+  Answer from the source: (2) $\frac{4}{15}$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $P(W) = \frac13\left(\frac{6}{10} + \frac{4}{10} + \frac{5}{10}\right) = \frac12$.
+  > $P(B_2\mid W) = \dfrac{\frac13\cdot\frac{4}{10}}{\frac12} = \dfrac{4}{15}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability

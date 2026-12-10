@@ -12,15 +12,13 @@ provenance:
   sections:
   - anchor: глава-1-алгоритм-определение-и-основные-понятия
     title: Глава 1. Алгоритм. Определение и основные понятия
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 1 (1.1), с. 3.
+    reference: w01.pdf, с. 3
     source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
     pdf_pages:
     - 3
-  - anchor: глава-2-сложность-алгоритма-и-модель-ram
-    title: Глава 2. Сложность алгоритма и модель RAM
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 2 (2.1), с. 3–7.
+  - anchor: глава-2-алгоритм-сложность-алгоритма
+    title: Глава 2. Алгоритм. Сложность алгоритма
+    reference: w01.pdf, с. 3–7
     source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
     pdf_pages:
     - 3
@@ -28,10 +26,9 @@ provenance:
     - 5
     - 6
     - 7
-  - anchor: глава-3-o-большое-big-o-оценка-сверху
-    title: Глава 3. O-большое (Big O, оценка сверху)
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 3, с. 7–17.
+  - anchor: глава-3-о-большое-big-o-оценка-сверху
+    title: Глава 3. О-большое (Big O, оценка сверху)
+    reference: w01.pdf, с. 7–19
     source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
     pdf_pages:
     - 7
@@ -45,19 +42,11 @@ provenance:
     - 15
     - 16
     - 17
-  - anchor: глава-4-алгоритм-двоичный-поиск
-    title: Глава 4. Алгоритм. Двоичный поиск
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 4, с. 17–19.
-    source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
-    pdf_pages:
-    - 17
     - 18
     - 19
   - anchor: глава-5-оценки-сложности
     title: Глава 5. Оценки сложности
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 5, с. 19–21.
+    reference: w01.pdf, с. 19–21
     source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
     pdf_pages:
     - 19
@@ -65,8 +54,7 @@ provenance:
     - 21
   - anchor: глава-6-худший-средний-и-лучший-случаи
     title: Глава 6. Худший, средний и лучший случаи
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 6, с. 21–24.
+    reference: w01.pdf, с. 21–24
     source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
     pdf_pages:
     - 21
@@ -75,15 +63,13 @@ provenance:
     - 24
   - anchor: глава-7-полиномиально-эквивалентные-функции
     title: Глава 7. Полиномиально эквивалентные функции
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 7, с. 24.
+    reference: w01.pdf, с. 24
     source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
     pdf_pages:
     - 24
   - anchor: глава-8-классы-сложности-алгоритмов
     title: Глава 8. Классы сложности алгоритмов
-    source_id: cu-asd1-w01
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 1, Глава 8, с. 24–25.
+    reference: w01.pdf, с. 24–25
     source_sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
     pdf_pages:
     - 24
@@ -92,3 +78,11 @@ provenance:
     status: source_checked
     mathematical_review: not_expert_reviewed
     checked_at: '2026-12-01'
+  course: cu-asd1
+  week: 1
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: w01.pdf
+    role: longread
+    sha256: c001864da6b51358e86d209d0969e8a536d4f4021ff744d9acc2c08010172ec0
+    pages: 25

@@ -1,3 +1,4 @@
+import {sections} from './studyLabels';
 import {disciplineBySection} from './disciplines';
 import {useDeferredValue, useEffect, useRef, useState} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
@@ -338,19 +339,8 @@ export function Workspace({
   const hintCount = attempt.problem.hint_count ?? 3;
   const answerFormat: 'proof' | 'numeric' | 'single_choice' | 'code' = attempt.problem.answer_format || 'proof';
   const [scratchNotes, setScratchNotes] = useState('');
-  const sectionNames: Record<string, string> = {
-    probability: 'Вероятности',
-    statistics: 'Статистика',
-    calculus: 'Матанализ',
-    multivariable: 'Многомерный анализ',
-    optimization: 'Оптимизация',
-    linalg: 'Линейная алгебра',
-    ode: 'Дифференциальные уравнения',
-    combinatorics: 'Комбинаторика',
-    logic: 'Олимпиадная логика',
-    algorithms: 'АСД и Python',
-    ml_interview: 'ML · Собеседование',
-  };
+  // Общий словарь разделов (studyLabels.ts) плюс короткие подписи Стола; отдельная копия теряла разделы («DISCRETE» на листе).
+  const sectionNames: Record<string, string> = {...sections, calculus: 'Матанализ', algorithms: 'АСД и Python'};
   const completion = useRef<HTMLDivElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const prevStateRef = useRef<string>(attempt.state);

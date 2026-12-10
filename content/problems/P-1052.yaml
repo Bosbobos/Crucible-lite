@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-1052
+title: Matrix of row-cofactor sums
+primary_skill_id: v2.LA.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.03
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Разложение по строке и чужим алгебраическим дополнениям.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-determinants
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 29 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 29-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/29-jan-shift-1-mathematics-ans.pdf
+  source_sha256: efa4852746d8282575274f0c90e193636a514bfd0b05b45a1aa5f9ac0f4e6144
+  section: Question 20
+  exercise_label: Question 20
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 29 January 2025, Morning Shift (Shift 1), Mathematics, Question 20. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $262$
+- id: '2'
+  text: $288$
+- id: '3'
+  text: $242$
+- id: '4'
+  text: $222$
+choice_correct_id: '3'
+statement: |
+  Let $A = [a_{ij}] = \begin{bmatrix}\log_5128 & \log_45\\ \log_58 & \log_425\end{bmatrix}$. If $A_{ij}$ is the cofactor of $a_{ij}$, $C_{ij} = \displaystyle\sum_{k=1}^{2}a_{ik}A_{jk}$, $1\le i, j\le 2$, and $C = [C_{ij}]$, then $8|C|$ is equal to :
+hints: []
+solution: |
+  Answer from the source: (3) $242$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $\sum_k a_{ik}A_{jk} = \det A$ for $i = j$ and $0$ for $i\ne j$, so $C = (\det A)I$ and $|C| = (\det A)^2$.
+  > $\det A = 7\log_52\cdot2\log_45 - 3\log_52\cdot\log_45 = 11\log_52\log_45 = 11\log_42 = \frac{11}{2}$.
+  > $8|C| = 8\cdot\frac{121}{4} = 242$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-determinants/theory#cofactors-and-tridiagonal-matrices

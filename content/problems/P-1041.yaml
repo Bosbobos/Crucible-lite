@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-1041
+title: Symmetric, skew-symmetric or traceless matrices with entries from a set
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Включения-исключения для множеств матриц.
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 8
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 28 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 28-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/28-jan-shift-1-mathematics-ans.pdf
+  source_sha256: 4e3f460585bbd7b296205d8b57a45588c6d41b23cf9b368116e2657b1cac5ef9
+  section: Question 21
+  exercise_label: Question 21
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 28 January 2025, Morning Shift (Shift 1), Mathematics, Question 21. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: numeric
+numeric_check:
+  expected: 1613
+  tolerance: 0.001
+  rounding_digits: 0
+  unit_hint: null
+statement: |
+  Let $M$ denote the set of all real matrices of order $3\times3$ and let $S = \{-3, -2, -1, 1, 2\}$. Let
+  $S_1 = \{A = [a_{ij}]\in M : A = A^T \text{ and } a_{ij}\in S,\ \forall i, j\}$,
+  $S_2 = \{A = [a_{ij}]\in M : A = -A^T \text{ and } a_{ij}\in S,\ \forall i, j\}$,
+  $S_3 = \{A = [a_{ij}]\in M : a_{11} + a_{22} + a_{33} = 0 \text{ and } a_{ij}\in S,\ \forall i, j\}$.
+  If $n(S_1\cup S_2\cup S_3) = 125\alpha$, then $\alpha$ equals.
+hints: []
+solution: |
+  Answer from the source: 1613.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $S_2 = \varnothing$: a skew-symmetric matrix has zero diagonal, but $0\notin S$.
+  > Triples $(a_{11}, a_{22}, a_{33})\in S^3$ with zero sum: $12$ (e.g. permutations of $(-3, 1, 2)$, $(-2, 1, 1)$, $(-1, -1, 2)$).
+  > $n(S_1) = 5^6$ (diagonal and upper triangle free), $n(S_3) = 12\cdot5^6$, $n(S_1\cap S_3) = 12\cdot5^3$.
+  > $n(S_1\cup S_3) = 15625 + 187500 - 1500 = 201625 = 125\cdot1613$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#advanced-counting-using-pie

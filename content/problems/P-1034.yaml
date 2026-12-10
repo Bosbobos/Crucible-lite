@@ -1,0 +1,89 @@
+schema_version: 1
+id: P-1034
+title: Projection of a vector built from cross products
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Векторные произведения и скалярная проекция.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 24 January 2025, Evening Shift (Shift 2), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 24-01-2025, Shift 2
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/24-jan-shift-2-mathematics-ans.pdf
+  source_sha256: a7e1adc5829860ac1e21acce569167ce837a9fbe87c32217fc5c42f1dc7fa4e0
+  section: Question 14
+  exercise_label: Question 14
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 24 January 2025, Evening Shift (Shift 2), Mathematics, Question 14. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $3\sqrt7$
+- id: '2'
+  text: $\sqrt{14}$
+- id: '3'
+  text: $2\sqrt{14}$
+- id: '4'
+  text: $2\sqrt7$
+choice_correct_id: '3'
+statement: |
+  Let $\vec a = 3\hat i - \hat j + 2\hat k$, $\vec b = \vec a\times(\hat i - 2\hat k)$ and $\vec c = \vec b\times\hat k$. Then the projection of $\vec c - 2\hat j$ on $\vec a$ is:
+hints: []
+solution: |
+  Answer from the source: (3) $2\sqrt{14}$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $\vec b = (3, -1, 2)\times(1, 0, -2) = (2, 8, 1)$ and $\vec c = (2, 8, 1)\times(0, 0, 1) = (8, -2, 0)$.
+  > $\vec c - 2\hat j = (8, -4, 0)$, and its projection on $\vec a$ is $\dfrac{(8,-4,0)\cdot(3,-1,2)}{|\vec a|} = \dfrac{28}{\sqrt{14}} = 2\sqrt{14}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-products-and-inverses

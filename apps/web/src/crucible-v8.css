@@ -182,7 +182,7 @@
 .settings-saved{margin-left:8px;color:var(--atlas-ok);font-weight:600}
 .settings-sheet .choice-buttons{margin:10px 0 14px}
 .settings-sheet .choice-buttons legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--v8-text-2)}
-.settings-sheet .choice-buttons [role=radio]{min-height:34px;padding:0 14px}
+.settings-sheet .choice-buttons [role=radio]{flex:0 0 auto;min-width:64px;min-height:36px;padding:0 14px;white-space:nowrap}
 .settings-note{margin:0;font-size:13px;line-height:1.55;color:var(--v8-text-3);max-width:62ch}
 .settings-chip-note{font-size:11px;opacity:.8}
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -210,6 +210,17 @@
 .formula-peek.formula-idle p{opacity:.8}
 /* Комплекты в Доке героя: одна прокручиваемая строка чипов, чтобы не съедать сетку вещей. */
 .workbench-compact .set-controls{margin:0 0 10px;gap:6px}
-.workbench-compact .set-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.workbench-compact .set-chips{flex-wrap:wrap}
 .workbench-compact .set-chip{flex-shrink:0;font-size:12px;padding:3px 9px}
 .workbench-compact .set-actions button{min-height:32px}
+
+/* Выбор на странице — общий вид (PRINCIPLES.md «Кнопки и действия»: одна заполненная кнопка на экран).
+   Выбранный вариант — золотой контур, отсвет и ромб, как в «Контесте», а не сплошная заливка.
+   Фильтры «Разбора» (.rv-filter) остаются вкладками с подчёркиванием. */
+.choice-buttons:not(.rv-filter) [role=radio]{position:relative;border:1px solid #DCD6C8;border-radius:4px;background:var(--atlas-white);color:var(--v8-ink);font-weight:500;box-shadow:none}
+.choice-buttons:not(.rv-filter) [role=radio]:hover:not(:disabled){border-color:var(--v8-gold-soft)}
+.choice-buttons:not(.rv-filter) [role=radio][aria-checked=true]{padding-left:28px;border-color:var(--v8-gold);background:rgba(184,137,46,.08);color:var(--v8-ink-strong);font-weight:600}
+.choice-buttons:not(.rv-filter) [role=radio][aria-checked=true]::before{content:'';position:absolute;left:12px;top:50%;width:7px;height:7px;margin-top:-3.5px;background:var(--v8-gold);transform:rotate(45deg)}
+
+/* Кнопка трека: аббревиатура (ММО, CU) без подписи непонятна — бровь «Трек» перед ней, полное название в title. */
+.track-trigger-eyebrow{margin-right:7px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--v8-gold-text,#76551D)}

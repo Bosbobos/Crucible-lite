@@ -60,3 +60,9 @@
 @media(max-width:1100px){.reader-progress-name{display:none}}
 @media(max-width:900px){.reader-toolbar{flex-wrap:wrap}.reader-progress{order:3;flex-basis:100%}.reader-progress-label{display:none}}
 @media(max-width:767px){.desk-crumb .desk-tab-meta,.desk-crumb-sep{display:none}.desk-history-controls{padding-right:4px}.reader-segments{max-width:none}}
+/* Ссылка «← Библиотека» не сжимается: иначе кнопка шире своего контейнера и наезжает на шкалу разделов. */
+.reader-toolbar-nav{flex:none}
+/* Узкий экран: инструменты читалки переносятся строкой, а не выталкивают страницу вбок; ширина листа там не настраивается. */
+@media(max-width:600px){.reader-actions{flex:1 1 100%;flex-wrap:wrap;row-gap:4px;min-width:0}.reader-actions .reader-width-control{display:none}}
+/* Средняя ширина (≈1024): шкала разделов не сжимается в ноль под значками — инструменты уходят второй строкой. */
+.reader-toolbar{flex-wrap:wrap}.reader-progress{flex:1 1 0;min-width:260px}

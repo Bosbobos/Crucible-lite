@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-1026
+title: Coplanar vector perpendicular to one of two given vectors
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Разложение по двум векторам и скалярные произведения.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 24 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 24-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/24-jan-shift-1-mathematics-ans.pdf
+  source_sha256: 517f370c070448d964f676bd2c0ba98f64fc693eb6a204b07e40985a3fe9f1be
+  section: Question 1
+  exercise_label: Question 1
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 24 January 2025, Morning Shift (Shift 1), Mathematics, Question 1. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $\frac{1}{3\sqrt2}$
+- id: '2'
+  text: $18$
+- id: '3'
+  text: $16$
+- id: '4'
+  text: $\sqrt{\frac{11}{6}}$
+choice_correct_id: '4'
+statement: |
+  Let $\vec a = \hat i + 2\hat j + 3\hat k$, $\vec b = 3\hat i + \hat j - \hat k$ and $\vec c$ be three vectors such that $\vec c$ is coplanar with $\vec a$ and $\vec b$. If the vector $\vec c$ is perpendicular to $\vec b$ and $\vec a\cdot\vec c = 5$, then $|\vec c|$ is equal to
+hints: []
+solution: |
+  Answer from the source: (4) $\sqrt{\frac{11}{6}}$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Write $\vec c = p\vec a + q\vec b$. Here $|\vec a|^2 = 14$, $|\vec b|^2 = 11$, $\vec a\cdot\vec b = 2$.
+  > $\vec c\cdot\vec b = 2p + 11q = 0$ and $\vec a\cdot\vec c = 14p + 2q = 5$ give $p = \frac{11}{30}$, $q = -\frac{1}{15}$.
+  > $\vec c = \frac{11}{30}(1,2,3) - \frac{1}{15}(3,1,-1) = \left(\frac16, \frac23, \frac76\right)$ and $|\vec c|^2 = \frac{1 + 16 + 49}{36} = \frac{11}{6}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-products-and-inverses

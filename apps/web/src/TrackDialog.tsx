@@ -13,7 +13,7 @@ const programLabels: Record<string, string> = {
 
 export function TrackButton({track, onClick}: {track?: TrackMeta | null; onClick: () => void}) {
   const label = track ? programLabels[track.id] || track.title : 'Трек';
-  return <button type="button" className="atlas-notes-trigger" aria-label={`Трек подготовки · ${label}`} aria-haspopup="dialog" onClick={onClick}>{label}</button>;
+  return <button type="button" className="atlas-notes-trigger" aria-label={`Трек подготовки · ${label}`} aria-haspopup="dialog" title={track?.title} onClick={onClick}>{track && <span className="track-trigger-eyebrow" aria-hidden="true">Трек</span>}{label}</button>;
 }
 
 export function TrackDialog({tracks, activeId, problems, sectionNames, busy, onClose, onSave}: {

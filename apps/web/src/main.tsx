@@ -106,13 +106,20 @@ function App(){
  const focusMode=!!character.data.preferences?.preferences?.focus_mode;
  useEffect(()=>{if(!route.heroOpen)return;go({page:'today'},true);requestAnimationFrame(()=>heroPanel.launch(document.querySelector<HTMLElement>('.hero-launcher')||document.body));},[route.heroOpen]);
  useEffect(()=>{if(window.location.pathname==='/path')go({page:'library'},true);},[]);
+ const [demoProfile,setDemoProfile]=useState(false);
+ const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
  useEffect(()=>{
   // Теория читается на Столе. Адреса /materials/… и /side-quests/… (Cmd+клик, закладки) открывают тот же Стол.
   if(!logged||!(route.page==='library'||route.page==='side-quests')||!route.topicId||(route.material!=='core'&&route.material!=='theory'))return;
-  go({page:'practice',attemptId:aRef.current?.id,topicId:route.topicId,material:route.material,releaseId:route.releaseId,anchor:route.anchor,chapter:route.chapter,laboratory:route.laboratory,noteId:route.noteId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock,standaloneTheory:true,from:route.page},true);
- },[logged,route.page,route.topicId,route.material]);
- const [demoProfile,setDemoProfile]=useState(false);
- const [catalog,setCatalog]=useState<Obj|null>(null),[today,setToday]=useState<Obj|null>(null),[progress,setProgress]=useState<Obj|null>(null),[history,setHistory]=useState<Obj[]>([]),[questions,setQuestions]=useState<Obj[]>([]);
+  let material=route.material;
+  // /materials/<тема> без ?part= значит «основной материал»: у тем только с теорией (АСД, ML) это theory — ждём каталог, чтобы не запросить несуществующую часть.
+  if(route.page==='library'&&material==='core'&&!new URLSearchParams(window.location.search).get('part')){
+   if(!catalog)return;
+   const t=catalog.topics.find((x:Obj)=>x.id===route.topicId);
+   if(t&&!t.materials?.core&&t.materials?.theory)material='theory';
+  }
+  go({page:'practice',attemptId:aRef.current?.id,topicId:route.topicId,material,releaseId:route.releaseId,anchor:route.anchor,chapter:route.chapter,laboratory:route.laboratory,noteId:route.noteId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock,standaloneTheory:true,from:route.page},true);
+ },[logged,route.page,route.topicId,route.material,catalog]);
  const [attempt,setAttempt]=useState<Obj|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<Obj|null>(null),[verdicts,setVerdicts]=useState<Obj>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<string|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<Obj|null>(null),[beforeSummary,setBeforeSummary]=useState<Obj|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<Obj|null>(null),[pendingCommand,setPendingCommand]=useState(false);
  const errorNotes=useErrorNotes(setError);
  const contests=useContests(routeRef);
@@ -222,6 +229,8 @@ function App(){
   let cancelled=false;
   const cached=current.page==='practice'?openedMaterial(locationKey):null;
   if(cached){setPanel({...cached,locationKey});setMaterialLoading(false);return;}
+  // /materials/… и /side-quests/<тема> сразу уходят на Стол (эффект выше): грузить здесь — лишний запрос, а для тем без core ещё и ложная ошибка.
+  if((current.page==='library'||current.page==='side-quests')&&current.topicId)return;
   const publicMaterial=current.material==='core'||current.material==='theory';
   if(!publicMaterial){setPanel({kind:'help',title:'Материал к попытке',text:'Этот материал нужно открыть из рабочего места задачи.',locationKey});setMaterialLoading(false);return;}
   const release=current.releaseId||(current.page==='practice'&&attempt?attempt.problem.content_release_id:catalog?.content_release_id),topic=current.topicId||attempt?.problem.topic_id;
@@ -869,7 +878,7 @@ function App(){
          })()}
        </aside></div>
      </>}
-     {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} discipline={readerDiscipline} widthControl={theoryWidthControl} {...readerLocation} onClose={closeMaterial} closeLabel={theoryCloseLabel}/>:materialPlaceholder):routePending?<SheetSkeleton label="Загрузка попытки" lines={5}/>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план</button></section>:<Workspace key={attempt.id}
+     {page==='practice'&&!inBank&&(standaloneTheoryReading?(visiblePanel?<TheoryReader material={visiblePanel as any} discipline={readerDiscipline} widthControl={theoryWidthControl} {...readerLocation} onClose={closeMaterial} closeLabel={theoryCloseLabel}/>:materialPlaceholder):routePending?<SheetSkeleton label="Загрузка попытки" lines={5}/>:!attempt||attemptUnavailable?<section className="empty card"><h1>Нет текущей попытки</h1><p>Выберите задачу из плана или материалов.</p><button className="primary" onClick={()=>navigate('today')}>Открыть план →</button></section>:<Workspace key={attempt.id}
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
        updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRecheck={recheckAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution}
        codeJudge={attempt.problem.answer_format==='code' ? {path:'practice/attempts/'+attempt.id,request:api,mutate:(suffix:string,body:Obj)=>mutateCodeJudge(attempt.id,suffix,body)} : undefined} onFinish={finish}

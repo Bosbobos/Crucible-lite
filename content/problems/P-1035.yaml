@@ -1,0 +1,92 @@
+schema_version: 1
+id: P-1035
+title: Inviting boys and girls from two groups
+primary_skill_id: v2.DS.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.DS.01
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Разбор случаев и произведения сочетаний.
+pool: train
+status: published
+section: discrete
+topic_id: discrete-counting
+estimated_minutes:
+- 6
+- 12
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.DS.01
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 24 January 2025, Evening Shift (Shift 2), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 24-01-2025, Shift 2
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/24-jan-shift-2-mathematics-ans.pdf
+  source_sha256: a7e1adc5829860ac1e21acce569167ce837a9fbe87c32217fc5c42f1dc7fa4e0
+  section: Question 16
+  exercise_label: Question 16
+  selected_parts: all
+  printed_page_if_present: 2
+  pdf_page_1based: 2
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 2
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 24 January 2025, Evening Shift (Shift 2), Mathematics, Question 16. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $8575$
+- id: '2'
+  text: $9100$
+- id: '3'
+  text: $8925$
+- id: '4'
+  text: $8750$
+choice_correct_id: '3'
+statement: |
+  Group $A$ consists of $7$ boys and $3$ girls, while group $B$ consists of $6$ boys and $5$ girls. The number of ways, $4$ boys and $4$ girls can be invited for a picnic if $5$ of them must be from group $A$ and the remaining $3$ from group $B$, is equal to :
+hints: []
+solution: |
+  Answer from the source: (3) $8925$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > Let $k$ boys come from $A$; then $5 - k$ girls from $A$ ($5 - k\le 3$, so $k\ge2$), $4 - k$ boys and $k - 1$ girls from $B$.
+  > $k = 2$: $\binom72\binom33\binom62\binom51 = 21\cdot1\cdot15\cdot5 = 1575$;
+  > $k = 3$: $\binom73\binom32\binom61\binom52 = 35\cdot3\cdot6\cdot10 = 6300$;
+  > $k = 4$: $\binom74\binom31\binom60\binom53 = 35\cdot3\cdot1\cdot10 = 1050$.
+  > Total $1575 + 6300 + 1050 = 8925$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- discrete-counting/theory#permutations-and-combinations

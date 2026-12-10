@@ -1,0 +1,90 @@
+schema_version: 1
+id: P-1049
+title: Vector parallel to a sum from a cross-product condition
+primary_skill_id: v2.LA.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.04
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Векторное произведение и квадратное уравнение.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-maps
+estimated_minutes:
+- 5
+- 10
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.04
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 29 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 29-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/29-jan-shift-1-mathematics-ans.pdf
+  source_sha256: efa4852746d8282575274f0c90e193636a514bfd0b05b45a1aa5f9ac0f4e6144
+  section: Question 5
+  exercise_label: Question 5
+  selected_parts: all
+  printed_page_if_present: 1
+  pdf_page_1based: 1
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 1
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 29 January 2025, Morning Shift (Shift 1), Mathematics, Question 5. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: single_choice
+choice_options:
+- id: '1'
+  text: $77$
+- id: '2'
+  text: $462$
+- id: '3'
+  text: $308$
+- id: '4'
+  text: $154$
+choice_correct_id: '3'
+statement: |
+  Let $\vec a = 2\hat i - \hat j + 3\hat k$, $\vec b = 3\hat i - 5\hat j + \hat k$ and $\vec c$ be a vector such that $\vec a\times\vec c = \vec c\times\vec b$ and $(\vec a + \vec c)\cdot(\vec b + \vec c) = 168$. Then the maximum value of $|\vec c|^2$ is :
+hints: []
+solution: |
+  Answer from the source: (3) $308$.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $\vec a\times\vec c + \vec b\times\vec c = (\vec a + \vec b)\times\vec c = \vec 0$, so $\vec c = t(\vec a + \vec b) = t(5, -6, 4)$ with $|\vec a + \vec b|^2 = 77$.
+  > $(\vec a + \vec c)\cdot(\vec b + \vec c) = \vec a\cdot\vec b + \vec c\cdot(\vec a + \vec b) + |\vec c|^2 = 14 + 77t + 77t^2 = 168$, so $t^2 + t - 2 = 0$, $t = 1$ or $t = -2$.
+  > $|\vec c|^2 = 77t^2$ is largest for $t = -2$: $308$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-maps/theory#matrix-products-and-inverses

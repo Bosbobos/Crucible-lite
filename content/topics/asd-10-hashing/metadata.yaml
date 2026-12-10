@@ -12,15 +12,13 @@ provenance:
   sections:
   - anchor: введение
     title: Введение
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, введение, с. 4.
+    reference: w10.pdf, с. 4
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 4
   - anchor: 1-основы-хеширования
     title: 1. Основы хеширования
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 1, с. 5–11.
+    reference: w10.pdf, разд. 1, с. 5–11
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 5
@@ -32,8 +30,7 @@ provenance:
     - 11
   - anchor: 2-методы-разрешения-коллизий
     title: 2. Методы разрешения коллизий
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 2, с. 12–17.
+    reference: w10.pdf, разд. 2, с. 12–17
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 12
@@ -44,8 +41,7 @@ provenance:
     - 17
   - anchor: 3-множества-set-в-python
     title: 3. Множества (Set) в Python
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 3, с. 18–23.
+    reference: w10.pdf, разд. 3, с. 18–23
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 18
@@ -56,8 +52,7 @@ provenance:
     - 23
   - anchor: 4-словари-dictionary-в-python
     title: 4. Словари (Dictionary) в Python
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 4, с. 24–30.
+    reference: w10.pdf, разд. 4, с. 24–30
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 24
@@ -69,8 +64,7 @@ provenance:
     - 30
   - anchor: 5-внутреннее-устройство-хеш-таблиц-python-с-сохранением-порядка
     title: 5. Внутреннее устройство хеш-таблиц Python с сохранением порядка
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 5, с. 31–34.
+    reference: w10.pdf, разд. 5, с. 31–34
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 31
@@ -79,23 +73,23 @@ provenance:
     - 34
   - anchor: 6-сравнение-с-другими-структурами-данных
     title: 6. Сравнение с другими структурами данных
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 6, с. 35–38.
+    reference: w10.pdf, разд. 6, с. 35–40
     source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
     pdf_pages:
     - 35
     - 36
     - 37
     - 38
-  - anchor: 7-если-кратко
-    title: 7. Если кратко
-    source_id: cu-asd1-w10
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 13, раздел 7, с. 39; библиография — с. 40.
-    source_sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
-    pdf_pages:
-    - 39
     - 40
   review:
     status: source_checked
     mathematical_review: not_expert_reviewed
     checked_at: '2026-12-02'
+  course: cu-asd1
+  week: 10
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: w10.pdf
+    role: longread
+    sha256: b8be1e09bd146937868e7cd4952069da184f6f1ec1ee6c180d41fdb6abe9852c
+    pages: 40

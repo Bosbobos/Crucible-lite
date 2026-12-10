@@ -1,0 +1,86 @@
+schema_version: 1
+id: P-1031
+title: Skew-symmetric matrix and determinant of an adjugate
+primary_skill_id: v2.LA.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.LA.03
+family_reviewed: false
+daily_eligible: true
+level: B
+level_reason: Кососимметричность из XᵀAX = 0 и свойства adj.
+pool: train
+status: published
+section: linalg
+topic_id: linalg-determinants
+estimated_minutes:
+- 8
+- 14
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.LA.03
+  title: Результат
+provenance:
+  kind: source_transcription
+  catalog_id: null
+  source_title: JEE Main 2025, Session 1, 24 January 2025, Morning Shift (Shift 1), Mathematics
+  author_or_course: National Testing Agency (NTA), India; answer key — ALLEN
+  exact_edition_or_term: 24-01-2025, Shift 1
+  language: en
+  source_url: https://allenwebsite-general.s3.ap-south-1.amazonaws.com/allen-website/answerkey/jeemain/jan-2025/answer-Key-solutions/24-jan-shift-1-mathematics-ans.pdf
+  source_sha256: 517f370c070448d964f676bd2c0ba98f64fc693eb6a204b07e40985a3fe9f1be
+  section: Question 24
+  exercise_label: Question 24
+  selected_parts: all
+  printed_page_if_present: 3
+  pdf_page_1based: 3
+  solution_source: 'Там же: ключ ALLEN «Ans.»; развёрнутого решения нет (пробел)'
+  solution_pdf_page_1based: 3
+  hint_source_or_null: null
+  required_context: null
+  priority: P1
+  source_check_status: source_checked
+  known_issue: null
+  method_cued: false
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  role: training
+  track: cu-ml-2026
+  source_permission_and_attribution: JEE Main 2025, Session 1, 24 January 2025, Morning Shift (Shift 1), Mathematics, Question 24. Перенос выполнен для личного использования.
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: computation_only
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: source_preserved
+  method: Условие, варианты и ключ прочитаны по изображению страницы PDF; ответ ключа пересчитан sympy/перебором.
+  reviewed_at: '2026-12-10'
+answer_format: numeric
+numeric_check:
+  expected: 44
+  tolerance: 0.001
+  rounding_digits: 0
+  unit_hint: null
+statement: |
+  Let $A$ be a $3\times3$ matrix such that $X^TAX = O$ for all nonzero $3\times1$ matrices $X = \begin{bmatrix}x\\y\\z\end{bmatrix}$. If $A\begin{bmatrix}1\\1\\1\end{bmatrix} = \begin{bmatrix}1\\4\\-5\end{bmatrix}$, $A\begin{bmatrix}1\\2\\1\end{bmatrix} = \begin{bmatrix}0\\4\\-8\end{bmatrix}$, and $\det(\operatorname{adj}(2(A + I))) = 2^\alpha3^\beta5^\gamma$, $\alpha, \beta, \gamma\in\mathbf N$, then $\alpha^2 + \beta^2 + \gamma^2$ is
+hints: []
+solution: |
+  Answer from the source: 44.
+
+  > [!derived] Разбор вычислений (составлен Claude, не из источника)
+  > $X^TAX = 0$ for all $X$ means $A$ is skew-symmetric: $A = \begin{pmatrix}0&a&b\\-a&0&c\\-b&-c&0\end{pmatrix}$.
+  > The two conditions give $a + b = 1$, $-a + c = 4$, $2a + b = 0$, …, hence $a = -1$, $b = 2$, $c = 3$.
+  > $\det(A + I) = 1 + a^2 + b^2 + c^2 = 15$, so $\det(2(A+I)) = 8\cdot15 = 120$ and $\det\operatorname{adj} = 120^2 = 14400 = 2^6 3^2 5^2$.
+  > $\alpha^2 + \beta^2 + \gamma^2 = 36 + 4 + 4 = 44$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- linalg-determinants/theory#row-operations-and-determinants

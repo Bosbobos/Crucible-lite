@@ -10,17 +10,15 @@ provenance:
   kind: source_theory
   content_language: ru
   sections:
-  - anchor: введение
-    title: Введение
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, введение, с. 3.
+  - anchor: контекст
+    title: Контекст
+    reference: w05.pdf, с. 3
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 3
   - anchor: 1-задача-об-угадывании-числа
     title: 1. Задача об угадывании числа
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 1, с. 3–5.
+    reference: w05.pdf, разд. 1, с. 3–5
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 3
@@ -28,18 +26,22 @@ provenance:
     - 5
   - anchor: 2-бинарный-поиск
     title: 2. Бинарный поиск
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, разделы 2–3, с. 6–9.
+    reference: w05.pdf, разд. 2, с. 6–9
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 6
     - 7
     - 8
     - 9
+  - anchor: 3-два-типа-бинарного-поиска-lower-bound-и-upper-bound
+    title: '3. Два типа бинарного поиска: `lower_bound` и `upper_bound`'
+    reference: w05.pdf, разд. 3, с. 9
+    source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
+    pdf_pages:
+    - 9
   - anchor: 4-вещественный-бинарный-поиск
     title: 4. Вещественный бинарный поиск
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 4, с. 9–13.
+    reference: w05.pdf, разд. 4, с. 9–13
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 9
@@ -49,8 +51,7 @@ provenance:
     - 13
   - anchor: 5-троичный-поиск
     title: 5. Троичный поиск
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 5, с. 13–17.
+    reference: w05.pdf, разд. 5, с. 13–17
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 13
@@ -60,8 +61,7 @@ provenance:
     - 17
   - anchor: 6-интерполяционный-поиск
     title: 6. Интерполяционный поиск
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 6, с. 18–23.
+    reference: w05.pdf, разд. 6, с. 18–23
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 18
@@ -72,21 +72,17 @@ provenance:
     - 23
   - anchor: 7-бинарный-поиск-по-ответу
     title: 7. Бинарный поиск по ответу
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 7, с. 23–29.
+    reference: w05.pdf, разд. 7, с. 23–29
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 23
-    - 24
     - 25
     - 26
-    - 27
     - 28
     - 29
-  - anchor: 8-если-кратко
-    title: 8. Если кратко
-    source_id: cu-asd1-w05
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Недели 5–6, раздел 8, с. 30; библиография — с. 31.
+  - anchor: список-литературы
+    title: Список литературы
+    reference: w05.pdf, с. 30–31
     source_sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
     pdf_pages:
     - 30
@@ -95,3 +91,11 @@ provenance:
     status: source_checked
     mathematical_review: not_expert_reviewed
     checked_at: '2026-12-02'
+  course: cu-asd1
+  week: 5
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: w05.pdf
+    role: longread
+    sha256: 76dca32fd9769a512ee8e6895dc3936355d12777c14145ad509a527b749aa447
+    pages: 31

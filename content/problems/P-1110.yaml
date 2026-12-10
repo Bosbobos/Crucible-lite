@@ -1,0 +1,74 @@
+schema_version: 1
+id: P-1110
+title: Largest stable step for x² + 10y²
+primary_skill_id: v2.OPT.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.OPT.01
+family_reviewed: false
+daily_eligible: true
+level: A
+level_reason: Сходимость определяется наибольшей кривизной.
+pool: train
+status: published
+section: optimization
+topic_id: optimization-gradient-descent
+estimated_minutes:
+- 4
+- 8
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.OPT.01
+  title: Результат
+provenance:
+  kind: composed_exercise
+  catalog_id: null
+  composed_by: Claude (claude-opus-5-5)
+  owner_permission: 'Владелец 2026-12-10: для слота градиентного спуска разрешено брать реальный пример нужного уровня из ML, «почти придумать, но с основанием в реальности».'
+  basis_source: 'Kochenderfer, Wheeler, Algorithms for Optimization, 2nd ed., гл. 5 «First-Order Methods»: 5.1 Gradient Descent, 5.3 Momentum (тема optimization-gradient-descent)'
+  basis_section: '5.1'
+  basis_note: null
+  language: en
+  role: training
+  track: cu-ml-2026
+  source_check_status: composed_not_source
+  learner_statement_seen: unknown
+  learner_solution_seen: unknown
+  mathematical_review: not_independently_reviewed
+  review_owner: null
+  derived_walkthrough:
+    kind: composed_solution
+    label: Разбор вычислений (составлен Claude, не из источника)
+    basis: Восстановлен ход вычислений к ответу источника; новых идей и ответов не добавлено.
+    verification: sympy / полный перебор, каждый шаг и финал совпадают с ответом источника
+    verification_script: scripts/verify_derived_walkthroughs.py
+    checked_at: '2026-12-10'
+review:
+  status: verified
+  method: Задача составлена по реальной постановке (см. provenance.basis_source); ответ и каждый шаг пересчитаны sympy.
+  reviewed_at: '2026-12-10'
+answer_format: numeric
+numeric_check:
+  expected: 0.1
+  tolerance: 0.001
+  rounding_digits: 2
+  unit_hint: decimal
+statement: |
+  Gradient descent with constant learning rate $\eta > 0$ is applied to $f(x, y) = x^2 + 10y^2$. It converges to the minimum from every starting point exactly when $0 < \eta < \eta_{\max}$.
+
+  Find $\eta_{\max}$.
+hints: []
+solution: |
+  Answer: 0.1.
+
+  > [!derived] Задача и разбор составлены Claude по реальной постановке (не из источника)
+  > Each step multiplies $x$ by $1 - 2\eta$ and $y$ by $1 - 20\eta$.
+  > Both factors must have absolute value below $1$: $0 < \eta < 1$ and $0 < \eta < 0.1$.
+  > The stricter one wins: $\eta_{\max} = 0.1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- optimization-gradient-descent/theory#gradient-descent

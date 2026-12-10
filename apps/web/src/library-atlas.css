@@ -181,7 +181,7 @@
 .atlas-archive-card-title{font:700 20px/1.16 var(--atlas-display);color:var(--v8-ink-strong);min-height:48px;overflow-wrap:break-word;hyphens:auto}
 .atlas-archive-card .atlas-district-progress{justify-content:flex-start;margin-top:0}
 .atlas-archive-card .atlas-segments{flex:1 1 auto}
-.atlas-archive-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--v8-rule);font-size:11px;color:var(--v8-text-4)}
+.atlas-archive-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--v8-rule);font-size:11px;color:#5F6A6E}
 .atlas-archive-card-foot .is-in-track{color:var(--v8-gold-text);font-weight:600}
 .atlas-archive-card-foot span[aria-hidden]{font-size:13px;font-weight:600;color:var(--v8-gold-text)}
 @container (width < 1040px){

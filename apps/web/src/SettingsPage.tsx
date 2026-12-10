@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
+import {PRACTICE_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
 
 type Obj = Record<string, any>;
@@ -88,6 +89,7 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
 
     <section className="v8-panel settings-sheet" aria-labelledby="settings-ui">
       <div className="v8-panel-head"><h2 id="settings-ui">Интерфейс</h2></div>
+      <SheetWidthSetting/>
       {preferences ? <>
         <ChoiceButtons label="Герой на «Сегодня» и в итогах" value={preferences.rpg_visible === false ? 'off' : 'on'} onChange={v => onPreference('rpg_visible', v === 'on')}
           options={[{value: 'on', label: 'Показывать', disabled: prefsBusy}, {value: 'off', label: 'Скрыть', disabled: prefsBusy}]}/>
@@ -113,5 +115,18 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
         <button type="button" className="v8-secondary" disabled={busy} onClick={onLogout}>Выйти</button>
       </div>
     </section>
+  </div>;
+}
+
+/** Ширина листа — одна на все экраны; тот же слайдер стоит на верхней панели Стола. */
+function SheetWidthSetting() {
+  const width = useLayoutWidth(PRACTICE_WIDTH);
+  const auto = useSheetWidth(PRACTICE_WIDTH.defaultValue);
+  return <div className="settings-width">
+    <span className="settings-width-label">Ширина листа</span>
+    <WidthSlider label="Ширина листа" className="settings-width-control" value={width.isCustom ? width.value : auto}
+      min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={auto}
+      isCustom={width.isCustom} onChange={width.setValue} onReset={width.reset}/>
+    <p className="settings-note">Одна ширина для всех экранов: «Сегодня», Стол, Библиотека, Разбор. По умолчанию лист растёт вместе с окном до 1360 px; двойной клик по слайдеру возвращает его.</p>
   </div>;
 }

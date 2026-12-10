@@ -108,7 +108,7 @@ export function TodayBanner({
       <path d={BLUEPRINT.arch} className="bp-faint"/>
       <path d={BLUEPRINT.flutes} className="bp-fainter"/>
     </svg>
-    <svg className="today-banner-cut" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 0L54 100"/></svg>
+    <svg className="today-banner-cut" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0L0 100"/></svg>
     <span className="v8-corner tl" aria-hidden="true"/><span className="v8-corner tr light" aria-hidden="true"/>
     <span className="v8-corner bl" aria-hidden="true"/><span className="v8-corner br light" aria-hidden="true"/>
 

@@ -56,15 +56,16 @@
 
 /* Баннер «Сегодня» */
 /* Пропорция 3:1 — минимум: при узком экране плашка задачи растит баннер, а не обрезается (overflow:hidden отключает авто-минимум aspect-ratio). */
-.today-banner{position:relative;container-type:inline-size;min-height:calc(100cqw / 3);overflow:hidden;background:#F2E9D9;box-shadow:var(--v8-sheet-shadow);margin-bottom:24px}
-.today-banner-wall{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
-.today-banner-paper,.today-banner-blueprint{position:absolute;inset:0;width:100%;height:100%;clip-path:polygon(0 0,60% 0,54% 100%,0 100%)}
+/* Сцена справа (стена, герой, срез) — в единицах --u: до 1292px баннер растёт пропорционально, шире — сцена стоит у правого края, растёт бумага слева. */
+.today-banner{--u:calc(min(100cqw, 1292px) / 100);position:relative;container-type:inline-size;min-height:calc(var(--u) * 100 / 3);overflow:hidden;background:#F2E9D9;box-shadow:var(--v8-sheet-shadow);margin-bottom:24px}
+.today-banner-wall{position:absolute;right:0;bottom:0;width:calc(var(--u) * 100);height:auto;display:block}
+.today-banner-paper,.today-banner-blueprint{position:absolute;inset:0;width:100%;height:100%;clip-path:polygon(0 0,calc(100% - var(--u) * 40) 0,calc(100% - var(--u) * 46) 100%,0 100%)}
 .today-banner-paper{background:linear-gradient(90deg,#FBF8F2,#F8F3EA)}
 .today-banner-blueprint{fill:none;stroke:var(--v8-gold);stroke-opacity:.12;stroke-width:1.2}
 .today-banner-blueprint .bp-faint{stroke-opacity:.08}.today-banner-blueprint .bp-fainter{stroke-opacity:.06;stroke-width:1}
-.today-banner-cut{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--v8-gold-soft);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.today-banner-cut{position:absolute;top:0;bottom:0;left:auto;right:calc(var(--u) * 40);width:calc(var(--u) * 6);height:100%;fill:none;stroke:var(--v8-gold-soft);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .today-banner-cut path{vector-effect:non-scaling-stroke}
-.today-banner-content{position:relative;z-index:1;width:49%;padding:26px 0 0 34px;display:flex;flex-direction:column}
+.today-banner-content{position:relative;z-index:1;width:calc(100% - var(--u) * 51);padding:26px 0 0 34px;display:flex;flex-direction:column}
 .today-banner-date i{width:8px;height:8px;background:var(--v8-gold);transform:rotate(45deg)}
 .today-banner-date span{flex-grow:1;height:1px;background:linear-gradient(90deg,rgba(184,137,46,.6),rgba(184,137,46,0))}
 .today-banner h1{margin:6px 0 2px;font:700 60px/62px var(--atlas-display);color:var(--v8-ink-strong)}
@@ -85,12 +86,12 @@
 .today-task-text{flex-grow:1;min-width:0}.today-task-text .v8-eyebrow{font-size:10px;letter-spacing:.16em}
 .today-task-text strong{display:block;margin-top:2px;font:700 23px/27px var(--atlas-display);color:var(--v8-ink)}
 .today-hero{position:absolute;inset:0;pointer-events:none}
-.today-hero-figure{position:absolute;left:79%;bottom:4.1cqw;width:15cqw;height:22.5cqw;transform:translateX(-50%);padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
+.today-hero-figure{position:absolute;left:calc(100% - var(--u) * 21);bottom:calc(var(--u) * 4.1);width:calc(var(--u) * 15);height:calc(var(--u) * 22.5);transform:translateX(-50%);padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
 .today-hero-figure:disabled{cursor:default}
 .today-hero-figure canvas{opacity:0;transition:opacity .22s ease-out}.today-hero-figure canvas[data-ready=true]{opacity:1}
 .today-hero-figure canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(90,64,24,.30)) drop-shadow(-6px 0 14px rgba(90,64,24,.12))}
-.today-hero-shadow{position:absolute;left:79%;bottom:3.75cqw;width:9cqw;height:1.1cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(70,48,16,.38),rgba(70,48,16,0))}
-.today-hero-plaque{position:absolute;left:79%;bottom:7px;transform:translateX(-50%);height:32px;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;background:rgba(255,253,248,.92);border:1px solid rgba(184,137,46,.4);border-radius:0;box-shadow:0 4px 12px rgba(70,52,20,.08);color:var(--v8-ink-strong);white-space:nowrap;pointer-events:auto;cursor:pointer}
+.today-hero-shadow{position:absolute;left:calc(100% - var(--u) * 21);bottom:calc(var(--u) * 3.75);width:calc(var(--u) * 9);height:calc(var(--u) * 1.1);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(70,48,16,.38),rgba(70,48,16,0))}
+.today-hero-plaque{position:absolute;left:calc(100% - var(--u) * 21);bottom:7px;transform:translateX(-50%);height:32px;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;background:rgba(255,253,248,.92);border:1px solid rgba(184,137,46,.4);border-radius:0;box-shadow:0 4px 12px rgba(70,52,20,.08);color:var(--v8-ink-strong);white-space:nowrap;pointer-events:auto;cursor:pointer}
 .today-hero-name{font:700 18px/20px var(--atlas-display)}
 .today-hero-plaque .xp-label{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--v8-text-mid)}
 .today-hero-xpbar{width:48px;height:3px;background:rgba(31,42,49,.14)}.today-hero-xpbar i{display:block;height:100%;background:var(--v8-gold)}
@@ -108,7 +109,7 @@
 .v8-section-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
 .v8-tool{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--v8-control-line);border-radius:4px;background:var(--atlas-white);color:var(--v8-ink);font:13px var(--atlas-ui)}
 .v8-tool svg{width:14px;height:14px}.v8-tool-quiet:last-child{border-color:transparent;background:transparent;color:var(--v8-gold-text)}
-.v8-contract-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.v8-contract-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .v8-contract{position:relative;display:flex;flex-direction:column;background:var(--v8-paper);box-shadow:var(--v8-card-shadow)}
 .v8-contract.is-current{box-shadow:0 0 0 1px rgba(184,137,46,.55),0 8px 22px rgba(31,42,49,.07)}
 .v8-contract.is-done{opacity:.72}
@@ -185,7 +186,7 @@
 .settings-chip-note{font-size:11px;opacity:.8}
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .settings-zone-custom{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.settings-zone-custom label{flex:1;min-width:220px;margin:0;font-size:12px}
+.settings-zone-custom label{flex:1;min-width:220px;max-width:560px;margin:0;font-size:12px}
 .settings-zone-custom input{min-height:34px;padding:6px 10px}
 .settings-zone-custom input[aria-invalid=true]{border-color:var(--atlas-error)}
 .settings-zone-custom .v8-secondary{height:34px}
@@ -222,3 +223,8 @@
 
 /* Кнопка трека: аббревиатура (ММО, CU) без подписи непонятна — бровь «Трек» перед ней, полное название в title. */
 .track-trigger-eyebrow{margin-right:7px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--v8-gold-text,#76551D)}
+.settings-width{margin:10px 0 14px}
+.settings-width-label{display:block;margin-bottom:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--v8-text-2)}
+.settings-width .settings-note{margin-top:8px}
+/* Узкий лист (слайдер ширины или небольшое окно): подписи показателей без разрядки, у таблички героя — только имя и опыт. */
+@container (max-width:1180px){.hud-head{letter-spacing:.06em}.hud-cell{padding-inline:10px}.today-hero-sep,.today-hero-goal{display:none}}

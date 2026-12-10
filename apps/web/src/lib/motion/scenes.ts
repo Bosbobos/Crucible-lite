@@ -343,7 +343,7 @@ export const treatiseScene: Scene = level => {
   ho.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 380, delay: A + 80, fill: 'forwards', easing: 'ease-in'}).addEventListener('finish', () => ln.remove()));
   if (head) qa<SVGGeometryElement>('svg path', head).forEach((p, i) => drawLine(p, A + 40 + i * 80, 640, i === 0));
   emb(brow, A + 60, .8, 600);
-  emb(h1, A + 60, 1.6, 760);
+  inscribe(h1, {delay: A + 140});
   emb(badge, A + 80, .8, 600);
   let end = A + 600;
   blocks.forEach((el, i) => {
@@ -360,8 +360,8 @@ export const treatiseScene: Scene = level => {
 treatiseScene.root = '.reading-paper';
 
 /* ---------- Экраны-листы: Контест и Пробник, Разбор, Сайд-квесты, Банк задач, Пометы ---------- */
-// Общий порядок по глубине, как у Библиотеки: контуры листов выжигаются сверху вниз, лист проступает,
-// затем карточки на нём волной (со своими ромбами), числа набегают, шкалы заполняются, текст тлеет вместе со своим слоем.
+// Хореография «Сегодня» («всё разом»): сначала единый чертёж всех контуров экрана, затем согласованное проступание
+// листов, карточек и ромбов; заголовок — «Надписью» на готовом листе, числа набегают, шкалы заполняются, текст тлеет со своим слоем.
 export type SheetSpec = {
   /** Контейнер экрана. */
   root: string;
@@ -379,10 +379,8 @@ export type SheetSpec = {
   corners?: string;
   /** Полосы вне листов (фильтры, подписи секций): проступают без контура, в такт своему месту на экране. */
   plain?: string;
-  /** Заголовок экрана; по умолчанию первый h1. */
+  /** Заголовок экрана; по умолчанию первый h1. Загорается «Надписью» после чертежа, как «Сегодня». */
   title?: string;
-  /** «Надпись» на заголовке: экран открывает событие (старт контеста, итоги). */
-  inscribe?: boolean;
 };
 
 export function sheetScene(spec: SheetSpec): Scene {
@@ -404,53 +402,43 @@ export function sheetScene(spec: SheetSpec): Scene {
       return;
     }
 
+    // 1. Единый чертёж всего экрана, как у «Сегодня»: контуры листов, карточек и ромбов выжигаются вместе, волной сверху вниз.
     const svg = pageOverlay();
+    const top0 = scr.getBoundingClientRect().top, H = Math.max(window.innerHeight, 1);
+    const wave = (el: Element) => Math.round(Math.min(1, Math.max(0, (el.getBoundingClientRect().top - top0) / H)) * 260);
+    const cards = spec.cards ? pick(spec.cards).filter(el => !sheets.includes(el)).slice(0, 24) : [];
+    const sigils = spec.sigils ? pick(spec.sigils) : [];
+    let ready = 0;
+    const plan = (els: HTMLElement[], e: 'rect' | 'dia', lag: number) => els.map(el => {
+      const o = outline(el, e, wave(el) + lag, root, svg);
+      ready = Math.max(ready, o.end);
+      return {el, o};
+    });
+    const sheetPlan = plan(sheets, 'rect', 0), cardPlan = plan(cards, 'rect', 110), sigilPlan = plan(sigils, 'dia', 200);
+
+    // 2. Чертёж готов — экран проступает согласованно: листы, затем карточки и ромбы, в том же порядке сверху вниз.
+    const A = ready + 60;
     const appear = new Map<Element, number>();
-    const layer = (el: Element): [Element | null, number] => {
+    sheetPlan.forEach(({el, o}) => {const t = A + Math.round(wave(el) * .4); materialize(el, t, o); appear.set(el, t);});
+    cardPlan.forEach(({el, o}) => {const t = A + 100 + Math.round(wave(el) * .5); materialize(el, t, o); appear.set(el, t);});
+    sigilPlan.forEach(({el, o}) => materialize(el, A + 130 + Math.round(wave(el) * .5), o));
+    const layer = (el: Element): number => {
       for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
         const t = appear.get(n);
-        if (t !== undefined) return [n, t];
+        if (t !== undefined) return t;
       }
-      return [null, sheets.length ? appear.get(sheets[0]) ?? 0 : 0];
+      return A;
     };
-    let end = 0;
-    sheets.forEach((sh, k) => {
-      const [, outer] = layer(sh);
-      const a = edgeIn(sh, 'rect', appear.size ? Math.max(k * 110, outer - 80) : 0, root, svg);
-      appear.set(sh, a);
-      end = Math.max(end, a);
-    });
-    if (spec.cards) pick(spec.cards).filter(el => !appear.has(el)).slice(0, 24).forEach((card, i) => {
-      const [, t] = layer(card), d = Math.max(0, t - 140) + i * 70, a = edgeIn(card, 'rect', d, root, svg);
-      appear.set(card, a);
-      end = Math.max(end, a);
-    });
-    const first = sheets.length ? appear.get(sheets[0]) ?? 0 : 0;
-    if (spec.plain) pick(spec.plain).filter(el => !layer(el)[0]).forEach(el => {
-      // ближайший лист выше по экрану задаёт такт: полоса проступает сразу за ним
-      const top = el.getBoundingClientRect().top;
-      const above = [...appear].filter(([sh]) => sh.getBoundingClientRect().bottom <= top + 1).map(([, t]) => t);
-      const t = (above.length ? Math.max(...above) : first) + 120;
-      fadeIn(el, t, 260);
-      appear.set(el, t);
-    });
-    if (spec.sigils) pick(spec.sigils).forEach(sig => {const [, t] = layer(sig); edgeIn(sig, 'dia', Math.max(0, t - 120), root, svg, t + 30);});
-    // текст тлеет вместе со своим слоем, внутри слоя — волной сверху вниз
-    const sweep = (el: Element) => {
-      const [box] = layer(el);
-      if (!box) return 0;
-      const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
-      return Math.round(Math.min(1, Math.max(0, (r.top - b.top) / Math.max(b.height, 1))) * 160);
-    };
-    if (h1) {
-      const t = layer(h1)[1] + 60;
-      if (spec.inscribe) inscribe(h1, {delay: t}); else emb(h1, t, 1.6, 760);
-    }
-    leaves(scr, [h1]).filter(inView).forEach(el => emb(el, layer(el)[1] + 40 + sweep(el), el.closest('h2,h3') ? 1.1 : .55, 600));
-    if (spec.counts) pick(spec.counts).forEach((b, i) => countUp(b, layer(b)[1] + 120 + i * 90, 560));
-    if (spec.segs) pick(spec.segs).forEach((s, i) => segsIn(s, layer(s)[1] + 200 + i * 90, 480));
-    if (spec.corners) qa(spec.corners, scr).filter(visible).forEach(c => fadeIn(c, layer(c)[1] + 220, 120));
-    later(end + 1800, () => removeOverlay(svg));
+    if (spec.plain) pick(spec.plain).forEach(el => {const t = A + 80 + Math.round(wave(el) * .4); fadeIn(el, t, 260); appear.set(el, t);});
+
+    // заголовок экрана загорается «Надписью» на готовом листе; остальной текст тлеет вместе со своим слоем
+    inscribe(h1, {delay: A + 140});
+    leaves(scr, [h1]).filter(inView).forEach(el => emb(el, layer(el) + 60 + Math.round(wave(el) * .3), el.closest('h2,h3') ? 1.1 : .55, 600));
+    if (spec.counts) pick(spec.counts).forEach((b, i) => countUp(b, A + 420 + i * 95, 580));
+    if (spec.segs) pick(spec.segs).forEach((g, i) => segsIn(g, A + 440 + i * 95, 520));
+    // уголки листов (у Разбора — псевдоэлементы во весь лист) проступают после листа, без искры
+    if (spec.corners) qa(spec.corners, scr).filter(visible).forEach(c => fadeIn(c, layer(c) + 220, 160));
+    later(A + 2400, () => removeOverlay(svg));
   };
   scene.root = spec.root;
   return scene;
@@ -458,10 +446,9 @@ export function sheetScene(spec: SheetSpec): Scene {
 
 /** Контест: конструктор пробника и история. */
 export const contestScene = sheetScene({root: '.contest-workspace', sheets: '.contest-builder', cards: '.contest-result-row', plain: '.contest-history > h2'});
-/** Идущий контест и его итоги: лист условий, таймер, карточки заданий; название — «Надписью». */
+/** Идущий контест и его итоги: лист условий, таймер, карточки заданий. */
 export const contestRunScene = sheetScene({
   root: '.contest-workspace', sheets: '.desk-frame', cards: '.contest-timer-box, .contest-problem-strip > *, .problem-paper, .contest-answer-pane',
-  inscribe: true,
 });
 /** Разбор: шапка с показателями, журнал ошибок, вопросы, летопись. */
 export const reviewScene = sheetScene({

@@ -28,16 +28,27 @@
   align-items: stretch;
 }
 
+/* Лист квеста: служебная золотая полоса, тающая вправо; текущий трек — золотой контур
+   (PRINCIPLES.md «Лист» и «Состояния»): зелёный остаётся только у статусов «готово». */
 .sq-quest-card {
+  position: relative;
   min-width: 0;
   padding: 26px 28px;
-  border-top: 3px solid var(--atlas-sq);
+  border-top: 0;
   display: flex;
   flex-direction: column;
 }
 
+.sq-quest-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--v8-gold), rgba(184, 137, 46, .35) 60%, rgba(184, 137, 46, 0));
+}
+
 .sq-quest-card-active {
-  border-top-color: var(--atlas-ok);
+  box-shadow: 0 0 0 1px rgba(184, 137, 46, .55), 0 18px 40px rgba(31, 42, 49, .10);
 }
 
 .sq-status-badge-active {

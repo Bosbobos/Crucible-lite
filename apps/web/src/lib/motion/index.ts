@@ -5,5 +5,5 @@ export {
   todayScene, deskScene, libraryScene, treatiseScene, sheetScene, contestScene, contestRunScene, reviewScene, sideQuestsScene, bankScene, notesScene, settingsScene,
   type Scene, type SheetSpec,
 } from './scenes';
-export {useScreenMotion, useMotionInteractions, replayScreenMotion, useScreenHasMotion} from './useScreenMotion';
+export {useScreenMotion, useMotionInteractions, replayScreenMotion, useScreenHasMotion, useVisit} from './useScreenMotion';
 export {screenTransition, afterScreenUpdate, afterSwap, screenSwapping} from './transition';

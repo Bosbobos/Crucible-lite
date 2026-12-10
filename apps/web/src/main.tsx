@@ -74,7 +74,7 @@ import {displayReason, sections, skillLabels} from './studyLabels';
 import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
-import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion';
+import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion, useVisit} from './lib/motion';
 
 
 
@@ -742,21 +742,24 @@ function App(){
    .then(settings=>setToday((t:Obj|null)=>t?{...t,settings}:t)).catch(()=>{/* Останется норма по умолчанию; её можно выбрать в настройках. */});
  },[today?.settings?.revision]);
  const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow',focusNormHours:focusNormOf(today?.settings)});
- // Движение «Тление»: «Сегодня» — полный вариант раз в день, Стол — при первом открытии задачи, Библиотека — раз за сессию на экран (PRINCIPLES.md, «Движение», таблица частот).
+ // Движение «Тление»: «Сегодня» — полный вариант раз в день, Стол и читалка — при каждом входе, Библиотека — раз за сессию на экран (PRINCIPLES.md, «Движение», таблица частот).
  useMotionInteractions();
  useScreenMotion({key:logged&&page==='today'?'today':null,ready:!loading&&!dataLoading,policy:{kind:'daily',storageKey:'crucible-motion-today'},scene:todayScene});
- // Стол: вкладка «Задача» — сцена Стола (полная раз на задачу), вкладка «Теория» — сцена Трактата (полная раз на трактат);
- // переключение вкладок и возврат на уже открытую — лёгкая сцена своего листа.
- const deskProblem=page==='practice'&&!inBank&&!standaloneTheoryReading&&!routePending&&attempt?attempt.problem?.id:null;
- const deskTreatise=deskProblem&&practiceReading&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
- const deskKey=!deskProblem?null:practiceReading?(deskTreatise?`desk:${attempt!.id}:theory:${deskTreatise}:${route.chapter??0}`:null):`desk:${attempt!.id}:task`;
- useScreenMotion({key:logged?deskKey:null,ready:!loading&&(!practiceReading||!materialLoading),
-  policy:deskTreatise?{kind:'once',storageKey:'crucible-motion-treatise',id:deskTreatise}:{kind:'once',storageKey:'crucible-motion-desk',id:String(deskProblem)},
-  scene:deskTreatise?treatiseScene:deskScene});
+ // Стол (вкладки «Практика / Теория») и читалка: вход с другого экрана (Библиотека, план, поиск) — всегда полная сцена,
+ // первое открытие вкладки в сессии — полная, переход на уже открывавшуюся вкладку и смена главы — лёгкая (решение владельца).
+ const onDesk=logged&&page==='practice'&&!inBank;
+ const deskVisit=useVisit(onDesk);
+ const deskTreatise=onDesk&&practiceReading&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
+ const deskTask=onDesk&&!practiceReading&&!routePending&&attempt&&!attemptUnavailable?String(attempt.id):null;
+ const deskKey=deskTreatise?`desk:theory:${deskTreatise}:${route.chapter??0}`:deskTask?`desk:task:${deskTask}`:null;
+ useScreenMotion({key:deskKey,ready:!loading&&(!practiceReading||!materialLoading),visit:deskVisit,
+  policy:{kind:'entry',id:deskTreatise?'theory:'+deskTreatise:'task:'+deskTask},scene:deskTreatise?treatiseScene:deskScene});
  useScreenMotion({key:logged&&page==='library'&&!route.material&&!route.notes?'library:'+(route.atlasDiscipline||'overview'):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:libraryScene});
- // Читалка трактата (и вкладка «Теория» на Столе) — полный вариант при первом открытии трактата, дальше — лёгкий: новая глава, возврат на вкладку или главу.
- const treatiseId=readingTheory&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
- useScreenMotion({key:logged&&treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):null,ready:!loading&&!materialLoading,policy:{kind:'once',storageKey:'crucible-motion-treatise',id:String(treatiseId)},scene:treatiseScene});
+ // Читалка Библиотеки и Сайд-квестов — по тому же правилу, что Стол.
+ const inReader=logged&&readingTheory&&page!=='practice';
+ const readerVisit=useVisit(inReader);
+ const treatiseId=inReader&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
+ useScreenMotion({key:treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):null,ready:!loading&&!materialLoading,visit:readerVisit,policy:{kind:'entry',id:'theory:'+treatiseId},scene:treatiseScene});
  // Контест и пробник: идущий контест и его итоги — раз на контест (старт и финиш — события), конструктор — раз за сессию.
  const contestKey=viewedContest?`${viewedContest.id}:${viewedContest.state==='running'?'run':'result'}`:null;
  useScreenMotion({key:logged&&page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!loading&&!dataLoading,policy:contestKey?{kind:'once',storageKey:'crucible-motion-contest',id:contestKey}:{kind:'session'},scene:contestKey?contestRunScene:contestScene});

@@ -47,8 +47,12 @@ export function useScreenHasMotion() {
   return useSyncExternalStore(fn => {listeners.add(fn); return () => listeners.delete(fn);}, () => !!currentScene, () => false);
 }
 
-export function useScreenMotion({key, ready, policy, scene}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene}) {
-  const done = useRef<string | null>(null);
+/**
+ * visit — номер захода на экран (растёт при каждом входе с другого экрана, см. useVisit):
+ * первое решение в новом заходе считается входом для правила 'entry'.
+ */
+export function useScreenMotion({key, ready, policy, scene, visit}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene; visit?: number}) {
+  const done = useRef<string | null>(null), decidedVisit = useRef<number | undefined>(undefined);
   useInterrupt();
   useLayoutEffect(() => {
     if (!key) {done.current = null; if (currentScene === scene) setCurrentScene(null); return;}
@@ -57,7 +61,9 @@ export function useScreenMotion({key, ready, policy, scene}: {key: string | null
     if (done.current === key) return;
     done.current = key;
     finishAll();
-    const level = decideLevel(key, policy);
+    const entering = visit !== undefined && visit !== decidedVisit.current;
+    decidedVisit.current = visit;
+    const level = decideLevel(key, policy, entering);
     if (level === 'none') return;
     const swapping = screenSwapping();
     const play = () => {try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}};
@@ -142,4 +148,12 @@ export function useMotionInteractions() {
       document.removeEventListener('click', click);
     };
   }, []);
+}
+
+/** Номер захода на экран: растёт, когда active меняется с false на true (пришли с другого экрана). */
+export function useVisit(active: boolean): number {
+  const r = useRef({n: 0, was: false});
+  if (active && !r.current.was) r.current.n++;
+  r.current.was = active;
+  return r.current.n;
 }

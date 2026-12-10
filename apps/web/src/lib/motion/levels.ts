@@ -30,14 +30,16 @@ function localSet(key: string, value: string) {
 }
 
 /** Правило полного варианта: «раз в день» хранит дату, «раз на объект» — список уже открытых объектов. */
-export type FullPolicy = {kind: 'daily'; storageKey: string} | {kind: 'once'; storageKey: string; id: string} | {kind: 'session'};
+export type FullPolicy = {kind: 'daily'; storageKey: string} | {kind: 'once'; storageKey: string; id: string} | {kind: 'session'}
+  /** Полное при каждом входе с другого экрана и при первом открытии листа (id) в сессии; переход на уже открывавшийся лист — лёгкое. */
+  | {kind: 'entry'; id: string};
 
 function localDay() {
   const d = new Date();
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-function fullDue(policy: FullPolicy, seenKey: string, seen: Set<string>): boolean {
+function fullDue(policy: Exclude<FullPolicy, {kind: 'entry'}>, seenKey: string, seen: Set<string>): boolean {
   if (policy.kind === 'daily') return localGet(policy.storageKey) !== localDay();
   if (policy.kind === 'once') {
     try {return !(JSON.parse(localGet(policy.storageKey) || '[]') as string[]).includes(policy.id);} catch {return true;}
@@ -45,7 +47,7 @@ function fullDue(policy: FullPolicy, seenKey: string, seen: Set<string>): boolea
   return !seen.has(seenKey);
 }
 
-function markFull(policy: FullPolicy) {
+function markFull(policy: Exclude<FullPolicy, {kind: 'entry'}>) {
   if (policy.kind === 'daily') localSet(policy.storageKey, localDay());
   else if (policy.kind === 'once') {
     let ids: string[] = [];
@@ -54,12 +56,19 @@ function markFull(policy: FullPolicy) {
   }
 }
 
-/** Решает уровень для входа на экран и сразу отмечает вход. */
-export function decideLevel(seenKey: string, policy: FullPolicy): MotionLevel {
+/** Решает уровень для входа на экран и сразу отмечает вход. entering — пришли с другого экрана (для правила 'entry'). */
+export function decideLevel(seenKey: string, policy: FullPolicy, entering = false): MotionLevel {
   const now = performance.now(), fast = lastScreenAt > 0 && now - lastScreenAt < FAST_NAV_MS, history = now - lastPopAt < 400;
   lastScreenAt = now;
   const seen = readSeen();
   markSeen(seenKey);
+  if (policy.kind === 'entry') {
+    const sheet = 'entry:' + policy.id, first = !seen.has(sheet);
+    markSeen(sheet);
+    if (reducedMotion() || history) return 'none';
+    if (entering || first) return 'full';
+    return fast ? 'none' : 'light';
+  }
   if (reducedMotion() || history || fast) return 'none';
   if (fullDue(policy, seenKey, seen)) {markFull(policy); return 'full';}
   return 'light';

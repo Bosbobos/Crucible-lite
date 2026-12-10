@@ -25,11 +25,15 @@ function useInterrupt() {
  * Уровень (полное / лёгкое / без анимации) решает трекер по правилу частоты.
  */
 /* Текущий экран со сценой — для кнопки «Анимация», которая проигрывает полный вариант заново. */
-let currentScene: Scene | null = null;
+// Владелец — хук, а не функция сцены: одну сцену (Трактат) держат два хука (Стол и читалка), и неактивный не должен снимать её у активного.
+let currentScene: Scene | null = null, currentOwner: object | null = null;
 const listeners = new Set<() => void>();
-function setCurrentScene(scene: Scene | null) {
-  if (currentScene === scene) return;
+function setCurrentScene(scene: Scene | null, owner: object | null) {
+  if (currentScene === scene && currentOwner === owner) return;
+  const changed = currentScene !== scene;
   currentScene = scene;
+  currentOwner = owner;
+  if (!changed) return;
   listeners.forEach(fn => fn());
 }
 
@@ -55,9 +59,9 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
   const done = useRef<string | null>(null), decidedVisit = useRef<number | undefined>(undefined);
   useInterrupt();
   useLayoutEffect(() => {
-    if (!key) {done.current = null; if (currentScene === scene) setCurrentScene(null); return;}
+    if (!key) {done.current = null; if (currentOwner === done) setCurrentScene(null, null); return;}
     if (!ready) return;
-    setCurrentScene(scene);
+    setCurrentScene(scene, done);
     if (done.current === key) return;
     done.current = key;
     finishAll();
@@ -78,7 +82,7 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     cancelWait.current = whenSceneReady(scene, () => {cancelWait.current = null; if (done.current === key) start();});
   });
   const cancelWait = useRef<(() => void) | null>(null);
-  useEffect(() => () => {cancelWait.current?.(); finishAll(); if (currentScene === scene) setCurrentScene(null);}, []);
+  useEffect(() => () => {cancelWait.current?.(); finishAll(); if (currentOwner === done) setCurrentScene(null, null);}, []);
 }
 
 /** Сколько сцена ждёт свой лист: дольше — экран показывается без анимации. */

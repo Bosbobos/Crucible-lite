@@ -245,8 +245,9 @@ export const libraryScene: Scene = level => {
 
   const svg = pageOverlay();
   emb(q('.atlas-heading .sheet-head-brow', lib), 0, .8, 600);
-  emb(h1, 60, 1.6, 760);
   emb(q('.atlas-heading .sheet-head-sub', lib), 140, .6, 560);
+  // заголовок загорается «Надписью» на готовом листе, как у «Сегодня»
+  let titleAt = 300;
   const nt = q('.atlas-notes-trigger', lib);
   if (visible(nt)) {const a = edgeIn(nt, 'rect', 120, root, svg); emb(nt, a + 40, .7, 520);}
   let end = 0;
@@ -255,6 +256,7 @@ export const libraryScene: Scene = level => {
   if (track) {
     // лист трека: контур, уголки, шапка и показатели; затем колонны зала за залом
     const S = edgeIn(track, 'rect', 120, root, svg);
+    titleAt = S + 140;
     fadeIn(q('.atlas-sheet-corners', track), S, 120);
     leaves(q('.atlas-sheet-heading', track), [h1, q('.sheet-head-brow', track), q('.sheet-head-sub', track)]).forEach((el, i) => emb(el, S + 40 + i * 40, .7, 640));
     qa('.atlas-hud b', track).forEach((b, i) => countUp(b, S + 120 + i * 90, 560));
@@ -276,6 +278,7 @@ export const libraryScene: Scene = level => {
     qa('.atlas-discipline-rail a', lib).forEach((a, i) => {fadeIn(a, 120 + i * 40, 200); emb(a, 140 + i * 40, .5, 480);});
     qa('.atlas-chapter', chapters).forEach((ch, k) => {
       const d = 160 + k * 110, a = edgeIn(ch, 'rect', d, root, svg);
+      if (k === 0) titleAt = a + 140;
       qa<SVGGeometryElement>('.atlas-vault path', ch).forEach((p, i) => drawLine(p, a + 40 + i * 80, 640, i === 0));
       emb(q('.atlas-chapter-number', ch), a + 60, 1.2, 640);
       leaves(ch).forEach((el, i) => emb(el, a + 80 + Math.min(i, 24) * 16, el.closest('h2') ? 1.1 : .55, 600));
@@ -300,6 +303,7 @@ export const libraryScene: Scene = level => {
       end = Math.max(end, a + 600);
     });
   }
+  inscribe(h1, {delay: titleAt});
   qa('.path-seals,.atlas-footer-rooms', lib).forEach(el => fadeIn(el, Math.max(end - 200, 400), 300));
   later(end + 1600, () => removeOverlay(svg));
 };

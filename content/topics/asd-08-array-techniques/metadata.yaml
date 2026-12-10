@@ -10,13 +10,17 @@ provenance:
   kind: source_theory
   content_language: ru
   sections:
-  - anchor: 1-префиксные-суммы
-    title: 1. Префиксные суммы
-    source_id: cu-asd1-w08
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, введение и раздел 1, с. 3–9.
+  - anchor: контекст
+    title: Контекст
+    reference: w08.pdf, с. 3
     source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
     pdf_pages:
     - 3
+  - anchor: 1-префиксные-суммы
+    title: 1. Префиксные суммы
+    reference: w08.pdf, разд. 1, с. 4–9
+    source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
+    pdf_pages:
     - 4
     - 5
     - 6
@@ -25,8 +29,7 @@ provenance:
     - 9
   - anchor: 2-метод-двух-указателей
     title: 2. Метод двух указателей
-    source_id: cu-asd1-w08
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, раздел 2, с. 9–15.
+    reference: w08.pdf, разд. 2, с. 9–15
     source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
     pdf_pages:
     - 9
@@ -38,8 +41,7 @@ provenance:
     - 15
   - anchor: 3-сортировка-событий-сканирующая-прямая
     title: 3. Сортировка событий (сканирующая прямая)
-    source_id: cu-asd1-w08
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, раздел 3, с. 15–19.
+    reference: w08.pdf, разд. 3, с. 15–19
     source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
     pdf_pages:
     - 15
@@ -49,8 +51,7 @@ provenance:
     - 19
   - anchor: 4-скользящее-окно-sliding-window
     title: 4. Скользящее окно (Sliding Window)
-    source_id: cu-asd1-w08
-    reference: Лонгрид ЦУ «Алгоритмы и структуры данных 1», Неделя 10, раздел 4, с. 19–22.
+    reference: w08.pdf, разд. 4, с. 19–22
     source_sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
     pdf_pages:
     - 19
@@ -61,3 +62,11 @@ provenance:
     status: source_checked
     checked_at: '2026-12-02'
     mathematical_review: not_expert_reviewed
+  course: cu-asd1
+  week: 8
+  import_pipeline: scripts/course_import.py
+  sources:
+  - file: w08.pdf
+    role: longread
+    sha256: 916775f4a35f4efdcb5dee9af2712c5ff9b38a2a6f4c411f33c61f2fba358968
+    pages: 22

@@ -66,3 +66,5 @@
 @media(max-width:600px){.reader-actions{flex:1 1 100%;flex-wrap:wrap;row-gap:4px;min-width:0}.reader-actions .reader-width-control{display:none}}
 /* Средняя ширина (≈1024): шкала разделов не сжимается в ноль под значками — инструменты уходят второй строкой. */
 .reader-toolbar{flex-wrap:wrap}.reader-progress{flex:1 1 0;min-width:260px}
+/* Слайдер ширины текста теории живёт в верхней полосе, на месте слайдера Стола. */
+@media(max-width:767px){.topbar .reader-width-control{display:none}}

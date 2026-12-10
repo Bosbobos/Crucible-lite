@@ -1,5 +1,6 @@
-import {useEffect, useId, useState, type FormEvent, type KeyboardEvent} from 'react';
+import {useEffect, useState, type FormEvent, type KeyboardEvent} from 'react';
 import './login.css';
+import {CrucibleSigil} from './CrucibleSigil';
 
 /* Экран входа на языке Стола (docs/crucible/design/mockups/login.html):
    лист с полосой и уголками, шапка с знаком Crucible и HUD-часами,
@@ -13,18 +14,6 @@ function useClock() {
     return () => window.clearInterval(timer);
   }, []);
   return now;
-}
-
-function CrucibleStar() {
-  const gradient = useId();
-  return <svg viewBox="0 0 64 64" aria-hidden="true">
-    <defs><linearGradient id={gradient} x1="0" y1="0" x2=".8" y2="1">
-      <stop offset="0" stopColor="#F2DFAF"/><stop offset=".55" stopColor="#D4B06A"/><stop offset="1" stopColor="#B18943"/>
-    </linearGradient></defs>
-    <path d="M32 9 L36.2 22.8 L48 16 L41.2 27.8 L55 32 L41.2 36.2 L48 48 L36.2 41.2 L32 55 L27.8 41.2 L16 48 L22.8 36.2 L9 32 L22.8 27.8 L16 16 L27.8 22.8 Z"
-      fill={`url(#${gradient})`} stroke="#8A6624" strokeOpacity=".55" strokeWidth="1" strokeLinejoin="round"/>
-    <circle cx="32" cy="32" r="3.4" fill="#6A4C17"/><circle cx="32" cy="32" r="1.5" fill="#F2DFAF"/>
-  </svg>;
 }
 
 export function LoginScreen({password, onPassword, onSubmit, error}: {
@@ -49,7 +38,7 @@ export function LoginScreen({password, onPassword, onSubmit, error}: {
 
   return <div className="login-screen">
     <header className="login-topbar">
-      <span className="login-logo" aria-hidden="true"><CrucibleStar/></span>
+      <span className="login-logo" aria-hidden="true"><CrucibleSigil/></span>
       <span className="login-crumbs">Crucible <b>/</b> Вход</span>
     </header>
 
@@ -60,7 +49,7 @@ export function LoginScreen({password, onPassword, onSubmit, error}: {
           <span className="login-corner left" aria-hidden="true"/><span className="login-corner right" aria-hidden="true"/>
 
           <header className="login-head">
-            <span className="login-sigil" aria-hidden="true"><CrucibleStar/></span>
+            <span className="login-sigil" aria-hidden="true"><CrucibleSigil/></span>
             <div className="login-title">
               <span className="login-brow">✦ Вход за стол<span className="login-brow-extra"> · локальный профиль</span></span>
               <h1>Crucible</h1>

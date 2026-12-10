@@ -38,7 +38,7 @@
 
 /* Загрузка всего приложения: знак мира по центру, без пустого белого экрана. */
 .boot-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100dvh;padding:24px;background:var(--atlas-stone);opacity:0;animation:feedback-appear 240ms ease-out 200ms forwards}
-.boot-loading .brandmark{color:var(--v8-gold);animation:feedback-breathe 1.8s ease-in-out infinite}
+.boot-loading .brandmark{animation:feedback-breathe 1.8s ease-in-out infinite}
 
 /* Смена экрана: лист «ложится» на стол. Только прозрачность и короткий сдвиг — без смены раскладки. */
 

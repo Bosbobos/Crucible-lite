@@ -1,7 +1,7 @@
 /* Язык v8: светлая рамка, листы, сигилы, одна главная кнопка. Правила — docs/crucible/design/PRINCIPLES.md. */
 .body:before{display:none}
 .sidebar{background:var(--v8-frame);border-right:1px solid var(--v8-frame-line);padding:18px 0}
-.brandmark{border:1.5px solid var(--v8-gold);border-radius:0;color:var(--v8-gold)}
+
 .sidebar nav{gap:2px}
 .sidebar nav button{border-radius:0;height:58px;color:var(--v8-text-3)}
 .sidebar nav button.selected{color:var(--v8-ink);font-weight:600;background:linear-gradient(90deg,rgba(184,137,46,.14),rgba(184,137,46,0));box-shadow:none}

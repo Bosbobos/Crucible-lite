@@ -6,8 +6,8 @@
 .login-screen *{box-sizing:border-box}
 
 .login-topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:14px;padding:0 24px;background:var(--v8-frame);border-bottom:1px solid var(--v8-frame-line)}
-.login-logo{width:32px;height:32px;border:1.5px solid var(--v8-gold);display:flex;align-items:center;justify-content:center}
-.login-logo svg{width:22px;height:22px;display:block}
+.login-logo{width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.login-logo svg{width:32px;height:32px;display:block}
 .login-crumbs{flex-grow:1;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--v8-text-2);font-weight:600}
 .login-crumbs b{color:var(--v8-gold);font-weight:600}
 
@@ -20,8 +20,8 @@
 .login-corner.right{right:10px;border-right:1.5px solid var(--v8-gold-soft);border-top:1.5px solid var(--v8-gold-soft)}
 
 .login-head{position:relative;display:flex;align-items:center;gap:18px;padding:22px 36px 20px;border-bottom:1px solid var(--v8-sheet-line)}
-.login-sigil{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--v8-gold);background:var(--atlas-white)}
-.login-sigil svg{width:36px;height:36px}
+.login-sigil{width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center}
+.login-sigil svg{width:52px;height:52px;display:block}
 .login-title{flex-grow:1;min-width:0}
 .login-brow{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--v8-gold-text);font-weight:600}
 .login-screen h1{margin:2px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:40px;line-height:44px;color:var(--v8-ink-strong);letter-spacing:0}
@@ -56,7 +56,7 @@
   .login-topbar{padding:0 14px}
   .login-stage{padding:14px 12px 0;justify-content:flex-start}
   .login-head{padding:20px 20px 16px;gap:14px}
-  .login-sigil{width:44px;height:44px;flex-basis:44px}.login-sigil svg{width:30px;height:30px}
+  .login-sigil{width:44px;height:44px;flex-basis:44px}.login-sigil svg{width:44px;height:44px}
   .login-screen h1{font-size:32px;line-height:36px}
   .login-hud,.login-brow-extra,.login-kbd,.login-local{display:none}
   .login-body{padding:20px 20px 0}

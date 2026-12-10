@@ -24,9 +24,29 @@
 .desk-crumb-sigil span{position:relative;font:700 8px/1 var(--atlas-ui);color:#fff}
 .desk-crumb-sep{color:var(--atlas-gold);font-size:13px}
 .desk-crumb .desk-tab-meta{padding:0;border:0;font:700 19px/1.15 var(--atlas-display);color:var(--v8-ink,#141D25);min-width:0}
-.desk-topbar-nav .desk-mode-tabs{margin-left:auto}
-.desk-topbar-nav[data-discipline] .desk-mode-tab.is-active{box-shadow:inset 0 -2px var(--d-soft-a)}
-.desk-mode-id{font-size:11px;font-weight:500;color:var(--atlas-muted);font-variant-numeric:tabular-nums}
+/* Режим: сдвоенный сигил (макет mockups/desk-mode-sigils.html, вариант 02). Два ромба касаются вершинами,
+   подписи по бокам. Залитый ромб с золотым кольцом — текущий режим, контурный — куда перейти, пунктирный — теория не открыта. */
+.desk-topbar-nav .desk-mode-tabs{margin-left:auto;margin-right:10px;gap:0;--sig-a:var(--d-a,#8A6624);--sig-b:var(--d-b,#B8892E)}
+.desk-mode-tab{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;color:var(--atlas-muted,#5F6A6E);white-space:nowrap}
+.desk-mode-tab.is-theory{padding-left:4px}.desk-mode-tab.is-practice{padding-right:4px}
+.desk-mode-label{font:600 11px/1 var(--atlas-ui);letter-spacing:.16em;text-transform:uppercase;transition:color .2s}
+.desk-mode-tab.is-active .desk-mode-label{color:var(--v8-ink,#141D25);font-weight:700}
+.desk-mode-rhomb{position:relative;flex:none;width:31px;height:31px;display:grid;place-items:center;color:var(--atlas-muted,#5F6A6E)}
+.desk-mode-rhomb::before{content:'';position:absolute;inset:0;margin:auto;width:22px;height:22px;transform:rotate(45deg);background:var(--atlas-paper,#FFFDF8);border:1.3px solid #A6AAA0;box-sizing:border-box;transition:background .22s,border-color .22s,box-shadow .22s}
+.desk-mode-rhomb svg{position:relative;width:12px;height:12px}
+.desk-mode-tab:hover:not(:disabled) .desk-mode-rhomb::before{border-color:var(--atlas-gold,#B8892E)}
+.desk-mode-tab:hover:not(:disabled):not(.is-active) .desk-mode-label{color:var(--atlas-gold-ink,#76551D)}
+.desk-mode-tab.is-active .desk-mode-rhomb{color:#fff}
+.desk-mode-tab.is-active .desk-mode-rhomb::before{background:linear-gradient(135deg,var(--sig-a),var(--sig-b));border:0;box-shadow:0 0 0 2px var(--v8-paper-soft,#FBFAF7),0 0 0 3.2px #C9A25A}
+.desk-mode-tab:disabled{cursor:default}
+.desk-mode-tab:disabled .desk-mode-label{color:#A99C80}
+.desk-mode-tab:disabled .desk-mode-rhomb{color:#8A7A5A}
+.desk-mode-tab:disabled .desk-mode-rhomb::before{background:transparent;border:1.3px dashed #C9A25A}
+.desk-mode-tab:focus-visible{outline:none}
+.desk-mode-tab:focus-visible .desk-mode-rhomb::before{box-shadow:0 0 0 2px var(--v8-paper-soft,#FBFAF7),0 0 0 3.5px var(--atlas-gold,#B8892E)}
+.desk-mode-id{margin-left:-2px;font-size:11px;font-weight:600;color:var(--atlas-gold-ink,#76551D);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+@media(max-width:767px){.desk-mode-tab{gap:6px}.desk-mode-label{letter-spacing:.1em}}
+@media(max-width:480px){.desk-mode-label,.desk-mode-id{display:none}}
 
 /* Панель читалки: ссылка назад, шкала разделов, инструменты и группа «Вид». */
 .reader-toolbar{gap:8px 16px;flex-wrap:nowrap}

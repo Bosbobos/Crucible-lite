@@ -805,12 +805,13 @@ function App(){
        {deskDiscipline&&<><span className="desk-crumb-sigil" data-discipline={deskDiscipline.key} title={deskDiscipline.name}><span>{deskDiscipline.code}</span></span><span className="desk-crumb-sep" aria-hidden="true">/</span></>}
        <span className="desk-tab-meta"><MathText text={deskContextTitle} inline/></span>
      </span>}
+     {/* Сдвоенный сигил: два ромба касаются вершинами, залит ромб текущего режима (макет desk-mode-sigils.html, вариант 02). */}
      <div className="desk-mode-tabs" role="tablist" aria-label="Переключение между задачей и теорией">
-       <button type="button" role="tab" aria-selected={standaloneTheoryReading} disabled={!deskTheory&&!standaloneTheoryReading} title={!deskTheory&&!standaloneTheoryReading?'Откройте теорию из библиотеки или задачи':undefined} className={'desk-mode-tab'+(standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTheory}>
-         <ToolbarIcon name="theory"/>Теория
+       <button type="button" role="tab" aria-selected={standaloneTheoryReading} disabled={!deskTheory&&!standaloneTheoryReading} aria-label="Теория" title={!deskTheory&&!standaloneTheoryReading?'Откройте теорию из библиотеки или задачи':undefined} className={'desk-mode-tab is-theory'+(standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTheory}>
+         <span className="desk-mode-label">Теория</span><span className="desk-mode-rhomb"><ToolbarIcon name="theory"/></span>
        </button>
-       <button type="button" role="tab" aria-selected={!standaloneTheoryReading} className={'desk-mode-tab'+(!standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTask}>
-         <ToolbarIcon name="practice"/>Практика{attempt?.problem.id&&<>{' '}<span className="desk-mode-id">{attempt.problem.id}</span></>}
+       <button type="button" role="tab" aria-selected={!standaloneTheoryReading} aria-label={'Практика'+(attempt?.problem.id?' '+attempt.problem.id:'')} className={'desk-mode-tab is-practice'+(!standaloneTheoryReading?' is-active':'')} onClick={switchDeskToTask}>
+         <span className="desk-mode-rhomb"><ToolbarIcon name="practice"/></span><span className="desk-mode-label">Практика</span>{attempt?.problem.id&&<>{' '}<span className="desk-mode-id">{attempt.problem.id}</span></>}
        </button>
      </div>
    </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{theoryWidthControl}{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина листа" value={practiceWidth.isCustom?practiceWidth.value:sheetWidth} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={sheetWidth} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>

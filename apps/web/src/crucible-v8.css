@@ -176,9 +176,7 @@
 .sidebar-foot button:disabled{opacity:.4;cursor:default;background:transparent;color:var(--v8-text-3)}
 
 /* Настройки: колонка листов. */
-.settings-page{max-width:820px;margin:0 auto 40px;display:flex;flex-direction:column;gap:18px}
-.settings-head h1{margin:6px 0 4px;font:700 40px/44px var(--atlas-display);color:var(--v8-ink-strong)}
-.settings-head p{margin:0;font-size:14px;color:var(--v8-text-3)}
+.settings-page{margin:0 auto 40px;display:flex;flex-direction:column;gap:18px}
 .settings-saved{margin-left:8px;color:var(--atlas-ok);font-weight:600}
 .settings-sheet .choice-buttons{margin:10px 0 14px}
 .settings-sheet .choice-buttons legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--v8-text-2)}

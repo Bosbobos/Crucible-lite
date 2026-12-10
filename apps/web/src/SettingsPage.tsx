@@ -1,6 +1,7 @@
 // Настройки: план дня, время в фокусе, часовой пояс, интерфейс, данные и выход (язык v8).
 // Каждый выбор сохраняется сразу — без отдельной кнопки «Сохранить».
 import {useState} from 'react';
+import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
 
@@ -47,11 +48,13 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
   }
 
   return <div className="settings-page">
-    <header className="settings-head">
-      <div className="v8-eyebrow">✦ Настройки</div>
-      <h1>Стол и распорядок</h1>
-      <p>Каждый выбор сохраняется сразу. {saved && <span className="settings-saved" role="status">Сохранено: {saved}</span>}</p>
-    </header>
+    <section className="sheet settings-head">
+      <SheetHead
+        brow="✦ Настройки"
+        title="Стол и распорядок"
+        sub={<p>Каждый выбор сохраняется сразу. {saved && <span className="settings-saved" role="status">Сохранено: {saved}</span>}</p>}
+      />
+    </section>
 
     <section className="v8-panel settings-sheet" aria-labelledby="settings-plan">
       <div className="v8-panel-head"><h2 id="settings-plan">План дня</h2><span>Действует со следующего плана</span></div>

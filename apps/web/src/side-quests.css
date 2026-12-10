@@ -1,5 +1,4 @@
 .side-quests-page {
-  max-width: 1248px;
   margin-inline: auto;
   min-width: 0;
   container-type: inline-size;
@@ -9,12 +8,21 @@
   display: none;
 }
 
-.sq-heading {
-  flex-wrap: wrap;
+.sq-head-sheet {
+  margin-bottom: 24px;
 }
 
-.sq-heading > div:first-child {
-  min-width: 0;
+.sq-quest-detail.sheet {
+  border: 0;
+}
+
+.sq-quest-detail > .sq-heading {
+  margin: -26px -28px 22px;
+  border-bottom: 1px solid var(--v8-rule);
+}
+
+.sq-heading .atlas-back {
+  min-height: 0;
 }
 
 .sq-quests-section {

@@ -7,11 +7,8 @@
 .construction-inlay{fill:none;stroke:var(--atlas-gold);stroke-width:1;stroke-dasharray:3 31;pointer-events:none}
 .body:has(.library-atlas):before,.body:has(.trial-desk-v5):before{display:none}
 
-.library-atlas{max-width:1248px;margin-inline:auto;min-width:0;container-type:inline-size}
-.atlas-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
-.atlas-heading h1{font:600 38px/1.1 var(--atlas-display);margin:0;overflow-wrap:anywhere}
-.atlas-heading p{font-size:14px;margin:5px 0 0;color:var(--atlas-muted)}
-.atlas-heading button{background:transparent;font-size:14px;flex-shrink:0}
+.library-atlas{margin-inline:auto;min-width:0;container-type:inline-size}
+.atlas-heading-actions button{background:transparent;font-size:14px;flex-shrink:0}
 .atlas-back,.atlas-bank-link{display:inline-flex;align-items:center;min-height:44px;color:var(--atlas-gold-ink)}
 .atlas-folio{border:1px solid var(--atlas-line);background:var(--atlas-paper);box-shadow:0 9px 26px #493e2512}
 .atlas-map{position:relative;height:580px;isolation:isolate}
@@ -78,7 +75,7 @@
 .atlas-leaf:focus-visible,.atlas-district-label:focus-visible,.atlas-owner:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:2px}
 .atlas-catalog{border-top:1px solid var(--atlas-line);margin-top:16px;padding-top:12px}
 .atlas-catalog>summary{font-size:14px;min-height:44px;color:var(--atlas-gold-ink)}
-.problem-bank-heading{margin:6px 0 16px}
+.problem-bank-head .atlas-back{min-height:0}
 .bank-task-card{
   display:grid;
   grid-template-columns:auto minmax(0,1fr) auto;
@@ -109,7 +106,6 @@
   .atlas-chapter:nth-child(even){border-inline-end:1px solid var(--atlas-line)}
 }
 @container (width < 520px){
-  .atlas-heading h1{font-size:30px}
   .atlas-chapters{grid-template-columns:minmax(0,1fr);padding:18px;row-gap:16px}
   .atlas-chapters .atlas-chapter{min-height:0;margin-top:38px;border-inline-end:1px solid var(--atlas-line)}
   .atlas-vault{height:40px;top:-38px}
@@ -142,8 +138,6 @@
 .atlas-sheet-corners:before,.atlas-sheet-corners:after{content:"";position:absolute;top:12px;width:16px;height:16px;border-top:1.5px solid var(--v8-gold-soft);pointer-events:none}
 .atlas-sheet-corners:before{left:10px;border-left:1.5px solid var(--v8-gold-soft)}
 .atlas-sheet-corners:after{right:10px;border-right:1.5px solid var(--v8-gold-soft)}
-.atlas-sheet-heading{display:flex;align-items:flex-start;gap:16px;padding:22px 30px 0}
-.atlas-sheet-heading h2{margin:4px 0 2px;font:700 30px/1.13 var(--atlas-display);color:var(--v8-ink-strong)}
 .atlas-sheet-meta{margin:0;font-size:13px;color:var(--v8-text-mid);font-variant-numeric:tabular-nums}
 .atlas-brow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--v8-gold-text)}
 .atlas-track-sheet .atlas-map{border:0;background:none;box-shadow:none}
@@ -190,11 +184,14 @@
 }
 @container (width < 720px){
   .atlas-archive-group{grid-template-columns:minmax(0,1fr)}
-  .atlas-sheet-heading{padding:20px 18px 0}
 }
 
 /* Колоннада трека вместо цветка (макет docs/crucible/design/mockups/library-track.html, вариант P1). */
-.atlas-track-sheet .atlas-sheet-heading{justify-content:space-between;align-items:flex-end;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--v8-rule)}
+.atlas-track-sheet .atlas-sheet-heading{border-bottom:1px solid var(--v8-rule)}
+.atlas-folio.sheet{border:0}
+.atlas-folio>.sheet-head{border-bottom:1px solid var(--v8-rule)}
+.atlas-heading .atlas-sheet-meta b{font-weight:600;color:var(--v8-text-2)}
+.atlas-heading .atlas-back{min-height:0}
 .atlas-hud{display:flex}
 .atlas-hud>div{display:flex;flex-direction:column;justify-content:center;padding:4px 18px 2px;border-left:1px solid rgba(31,42,49,.12)}
 .atlas-hud>div:first-child{border-left:0;padding-left:0}

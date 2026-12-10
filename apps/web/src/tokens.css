@@ -114,9 +114,5 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --atlas-hover-time: 0ms; --atlas-panel-time: 0ms; --atlas-frame-time: 0ms; --atlas-reward-time: 0ms; }
 }
-/* Компактная верхняя панель на странице задачи: карточка начинается у верха экрана. */
-@media (min-width: 768px) {
-  .shell-practice { --atlas-topbar: 52px; }
-}
 /* Упрощённая тема без декоративных шрифтов и фактуры (VITE_CRUCIBLE_UI=0). */
 html[data-ui=plain]{--atlas-stone:#f4f4f4;--atlas-paper:#fff;--atlas-gold:#999;--atlas-gold-ink:#34444c;--atlas-ui:system-ui,sans-serif;--atlas-display:system-ui,sans-serif}

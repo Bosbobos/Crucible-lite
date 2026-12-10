@@ -17,7 +17,7 @@ button,input,textarea{font:inherit;color:inherit}button{min-height:44px;border:1
   --desk-line:var(--v8-sheet-edge);
   --desk-condition:var(--v8-paper-shade);
   --desk-editor:var(--atlas-paper);
-  max-width:1248px;
+  max-width:none;
   margin:auto;
   min-width:0;
   container-type:inline-size;
@@ -1263,7 +1263,7 @@ html[data-ui=plain] :is(.body:before,.session-banner:after,.reading-paper:after)
   white-space: nowrap;
 }
 .shell-practice .practice-main {
-  padding-top: 8px;
+  padding-top: 24px;
 }
 .shell-practice .workspace-heading {
   padding: 20px 28px 18px;

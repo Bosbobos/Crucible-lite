@@ -243,9 +243,9 @@ export const libraryScene: Scene = level => {
   }
 
   const svg = pageOverlay();
-  emb(q('.atlas-heading .eyebrow', lib), 0, .8, 600);
+  emb(q('.atlas-heading .sheet-head-brow', lib), 0, .8, 600);
   emb(h1, 60, 1.6, 760);
-  emb(q('.atlas-heading p', lib), 140, .6, 560);
+  emb(q('.atlas-heading .sheet-head-sub', lib), 140, .6, 560);
   const nt = q('.atlas-notes-trigger', lib);
   if (visible(nt)) {const a = edgeIn(nt, 'rect', 120, root, svg); emb(nt, a + 40, .7, 520);}
   let end = 0;
@@ -255,7 +255,7 @@ export const libraryScene: Scene = level => {
     // лист трека: контур, уголки, шапка и показатели; затем колонны зала за залом
     const S = edgeIn(track, 'rect', 120, root, svg);
     fadeIn(q('.atlas-sheet-corners', track), S, 120);
-    leaves(q('.atlas-sheet-heading', track)).forEach((el, i) => emb(el, S + 40 + i * 40, el.tagName === 'H2' ? 1.2 : .7, 640));
+    leaves(q('.atlas-sheet-heading', track), [h1, q('.sheet-head-brow', track), q('.sheet-head-sub', track)]).forEach((el, i) => emb(el, S + 40 + i * 40, .7, 640));
     qa('.atlas-hud b', track).forEach((b, i) => countUp(b, S + 120 + i * 90, 560));
     qa('.atlas-column', track).forEach((col, k) => {
       const d = S - 140 + k * 120, a = edgeIn(col, 'rect', d, root, svg);

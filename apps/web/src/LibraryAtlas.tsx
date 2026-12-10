@@ -1,4 +1,5 @@
 import {useLayoutEffect,useRef,useState} from 'react';
+import {SheetHead} from './SheetHead';
 import {ErrorNotice} from './Feedback';
 import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
@@ -166,19 +167,16 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
     </section>;
   }
 
+  const headActions=<div className="atlas-heading-actions">
+    {trackButton}
+    <a
+      className="atlas-notes-trigger"
+      href={routeHref({page:'library',atlasDiscipline:chosen?.id,notes:true})}
+      onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:chosen?.id,notes:true},onNavigate)}
+    >Пометы на полях{totalNotes>0&&<span className="notes-count-pill">{totalNotes}</span>}</a>
+  </div>;
+
   return <section ref={root} className="library-atlas" data-scale={chosen?'discipline':'overview'}>
-    {chosen&&<a className="atlas-back" href={routeHref(atlasRoute())} onClick={e=>activateRoute(e,atlasRoute(),onNavigate)}>← Вся библиотека</a>}
-    <header className="atlas-heading">
-      <div><span className="eyebrow">{chosen?'Свод дисциплины':'Орден Белого Атласа'}</span><h1>{chosen?.title||'Библиотека'}</h1>{chosen&&<p>{chosen.hall}</p>}</div>
-      <div className="atlas-heading-actions">
-        {trackButton}
-        <a
-          className="atlas-notes-trigger"
-          href={routeHref({page:'library',atlasDiscipline:chosen?.id,notes:true})}
-          onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:chosen?.id,notes:true},onNavigate)}
-        >Пометы на полях{totalNotes>0&&<span className="notes-count-pill">{totalNotes}</span>}</a>
-      </div>
-    </header>
     {chosen?(()=>{
       // Темы вне трека скрыты по умолчанию; если весь зал вне трека, показываем его целиком (приглушённо).
       const chosenInTrack=isDisciplineInTrack(chosen,activeTrack);
@@ -186,7 +184,14 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       const hideOutside=outsideTopics.length>0&&!showOutside;
       const shownTopics=hideOutside?chosen.topics.filter(t=>isTopicInTrack(t,activeTrack)):chosen.topics;
       const railDisciplines=trackFilterActive?atlasDisciplines.filter(d=>d.id===chosen.id||isDisciplineInTrack(d,activeTrack)):atlasDisciplines;
-      return <div className="atlas-folio">
+      return <div className="atlas-folio sheet">
+      <SheetHead
+        className="atlas-heading"
+        back={<a className="atlas-back" href={routeHref(atlasRoute())} onClick={e=>activateRoute(e,atlasRoute(),onNavigate)}>← Вся библиотека</a>}
+        brow={'Свод дисциплины · '+chosen.hall}
+        title={chosen.title}
+        aside={headActions}
+      />
       <nav className="atlas-discipline-rail" aria-label="Дисциплины">{railDisciplines.map(d=>{
         const inTrack=isDisciplineInTrack(d,activeTrack);
         return <a key={d.id} className={trackFilterActive&&!inTrack?'is-outside-track':undefined} aria-current={d.id===chosen.id?'page':undefined} style={{'--discipline-color':accent(d)} as CSSProperties} href={routeHref(atlasRoute(d.id))} onClick={e=>activateRoute(e,atlasRoute(d.id),onNavigate)}>{d.title}</a>;
@@ -264,17 +269,20 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       <DisciplineSeals character={character} disciplineId={chosen.id}/>
     </div>;})():<><section className="atlas-sheet atlas-track-sheet" aria-labelledby="atlas-track-title">
       <span className="atlas-sheet-corners" aria-hidden="true"/>
-      <header className="atlas-sheet-heading">
-        <div>
-          <span className="atlas-brow">✦ {activeTrack?'Твой трек':'Пять залов Атласа'}</span>
-          <h2 id="atlas-track-title">{activeTrack?.title||'Основной курс'}</h2>
-          {activeTrack?.subtitle&&<p className="atlas-sheet-meta">{activeTrack.subtitle}</p>}
-        </div>
-        <div className="atlas-hud">
-          <div><span>01 · Залы</span><b>{columns.length}<small>{pluralDisciplines(columns.length)}</small></b></div>
-          <div><span>02 · {activeTrack?'В треке':'Освоено'}</span><b>{columns.reduce((n,c)=>n+c.done,0)}<small>/ {columns.reduce((n,c)=>n+c.rows.length,0)} {pluralTreatises(columns.reduce((n,c)=>n+c.rows.length,0))}</small></b></div>
-        </div>
-      </header>
+      <SheetHead
+        className="atlas-heading atlas-sheet-heading"
+        titleId="atlas-track-title"
+        brow="Орден Белого Атласа"
+        title="Библиотека"
+        sub={<p className="atlas-sheet-meta"><b>{activeTrack?.title||'Пять залов Атласа · Основной курс'}</b>{activeTrack?.subtitle&&<> · {activeTrack.subtitle}</>}</p>}
+        aside={<>
+          <div className="atlas-hud">
+            <div><span>01 · Залы</span><b>{columns.length}<small>{pluralDisciplines(columns.length)}</small></b></div>
+            <div><span>02 · {activeTrack?'В треке':'Освоено'}</span><b>{columns.reduce((n,c)=>n+c.done,0)}<small>/ {columns.reduce((n,c)=>n+c.rows.length,0)} {pluralTreatises(columns.reduce((n,c)=>n+c.rows.length,0))}</small></b></div>
+          </div>
+          {headActions}
+        </>}
+      />
       <div className="atlas-colonnade" style={{'--cols':Math.max(columns.length,1)} as CSSProperties}>{columns.map(({d,rows,done,tasks,solved})=>{
         const key=disciplinePalette[d.id]?.[0] as DisciplineKey|undefined,next=atlasRoute(d.id);
         return <section key={d.id} className="atlas-column" style={disciplineColors(d)} aria-labelledby={'atlas-column-'+d.id}>

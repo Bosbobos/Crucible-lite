@@ -1,0 +1,20 @@
+/* Общий лист экрана и его шапка. Ширина листа — ширина .main (как «Сегодня» и «Разбор»), верх — сразу под панелью. */
+.sheet{position:relative;background:var(--v8-paper);box-shadow:var(--v8-sheet-shadow)}
+.sheet:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--v8-gold),rgba(184,137,46,0));pointer-events:none}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;padding:24px 36px 22px;font-family:var(--atlas-ui)}
+.sheet-head-main{min-width:0;flex:1 1 420px}
+.sheet-head-back{margin-bottom:6px;font-size:13px}
+.sheet-head-back a{color:var(--v8-gold-text);text-decoration:none}
+.sheet-head-back a:hover{text-decoration:underline}
+.sheet-head-brow{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--v8-gold-text);font-weight:600}
+.sheet-head h1{margin:4px 0 0;font:700 52px/54px var(--atlas-display);color:var(--v8-ink-strong);overflow-wrap:anywhere}
+.sheet-head-sub{margin-top:6px;max-width:720px;font-size:15px;line-height:22px;color:var(--v8-text-2)}
+.sheet-head-sub p{margin:0}
+.sheet-head-aside{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0;max-width:100%;min-width:0}
+.sheet-head+.sheet-body{border-top:1px solid var(--v8-rule)}
+.sheet-body{padding:22px 36px 28px}
+@media(max-width:767px){
+  .sheet-head{padding:20px 18px 18px}
+  .sheet-head h1{font-size:34px;line-height:38px}
+  .sheet-body{padding:18px}
+}

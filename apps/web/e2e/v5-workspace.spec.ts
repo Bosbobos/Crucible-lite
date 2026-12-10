@@ -521,7 +521,8 @@ test('верх карточки задачи виден сразу без лиш
     return {scrollY: window.scrollY, topbarBottom: topbar.bottom, frameTop: frame.top};
   });
   expect(geom.scrollY).toBe(0);
-  expect(geom.frameTop - geom.topbarBottom).toBeLessThanOrEqual(16);
+  // лист Стола стоит там же, где лист «Сегодня»: 24px под верхней панелью
+  expect(geom.frameTop - geom.topbarBottom).toBe(24);
   expect(geom.frameTop).toBeGreaterThanOrEqual(geom.topbarBottom);
 });
 
@@ -534,8 +535,11 @@ test('слайдер ширины практики расширяет и суж�
   const slider = page.locator('.practice-width-control input[type="range"]');
   await expect(slider).toBeVisible();
 
+  // по умолчанию Стол шириной с лист «Сегодня»: содержимое .main (1424 − 2·32)
+  const sheetWidth = await page.locator('main.main').evaluate(el => el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) - parseFloat(getComputedStyle(el).paddingRight));
   const defaultWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
-  expect(defaultWidth).toBeLessThanOrEqual(1248);
+  expect(Math.abs(defaultWidth - sheetWidth)).toBeLessThanOrEqual(1);
+  await expect(slider).toHaveValue(String(Math.round(sheetWidth)));
 
   await slider.fill('1536');
   const wideWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
@@ -547,7 +551,7 @@ test('слайдер ширины практики расширяет и суж�
     const frame = document.querySelector('.desk-frame')!.getBoundingClientRect();
     return {topbarBottom: topbar.bottom, frameTop: frame.top};
   });
-  expect(wideGeom.frameTop - wideGeom.topbarBottom).toBeLessThanOrEqual(16);
+  expect(wideGeom.frameTop - wideGeom.topbarBottom).toBe(24);
   expect(wideGeom.frameTop).toBeGreaterThanOrEqual(wideGeom.topbarBottom);
 
   await page.locator('.study-resources').getByRole('button', {name: /^Теория по теме/}).click();
@@ -578,7 +582,6 @@ test('слайдер ширины практики расширяет и суж�
 
   await page.locator('.practice-width-control button.is-resettable').click();
   const resetWidth = await page.locator('.study-workspace').evaluate(el => el.getBoundingClientRect().width);
-  expect(resetWidth).toBeGreaterThan(1200);
-  expect(resetWidth).toBeLessThanOrEqual(1248);
+  expect(Math.abs(resetWidth - sheetWidth)).toBeLessThanOrEqual(1);
   await noOverflow(page);
 });

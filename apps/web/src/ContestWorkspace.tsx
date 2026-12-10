@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
+import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
 import {CodeEditor} from './CodeEditor';
 import {MathText} from './MarkdownView';
@@ -509,16 +510,12 @@ export function ContestWorkspace({
 
   return (
     <section className="contest-workspace">
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">{activeTrack ? `Трек: ${activeTrack.title}` : 'Тренажёр экзамена'}</span>
-          <h1>Симулятор онлайн-контеста</h1>
-          <p>Общий таймер, переключение между задачами и итоговая проверка на скрытых тестах без подсказок.</p>
-        </div>
-      </div>
-
       <section className="card contest-builder">
-        <h2>Новый контест</h2>
+        <SheetHead
+          brow={activeTrack ? `Трек: ${activeTrack.title}` : 'Тренажёр экзамена'}
+          title="Симулятор онлайн-контеста"
+          sub={<p>Общий таймер, переключение между задачами и итоговая проверка на скрытых тестах без подсказок.</p>}
+        />
         {pickMode !== 'mock' && <ChoiceButtons
           label="Длительность"
           value={String(durationMinutes)}

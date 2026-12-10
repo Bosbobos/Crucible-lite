@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
+import {SheetHead} from './SheetHead';
 import {InlineLoading} from './Feedback';
 import type {CSSProperties} from 'react';
 import {MathText} from './MarkdownView';
@@ -192,30 +193,27 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
 
   return (
     <section className="atlas-notes-view" aria-label="Свод помет на полях">
-      <button type="button" className="atlas-back text-button" onClick={onBack}>
-        {initialDiscipline ? '← К своду дисциплины' : '← Вся библиотека'}
-      </button>
-
-      <header className="atlas-heading atlas-notes-heading">
-        <div>
-          <span className="eyebrow">Записи Белого Атласа</span>
-          <h1>Пометы на полях</h1>
-          <p>
+      <div className="atlas-folio atlas-notes-folio sheet">
+        <SheetHead
+          className="atlas-heading atlas-notes-heading"
+          back={<button type="button" className="atlas-back text-button" onClick={onBack}>
+            {initialDiscipline ? '← К своду дисциплины' : '← Вся библиотека'}
+          </button>}
+          brow="Записи Белого Атласа"
+          title="Пометы на полях"
+          sub={<p>
             {controller.notes.length > 0
               ? `${pluralNotes(controller.notes.length)} в ${totalTreatises} ${totalTreatises === 1 ? 'трактате' : 'трактатах'} · ${totalCommented} с заметкой · ${pluralHighlights(totalHighlights)}`
               : 'Личные выделения фраз и заметки к страницам трактатов библиотеки.'}
-          </p>
-        </div>
-      </header>
+          </p>}
+        />
+        {controller.error && (
+          <div className="alert atlas-notes-alert" role="alert">
+            {controller.error}
+            <button type="button" onClick={controller.clearError} aria-label="Скрыть ошибку">×</button>
+          </div>
+        )}
 
-      {controller.error && (
-        <div className="alert" role="alert">
-          {controller.error}
-          <button type="button" onClick={controller.clearError} aria-label="Скрыть ошибку">×</button>
-        </div>
-      )}
-
-      <div className="atlas-folio atlas-notes-folio">
         <div className="atlas-notes-controls">
           <label className="atlas-notes-search">
             <span>Поиск по пометам</span>

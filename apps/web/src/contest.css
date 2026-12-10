@@ -120,3 +120,4 @@
 }
 .contest-builder-footer .primary:hover:not(:disabled){background:linear-gradient(180deg,var(--v8-gold-deep),var(--v8-gold-dark));filter:brightness(1.08)}
 .contest-builder-footer .primary:disabled{opacity:.5;cursor:not-allowed}
+.contest-builder>.sheet-head{margin:-28px -32px 2px;padding-inline:32px;border-bottom:1px solid var(--v8-rule)}

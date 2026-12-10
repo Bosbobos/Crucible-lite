@@ -351,3 +351,25 @@ export function WidthSlider({
     </div>
   );
 }
+
+/**
+ * Ширина листа по умолчанию — та же, что у «Сегодня»: содержимое .main без пользовательской ширины
+ * (max-width 1424px минус поля страницы). Нужна слайдеру Стола, чтобы показывать реальное значение и точку сброса.
+ */
+export function useSheetWidth(fallback: number, active = true): number {
+  const [width, setWidth] = useState(fallback);
+  useEffect(() => {
+    const body = active ? document.querySelector<HTMLElement>('.body') : null;
+    if (!body) return;
+    const update = () => {
+      const main = body.querySelector<HTMLElement>('main.main');
+      const pad = main ? parseFloat(getComputedStyle(main).paddingLeft) + parseFloat(getComputedStyle(main).paddingRight) : 64;
+      setWidth(Math.round(Math.min(body.clientWidth, 1424) - pad));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [active]);
+  return width;
+}

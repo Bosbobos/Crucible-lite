@@ -12,6 +12,7 @@ import './interactive-theory.css';
 import './sun-moon.css';
 import './crucible-v8.css';
 import './discipline-theme.css';
+import {SheetHead} from './SheetHead';
 import './reader-chrome.css';
 import {MathText} from './MarkdownView';
 import {Workspace, SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
@@ -65,7 +66,7 @@ import {TheoryCodeContext} from './TheoryCodeModel';
 import {useTheoryCode, useTheoryNotes} from './useTheoryControllers';
 import type {EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {installLatexCopyHandler} from './latexCopy';
-import {PRACTICE_WIDTH, THEORY_WIDTH, WidthSlider, useLayoutWidth} from './WidthControl';
+import {PRACTICE_WIDTH, THEORY_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {disciplineBySection} from './disciplines';
 import {api, fetchProblemStatement, getCsrf, send, setCsrf, unknownCommand} from './api';
 import type {Obj} from './api';
@@ -726,6 +727,7 @@ function App(){
  const theoryWidth=useLayoutWidth(THEORY_WIDTH);
  const theoryWidthControl=readingTheory?<WidthSlider compact className="reader-width-control" label="Ширина текста теории" value={theoryWidth.value} min={THEORY_WIDTH.min} max={THEORY_WIDTH.max} step={THEORY_WIDTH.step} defaultValue={THEORY_WIDTH.defaultValue} probe={THEORY_WIDTH.probe} isCustom={theoryWidth.isCustom} onChange={theoryWidth.setValue} onReset={theoryWidth.reset}/>:undefined;
  const practiceWidth=useLayoutWidth(PRACTICE_WIDTH);
+ const sheetWidth=useSheetWidth(PRACTICE_WIDTH.defaultValue,inPracticeTask);
  const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
  const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt:attempt as any,panel:visiblePanel as any,catalogTopic:currentCatalogTopic as any});
  useEffect(()=>{document.title=documentTitle;},[documentTitle]);
@@ -788,7 +790,7 @@ function App(){
          <ToolbarIcon name="practice"/>Практика{attempt?.problem.id&&<>{' '}<span className="desk-mode-id">{attempt.problem.id}</span></>}
        </button>
      </div>
-   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.value} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={PRACTICE_WIDTH.defaultValue} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   </nav>:<span>{inBank?'Банк задач':page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина рабочего места" value={practiceWidth.isCustom?practiceWidth.value:sheetWidth} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={sheetWidth} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':'')}>
      
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -898,14 +900,20 @@ function App(){
        onApprove={(id:string)=>run(async()=>{receive(await send('practice/proposals/'+id+'/approve','POST',{}));await load();})}
        onRestore={()=>{changeDraft(restore!.draft);setRestore(null);}} onKeepServer={()=>{localStorage.removeItem('crucible-emergency-'+attempt.id);setRestore(null);}}
      />)}
-     {inBank&&<section className="problem-bank">
-       <a className="atlas-back" href={routeHref({page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic})}
-         onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic},next=>window.history.state?.fromAtlas?window.history.back():navigateRoute(next))}>← В библиотеку</a>
-       <h1 className="problem-bank-heading">{bankTreatise?<MathText text={bankTreatise.title} inline/>:bankTopic?<MathText text={bankTopic.title} inline/>:'Банк задач'}</h1>
+     {inBank&&<section className="problem-bank sheet">
+       <SheetHead
+         className="problem-bank-head"
+         back={<a className="atlas-back" href={routeHref({page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic})}
+           onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic},next=>window.history.state?.fromAtlas?window.history.back():navigateRoute(next))}>← В библиотеку</a>}
+         brow="Банк задач"
+         title={bankTreatise?<MathText text={bankTreatise.title} inline/>:bankTopic?<MathText text={bankTopic.title} inline/>:'Банк задач'}
+       />
+       <div className="sheet-body">
        {dataLoading?<SheetSkeleton label="Загрузка задач" heading={false}/>:catalogError?<ErrorNotice message="Не удалось загрузить задачи." onRetry={()=>run(load)} retryLabel="Повторить загрузку"/>:
          route.atlasTopic&&!bankTopic?<p>Тема недоступна.</p>:<ProblemBank
            problems={route.topicId?topicProblems(undefined,(catalog?.problems||[]).filter((p:Obj)=>p.topic_id===route.topicId)):topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}/>}
+       </div>
      </section>}
      {page==='contest'&&<ContestWorkspace key={viewedContest?.id||'contest-list'}
        catalog={catalog}

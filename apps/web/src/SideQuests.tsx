@@ -1,4 +1,5 @@
 import {useMemo} from 'react';
+import {SheetHead} from './SheetHead';
 import {ErrorNotice} from './Feedback';
 import {MathText} from './MarkdownView';
 import {ChoiceButtons} from './Choice';
@@ -152,40 +153,32 @@ export function SideQuests({
     }).length;
   }, [activeQuest, catalogById]);
 
+  const head = <SheetHead
+    className="atlas-heading sq-heading"
+    back={activeQuest && <a
+      className="atlas-back"
+      href={routeHref({page: 'side-quests'})}
+      onClick={event => activateRoute(event, {page: 'side-quests'}, target => onNavigate(target))}
+    >← Все сайд-квесты</a>}
+    brow="Боковой флигель · Белый Атлас"
+    title={activeQuest ? activeQuest.title : 'Сайд-квесты'}
+    sub={<p>{activeQuest
+      ? activeQuest.subtitle
+      : 'Прикладные цели и отдельные программы самоподготовки вне основной математической траектории.'}</p>}
+    aside={totalSqNotes > 0 && <div className="atlas-heading-actions">
+      <a
+        className="atlas-notes-trigger"
+        href={routeHref({page: 'library', notes: true})}
+        onClick={event => activateRoute(event, {page: 'library', notes: true}, target => onNavigate(target))}
+      >
+        Пометы на полях<span className="notes-count-pill">{totalSqNotes}</span>
+      </a>
+    </div>}
+  />;
+
   return (
     <section className="side-quests-page" aria-label="Сайд-квесты">
-      {activeQuest && (
-        <a
-          className="atlas-back"
-          href={routeHref({page: 'side-quests'})}
-          onClick={event => activateRoute(event, {page: 'side-quests'}, target => onNavigate(target))}
-        >
-          ← Все сайд-квесты
-        </a>
-      )}
-
-      <header className="atlas-heading sq-heading">
-        <div>
-          <span className="eyebrow">Боковой флигель · Белый Атлас</span>
-          <h1>{activeQuest ? activeQuest.title : 'Сайд-квесты'}</h1>
-          <p>
-            {activeQuest
-              ? activeQuest.subtitle
-              : 'Прикладные цели и отдельные программы самоподготовки вне основной математической траектории.'}
-          </p>
-        </div>
-        <div className="atlas-heading-actions">
-          {totalSqNotes > 0 && (
-            <a
-              className="atlas-notes-trigger"
-              href={routeHref({page: 'library', notes: true})}
-              onClick={event => activateRoute(event, {page: 'library', notes: true}, target => onNavigate(target))}
-            >
-              Пометы на полях<span className="notes-count-pill">{totalSqNotes}</span>
-            </a>
-          )}
-        </div>
-      </header>
+      {!activeQuest && <section className="sheet sq-head-sheet">{head}</section>}
 
       {catalogError && (
         <ErrorNotice className="atlas-catalog-message" message="Не удалось загрузить каталог материалов."
@@ -194,7 +187,8 @@ export function SideQuests({
 
       {activeQuest ? (
         <>
-          <section className="atlas-folio sq-quest-detail" aria-label="Дорожная карта сайд-квеста">
+          <section className="atlas-folio sheet sq-quest-detail" aria-label="Дорожная карта сайд-квеста">
+            {head}
             <div className="sq-quest-banner">
               <div className="sq-quest-banner-top">
                 <span className={'sq-status-badge' + (activeQuest.status === 'active' ? ' sq-status-badge-active' : '')}>

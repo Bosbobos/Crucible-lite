@@ -1200,3 +1200,6 @@ html[data-ui="plain"] .reader-appendix {
   border-top: 1px solid var(--atlas-line);
   padding-top: 16px;
 }
+.atlas-notes-folio>.sheet-head{border-bottom:1px solid var(--v8-rule)}
+.atlas-notes-alert{margin:16px 36px 0}
+.atlas-heading .atlas-back.text-button{padding:0;min-height:0;font-size:13px;color:var(--v8-gold-text);background:none;border:0}

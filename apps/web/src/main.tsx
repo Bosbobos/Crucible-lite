@@ -74,7 +74,7 @@ import {displayReason, sections, skillLabels} from './studyLabels';
 import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
-import {deskScene, libraryScene, replayScreenMotion, todayScene, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion';
+import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion';
 
 
 
@@ -742,12 +742,25 @@ function App(){
    .then(settings=>setToday((t:Obj|null)=>t?{...t,settings}:t)).catch(()=>{/* Останется норма по умолчанию; её можно выбрать в настройках. */});
  },[today?.settings?.revision]);
  const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow',focusNormHours:focusNormOf(today?.settings)});
- // Движение «Тление»: «Сегодня» — полный вариант раз в день, Стол — при первом открытии задачи, Библиотека — раз за сессию на экран (PRINCIPLES.md, «Движение»).
+ // Движение «Тление»: «Сегодня» — полный вариант раз в день, Стол — при первом открытии задачи, Библиотека — раз за сессию на экран (PRINCIPLES.md, «Движение», таблица частот).
  useMotionInteractions();
  useScreenMotion({key:logged&&page==='today'?'today':null,ready:!loading&&!dataLoading,policy:{kind:'daily',storageKey:'crucible-motion-today'},scene:todayScene});
  const deskProblem=page==='practice'&&!inBank&&!standaloneTheoryReading&&!routePending&&attempt?attempt.problem?.id:null;
  useScreenMotion({key:logged&&deskProblem?'desk:'+attempt!.id:null,ready:!loading,policy:{kind:'once',storageKey:'crucible-motion-desk',id:String(deskProblem)},scene:deskScene});
  useScreenMotion({key:logged&&page==='library'&&!route.material&&!route.notes?'library:'+(route.atlasDiscipline||'overview'):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:libraryScene});
+ // Трактат — полный вариант при первом открытии, новая глава — лёгкий, уже виденная в сессии — без анимации; вкладка «Теория» на Столе не анимируется.
+ const treatiseId=readingTheory&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
+ useScreenMotion({key:logged&&treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):null,ready:!loading&&!materialLoading,policy:{kind:'once',storageKey:'crucible-motion-treatise',id:String(treatiseId)},scene:treatiseScene,repeat:'none'});
+ // Контест и пробник: идущий контест и его итоги — раз на контест (старт и финиш — события), конструктор — раз за сессию.
+ const contestKey=viewedContest?`${viewedContest.id}:${viewedContest.state==='running'?'run':'result'}`:null;
+ useScreenMotion({key:logged&&page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!loading&&!dataLoading,policy:contestKey?{kind:'once',storageKey:'crucible-motion-contest',id:contestKey}:{kind:'session'},scene:contestKey?contestRunScene:contestScene});
+ // Разбор — раз за сессию; переключение вкладок внутри листа не анимируется.
+ useScreenMotion({key:logged&&page==='review'?'review':null,ready:!loading&&!dataLoading&&!errorNotes.loading&&((route.reviewTab||'errors')!=='errors'||errorNotes.loaded),policy:{kind:'session'},scene:reviewScene});
+ // Сайд-квесты — раз за сессию на флигель и на каждую ветку (открытие новой ветки — полный вариант).
+ useScreenMotion({key:logged&&page==='side-quests'&&!route.material?'side-quests:'+(route.sideQuest||'index'):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:sideQuestsScene});
+ // Банк задач и Пометы — раз за сессию на экран. Настройки — служебный экран без сцены.
+ useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:bankScene});
+ useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:notesScene});
  const screenHasMotion=useScreenHasMotion();
  if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><Emblem/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;
  if(!logged)return <LoginScreen password={password} onPassword={setPassword} onSubmit={login} error={error}/>;

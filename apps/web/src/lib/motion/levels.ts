@@ -54,13 +54,16 @@ function markFull(policy: FullPolicy) {
   }
 }
 
-/** Решает уровень для входа на экран и сразу отмечает вход. */
-export function decideLevel(seenKey: string, policy: FullPolicy): MotionLevel {
+/**
+ * Решает уровень для входа на экран и сразу отмечает вход.
+ * repeat — что играть при возврате на уже виденное в этой сессии (глава трактата: без анимации).
+ */
+export function decideLevel(seenKey: string, policy: FullPolicy, repeat: 'light' | 'none' = 'light'): MotionLevel {
   const now = performance.now(), fast = lastScreenAt > 0 && now - lastScreenAt < FAST_NAV_MS, history = now - lastPopAt < 400;
   lastScreenAt = now;
   const seen = readSeen();
   markSeen(seenKey);
   if (reducedMotion() || history || fast) return 'none';
   if (fullDue(policy, seenKey, seen)) {markFull(policy); return 'full';}
-  return 'light';
+  return repeat === 'none' && seen.has(seenKey) ? 'none' : 'light';
 }

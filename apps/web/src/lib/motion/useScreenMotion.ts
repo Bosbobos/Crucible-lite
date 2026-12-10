@@ -47,7 +47,7 @@ export function useScreenHasMotion() {
   return useSyncExternalStore(fn => {listeners.add(fn); return () => listeners.delete(fn);}, () => !!currentScene, () => false);
 }
 
-export function useScreenMotion({key, ready, policy, scene}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene}) {
+export function useScreenMotion({key, ready, policy, scene, repeat}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene; repeat?: 'light' | 'none'}) {
   const done = useRef<string | null>(null);
   useInterrupt();
   useLayoutEffect(() => {
@@ -57,16 +57,51 @@ export function useScreenMotion({key, ready, policy, scene}: {key: string | null
     if (done.current === key) return;
     done.current = key;
     finishAll();
-    const level = decideLevel(key, policy);
+    const level = decideLevel(key, policy, repeat);
     if (level === 'none') return;
+    const swapping = screenSwapping();
     const play = () => {try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}};
     // при смене экрана лёгкий вариант не нужен — новый лист уже проступил волной;
     // полному выжиганию волна открывает чистый стол, и сцена рисует экран, когда она прошла
-    if (level === 'full') afterSwap(play);
-    else if (!screenSwapping()) play();
+    const start = () => {
+      if (level === 'full') afterSwap(play);
+      else if (!swapping) play();
+    };
+    // ленивый модуль экрана или его данные ещё в пути: сцена ждёт свой лист, а не рисует заглушку
+    cancelWait.current?.();
+    cancelWait.current = whenSceneReady(scene, () => {cancelWait.current = null; if (done.current === key) start();});
   });
-  useEffect(() => () => {finishAll(); if (currentScene === scene) setCurrentScene(null);}, []);
+  const cancelWait = useRef<(() => void) | null>(null);
+  useEffect(() => () => {cancelWait.current?.(); finishAll(); if (currentScene === scene) setCurrentScene(null);}, []);
 }
+
+/** Сколько сцена ждёт свой лист: дольше — экран показывается без анимации. */
+const SCENE_WAIT_MS = 1500;
+
+/** Лист сцены на месте и без индикаторов загрузки внутри. Сцены без root («Сегодня», Стол, Библиотека) не ждут. */
+function sceneReady(scene: Scene) {
+  if (!scene.root) return true;
+  const root = document.querySelector(scene.root);
+  return !!root && !root.querySelector('[aria-busy="true"]');
+}
+
+/** Запускает fn, когда лист сцены готов (сразу, если уже готов); возвращает отмену. Ввод отменяет ожидание: экран уже нужен готовым. */
+function whenSceneReady(scene: Scene, fn: () => void): () => void {
+  if (sceneReady(scene)) {fn(); return () => {};}
+  let live = true;
+  const stop = () => {
+    live = false;
+    observer.disconnect();
+    window.clearTimeout(timer);
+    INPUT.forEach(ev => document.removeEventListener(ev, stop, true));
+  };
+  const observer = new MutationObserver(() => {if (live && sceneReady(scene)) {stop(); fn();}});
+  observer.observe(document.querySelector('main.main') || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy']});
+  const timer = window.setTimeout(stop, SCENE_WAIT_MS);
+  INPUT.forEach(ev => document.addEventListener(ev, stop, true));
+  return stop;
+}
+const INPUT = ['pointerdown', 'keydown', 'wheel'] as const;
 
 const BUTTONS = '.v8-primary,.v8-secondary,.v8-tool,button.primary,.atlas-notes-trigger';
 const CARDS: [string, {band?: string; title?: string}][] = [

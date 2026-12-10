@@ -6,7 +6,8 @@ import {
 } from './engine';
 import type {MotionLevel} from './levels';
 
-export type Scene = (level: Exclude<MotionLevel, 'none'>) => void;
+/** Сцена экрана; root — лист, без которого сцене нечего рисовать (ждём его, если модуль или данные ещё в пути). */
+export type Scene = ((level: Exclude<MotionLevel, 'none'>) => void) & {root?: string};
 
 const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const qa = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -302,3 +303,174 @@ export const libraryScene: Scene = level => {
   qa('.path-seals,.atlas-footer-rooms', lib).forEach(el => fadeIn(el, Math.max(end - 200, 400), 300));
   later(end + 1600, () => removeOverlay(svg));
 };
+
+/* ---------- Трактат (читалка): лист, черта шапки, видимые блоки; текст — «Тлением» ---------- */
+// Перенесено из макета docs/crucible/design/mockups/motion.html, «Вход в трактат». Тлеет только первый экран: при прокрутке ничего не движется.
+const inView = (el: Element) => {const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight;};
+const BLOCKS = 'h2,h3,p,ul,ol,table,figure,.source-callout,.vault-exercise,.katex-display';
+
+/** Верхние блоки главы на первом экране: абзацы, заголовки, рамки определений (без вложенных друг в друга). */
+function chapterBlocks(chapter: Element | null, limit = 16): HTMLElement[] {
+  if (!chapter) return [];
+  const all = qa(BLOCKS, chapter).filter(visible);
+  return all.filter(el => !all.some(o => o !== el && o.contains(el))).filter(inView).slice(0, limit);
+}
+
+export const treatiseScene: Scene = level => {
+  const root = document.documentElement, paper = q('.reading-paper');
+  if (!paper) return;
+  const head = q('.reading-heading', paper), h1 = head ? q('h1', head) : null;
+  const brow = head ? q('.eyebrow', head) : null, badge = head ? q('.reader-section-badge', head) : null;
+  const blocks = chapterBlocks(q('.reader-chapter:not([hidden])', paper));
+  const isHead = (el: Element) => /^H[23]$/.test(el.tagName);
+  if (level === 'light') {
+    // лёгкое — листание глав и повторный заход: лист уже на экране, всё одним тактом;
+    // заголовок тлеет заметно, подзаголовки слабее, абзацы — едва
+    emb(h1, 0, 1.1, 440);
+    emb(brow, 0, .5, 360);
+    emb(badge, 0, .4, 360);
+    blocks.forEach(el => emb(el, 0, isHead(el) ? .75 : .35, isHead(el) ? 400 : 360));
+    return;
+  }
+
+  // полное — первое открытие трактата: по бумаге выжигается контур листа и черта шапки, лист проступает, текст тлеет сверху вниз
+  const svg = pageOverlay();
+  const so = outline(paper, 'rect', 0, root, svg), ho = outline(head, 'b', 80, root, svg);
+  const A = Math.max(so.end, ho.end) + 60;
+  materialize(paper, A, so);
+  ho.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 380, delay: A + 80, fill: 'forwards', easing: 'ease-in'}).addEventListener('finish', () => ln.remove()));
+  if (head) qa<SVGGeometryElement>('svg path', head).forEach((p, i) => drawLine(p, A + 40 + i * 80, 640, i === 0));
+  emb(brow, A + 60, .8, 600);
+  emb(h1, A + 60, 1.6, 760);
+  emb(badge, A + 80, .8, 600);
+  let end = A + 600;
+  blocks.forEach((el, i) => {
+    const d = A + 140 + i * 45;
+    if (el.classList.contains('source-callout') || el.classList.contains('vault-exercise')) {
+      // рамка определения: полоса выжигается искрой, затем блок проступает и тлеет
+      const a = edgeIn(el, el.classList.contains('vault-exercise') ? 't' : 'l', d - 120, root, svg, d + 60);
+      emb(el, a + 40, .7, 600);
+    } else emb(el, d, isHead(el) ? 1.1 : .7, isHead(el) ? 650 : 600);
+    end = Math.max(end, d + 650);
+  });
+  later(end + 800, () => removeOverlay(svg));
+};
+treatiseScene.root = '.reading-paper';
+
+/* ---------- Экраны-листы: Контест и Пробник, Разбор, Сайд-квесты, Банк задач, Пометы ---------- */
+// Общий порядок по глубине, как у Библиотеки: контуры листов выжигаются сверху вниз, лист проступает,
+// затем карточки на нём волной (со своими ромбами), числа набегают, шкалы заполняются, текст тлеет вместе со своим слоем.
+export type SheetSpec = {
+  /** Контейнер экрана. */
+  root: string;
+  /** Листы и панели: контур + проступание. Сам контейнер тоже может быть листом. */
+  sheets: string;
+  /** Карточки на листах. */
+  cards?: string;
+  /** Ромбы-сигилы. */
+  sigils?: string;
+  /** Числа показателей. */
+  counts?: string;
+  /** Шкалы из сегментов. */
+  segs?: string;
+  /** Уголки листов. */
+  corners?: string;
+  /** Полосы вне листов (фильтры, подписи секций): проступают без контура, в такт своему месту на экране. */
+  plain?: string;
+  /** Заголовок экрана; по умолчанию первый h1. */
+  title?: string;
+  /** «Надпись» на заголовке: экран открывает событие (старт контеста, итоги). */
+  inscribe?: boolean;
+};
+
+export function sheetScene(spec: SheetSpec): Scene {
+  const scene: Scene = level => {
+    const root = document.documentElement, scr = q(spec.root);
+    if (!scr) return;
+    const h1 = q(spec.title || 'h1', scr);
+    const pick = (sel: string) => [...(scr.matches(sel) ? [scr] : []), ...qa(sel, scr)].filter(el => visible(el) && inView(el));
+    const sheets = pick(spec.sheets);
+    if (level === 'light') {
+      // лёгкое: заголовок тлеет заметнее, остальное — едва, одна быстрая искра по верхней кромке первого листа
+      emb(h1, 0, 1.1, 440);
+      leaves(scr, [h1]).filter(inView).forEach(el => emb(el, 0, .35, 360));
+      if (sheets[0]) {
+        const svg = pageOverlay();
+        edgePaths(sheets[0], root, 't').forEach(p => spark(svg, p, 0, 260));
+        later(500, () => removeOverlay(svg));
+      }
+      return;
+    }
+
+    const svg = pageOverlay();
+    const appear = new Map<Element, number>();
+    const layer = (el: Element): [Element | null, number] => {
+      for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+        const t = appear.get(n);
+        if (t !== undefined) return [n, t];
+      }
+      return [null, sheets.length ? appear.get(sheets[0]) ?? 0 : 0];
+    };
+    let end = 0;
+    sheets.forEach((sh, k) => {
+      const [, outer] = layer(sh);
+      const a = edgeIn(sh, 'rect', appear.size ? Math.max(k * 110, outer - 80) : 0, root, svg);
+      appear.set(sh, a);
+      end = Math.max(end, a);
+    });
+    if (spec.cards) pick(spec.cards).filter(el => !appear.has(el)).slice(0, 24).forEach((card, i) => {
+      const [, t] = layer(card), d = Math.max(0, t - 140) + i * 70, a = edgeIn(card, 'rect', d, root, svg);
+      appear.set(card, a);
+      end = Math.max(end, a);
+    });
+    const first = sheets.length ? appear.get(sheets[0]) ?? 0 : 0;
+    if (spec.plain) pick(spec.plain).filter(el => !layer(el)[0]).forEach(el => {
+      // ближайший лист выше по экрану задаёт такт: полоса проступает сразу за ним
+      const top = el.getBoundingClientRect().top;
+      const above = [...appear].filter(([sh]) => sh.getBoundingClientRect().bottom <= top + 1).map(([, t]) => t);
+      const t = (above.length ? Math.max(...above) : first) + 120;
+      fadeIn(el, t, 260);
+      appear.set(el, t);
+    });
+    if (spec.sigils) pick(spec.sigils).forEach(sig => {const [, t] = layer(sig); edgeIn(sig, 'dia', Math.max(0, t - 120), root, svg, t + 30);});
+    // текст тлеет вместе со своим слоем, внутри слоя — волной сверху вниз
+    const sweep = (el: Element) => {
+      const [box] = layer(el);
+      if (!box) return 0;
+      const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      return Math.round(Math.min(1, Math.max(0, (r.top - b.top) / Math.max(b.height, 1))) * 160);
+    };
+    if (h1) {
+      const t = layer(h1)[1] + 60;
+      if (spec.inscribe) inscribe(h1, {delay: t}); else emb(h1, t, 1.6, 760);
+    }
+    leaves(scr, [h1]).filter(inView).forEach(el => emb(el, layer(el)[1] + 40 + sweep(el), el.closest('h2,h3') ? 1.1 : .55, 600));
+    if (spec.counts) pick(spec.counts).forEach((b, i) => countUp(b, layer(b)[1] + 120 + i * 90, 560));
+    if (spec.segs) pick(spec.segs).forEach((s, i) => segsIn(s, layer(s)[1] + 200 + i * 90, 480));
+    if (spec.corners) qa(spec.corners, scr).filter(visible).forEach(c => fadeIn(c, layer(c)[1] + 220, 120));
+    later(end + 1800, () => removeOverlay(svg));
+  };
+  scene.root = spec.root;
+  return scene;
+}
+
+/** Контест: конструктор пробника и история. */
+export const contestScene = sheetScene({root: '.contest-workspace', sheets: '.contest-builder', cards: '.contest-result-row', plain: '.contest-history > h2'});
+/** Идущий контест и его итоги: лист условий, таймер, карточки заданий; название — «Надписью». */
+export const contestRunScene = sheetScene({
+  root: '.contest-workspace', sheets: '.desk-frame', cards: '.contest-timer-box, .contest-problem-strip > *, .problem-paper, .contest-answer-pane',
+  inscribe: true,
+});
+/** Разбор: шапка с показателями, журнал ошибок, вопросы, летопись. */
+export const reviewScene = sheetScene({
+  root: '.rv', sheets: '.rv-sheet:not(.rv-card)', cards: '.rv-card', sigils: '.rv-sigil:not(.is-small)',
+  counts: '.rv-hud-value', segs: '.rv-hud .rv-seg', corners: '.rv-corners, .rv-corner', plain: '.rv-filters',
+});
+/** Сайд-квесты: шапка флигеля, карточки направлений и модулей, дорожная карта ветки. */
+export const sideQuestsScene = sheetScene({
+  root: '.side-quests-page', sheets: '.sq-head-sheet, .sq-quest-detail', cards: '.sq-quest-card, .sq-topic-card, .sq-step',
+});
+/** Банк задач: лист и карточки задач. */
+export const bankScene = sheetScene({root: '.problem-bank', sheets: '.problem-bank', cards: '.bank-task-card'});
+/** Пометы на полях: лист помет и группы. */
+export const notesScene = sheetScene({root: '.library-atlas[data-scale="notes"]', sheets: '.atlas-notes-folio', cards: '.atlas-notes-group'});

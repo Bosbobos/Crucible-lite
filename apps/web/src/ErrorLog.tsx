@@ -174,7 +174,7 @@ export function ErrorLog({
         <SectionFilter value={section} ids={sectionIds} sections={sections} onChange={onSection}/>
       </div>
 
-      {loading && notes.length === 0 && <p className="rv-empty" role="status">Загрузка журнала ошибок…</p>}
+      {loading && notes.length === 0 && <p className="rv-empty" role="status" aria-busy="true">Загрузка журнала ошибок…</p>}
       {!loading && visible.length === 0 && <section className="rv-sheet rv-empty">
         {notes.length === 0
           ? 'Записей об ошибках пока нет. Они появляются после сверки, если отметить тип ошибки или правило на будущее.'

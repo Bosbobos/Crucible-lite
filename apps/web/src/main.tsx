@@ -74,7 +74,7 @@ import {displayReason, sections, skillLabels} from './studyLabels';
 import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
-import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion';
+import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion';
 
 
 
@@ -754,11 +754,12 @@ function App(){
  // Контест и пробник: идущий контест и его итоги — раз на контест (старт и финиш — события), конструктор — раз за сессию.
  const contestKey=viewedContest?`${viewedContest.id}:${viewedContest.state==='running'?'run':'result'}`:null;
  useScreenMotion({key:logged&&page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!loading&&!dataLoading,policy:contestKey?{kind:'once',storageKey:'crucible-motion-contest',id:contestKey}:{kind:'session'},scene:contestKey?contestRunScene:contestScene});
- // Разбор — раз за сессию; переключение вкладок внутри листа не анимируется.
- useScreenMotion({key:logged&&page==='review'?'review':null,ready:!loading&&!dataLoading&&!errorNotes.loading&&((route.reviewTab||'errors')!=='errors'||errorNotes.loaded),policy:{kind:'session'},scene:reviewScene});
+ // Разбор — раз за сессию; переключение вкладок внутри листа не анимируется. Журнал ошибок сцена ждёт сама (индикатор загрузки на листе), не по флагу.
+ useScreenMotion({key:logged&&page==='review'?'review':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:reviewScene});
  // Сайд-квесты — раз за сессию на флигель и на каждую ветку (открытие новой ветки — полный вариант).
  useScreenMotion({key:logged&&page==='side-quests'&&!route.material?'side-quests:'+(route.sideQuest||'index'):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:sideQuestsScene});
- // Банк задач и Пометы — раз за сессию на экран. Настройки — служебный экран без сцены.
+ // Банк задач, Пометы и Настройки — раз за сессию на экран.
+ useScreenMotion({key:logged&&page==='settings'?'settings':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:settingsScene});
  useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:bankScene});
  useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:notesScene});
  const screenHasMotion=useScreenHasMotion();

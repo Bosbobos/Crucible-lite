@@ -2,7 +2,7 @@
 export * from './engine';
 export {decideLevel, type MotionLevel, type FullPolicy} from './levels';
 export {
-  todayScene, deskScene, libraryScene, treatiseScene, sheetScene, contestScene, contestRunScene, reviewScene, sideQuestsScene, bankScene, notesScene,
+  todayScene, deskScene, libraryScene, treatiseScene, sheetScene, contestScene, contestRunScene, reviewScene, sideQuestsScene, bankScene, notesScene, settingsScene,
   type Scene, type SheetSpec,
 } from './scenes';
 export {useScreenMotion, useMotionInteractions, replayScreenMotion, useScreenHasMotion} from './useScreenMotion';

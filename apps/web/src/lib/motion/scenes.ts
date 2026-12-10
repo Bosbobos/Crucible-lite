@@ -474,3 +474,5 @@ export const sideQuestsScene = sheetScene({
 export const bankScene = sheetScene({root: '.problem-bank', sheets: '.problem-bank', cards: '.bank-task-card'});
 /** Пометы на полях: лист помет и группы. */
 export const notesScene = sheetScene({root: '.library-atlas[data-scale="notes"]', sheets: '.atlas-notes-folio', cards: '.atlas-notes-group'});
+/** Настройки: шапка и панели настроек. */
+export const settingsScene = sheetScene({root: '.settings-page', sheets: '.settings-head, .settings-sheet'});

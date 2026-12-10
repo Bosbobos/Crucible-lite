@@ -47,7 +47,7 @@ export function useScreenHasMotion() {
   return useSyncExternalStore(fn => {listeners.add(fn); return () => listeners.delete(fn);}, () => !!currentScene, () => false);
 }
 
-export function useScreenMotion({key, ready, policy, scene, repeat}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene; repeat?: 'light' | 'none'}) {
+export function useScreenMotion({key, ready, policy, scene}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene}) {
   const done = useRef<string | null>(null);
   useInterrupt();
   useLayoutEffect(() => {
@@ -57,7 +57,7 @@ export function useScreenMotion({key, ready, policy, scene, repeat}: {key: strin
     if (done.current === key) return;
     done.current = key;
     finishAll();
-    const level = decideLevel(key, policy, repeat);
+    const level = decideLevel(key, policy);
     if (level === 'none') return;
     const swapping = screenSwapping();
     const play = () => {try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}};

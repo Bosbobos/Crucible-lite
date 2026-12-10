@@ -187,8 +187,9 @@ function restoredNavHistory(): {entries: NavHistoryEntry[]; index: number} | nul
 /** Какой экран открывает маршрут: смена экрана идёт уровнем «Переход», смена состояния внутри экрана — сразу. */
 function screenOf(r: Route) {
   const page = r.page === 'practice' && r.bank ? 'library' : r.page;
-  // читалка — один экран, откуда бы её ни открыли (Библиотека, Сайд-квесты, Стол)
-  if (r.material && (r.page !== 'practice' || r.standaloneTheory)) return 'reader';
+  // Стол — один экран: вкладки «Практика / Теория» сменяются без волны, лист играет лёгкую сцену (PRINCIPLES «Движение»).
+  // Читалка вне Стола — один экран, откуда бы её ни открыли (Библиотека, Сайд-квесты).
+  if (r.material && r.page !== 'practice') return 'reader';
   return page + (page === 'library' ? ':' + (r.atlasDiscipline || '') : '');
 }
 

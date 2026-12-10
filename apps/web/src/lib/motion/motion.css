@@ -30,3 +30,18 @@ html.sheet-blank main.main>*{visibility:hidden}
   animation:sheet-wave 260ms cubic-bezier(.22,1,.36,1) both;
 }
 @keyframes sheet-wave{from{--wave-y:0px}to{--wave-y:var(--wave-to,1200px)}}
+/* Проба раунда 4 (switch.ts): лист не трогаем — старый снимок листа гаснет поверх нового, текст нового проступает сам (WAAPI). */
+html[data-switch]::view-transition-old(crucible-sheet){-webkit-mask-image:none;mask-image:none;animation:sw-out var(--sw-out,160ms) cubic-bezier(.4,0,1,1) both}
+html[data-switch="ink"]::view-transition-old(crucible-sheet){animation-name:sw-out-blur}
+/* тушь без пустого кадра: старый текст расплывается, пока новый уже собирается */
+html[data-switch="ink-cross"]::view-transition-old(crucible-sheet){animation:sw-out-ink var(--sw-out) cubic-bezier(.4,0,.6,1) both}
+html[data-switch="ink-soft"]::view-transition-old(crucible-sheet){animation:sw-out-ink-soft var(--sw-out) cubic-bezier(.4,0,.6,1) both}
+html[data-switch="ink-wave"]::view-transition-old(crucible-sheet){
+  -webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--wave-y) - 200px),#000 var(--wave-y));
+  mask-image:linear-gradient(to bottom,transparent calc(var(--wave-y) - 200px),#000 var(--wave-y));
+  animation:sheet-wave var(--sw-out) linear both,sw-blur var(--sw-out) linear both}
+@keyframes sw-out{to{opacity:0}}
+@keyframes sw-out-blur{to{opacity:0;filter:blur(3px)}}
+@keyframes sw-out-ink{to{opacity:0;filter:blur(4px)}}
+@keyframes sw-out-ink-soft{to{opacity:0;filter:blur(2px)}}
+@keyframes sw-blur{to{filter:blur(3px)}}

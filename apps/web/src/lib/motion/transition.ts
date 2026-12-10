@@ -5,6 +5,7 @@
 // View Transitions держат снимок старого листа, пока идёт волна, и React не нужно хранить два экрана в DOM.
 import {flushSync} from 'react-dom';
 import {reducedMotion} from './engine';
+import {outMs, revealNewScreen, switchVariant} from './switch';
 
 type ViewTransitionLike = {finished: Promise<void>; ready: Promise<void>; skipTransition: () => void};
 type StartViewTransition = (cb: () => Promise<void> | void) => ViewTransitionLike;
@@ -44,7 +45,7 @@ export function afterSwap(fn: () => void) {
     vt.skipTransition();
     html().classList.remove('sheet-blank');
     fn();
-  }, WAVE_MS), () => {});
+  }, switchVariant() === 'wave' ? WAVE_MS : outMs(switchVariant())), () => {});
 }
 
 /** Ждёт, пока в листе не останется скелета загрузки (или истечёт срок): лучше задержать снимок, чем показать два скачка. */
@@ -84,6 +85,10 @@ export function screenTransition(update: () => void) {
   // волне нужно пройти только видимую часть листа — до низа окна, с запасом на мягкую полосу
   const root = html();
   root.style.setProperty('--wave-to', `${Math.max(300, window.innerHeight - main.getBoundingClientRect().top + WAVE_SOFT)}px`);
+  // проба раунда 4 (switch.ts): старый лист гаснет поверх нового, текст нового проступает разом или по блокам
+  const variant = switchVariant();
+  if (variant === 'wave') delete root.dataset.switch;
+  else {root.dataset.switch = variant; root.style.setProperty('--sw-out', `${outMs(variant)}ms`);}
   root.classList.add('sheet-switching');
   const vt = start.call(document, async () => {
     if (pending === queue) pending = null;
@@ -91,6 +96,8 @@ export function screenTransition(update: () => void) {
     if (target !== null) window.scrollTo({top: target, behavior: 'instant'});
     queue.forEach(fn => fn());
     await settle();
+    // полному выжиганию нужен чистый стол — текст рисует сцена
+    if (!root.classList.contains('sheet-blank')) revealNewScreen(main.isConnected ? main : document.querySelector('main.main') || main, variant);
   });
   active = vt;
   // ввод не ждёт анимацию: любой клик, клавиша или колесо сразу показывают новый экран

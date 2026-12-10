@@ -4,6 +4,7 @@ import {buttonClick, buttonHover, buttonPress, cardHover, finishAll, hasRunning,
 import {decideLevel, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
 import {afterSwap, screenSwapping} from './transition';
+import {switchVariant} from './switch';
 
 /** Любое действие пользователя мгновенно завершает анимацию: ввод не ждёт движение. */
 function useInterrupt() {
@@ -74,6 +75,8 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     // при смене экрана лёгкий вариант не нужен — новый лист уже проступил волной;
     // полному выжиганию волна открывает чистый стол, и сцена рисует экран, когда она прошла
     const start = () => {
+      // проба смены экрана (switch.ts): переход сам проявляет новый экран и заменяет сцену входа; полная — по кнопке «Анимация»
+      if (swapping && switchVariant() !== 'wave') return;
       if (level === 'full') afterSwap(play);
       else if (!swapping) play();
     };

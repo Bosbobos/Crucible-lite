@@ -5,6 +5,7 @@ import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
 import {PRACTICE_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
+import {SWITCH_TEMPOS, SWITCH_VARIANTS, setSwitchTempo, setSwitchVariant, switchTempo, switchVariant, type SwitchVariant} from './lib/motion/switch';
 
 type Obj = Record<string, any>;
 
@@ -90,6 +91,7 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
     <section className="v8-panel settings-sheet" aria-labelledby="settings-ui">
       <div className="v8-panel-head"><h2 id="settings-ui">Интерфейс</h2></div>
       <SheetWidthSetting/>
+      <ScreenSwitchSetting/>
       {preferences ? <>
         <ChoiceButtons label="Герой на «Сегодня» и в итогах" value={preferences.rpg_visible === false ? 'off' : 'on'} onChange={v => onPreference('rpg_visible', v === 'on')}
           options={[{value: 'on', label: 'Показывать', disabled: prefsBusy}, {value: 'off', label: 'Скрыть', disabled: prefsBusy}]}/>
@@ -115,6 +117,19 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
         <button type="button" className="v8-secondary" disabled={busy} onClick={onLogout}>Выйти</button>
       </div>
     </section>
+  </div>;
+}
+
+/** Проба смены экрана (раунд 4): вариант и темп хранятся в браузере, применяются со следующего перехода. */
+function ScreenSwitchSetting() {
+  const [variant, setVariant] = useState(switchVariant);
+  const [tempo, setTempo] = useState(switchTempo);
+  return <div className="settings-switch">
+    <ChoiceButtons label="Смена экрана · проба" value={variant} onChange={v => {setSwitchVariant(v as SwitchVariant); setVariant(v as SwitchVariant);}}
+      options={SWITCH_VARIANTS.map(x => ({value: x.value, label: x.label}))}/>
+    <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме волны).</p>
+    {variant !== 'wave' && <ChoiceButtons label="Темп" value={String(tempo)} onChange={v => {setSwitchTempo(Number(v)); setTempo(Number(v));}}
+      options={SWITCH_TEMPOS.map(t => ({value: String(t), label: t === 1 ? 'Обычный' : t < 1 ? 'Быстрее' : 'Медленнее'}))}/>}
   </div>;
 }
 

@@ -52,6 +52,7 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
   return <div className="settings-page">
     <section className="sheet settings-head">
       <SheetHead
+        seal="settings"
         brow="✦ Настройки"
         title="Стол и распорядок"
         sub={<p>Каждый выбор сохраняется сразу. {saved && <span className="settings-saved" role="status">Сохранено: {saved}</span>}</p>}

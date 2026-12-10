@@ -1,0 +1,35 @@
+/* Печать экрана (ScreenSeal.tsx). Цвет экрана — тинктура «Геральдики»: тёмный тон (a) для эмблемы и номера, светлый (b) для тона и кромки. */
+.screen-seal{--seal-a:#76551D;--seal-b:#B8892E;position:relative;display:block;flex:none;width:62px;height:62px}
+.screen-seal[data-screen="contest"]{--seal-a:#8A3A2E;--seal-b:#B5604E}
+.screen-seal[data-screen="library"]{--seal-a:#76551D;--seal-b:#B8892E}
+.screen-seal[data-screen="bank"]{--seal-a:#7A4A22;--seal-b:#A8683A}
+.screen-seal[data-screen="notes"]{--seal-a:#5E3F6E;--seal-b:#8A669A}
+.screen-seal[data-screen="review"]{--seal-a:#4E5F6E;--seal-b:#8597A6}
+.screen-seal[data-screen="sidequests"]{--seal-a:#3F6448;--seal-b:#6E9474}
+.screen-seal[data-screen="settings"]{--seal-a:#33393F;--seal-b:#6B7279}
+.screen-seal-d{position:absolute;inset:9px;transform:rotate(45deg);border:1.5px solid var(--v8-gold);
+  background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--seal-b) 22%,var(--v8-paper)),color-mix(in srgb,var(--seal-b) 6%,var(--v8-paper)) 75%);
+  box-shadow:0 0 0 3px var(--v8-paper),0 0 0 4px rgba(184,137,46,.45)}
+.screen-seal-d::after{content:'';position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--seal-b) 40%,transparent)}
+.screen-seal svg{position:absolute;inset:0;z-index:1;margin:auto;width:24px;height:24px;color:var(--seal-a);stroke-width:1.5}
+.screen-seal-no{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font:700 9.5px/1 var(--atlas-ui);letter-spacing:.14em;color:var(--seal-a);white-space:nowrap}
+@media(max-width:767px){
+  .screen-seal{width:48px;height:48px}
+  .screen-seal-d{inset:7px}
+  .screen-seal svg{width:19px;height:19px}
+  .screen-seal-no{bottom:-12px;font-size:8.5px}
+}
+
+/* Полоса листа цветом экрана: лист, в шапке которого стоит печать, начинает верхнюю полосу тоном экрана,
+   дальше она переходит в золото и гаснет вправо, как обычная полоса. */
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal){
+  --screen-stripe:linear-gradient(90deg,var(--seal-a),var(--seal-b) 22%,color-mix(in srgb,var(--seal-b) 45%,var(--v8-gold)) 42%,rgba(184,137,46,.5) 62%,rgba(184,137,46,0))}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="contest"]){--seal-a:#8A3A2E;--seal-b:#B5604E}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="library"]){--seal-a:#76551D;--seal-b:#B8892E}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="bank"]){--seal-a:#7A4A22;--seal-b:#A8683A}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="notes"]){--seal-a:#5E3F6E;--seal-b:#8A669A}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="review"]){--seal-a:#4E5F6E;--seal-b:#8597A6}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="sidequests"]){--seal-a:#3F6448;--seal-b:#6E9474}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="settings"]){--seal-a:#33393F;--seal-b:#6B7279}
+:is(.sheet,.atlas-sheet,.rv-head):has(.screen-seal)::before{background:var(--screen-stripe)}
+.contest-builder.card:has(.screen-seal){background-image:var(--screen-stripe)}

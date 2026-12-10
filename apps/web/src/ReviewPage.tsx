@@ -1,4 +1,5 @@
 // Разбор: шапка с HUD, журнал ошибок, вопросы по задачам и летопись завершённых попыток (язык v8).
+import {ScreenSeal} from './ScreenSeal';
 import type {Obj} from './api';
 import type {Route} from './BrowserNavigation';
 import {ErrorLog, SectionFilter, Segments, Sigil, disciplineStyle} from './ErrorLog';
@@ -73,10 +74,13 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
     <section className="rv-sheet rv-head" aria-labelledby="rv-title">
       <span className="rv-corners" aria-hidden="true"/>
       <div className="rv-head-grid">
-        <div>
-          <div className="rv-brow">✦ Разбор · последние 30 дней</div>
-          <h1 id="rv-title">Разбор</h1>
-          <p>Ловушки, в которые вы уже попадали, вопросы к проверке и летопись завершённых попыток.</p>
+        <div className="rv-head-title">
+          <ScreenSeal screen="review"/>
+          <div>
+            <div className="rv-brow">✦ Разбор · последние 30 дней</div>
+            <h1 id="rv-title">Разбор</h1>
+            <p>Ловушки, в которые вы уже попадали, вопросы к проверке и летопись завершённых попыток.</p>
+          </div>
         </div>
         <div className="rv-hud" aria-label="Сводка разбора">
           {hud.map((cell,i)=><div key={cell.label}>

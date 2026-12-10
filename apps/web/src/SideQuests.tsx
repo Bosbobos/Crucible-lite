@@ -155,6 +155,7 @@ export function SideQuests({
 
   const head = <SheetHead
     className="atlas-heading sq-heading"
+    seal="sidequests"
     back={activeQuest && <a
       className="atlas-back"
       href={routeHref({page: 'side-quests'})}

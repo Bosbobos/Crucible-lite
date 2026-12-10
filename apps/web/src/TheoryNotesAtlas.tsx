@@ -196,6 +196,7 @@ export function TheoryNotesAtlas({controller, catalog, initialDiscipline, onBack
       <div className="atlas-folio atlas-notes-folio sheet">
         <SheetHead
           className="atlas-heading atlas-notes-heading"
+          seal="notes"
           back={<button type="button" className="atlas-back text-button" onClick={onBack}>
             {initialDiscipline ? '← К своду дисциплины' : '← Вся библиотека'}
           </button>}

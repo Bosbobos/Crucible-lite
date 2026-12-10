@@ -512,6 +512,7 @@ export function ContestWorkspace({
     <section className="contest-workspace">
       <section className="card contest-builder">
         <SheetHead
+          seal="contest"
           brow={activeTrack ? `Трек: ${activeTrack.title}` : 'Тренажёр экзамена'}
           title="Симулятор онлайн-контеста"
           sub={<p>Общий таймер, переключение между задачами и итоговая проверка на скрытых тестах без подсказок.</p>}

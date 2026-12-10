@@ -18,6 +18,8 @@
 
 /* Шапка и HUD */
 .rv-head-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px;padding:22px 36px 0}
+.rv-head-title{display:flex;align-items:center;gap:24px;min-width:0}
+.rv-head-title>div{min-width:0}
 .rv-head h1{margin:4px 0;font:700 52px/54px var(--atlas-display);color:var(--v8-ink-strong)}
 .rv-head p{margin:0;max-width:420px;font-size:15px;line-height:22px;color:var(--v8-text-2)}
 .rv-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-self:start;margin-top:8px;border-top:1.5px solid var(--v8-ink-strong)}

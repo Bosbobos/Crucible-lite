@@ -928,6 +928,7 @@ function App(){
      {inBank&&<section className="problem-bank sheet">
        <SheetHead
          className="problem-bank-head"
+         seal="bank"
          back={<a className="atlas-back" href={routeHref({page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic})}
            onClick={e=>activateRoute(e,{page:'library',atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic},next=>window.history.state?.fromAtlas?window.history.back():navigateRoute(next))}>← В библиотеку</a>}
          brow="Банк задач"

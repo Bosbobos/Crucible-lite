@@ -3,6 +3,8 @@
 .sheet:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--v8-gold),rgba(184,137,46,0));pointer-events:none}
 .sheet-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;padding:24px 36px 22px;font-family:var(--atlas-ui)}
 .sheet-head-main{min-width:0;flex:1 1 420px}
+.sheet-head-main.has-seal{display:flex;align-items:center;gap:24px}
+.sheet-head-text{min-width:0;flex:1 1 auto}
 .sheet-head-back{margin-bottom:6px;font-size:13px}
 .sheet-head-back a{color:var(--v8-gold-text);text-decoration:none}
 .sheet-head-back a:hover{text-decoration:underline}
@@ -16,5 +18,6 @@
 @media(max-width:767px){
   .sheet-head{padding:20px 18px 18px}
   .sheet-head h1{font-size:34px;line-height:38px}
+  .sheet-head-main.has-seal{gap:16px}
   .sheet-body{padding:18px}
 }

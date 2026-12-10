@@ -187,6 +187,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       return <div className="atlas-folio sheet">
       <SheetHead
         className="atlas-heading"
+        seal="library"
         back={<a className="atlas-back" href={routeHref(atlasRoute())} onClick={e=>activateRoute(e,atlasRoute(),onNavigate)}>← Вся библиотека</a>}
         brow={'Свод дисциплины · '+chosen.hall}
         title={chosen.title}
@@ -271,6 +272,7 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
       <span className="atlas-sheet-corners" aria-hidden="true"/>
       <SheetHead
         className="atlas-heading atlas-sheet-heading"
+        seal="library"
         titleId="atlas-track-title"
         brow="Орден Белого Атласа"
         title="Библиотека"

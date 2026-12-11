@@ -145,6 +145,9 @@ function texture(d: HTMLElement, p: Paper): HTMLElement | null {
   return t;
 }
 
+/** Части верхней панели, которые меняются вместе с экраном. Поиск и герой остаются на месте — их не трогаем. */
+const chrome = () => [...document.querySelectorAll<HTMLElement>('header.topbar > :not(.topbar-actions), header.topbar > .topbar-actions > :not(.topbar-search-btn):not(.hero-launcher):not(.demo-profile)')];
+
 /* ---------- Переход ---------- */
 let swapping = false;
 let abort: (() => void) | null = null;
@@ -169,7 +172,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   const root = document.documentElement, path0 = location.pathname;
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [];
-  let applied = false, done = false, unOut = () => {};
+  let applied = false, done = false, unOut = () => {}, unHead = () => {};
   const anim = (el: Element, f: Keyframe[], o: KeyframeAnimationOptions) => {const a = el.animate(f, o); anims.push(a); return a;};
 
   // слой бумаги — над листами, под рамкой приложения: обрезан по области листа
@@ -196,6 +199,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     INPUT.forEach(ev => document.removeEventListener(ev, finish, opts));
     if (!applied) {applied = true; apply();}
     unOut();
+    unHead();
     anims.forEach(a => {try {a.finish();} catch {a.cancel();}});
     root.classList.remove('sw-holding');
     layer.remove();
@@ -212,7 +216,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   // проявлению): бумага на такой же бумаге не видна, исчезает только текст — без смены тона и просвета серого стола
   layer.style.zIndex = '-1';
   // не в anims: React может оставить те же элементы на новом экране — их гашение снимаем, а не доигрываем
-  const outs = [...main.children].map(c => c.animate([{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(2px)'}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
+  const outs = [...main.children, ...chrome()].map(c => c.animate([{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(2px)'}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
   unOut = () => outs.forEach(a => a.cancel());
   // новый экран рисуем на 85 % растворения: старый текст виден на ~5 %, его исчезновение не заметно
   timers.push(window.setTimeout(async () => {
@@ -221,6 +225,9 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     root.classList.add('sw-holding');
     apply();
     unOut();
+    // новая верхняя панель ждёт проявления скрытой, как и лист
+    const heads = chrome().map(c => c.animate([{opacity: 0}, {opacity: 0}], {duration: 1e6, fill: 'both'}));
+    unHead = () => heads.forEach(a => a.cancel());
     await settle();
     if (done) return;
     // кадр, чтобы раскладка нового экрана досчиталась
@@ -288,11 +295,14 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         if (done) return;
         // 3. лист нового экрана на месте контуров; проявляется текст
         root.classList.remove('sw-holding');
+        unHead();
         // новый лист проступает поверх такой же бумаги (слой под содержимым). Раньше слой гас поверх, пока лист проступал
         // снизу: на полпути оба были полупрозрачны, сквозь них просвечивал серый стол — вспышка
         // тушь — целым листом (несколько слоёв вместо сотен размытых строк); по блокам — каждый блок, без размытия
         if (v === 'sheet-blocks') blocks.forEach(({el, rel}) => anim(el, INK_BLOCK, {duration: INK, delay: rel * STAGGER, easing: INK_EASE, fill: 'backwards'}));
         else [...cur().children].forEach(c => anim(c, INK_FRAMES, {duration: INK, easing: INK_EASE, fill: 'backwards'}));
+        // верхняя панель экрана (заголовок, путь, ползунок ширины) проступает вместе с листом, а не меняется одним кадром
+        chrome().forEach(c => anim(c, INK_BLOCK, {duration: INK, easing: INK_EASE, fill: 'backwards'}));
         timers.push(window.setTimeout(finish, INK + (v === 'sheet-blocks' ? STAGGER : 0)));
       }, at + Math.round(dur * TEXT_START)));
     });

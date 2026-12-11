@@ -163,7 +163,9 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   const main = document.querySelector<HTMLElement>('main.main');
   if (!main || reducedMotion()) {apply(); return;}
   const v = switchVariant(), MORPH = switchMorphMs(), INK = switchInkMs();
-  const OUT = Math.round(MORPH * .43), STAGGER = Math.round(INK * .5);
+  // растворение длиннее перетекания по доле: оно начинается в момент клика, поэтому на отзывчивость не влияет,
+  // а быстрое (4 кадра) читалось как резкое исчезновение
+  const OUT = Math.round(MORPH * .65), STAGGER = Math.round(INK * .5);
   const root = document.documentElement, path0 = location.pathname;
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [];
@@ -206,13 +208,13 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
 
   const oldSheets = olds.map(sheet), t0 = performance.now();
   document.body.appendChild(layer);
-  // 1. чистая бумага проступает поверх старого текста; то, что лежит вне листов (подписи на столе), гаснет само
-  anim(layer, [{opacity: 0}, {opacity: 1}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'});
+  // 1. чистая бумага с самого начала лежит ПОД содержимым экрана, а старый экран растворяется (с лёгким размытием, зеркально
+  // проявлению): бумага на такой же бумаге не видна, исчезает только текст — без смены тона и просвета серого стола
+  layer.style.zIndex = '-1';
   // не в anims: React может оставить те же элементы на новом экране — их гашение снимаем, а не доигрываем
-  const outs = [...main.children].map(c => c.animate([{opacity: 1}, {opacity: 0}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
+  const outs = [...main.children].map(c => c.animate([{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(2px)'}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
   unOut = () => outs.forEach(a => a.cancel());
-  // новый экран рисуем на 60 % растворения: текст гаснет сам и уходит под бумагу — виден на ~12 %, его исчезновение не заметно,
-  // а отрисовка успевает к концу растворения, и бумага трогается без паузы
+  // новый экран рисуем на 85 % растворения: старый текст виден на ~5 %, его исчезновение не заметно
   timers.push(window.setTimeout(async () => {
     if (done) return;
     applied = true;
@@ -286,14 +288,13 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         if (done) return;
         // 3. лист нового экрана на месте контуров; проявляется текст
         root.classList.remove('sw-holding');
-        // чистая бумага уходит под содержимое экрана, и новый лист проступает поверх такой же бумаги. Раньше слой гас
-        // поверх, пока лист проступал снизу: на полпути оба были полупрозрачны, сквозь них просвечивал серый стол — вспышка
-        layer.style.zIndex = '-1';
+        // новый лист проступает поверх такой же бумаги (слой под содержимым). Раньше слой гас поверх, пока лист проступал
+        // снизу: на полпути оба были полупрозрачны, сквозь них просвечивал серый стол — вспышка
         // тушь — целым листом (несколько слоёв вместо сотен размытых строк); по блокам — каждый блок, без размытия
         if (v === 'sheet-blocks') blocks.forEach(({el, rel}) => anim(el, INK_BLOCK, {duration: INK, delay: rel * STAGGER, easing: INK_EASE, fill: 'backwards'}));
         else [...cur().children].forEach(c => anim(c, INK_FRAMES, {duration: INK, easing: INK_EASE, fill: 'backwards'}));
         timers.push(window.setTimeout(finish, INK + (v === 'sheet-blocks' ? STAGGER : 0)));
       }, at + Math.round(dur * TEXT_START)));
     });
-  }, Math.round(OUT * .6)));
+  }, Math.round(OUT * .85)));
 }

@@ -1,11 +1,11 @@
 // Настройки: план дня, время в фокусе, часовой пояс, интерфейс, данные и выход (язык v8).
 // Каждый выбор сохраняется сразу — без отдельной кнопки «Сохранить».
-import {useState, type CSSProperties} from 'react';
+import {useState, useSyncExternalStore, type CSSProperties} from 'react';
 import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
 import {PRACTICE_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
-import {SWITCH_INK, SWITCH_MORPH, SWITCH_VARIANTS, setSwitchInkMs, setSwitchMorphMs, setSwitchVariant, switchInkMs, switchMorphMs, switchVariant, type SwitchVariant} from './lib/motion/switch';
+import {SWITCH_INK, SWITCH_MORPH, SWITCH_VARIANTS, setSwitchInkMs, setSwitchMorphMs, setSwitchVariant, subscribeSwitchVariant, switchInkMs, switchMorphMs, switchVariant, type SwitchVariant} from './lib/motion/switch';
 
 type Obj = Record<string, any>;
 
@@ -123,11 +123,11 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
 
 /** Проба смены экрана (раунд 4): вариант и темп хранятся в браузере, применяются со следующего перехода. */
 function ScreenSwitchSetting() {
-  const [variant, setVariant] = useState(switchVariant);
+  const variant = useSyncExternalStore(subscribeSwitchVariant, switchVariant, switchVariant);
   const [morph, setMorph] = useState(switchMorphMs);
   const [ink, setInk] = useState(switchInkMs);
   return <div className="settings-switch">
-    <ChoiceButtons label="Смена экрана · проба" value={variant} onChange={v => {setSwitchVariant(v as SwitchVariant); setVariant(v as SwitchVariant);}}
+    <ChoiceButtons label="Смена экрана · проба" value={variant} onChange={v => setSwitchVariant(v as SwitchVariant)}
       options={SWITCH_VARIANTS.map(x => ({value: x.value, label: x.label}))}/>
     <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме волны).</p>
     {variant !== 'wave' && <>

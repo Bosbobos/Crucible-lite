@@ -76,6 +76,7 @@ import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
 import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion, useVisit} from './lib/motion';
+import {SWITCH_VARIANTS, setSwitchVariant, subscribeSwitchVariant, switchVariant} from './lib/motion/switch';
 
 
 
@@ -773,6 +774,7 @@ function App(){
  useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:bankScene});
  useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:notesScene});
  const screenHasMotion=useScreenHasMotion();
+ const activeSwitchVariant=useSyncExternalStore(subscribeSwitchVariant,switchVariant,switchVariant);
  if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><CrucibleSigil/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;
  if(!logged)return <LoginScreen password={password} onPassword={setPassword} onSubmit={login} error={error}/>;
  if(paperDollLab)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
@@ -780,7 +782,7 @@ function App(){
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><CrucibleSigil/></div><strong>Crucible<span>Математика</span></strong></a>
      <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
-     <div className="sidebar-foot"><button type="button" aria-label="Проиграть полную анимацию экрана" title={screenHasMotion?'Проиграть полную анимацию этого экрана':'У этого экрана нет анимации входа'} disabled={!screenHasMotion} onClick={()=>replayScreenMotion()}><span className="nav-icon" aria-hidden="true"><Emblem name="motion"/></span><span className="nav-label">Анимация</span></button><button aria-label="Настройки" aria-current={page==='settings'?'page':undefined} className={page==='settings'?'selected':''} onClick={()=>navigate('settings')}><span className="nav-icon" aria-hidden="true"><Emblem name="settings"/></span><span className="nav-label">Настройки</span></button></div>
+     <div className="sidebar-foot"><div className="sidebar-switch" role="radiogroup" aria-label="Смена экрана · проба"><span className="sidebar-switch-label">Переход</span>{SWITCH_VARIANTS.map(x=><button key={x.value} type="button" role="radio" aria-checked={activeSwitchVariant===x.value} className={activeSwitchVariant===x.value?'selected':''} title={`${x.label}: ${x.note}`} onClick={()=>setSwitchVariant(x.value)}>{x.short}</button>)}</div><button type="button" aria-label="Проиграть полную анимацию экрана" title={screenHasMotion?'Проиграть полную анимацию этого экрана':'У этого экрана нет анимации входа'} disabled={!screenHasMotion} onClick={()=>replayScreenMotion()}><span className="nav-icon" aria-hidden="true"><Emblem name="motion"/></span><span className="nav-label">Анимация</span></button><button aria-label="Настройки" aria-current={page==='settings'?'page':undefined} className={page==='settings'?'selected':''} onClick={()=>navigate('settings')}><span className="nav-icon" aria-hidden="true"><Emblem name="settings"/></span><span className="nav-label">Настройки</span></button></div>
    </aside>
    <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола" data-discipline={deskDiscipline?.key}>
      <div className="desk-history-controls" ref={historyMenuRef}>

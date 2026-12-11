@@ -168,9 +168,13 @@
 .lazy-fallback{display:flex;align-items:center;justify-content:center;color:var(--atlas-muted);font:500 13px/1.4 var(--atlas-ui);border:1px dashed var(--atlas-line);border-radius:8px}
 
 /* Подвал сайдбара: «Настройки» отдельно от разделов. */
-@media(min-width:768px){.sidebar{display:flex;flex-direction:column}}
+@media(min-width:768px){.sidebar{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}}
 .sidebar-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--v8-frame-line)}
+.sidebar-switch{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--v8-frame-line);display:flex;flex-direction:column;gap:1px}
+.sidebar-switch-label{display:block;text-align:center;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--v8-gold-text);margin:0 0 4px}
 .sidebar-foot button{border:0;border-radius:0;background:transparent;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:58px;padding:5px 6px;color:var(--v8-text-3)}
+.sidebar-foot .sidebar-switch button{height:22px;padding:0 6px;flex-direction:row;gap:0;font-size:10.5px;line-height:1;white-space:nowrap}
+.sidebar-foot .sidebar-switch button.selected:before{top:3px;bottom:3px}
 .sidebar-foot button:hover:not(.selected){color:var(--v8-ink);background:linear-gradient(90deg,rgba(184,137,46,.07),rgba(184,137,46,0))}
 .sidebar-foot button.selected{color:var(--v8-ink);font-weight:600;background:linear-gradient(90deg,rgba(184,137,46,.14),rgba(184,137,46,0))}
 .sidebar-foot button.selected:before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--v8-gold)}

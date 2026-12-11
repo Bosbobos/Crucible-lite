@@ -30,9 +30,9 @@ export function setSwitchVariant(v: SwitchVariant) {write(VARIANT_KEY, v);}
 export function setSwitchTempo(t: number) {write(TEMPO_KEY, String(t));}
 
 /** Шаги, мс при обычном темпе. */
-const OUT_MS = 150, MORPH_MS = 260, IN_MS = 300;
-/** Перетекание — ровная кривая без долгого хвоста; текст начинает проступать, когда контур прошёл 80 % пути. */
-const MORPH_EASE = 'cubic-bezier(.45,.05,.25,1)', INK_EASE = 'cubic-bezier(.33,.1,.3,1)', TEXT_AT = .8;
+const OUT_MS = 120, MORPH_MS = 280, IN_MS = 400;
+/** Перетекание — симметричная кривая (разгон и торможение без рывка); текст проступает, когда контур встал, и нарастает медленно. */
+const MORPH_EASE = 'cubic-bezier(.6,0,.3,1)', INK_EASE = 'cubic-bezier(.4,0,.4,1)', TEXT_AT = 1;
 
 /* ---------- Текст: что растворяется и проявляется ---------- */
 const UNITS = '.katex-display,.katex,img,canvas,svg,.cm-scroller,.cm-placeholder';
@@ -206,16 +206,18 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       if (done) return;
       // 3. лист нового экрана на месте контуров; проявляется текст
       const now = cur(), top = now.getBoundingClientRect().top, span = Math.max(300, window.innerHeight - top);
-      const inks = units(now);
+      // сначала все замеры, потом запуск: чтение раскладки между animate() пересчитывает стили на каждом блоке,
+      // поток встаёт, а уже запущенные анимации успевают отыграть вхолостую — текст выскакивает сразу
+      const inks = units(now).map(el => ({el, rel: Math.min(1, Math.max(0, (blockTop(el) - top) / span))}));
       root.classList.remove('sw-holding');
-      [...now.children].forEach(c => anim(c, [{opacity: 0}, {opacity: 1}], {duration: T(140), easing: SMOOTH, fill: 'backwards'}));
-      inks.forEach(el => {
-        const rel = Math.min(1, Math.max(0, (blockTop(el) - top) / span));
-        const delay = v === 'sheet-blocks' ? T(rel * 220) : 0;
-        anim(el, [{opacity: 0, filter: 'blur(3px)'}, {opacity: 1, filter: 'blur(0)'}], {duration: T(IN_MS), delay, easing: INK_EASE, fill: 'backwards'});
+      // слой бумаги лежит поверх листа: растворяется, и под ним одновременно проступают линии и текст нового экрана
+      anim(layer, [{opacity: 1}, {opacity: 0}], {duration: T(240), easing: SMOOTH, fill: 'forwards'});
+      inks.forEach(({el, rel}) => {
+        const delay = v === 'sheet-blocks' ? T(rel * 200) : 0;
+        anim(el, [{opacity: 0, filter: 'blur(4px)'}, {opacity: .45, filter: 'blur(1.5px)', offset: .5}, {opacity: 1, filter: 'blur(0)'}], {duration: T(IN_MS), delay, easing: INK_EASE, fill: 'backwards'});
       });
-      timers.push(window.setTimeout(() => layer.remove(), T(MORPH_MS * (1 - TEXT_AT) + 160)));
-      timers.push(window.setTimeout(finish, T(IN_MS + (v === 'sheet-blocks' ? 220 : 0))));
+      timers.push(window.setTimeout(() => layer.remove(), T(240)));
+      timers.push(window.setTimeout(finish, T(IN_MS + (v === 'sheet-blocks' ? 200 : 0))));
     }, at + T(MORPH_MS * TEXT_AT)));
   }, finish);
 }

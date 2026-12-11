@@ -1,12 +1,10 @@
 /* Лист теории «Поля книги» (docs/crucible/design/mockups/theory-sheet-knots.html, K7).
    Пока оглавление стоит колонкой (.theory-sheet), читалка — один лист: слева тонированное поле
    с оглавлением, инструментами и «О материале», справа страница. Шов — золотая нить без ромбов,
-   уголки во всех четырёх углах. Палитра — R1 «Тёплый графит» (theory-sheet-reading.html): тёплая бумага и графитовый
-   текст (~10:1) для многочасового чтения; страница остаётся главным пятном за счёт приглушённого фона экрана. */
+   уголки во всех четырёх углах. Палитра общая с остальными листами сайта (бумага --v8-paper, обычный фон экрана);
+   от R1 «Тёплый графит» (theory-sheet-reading.html) оставлен только графитовый текст (~11:1) для долгого чтения. */
 
-.theory-sheet{--sheet-tone:#ECE5D6;--sheet-page:#FAF6EC;--sheet-line:#E8E0CF;--sheet-ink:#3A3F42}
-/* Фон экрана за листом темнее обычного: страница светлее окружения без белого. */
-body:has(.theory-sheet){background:#E2DDD1;transition:background-color .3s}
+.theory-sheet{--sheet-tone:#F3EFE5;--sheet-page:var(--v8-paper,#FFFDF8);--sheet-line:#EEE8DC;--sheet-ink:#3A3F42}
 
 .theory-sheet .reader-layout{
   position:relative;

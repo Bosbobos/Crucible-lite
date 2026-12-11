@@ -1,17 +1,18 @@
 // Проба смены экрана (раунд 5, docs/worklog.md). Все экраны стоят на листах одной ширины с общим верхним краем.
-// Своя последовательность без View Transitions: бумага главного листа остаётся на месте под содержимым (без просвета серого стола),
-// а поверх перетекают меняющиеся грани и верхняя цветная полоса. Вариант и темп — в сайдбаре и Настройках, localStorage.
+// В новых режимах клон старого экрана (ghost) плавно тает прямо поверх уже отрендеренного нового экрана: нет пустого
+// белого листа, нет просвета серого стола и вспышки, бумага/уголки совпадают пиксель-в-пиксель, верхняя полоса сама
+// переливается в новый цвет, а новый контент мягко проявляется внутри листа.
 import {reducedMotion} from './engine';
 
-export type SwitchVariant = 'none' | 'sheet-ink' | 'sheet-edge' | 'sheet-same' | 'sheet-corners';
+export type SwitchVariant = 'none' | 'sheet-ink' | 'sheet-cascade' | 'sheet-curtain' | 'sheet-ember';
 export const SWITCH_VARIANTS: {value: SwitchVariant; label: string; short: string; note: string}[] = [
   {value: 'none', label: 'Без анимации', short: 'Нет', note: 'Мгновенная смена экрана без перехода — точка отсчёта.'},
-  {value: 'sheet-ink', label: 'Контур + тушь', short: 'Тушь', note: 'Текст растворяется с размытием, все листы перетекают в новую раскладку, затем текст собирается из размытия.'},
-  {value: 'sheet-edge', label: 'Тонкая грань', short: 'Грань', note: 'Бумага главного листа держится под содержимым без мигания, а поверх быстрого кросс-фейда перетекают золотые грани главных блоков.'},
-  {value: 'sheet-same', label: 'На одном листе', short: 'На листе', note: 'Лист остаётся на месте, верхняя цветная полоса плавно меняет тон, а перетекают только реально изменившиеся грани раскладки.'},
-  {value: 'sheet-corners', label: 'Золотые уголки', short: 'Уголки', note: 'На неподвижном листе с перетекающей верхней полосой по углам главных блоков разъезжаются фирменные золотые уголки и тонкая нить.'},
+  {value: 'sheet-ink', label: 'Контур + тушь', short: 'Тушь', note: 'Прежний вариант: все листы перетекают, текст растворяется и собирается из размытия.'},
+  {value: 'sheet-cascade', label: 'Тот же лист · каскад', short: 'Каскад', note: 'Без вспышки и пустой бумаги: старый экран мягко тает прямо поверх нового листа, а свежий контент раскладывается коротким каскадом сверху вниз.'},
+  {value: 'sheet-curtain', label: 'Тот же лист · проявка', short: 'Проявка', note: 'Без вспышки и сдвига текста: старый экран мягко тает поверх нового листа, а контент проявляется мягкой волной сверху вниз.'},
+  {value: 'sheet-ember', label: 'Тот же лист · тление', short: 'Тление', note: 'Без вспышки: старый экран тает поверх нового листа, заголовок ловит короткое золотое тление, а тело мягко проступает каскадом.'},
 ];
-/** Длительности, мс: перетекание и проявление текста. Настраиваются ползунками в Настройках. */
+/** Длительности, мс: перетекание/уход и проявление текста. Настраиваются ползунками в Настройках. */
 export const SWITCH_MORPH = {min: 100, max: 400, step: 20, defaultValue: 280};
 export const SWITCH_INK = {min: 100, max: 600, step: 20, defaultValue: 400};
 
@@ -25,7 +26,7 @@ const ranged = (k: string, r: {min: number; max: number; defaultValue: number}) 
 
 export function switchVariant(): SwitchVariant {
   const v = read(VARIANT_KEY) as SwitchVariant | null;
-  return v && SWITCH_VARIANTS.some(x => x.value === v) ? v : 'sheet-same';
+  return v && SWITCH_VARIANTS.some(x => x.value === v) ? v : 'sheet-cascade';
 }
 export const switchMorphMs = () => ranged(MORPH_KEY, SWITCH_MORPH);
 export const switchInkMs = () => ranged(INK_KEY, SWITCH_INK);
@@ -38,7 +39,7 @@ export function setSwitchVariant(v: SwitchVariant) {write(VARIANT_KEY, v); varia
 export function setSwitchMorphMs(ms: number) {write(MORPH_KEY, String(ms));}
 export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
 
-const MORPH_EASE = 'cubic-bezier(.4,0,.3,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
+const MORPH_EASE = 'cubic-bezier(.4,0,.3,1)', REVEAL_EASE = 'cubic-bezier(.22,1,.36,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
 const INK_FRAMES: Keyframe[] = [
   {opacity: 0, filter: 'blur(1.6px)'},
   {opacity: .1, filter: 'blur(1.35px)', offset: .2},
@@ -51,30 +52,15 @@ const INK_CLEAN: Keyframe[] = INK_FRAMES.map(({filter: _f, ...k}) => k);
 const TEXT_START = .35;
 const NEAR_SCALE = .8;
 const SKIP = 'dialog,.sr-only,.character-dock,.hero-dock-host,.dk-svg,.burnlay,.today-banner-blueprint,.today-banner-cut,.today-banner-wall';
+const SHELL_DECOR = '.atlas-sheet-corners,.v8-corners,.sheet-corners,.today-banner-paper,.today-banner-blueprint,.today-banner-cut';
 
-/* ---------- Листы: бумага экрана ---------- */
-type Stripe = {h: string; bg: string; bgImg: string};
-type Paper = {x: number; y: number; w: number; h: number; bg: string; radius: string; shadow: string;
+/* ---------- Листы: бумага экрана (для sheet-ink и поиска главного листа) ---------- */
+type Paper = {el: HTMLElement; x: number; y: number; w: number; h: number; bg: string; radius: string; shadow: string;
   bw: [string, string, string, string]; bc: [string, string, string, string]; depth: number;
   decor: boolean;
-  tex: {backgroundImage: string; backgroundSize: string; backgroundPosition: string; backgroundRepeat: string} | null;
-  stripe: Stripe | null};
+  tex: {backgroundImage: string; backgroundSize: string; backgroundPosition: string; backgroundRepeat: string} | null};
 const transparent = (c: string) => c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c);
 
-/** Верхняя цветная полоса листа (::before высотой 2–8 px или фоновый градиент у верхнего края). */
-function readStripe(el: HTMLElement, cs: CSSStyleDeclaration): Stripe | null {
-  const b = getComputedStyle(el, '::before');
-  const bh = parseFloat(b.height);
-  if (b.content !== 'none' && bh >= 2 && bh <= 8 && (b.backgroundImage !== 'none' || !transparent(b.backgroundColor))) {
-    return {h: b.height, bg: b.backgroundColor, bgImg: b.backgroundImage};
-  }
-  if (cs.backgroundImage !== 'none' && /\b[2-6]px\b/.test(cs.backgroundSize)) {
-    return {h: '4px', bg: 'transparent', bgImg: cs.backgroundImage};
-  }
-  return null;
-}
-
-/** Листы экрана: элементы с собственной бумагой, крупные и в окне. */
 function papers(root: Element): Paper[] {
   const vh = window.innerHeight, out: Paper[] = [];
   const walk = (el: Element, under: string, depth: number, level = 0) => {
@@ -87,11 +73,10 @@ function papers(root: Element): Paper[] {
       const area = r.width * r.height, side = Math.min(r.width, r.height);
       if (!transparent(bg) && bg !== under && area >= 3000 && side >= 16) {
         const decor = area < 15000 || side < 120 || depth >= 3;
-        out.push({x: r.left, y: r.top, w: r.width, h: r.height, bg, radius: cs.borderRadius, shadow: cs.boxShadow,
+        out.push({el: c, x: r.left, y: r.top, w: r.width, h: r.height, bg, radius: cs.borderRadius, shadow: cs.boxShadow,
           bw: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth],
           bc: [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor], depth, decor,
-          tex: cs.backgroundImage && cs.backgroundImage !== 'none' ? {backgroundImage: cs.backgroundImage, backgroundSize: cs.backgroundSize, backgroundPosition: cs.backgroundPosition, backgroundRepeat: cs.backgroundRepeat} : null,
-          stripe: depth === 0 ? readStripe(c, cs) : null});
+          tex: cs.backgroundImage && cs.backgroundImage !== 'none' ? {backgroundImage: cs.backgroundImage, backgroundSize: cs.backgroundSize, backgroundPosition: cs.backgroundPosition, backgroundRepeat: cs.backgroundRepeat} : null});
         walk(c, bg, depth + 1, level + 1);
       } else walk(c, transparent(bg) ? under : bg, depth, level + 1);
     }
@@ -101,14 +86,41 @@ function papers(root: Element): Paper[] {
   return [...out.filter(p => !p.decor).slice(0, 18), ...out.filter(p => p.decor).slice(0, 40)];
 }
 
-/** Обрезает прямоугольник по видимой части окна, чтобы нижняя грань и уголки длинных листов были видны в кадре. */
-const clipViewport = (p: Paper, vh: number): Paper => {
-  const top = Math.max(0, p.y), bottom = Math.min(vh - 8, p.y + p.h);
-  return {...p, y: top, h: Math.max(28, bottom - top)};
-};
-/** Изменилась ли геометрия блока заметно (больше 6 px по любой грани). */
-const moved = (a: Paper, b: Paper) =>
-  Math.abs(a.x - b.x) > 6 || Math.abs(a.y - b.y) > 6 || Math.abs(a.w - b.w) > 6 || Math.abs(a.h - b.h) > 6;
+function primarySheetEl(root: Element): HTMLElement | null {
+  const all = papers(root);
+  const top = all.filter(p => !p.decor && p.depth === 0);
+  const pick = top.length
+    ? top.reduce((best, p) => (p.y < best.y - 12 || (Math.abs(p.y - best.y) <= 12 && p.w * p.h > best.w * best.h)) ? p : best)
+    : all.find(p => !p.decor);
+  return pick?.el ?? null;
+}
+
+/** Смысловые блоки содержимого внутри главного листа (сам лист остаётся на opacity: 1) и секции ниже него. */
+function contentTargets(root: HTMLElement, primary: HTMLElement | null): HTMLElement[] {
+  const vh = window.innerHeight, out: HTMLElement[] = [];
+  const visible = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh * 1.3;
+  };
+  const pushInner = (host: HTMLElement) => {
+    for (const c of host.children) {
+      if (!(c instanceof HTMLElement) || c.matches(SHELL_DECOR) || c.closest(SKIP) || !visible(c)) continue;
+      if (c.classList.contains('atlas-colonnade') && c.children.length > 1) {
+        for (const col of c.children) if (col instanceof HTMLElement && visible(col)) out.push(col);
+      } else out.push(c);
+    }
+  };
+  const walkOutside = (node: HTMLElement) => {
+    for (const c of node.children) {
+      if (!(c instanceof HTMLElement) || c.closest(SKIP)) continue;
+      if (c === primary) {pushInner(c); continue;}
+      if (primary && c.contains(primary)) {walkOutside(c); continue;}
+      if (visible(c)) out.push(c);
+    }
+  };
+  walkOutside(root);
+  return out.length ? out : [...root.children].filter((c): c is HTMLElement => c instanceof HTMLElement);
+}
 
 const overlap = (a: Paper, b: Paper) => {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -146,64 +158,51 @@ let abort: (() => void) | null = null;
 export const sheetSwapping = () => swapping;
 const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
-function topLevel(all: Paper[]): Paper[] {
-  const main = all.filter(p => !p.decor);
-  if (!main.length) return [];
-  const d0 = main[0].depth;
-  return main.filter(p => p.depth === d0).slice(0, 3);
+/** Создаёт фиксированный клон старого main.main ровно в его экранных координатах (обрезанный под topbar и sidebar). */
+function createGhost(main: HTMLElement): HTMLElement {
+  const box = main.getBoundingClientRect();
+  const topbar = document.querySelector<HTMLElement>('header.topbar')?.getBoundingClientRect();
+  const sidebar = document.querySelector<HTMLElement>('aside.sidebar')?.getBoundingClientRect();
+  const clipTop = Math.max(0, topbar ? topbar.bottom : box.top);
+  const clipLeft = Math.max(0, sidebar ? sidebar.right : box.left);
+
+  const host = document.createElement('div');
+  host.className = 'sw-ghost-host';
+  host.setAttribute('aria-hidden', 'true');
+  host.style.clipPath = `inset(${clipTop}px 0 0 ${clipLeft}px)`;
+
+  const ghost = main.cloneNode(true) as HTMLElement;
+  ghost.dataset.swGhost = '1';
+  ghost.removeAttribute('id');
+  ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  ghost.querySelectorAll('dialog,.character-dock,.hero-dock-host').forEach(el => el.remove());
+  Object.assign(ghost.style, {
+    position: 'absolute',
+    left: box.left + 'px',
+    top: box.top + 'px',
+    width: box.width + 'px',
+    margin: '0',
+    boxSizing: 'border-box',
+  });
+  host.appendChild(ghost);
+  // Вставляем в родителя main (.body), чтобы наследовались [data-ui="v4"] и CSS-переменные .shell
+  (main.parentElement || document.body).appendChild(host);
+  return host;
 }
 
-function sectionBlocks(all: Paper[], vh: number): Paper[] {
-  return all.filter(p => !p.decor && p.depth <= 1).slice(0, 5).map(p => clipViewport(p, vh));
-}
-
-/**
- * Смена экрана с перетеканием листов или граней.
- * - `sheet-ink`: прежний режим (все листы и убранство + размытие).
- * - `sheet-edge`, `sheet-same`, `sheet-corners`: под содержимым держится бумага главного листа (без просвета серого стола),
- *   контент быстро сменяется чистым opacity без размытия, а поверх перетекают грани/уголки главных блоков и верхняя полоса.
- */
 export function sheetTransition(apply: () => void, settle: () => Promise<void>) {
   abort?.();
   const main = document.querySelector<HTMLElement>('main.main');
   const v = switchVariant();
   if (!main || reducedMotion() || v === 'none') {apply(); return;}
   const MORPH = switchMorphMs(), INK = switchInkMs();
-  const isInk = v === 'sheet-ink';
-  const OUT = Math.round(MORPH * (isInk ? .65 : .28));
-  const INK_DUR = Math.round(INK * (isInk ? 1 : .38));
-  const MORPH_SCALE = isInk ? 1 : .76;
-  const TEXT_AT = isInk ? TEXT_START : .08;
   const root = document.documentElement, path0 = location.pathname;
   swapping = true;
-  const anims: Animation[] = [], timers: number[] = [];
+  const anims: Animation[] = [], timers: number[] = [], curtained: HTMLElement[] = [];
   let applied = false, done = false, unOut = () => {}, unHead = () => {};
+  let ghostHost: HTMLElement | null = null;
+  let paperLayer: HTMLElement | null = null;
   const anim = (el: Element, f: Keyframe[], o: KeyframeAnimationOptions) => {const a = el.animate(f, o); anims.push(a); return a;};
-
-  const box = main.getBoundingClientRect();
-  const clip = `inset(${Math.max(0, box.top)}px 0 0 ${Math.max(0, box.left)}px)`;
-  const mkLayer = (z: string) => {
-    const l = document.createElement('div');
-    l.className = 'sw-sheets';
-    l.setAttribute('aria-hidden', 'true');
-    l.style.clipPath = clip;
-    l.style.zIndex = z;
-    return l;
-  };
-  const paperLayer = mkLayer('-1');
-  const accentLayer = isInk ? null : mkLayer('30');
-  const mkSheet = (layer: HTMLElement, p: Paper, cls = 'sw-sheet', withTex = true) => {
-    const d = document.createElement('div');
-    d.className = cls;
-    Object.assign(d.style, frame(p) as Record<string, string>);
-    if (withTex) texture(d, p);
-    layer.appendChild(d);
-    return d;
-  };
-
-  const allOlds = papers(main);
-  const oldBase = isInk ? allOlds : topLevel(allOlds);
-  const oldSections = isInk ? [] : sectionBlocks(allOlds, window.innerHeight);
 
   const opts = {passive: true, capture: true} as const;
   const finish = () => {
@@ -215,22 +214,101 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     unOut();
     unHead();
     anims.forEach(a => {try {a.finish();} catch {a.cancel();}});
+    curtained.forEach(el => el.classList.remove('sw-curtain'));
     root.classList.remove('sw-holding');
-    paperLayer.remove();
-    accentLayer?.remove();
+    ghostHost?.remove();
+    paperLayer?.remove();
     swapping = false;
     if (abort === finish) abort = null;
   };
   abort = finish;
   INPUT.forEach(ev => document.addEventListener(ev, finish, opts));
-  if (!oldBase.length) {finish(); return;}
 
-  const oldBaseEls = oldBase.map(p => mkSheet(paperLayer, p)), t0 = performance.now();
+  // === Новые спокойные режимы «Тот же лист, другой контент» (без вспышки и пустой бумаги) ===
+  if (v !== 'sheet-ink') {
+    ghostHost = createGhost(main);
+    applied = true;
+    apply();
+    // Ждём данные и кадр раскладки под живым клоном старого экрана — ни одного пустого кадра
+    void settle().then(() => {
+      if (done) return;
+      requestAnimationFrame(() => {
+        if (done) return;
+        const now = document.querySelector<HTMLElement>('main.main:not([data-sw-ghost])') || main;
+        const scale = location.pathname === path0 ? NEAR_SCALE : 1;
+        const ghostFade = Math.round(MORPH * .52 * scale); // ~145 мс
+        const contentDelay = Math.round(ghostFade * .22);  // ~32 мс — перекрытие, никакой белой вспышки!
+        const baseInk = Math.round(INK * .52 * scale);     // ~208 мс
+
+        // 1. Старый экран мягко растворяется прямо поверх нового листа (бумага и уголки совпадают 1-в-1)
+        if (ghostHost) anim(ghostHost, [{opacity: 1}, {opacity: 0}], {duration: ghostFade, easing: OUT_EASE, fill: 'forwards'});
+
+        // 2. Новый контент приятно проявляется внутри уже лежащего на месте листа
+        const primary = primarySheetEl(now);
+        const targets = contentTargets(now, primary);
+        let totalWait = ghostFade;
+
+        if (v === 'sheet-curtain') {
+          const revealDur = Math.round(INK * .62 * scale);
+          targets.forEach((el, i) => {
+            el.classList.add('sw-curtain');
+            curtained.push(el);
+            const delay = contentDelay + Math.min(i * 16, 64);
+            anim(el, [{'--sw-reveal': '0%', opacity: .45}, {'--sw-reveal': '135%', opacity: 1}], {duration: revealDur, delay, easing: REVEAL_EASE, fill: 'both'});
+          });
+          totalWait = Math.max(totalWait, contentDelay + Math.min(targets.length * 16, 64) + revealDur);
+        } else {
+          const lift = v === 'sheet-ember' ? 4 : 5;
+          const step = v === 'sheet-ember' ? 18 : 22;
+          targets.forEach((el, i) => {
+            const delay = contentDelay + Math.min(i * step, 120);
+            anim(el, [{opacity: 0, transform: `translateY(${lift}px)`}, {opacity: 1, transform: 'none'}], {duration: baseInk, delay, easing: REVEAL_EASE, fill: 'both'});
+          });
+          totalWait = Math.max(totalWait, contentDelay + Math.min(targets.length * step, 120) + baseInk);
+
+          if (v === 'sheet-ember') {
+            const h1 = now.querySelector<HTMLElement>('h1');
+            if (h1) {
+              const emberDur = Math.round(INK * .68 * scale);
+              anim(h1, [
+                {textShadow: '0 0 12px rgba(212,150,42,.55), 0 0 3px rgba(184,137,46,.7)'},
+                {textShadow: '0 0 7px rgba(212,150,42,.3), 0 0 2px rgba(184,137,46,.4)', offset: .5},
+                {textShadow: '0 0 0 transparent'},
+              ], {duration: emberDur, delay: contentDelay, easing: REVEAL_EASE, fill: 'both'});
+              totalWait = Math.max(totalWait, contentDelay + emberDur);
+            }
+          }
+        }
+
+        chrome().forEach(c => anim(c, INK_CLEAN, {duration: Math.round(baseInk * .8), easing: INK_EASE, fill: 'both'}));
+        timers.push(window.setTimeout(finish, totalWait + 20));
+      });
+    });
+    return;
+  }
+
+  // === Прежний режим «Контур + тушь» (sheet-ink) для сравнения ===
+  const OUT = Math.round(MORPH * .65);
+  const box = main.getBoundingClientRect();
+  paperLayer = document.createElement('div');
+  paperLayer.className = 'sw-sheets';
+  paperLayer.setAttribute('aria-hidden', 'true');
+  paperLayer.style.clipPath = `inset(${Math.max(0, box.top)}px 0 0 ${Math.max(0, box.left)}px)`;
+  paperLayer.style.zIndex = '-1';
+  const mkSheet = (p: Paper) => {
+    const d = document.createElement('div');
+    d.className = 'sw-sheet';
+    Object.assign(d.style, frame(p) as Record<string, string>);
+    texture(d, p);
+    paperLayer!.appendChild(d);
+    return d;
+  };
+  const allOlds = papers(main);
+  if (!allOlds.length) {finish(); return;}
+  const oldBaseEls = allOlds.map(mkSheet), t0 = performance.now();
   document.body.appendChild(paperLayer);
-  if (accentLayer) document.body.appendChild(accentLayer);
 
-  const outFrames: Keyframe[] = isInk ? [{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(1.6px)'}] : [{opacity: 1}, {opacity: 0}];
-  const outs = [...main.children, ...chrome()].map(c => c.animate(outFrames, {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
+  const outs = [...main.children, ...chrome()].map(c => c.animate([{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(1.6px)'}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
   unOut = () => outs.forEach(a => a.cancel());
 
   timers.push(window.setTimeout(async () => {
@@ -246,15 +324,11 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     requestAnimationFrame(() => {
       if (done) return;
       const cur = () => document.querySelector<HTMLElement>('main.main') || main;
-      const allNews = papers(cur());
-      const newBase = isInk ? allNews : topLevel(allNews);
-      const news = newBase.filter(p => !p.decor), oldMain = oldBase.filter(p => !p.decor);
+      const allNews = papers(cur()), news = allNews.filter(p => !p.decor), oldMain = allOlds.filter(p => !p.decor);
       if (!news.length || !oldMain.length) {finish(); return;}
-      const dur = Math.round(MORPH * MORPH_SCALE * (location.pathname === path0 ? NEAR_SCALE : 1));
+      const dur = Math.round(MORPH * (location.pathname === path0 ? NEAR_SCALE : 1));
       const at = Math.max(0, OUT - (performance.now() - t0));
-
-      // Подложка бумаги: в sheet-ink — все листы; в спокойных режимах — только главный лист (чтобы бумага не мигала в серый фон).
-      const morphPaper = (d: HTMLElement, from: Paper, to: Paper, fadeOut = false) => {
+      const morph = (d: HTMLElement, from: Paper, to: Paper, fadeOut = false) => {
         Object.assign(d.style, frame(to) as Record<string, string>);
         const o0 = {duration: dur, delay: at, easing: OUT_EASE, fill: 'both'} as const;
         d.querySelectorAll('.sw-tex').forEach(t => anim(t, [{opacity: 1}, {opacity: 0}], o0));
@@ -268,9 +342,8 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         const {left: _l, top: _t, width: _w, height: _h, ...paint0} = frame(from), {left: _l2, top: _t2, width: _w2, height: _h2, ...paint1} = frame(to);
         anim(d, [paint0, paint1], o);
       };
-
       const targeted = new Set<Paper>(), order = new Map<Element, number>();
-      oldBase.forEach((o, i) => {
+      allOlds.forEach((o, i) => {
         if (o.decor) {
           anim(oldBaseEls[i], [{opacity: 1}, {opacity: 0}], {duration: Math.round(dur * .5), delay: at, easing: OUT_EASE, fill: 'both'});
           order.set(oldBaseEls[i], 20 + o.depth);
@@ -279,95 +352,25 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         const n = nearest(o, news);
         const merge = targeted.has(n) || nearest(n, oldMain) !== o;
         if (!merge) targeted.add(n);
-        morphPaper(oldBaseEls[i], o, n, merge);
+        morph(oldBaseEls[i], o, n, merge);
         order.set(oldBaseEls[i], merge ? -1 : n.depth);
       });
-      news.filter(n => !targeted.has(n)).forEach(n => {const o = nearest(n, oldMain), d = mkSheet(paperLayer, o); morphPaper(d, o, n); order.set(d, n.depth);});
-      newBase.filter(n => n.decor).forEach(n => {
-        const d = mkSheet(paperLayer, n);
+      news.filter(n => !targeted.has(n)).forEach(n => {const o = nearest(n, oldMain), d = mkSheet(o); morph(d, o, n); order.set(d, n.depth);});
+      allNews.filter(n => n.decor).forEach(n => {
+        const d = mkSheet(n);
         anim(d, [{opacity: 0}, {opacity: 1}], {duration: Math.round(dur * .5), delay: at + Math.round(dur * .3), easing: OUT_EASE, fill: 'both'});
         order.set(d, 40 + n.depth);
       });
-      [...paperLayer.children].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).forEach(d => paperLayer.appendChild(d));
+      [...paperLayer!.children].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).forEach(d => paperLayer!.appendChild(d));
 
-      // Верхний акцентный слой для спокойных режимов: полоса листа + перетекающие грани / золотые уголки главных блоков.
-      if (accentLayer) {
-        const oEdge = {duration: dur, delay: at, easing: MORPH_EASE, fill: 'both'} as const;
-        // 1) Плавное перетекание верхней цветной полосы листа («На одном листе» и «Золотые уголки»)
-        if ((v === 'sheet-same' || v === 'sheet-corners') && (oldMain[0].stripe || news[0].stripe)) {
-          const host = news[0];
-          const addStripe = (s: Stripe, fromOp: number, toOp: number) => {
-            const el = document.createElement('div');
-            el.className = 'sw-stripe';
-            Object.assign(el.style, {left: host.x + 'px', top: host.y + 'px', width: host.w + 'px', height: s.h, backgroundColor: s.bg, backgroundImage: s.bgImg});
-            accentLayer.appendChild(el);
-            anim(el, [{opacity: fromOp}, {opacity: toOp}], {duration: dur, delay: at, easing: OUT_EASE, fill: 'both'});
-          };
-          if (oldMain[0].stripe) addStripe(oldMain[0].stripe, 1, 0);
-          if (news[0].stripe) addStripe(news[0].stripe, 0, 1);
-        }
-
-        // 2) Перетекание граней или золотых уголков главных блоков раскладки (depth <= 1, в пределах окна)
-        const newSections = sectionBlocks(allNews, window.innerHeight);
-        if (oldSections.length && newSections.length) {
-          const addAccent = (from: Paper, to: Paper, fadeOut = false) => {
-            // В «На одном листе» не рисуем лишнюю вспыхивающую рамку для блока, который стоит на том же месте
-            if (v === 'sheet-same' && !fadeOut && !moved(from, to)) return;
-            const sx = from.w / Math.max(1, to.w), sy = from.h / Math.max(1, to.h);
-            const fromT = `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${sx},${sy})`;
-            const opFrames: Keyframe[] = fadeOut
-              ? [{transform: fromT, opacity: .6}, {transform: 'none', opacity: 0}]
-              : [{transform: fromT, opacity: 0}, {opacity: 1, offset: .2}, {opacity: .85, offset: .72}, {transform: 'none', opacity: 0}];
-            const wire = mkSheet(accentLayer, to, v === 'sheet-corners' ? 'sw-sheet sw-sheet-wire' : 'sw-sheet sw-sheet-edge', false);
-            wire.style.opacity = '0';
-            anim(wire, opFrames, oEdge);
-
-            if (v === 'sheet-corners') {
-              // 4 отдельных золотых уголка едут строго по translate — не растягиваются при смене пропорций
-              const S = 14;
-              const corners: [string, number, number, number, number][] = [
-                ['tl', from.x, from.y, to.x, to.y],
-                ['tr', from.x + from.w - S, from.y, to.x + to.w - S, to.y],
-                ['bl', from.x, from.y + from.h - S, to.x, to.y + to.h - S],
-                ['br', from.x + from.w - S, from.y + from.h - S, to.x + to.w - S, to.y + to.h - S],
-              ];
-              for (const [pos, fx, fy, tx, ty] of corners) {
-                const c = document.createElement('div');
-                c.className = `sw-corner sw-corner-${pos}`;
-                c.style.left = tx + 'px';
-                c.style.top = ty + 'px';
-                c.style.opacity = '0';
-                accentLayer.appendChild(c);
-                const cf: Keyframe[] = fadeOut
-                  ? [{transform: `translate(${fx - tx}px,${fy - ty}px)`, opacity: .75}, {transform: 'none', opacity: 0}]
-                  : [{transform: `translate(${fx - tx}px,${fy - ty}px)`, opacity: 0}, {opacity: 1, offset: .18}, {opacity: .9, offset: .75}, {transform: 'none', opacity: 0}];
-                anim(c, cf, oEdge);
-              }
-            }
-          };
-
-          const secTargeted = new Set<Paper>();
-          oldSections.forEach(o => {
-            const n = nearest(o, newSections);
-            const merge = secTargeted.has(n) || nearest(n, oldSections) !== o;
-            if (!merge) secTargeted.add(n);
-            addAccent(o, n, merge);
-          });
-          newSections.filter(n => !secTargeted.has(n)).forEach(n => addAccent(nearest(n, oldSections), n));
-        }
-      }
-
-      const textDelay = Math.round(dur * TEXT_AT);
       timers.push(window.setTimeout(() => {
         if (done) return;
         root.classList.remove('sw-holding');
         unHead();
-        const inFrames = isInk ? INK_FRAMES : INK_CLEAN;
-        [...cur().children].forEach(c => anim(c, inFrames, {duration: INK_DUR, easing: INK_EASE, fill: 'backwards'}));
-        chrome().forEach(c => anim(c, INK_CLEAN, {duration: INK_DUR, easing: INK_EASE, fill: 'backwards'}));
-        const wait = Math.max(INK_DUR, dur - textDelay + 16);
-        timers.push(window.setTimeout(finish, wait));
-      }, at + textDelay));
+        [...cur().children].forEach(c => anim(c, INK_FRAMES, {duration: INK, easing: INK_EASE, fill: 'backwards'}));
+        chrome().forEach(c => anim(c, INK_CLEAN, {duration: INK, easing: INK_EASE, fill: 'backwards'}));
+        timers.push(window.setTimeout(finish, INK));
+      }, at + Math.round(dur * TEXT_START)));
     });
   }, Math.round(OUT * .85)));
 }

@@ -31,7 +31,7 @@ html.sheet-blank main.main>*{visibility:hidden}
 }
 @keyframes sheet-wave{from{--wave-y:0px}to{--wave-y:var(--wave-to,1200px)}}
 /* Проба раунда 5 (switch.ts): слои бумаги, которые перетекают из листов старого экрана в листы нового; новый экран ждёт под ними. */
-.sw-sheets{position:fixed;inset:0;pointer-events:none;z-index:30}
+.sw-sheets{position:fixed;inset:0;pointer-events:none;z-index:30;contain:strict}
 .sw-sheet{position:absolute;box-sizing:border-box;border-style:solid;will-change:left,top,width,height}
 html.sw-holding main.main>*{opacity:0!important}
 /* снимок старого листа без подложки: под ним слои бумаги в форме старых листов; новый (живой) лист пока скрыт */

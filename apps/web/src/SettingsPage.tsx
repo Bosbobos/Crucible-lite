@@ -1,11 +1,11 @@
 // Настройки: план дня, время в фокусе, часовой пояс, интерфейс, данные и выход (язык v8).
 // Каждый выбор сохраняется сразу — без отдельной кнопки «Сохранить».
-import {useState} from 'react';
+import {useState, type CSSProperties} from 'react';
 import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
 import {PRACTICE_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
-import {SWITCH_TEMPOS, SWITCH_VARIANTS, setSwitchTempo, setSwitchVariant, switchTempo, switchVariant, type SwitchVariant} from './lib/motion/switch';
+import {SWITCH_INK, SWITCH_MORPH, SWITCH_VARIANTS, setSwitchInkMs, setSwitchMorphMs, setSwitchVariant, switchInkMs, switchMorphMs, switchVariant, type SwitchVariant} from './lib/motion/switch';
 
 type Obj = Record<string, any>;
 
@@ -124,14 +124,33 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
 /** Проба смены экрана (раунд 4): вариант и темп хранятся в браузере, применяются со следующего перехода. */
 function ScreenSwitchSetting() {
   const [variant, setVariant] = useState(switchVariant);
-  const [tempo, setTempo] = useState(switchTempo);
+  const [morph, setMorph] = useState(switchMorphMs);
+  const [ink, setInk] = useState(switchInkMs);
   return <div className="settings-switch">
     <ChoiceButtons label="Смена экрана · проба" value={variant} onChange={v => {setSwitchVariant(v as SwitchVariant); setVariant(v as SwitchVariant);}}
       options={SWITCH_VARIANTS.map(x => ({value: x.value, label: x.label}))}/>
     <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме волны).</p>
-    {variant !== 'wave' && <ChoiceButtons label="Темп" value={String(tempo)} onChange={v => {setSwitchTempo(Number(v)); setTempo(Number(v));}}
-      options={SWITCH_TEMPOS.map(t => ({value: String(t), label: t === 1 ? 'Обычный' : t < 1 ? 'Быстрее' : 'Медленнее'}))}/>}
+    {variant !== 'wave' && <>
+      <MsSlider label="Перетекание листа" spec={SWITCH_MORPH} value={morph} onChange={ms => {setSwitchMorphMs(ms); setMorph(ms);}}
+        note="Растворение старого текста и перетекание контура; растворение — 43 % этого времени."/>
+      <MsSlider label="Проявление текста" spec={SWITCH_INK} value={ink} onChange={ms => {setSwitchInkMs(ms); setInk(ms);}}
+        note="Сколько новый текст собирается из размытия после того, как лист встал."/>
+    </>}
   </div>;
+}
+
+/** Ползунок длительности в мс; двойной клик возвращает значение по умолчанию. */
+function MsSlider({label, spec, value, note, onChange}: {label: string; spec: {min: number; max: number; step: number; defaultValue: number}; value: number; note: string; onChange: (ms: number) => void}) {
+  return <label className="settings-ms" onDoubleClick={() => onChange(spec.defaultValue)}>
+    <span className="settings-width-label">{label}</span>
+    <span className="settings-ms-row">
+      <input type="range" min={spec.min} max={spec.max} step={spec.step} value={value} aria-label={label}
+        style={{'--p': `${((value - spec.min) / (spec.max - spec.min)) * 100}%`} as CSSProperties}
+        onChange={e => onChange(Number(e.currentTarget.value))}/>
+      <output>{value} мс</output>
+    </span>
+    <span className="settings-note">{note} По умолчанию {spec.defaultValue} мс — двойной клик.</span>
+  </label>;
 }
 
 /** Ширина листа — одна на все экраны; тот же слайдер стоит на верхней панели Стола. */

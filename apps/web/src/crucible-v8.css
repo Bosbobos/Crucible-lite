@@ -226,5 +226,15 @@
 .settings-width{margin:10px 0 14px}
 .settings-width-label{display:block;margin-bottom:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--v8-text-2)}
 .settings-width .settings-note{margin-top:8px}
+/* ползунки длительности смены экрана (проба) — в духе слайдера ширины: золотая дорожка до ползунка */
+.settings-ms{display:block;margin:12px 0 14px;max-width:560px}
+.settings-ms-row{display:flex;align-items:center;gap:14px}
+.settings-ms input[type=range]{appearance:none;flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;box-shadow:none;background:none;cursor:pointer}
+.settings-ms input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--v8-gold,#B8892E) var(--p),#DCD8CE var(--p))}
+.settings-ms input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-6.5px;border:2px solid #76551D;border-radius:50%;background:#FFFDF8}
+.settings-ms input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--v8-gold,#B8892E) var(--p),#DCD8CE var(--p))}
+.settings-ms input[type=range]::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:2px solid #76551D;border-radius:50%;background:#FFFDF8}
+.settings-ms output{min-width:64px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--v8-text-2)}
+.settings-ms .settings-note{display:block;margin-top:4px}
 /* Узкий лист (слайдер ширины или небольшое окно): подписи показателей без разрядки, у таблички героя — только имя и опыт. */
 @container (max-width:1180px){.hud-head{letter-spacing:.06em}.hud-cell{padding-inline:10px}.today-hero-sep,.today-hero-goal{display:none}}

@@ -12,27 +12,30 @@ export const SWITCH_VARIANTS: {value: SwitchVariant; label: string; note: string
   {value: 'sheet-ink', label: 'Контур + тушь', note: 'Текст растворяется, листы перетекают в форму нового экрана, затем весь текст разом собирается из лёгкого размытия.'},
   {value: 'sheet-blocks', label: 'Контур + по блокам', note: 'То же перетекание листов, затем текст проявляется блоками сверху вниз.'},
 ];
-export const SWITCH_TEMPOS = [0.75, 1, 1.5] as const;
+/** Длительности, мс: перетекание листа (растворение старого текста — его доля) и проявление нового текста. Настраиваются ползунками. */
+export const SWITCH_MORPH = {min: 100, max: 400, step: 20, defaultValue: 280};
+export const SWITCH_INK = {min: 100, max: 600, step: 20, defaultValue: 400};
 
-const VARIANT_KEY = 'crucible-switch-variant', TEMPO_KEY = 'crucible-switch-tempo';
+const VARIANT_KEY = 'crucible-switch-variant', MORPH_KEY = 'crucible-switch-morph', INK_KEY = 'crucible-switch-ink';
 const read = (k: string) => {try {return localStorage.getItem(k);} catch {return null;}};
 const write = (k: string, v: string) => {try {localStorage.setItem(k, v);} catch { /* только на эту вкладку */ }};
+const ranged = (k: string, r: {min: number; max: number; defaultValue: number}) => {
+  const n = Number(read(k));
+  return read(k) !== null && Number.isFinite(n) ? Math.min(r.max, Math.max(r.min, n)) : r.defaultValue;
+};
 
 export function switchVariant(): SwitchVariant {
   const v = read(VARIANT_KEY) as SwitchVariant | null;
   return v && SWITCH_VARIANTS.some(x => x.value === v) ? v : 'wave';
 }
-export function switchTempo(): number {
-  const t = Number(read(TEMPO_KEY));
-  return (SWITCH_TEMPOS as readonly number[]).includes(t) ? t : 1;
-}
+export const switchMorphMs = () => ranged(MORPH_KEY, SWITCH_MORPH);
+export const switchInkMs = () => ranged(INK_KEY, SWITCH_INK);
 export function setSwitchVariant(v: SwitchVariant) {write(VARIANT_KEY, v);}
-export function setSwitchTempo(t: number) {write(TEMPO_KEY, String(t));}
+export function setSwitchMorphMs(ms: number) {write(MORPH_KEY, String(ms));}
+export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
 
-/** Шаги, мс при обычном темпе. */
-const OUT_MS = 120, MORPH_MS = 280, IN_MS = 400;
 /** Перетекание — симметричная кривая (разгон и торможение без рывка); текст проступает, когда контур встал, и нарастает медленно. */
-const MORPH_EASE = 'cubic-bezier(.6,0,.3,1)', INK_EASE = 'cubic-bezier(.4,0,.4,1)', TEXT_AT = 1;
+const MORPH_EASE = 'cubic-bezier(.6,0,.3,1)', INK_EASE = 'cubic-bezier(.4,0,.4,1)';
 
 /* ---------- Текст: что растворяется и проявляется ---------- */
 const UNITS = '.katex-display,.katex,img,canvas,svg,.cm-scroller,.cm-placeholder';
@@ -123,7 +126,9 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   const start = (document as Document & {startViewTransition?: (cb: () => Promise<void>) => ViewTransitionLike}).startViewTransition;
   const main = document.querySelector<HTMLElement>('main.main');
   if (!main || !start || reducedMotion()) {apply(); return;}
-  const v = switchVariant(), k = switchTempo(), T = (ms: number) => ms * k;
+  const v = switchVariant(), MORPH = switchMorphMs(), INK = switchInkMs();
+  // растворение старого текста и разнос блоков — доли настроенных длительностей
+  const OUT = Math.round(MORPH * .43), FADE = Math.round(INK * .6), STAGGER = Math.round(INK * .5);
   const root = document.documentElement;
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [];
@@ -163,7 +168,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   abort = finish;
   INPUT.forEach(ev => document.addEventListener(ev, finish, opts));
 
-  root.style.setProperty('--sw-out', `${T(OUT_MS)}ms`);
+  root.style.setProperty('--sw-out', `${OUT}ms`);
   root.classList.add('sheet-sheets');
   const oldSheets = olds.map(sheet);
   vt = start.call(document, async () => {
@@ -182,12 +187,12 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     // React мог заменить сам элемент листа — берём текущий
     const cur = () => document.querySelector<HTMLElement>('main.main') || main;
     const news = papers(cur());
-    if (!news.length || !olds.length) {timers.push(window.setTimeout(finish, T(OUT_MS))); return;}
-    const at = T(OUT_MS * .8);
+    if (!news.length || !olds.length) {timers.push(window.setTimeout(finish, OUT)); return;}
+    const at = Math.round(OUT * .8);
     const morph = (d: HTMLElement, from: Paper, to: Paper, fadeOut = false) => {
       const f = [frame(from), frame(to)];
       if (fadeOut) {f[0].opacity = 1; f[1].opacity = 0;}
-      anim(d, f, {duration: T(MORPH_MS), delay: at, easing: MORPH_EASE, fill: 'both'});
+      anim(d, f, {duration: MORPH, delay: at, easing: MORPH_EASE, fill: 'both'});
     };
     const targeted = new Set<Paper>(), order = new Map<Element, number>();
     olds.forEach((o, i) => {
@@ -211,13 +216,13 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       const inks = units(now).map(el => ({el, rel: Math.min(1, Math.max(0, (blockTop(el) - top) / span))}));
       root.classList.remove('sw-holding');
       // слой бумаги лежит поверх листа: растворяется, и под ним одновременно проступают линии и текст нового экрана
-      anim(layer, [{opacity: 1}, {opacity: 0}], {duration: T(240), easing: SMOOTH, fill: 'forwards'});
+      anim(layer, [{opacity: 1}, {opacity: 0}], {duration: FADE, easing: SMOOTH, fill: 'forwards'});
       inks.forEach(({el, rel}) => {
-        const delay = v === 'sheet-blocks' ? T(rel * 200) : 0;
-        anim(el, [{opacity: 0, filter: 'blur(4px)'}, {opacity: .45, filter: 'blur(1.5px)', offset: .5}, {opacity: 1, filter: 'blur(0)'}], {duration: T(IN_MS), delay, easing: INK_EASE, fill: 'backwards'});
+        const delay = v === 'sheet-blocks' ? rel * STAGGER : 0;
+        anim(el, [{opacity: 0, filter: 'blur(4px)'}, {opacity: .45, filter: 'blur(1.5px)', offset: .5}, {opacity: 1, filter: 'blur(0)'}], {duration: INK, delay, easing: INK_EASE, fill: 'backwards'});
       });
-      timers.push(window.setTimeout(() => layer.remove(), T(240)));
-      timers.push(window.setTimeout(finish, T(IN_MS + (v === 'sheet-blocks' ? 200 : 0))));
-    }, at + T(MORPH_MS * TEXT_AT)));
+      timers.push(window.setTimeout(() => layer.remove(), FADE));
+      timers.push(window.setTimeout(finish, INK + (v === 'sheet-blocks' ? STAGGER : 0)));
+    }, at + MORPH));
   }, finish);
 }

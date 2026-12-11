@@ -3,7 +3,7 @@
 // перетекают в листы нового экрана (каждый новый вырастает из ближайшего старого, лишние сливаются); 3) проявляется текст.
 // Своя последовательность вместо View Transitions: контур — это живые слои бумаги поверх стола, а не снимок.
 // Вариант и темп — в Настройках («Интерфейс → Смена экрана · проба»), localStorage; «волна» — прежнее поведение.
-import {SMOOTH, reducedMotion} from './engine';
+import {reducedMotion} from './engine';
 
 export type SwitchVariant = 'wave' | 'sheet-ink' | 'sheet-blocks';
 // Раунды 4–4б отклонены: «Разом», «По блокам», «Тёплым», «Тлеющие блоки», «Тушь» и её вариации без контура («кривовато»).
@@ -34,8 +34,24 @@ export function setSwitchVariant(v: SwitchVariant) {write(VARIANT_KEY, v);}
 export function setSwitchMorphMs(ms: number) {write(MORPH_KEY, String(ms));}
 export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
 
-/** Перетекание — симметричная кривая (разгон и торможение без рывка); текст проступает, когда контур встал, и нарастает медленно. */
-const MORPH_EASE = 'cubic-bezier(.6,0,.3,1)', INK_EASE = 'cubic-bezier(.4,0,.4,1)';
+/** Перетекание — симметричная кривая (разгон и торможение без рывка). Шаги идут внахлёст: контур трогается, пока старый
+ * текст ещё растворяется, текст начинает проступать на хвосте перетекания и нарастает ровно, из размытия. */
+// Плавность без удлинения: перетекание трогается мягко и долго «доплывает» (рывок заметнее всего на посадке);
+// текст нарастает по ступеням, ровным для глаза (линейная прозрачность в начале воспринимается скачком), и чуть всплывает.
+const MORPH_EASE = 'cubic-bezier(.5,0,.15,1)', INK_EASE = 'linear', LAYER_EASE = 'cubic-bezier(.3,0,.4,1)';
+const INK_FRAMES: Keyframe[] = [
+  {opacity: 0, filter: 'blur(4px)', transform: 'translateY(3px)'},
+  {opacity: .12, filter: 'blur(3.2px)', transform: 'translateY(2.4px)', offset: .2},
+  {opacity: .38, filter: 'blur(2.2px)', transform: 'translateY(1.6px)', offset: .4},
+  {opacity: .68, filter: 'blur(1.2px)', transform: 'translateY(.8px)', offset: .62},
+  {opacity: .9, filter: 'blur(.4px)', transform: 'translateY(.25px)', offset: .82},
+  {opacity: 1, filter: 'blur(0)', transform: 'none'},
+];
+// «передний фронт» (почти читаем за треть времени) владелец счёл резким — проявление снова ровное, нахлёст умеренный
+const MORPH_START = .5, TEXT_START = .6; // к 60 % времени контур по этой кривой прошёл ~90 % пути
+/** Длительность по расстоянию: вкладки одного экрана (Стол «Задача ↔ Теория» — сдвиг одной границы, адрес тот же) — короче;
+ * смена экрана («Сегодня» ↔ Стол) — полная. Мерить по геометрии не вышло: доля совпавшей бумаги у них одинаковая. */
+const NEAR_SCALE = .8;
 
 /* ---------- Текст: что растворяется и проявляется ---------- */
 const UNITS = '.katex-display,.katex,img,canvas,svg,.cm-scroller,.cm-placeholder';
@@ -129,7 +145,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   const v = switchVariant(), MORPH = switchMorphMs(), INK = switchInkMs();
   // растворение старого текста и разнос блоков — доли настроенных длительностей
   const OUT = Math.round(MORPH * .43), FADE = Math.round(INK * .6), STAGGER = Math.round(INK * .5);
-  const root = document.documentElement;
+  const root = document.documentElement, path0 = location.pathname;
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [];
   let applied = false, done = false, vt: ViewTransitionLike | null = null;
@@ -188,11 +204,12 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     const cur = () => document.querySelector<HTMLElement>('main.main') || main;
     const news = papers(cur());
     if (!news.length || !olds.length) {timers.push(window.setTimeout(finish, OUT)); return;}
-    const at = Math.round(OUT * .8);
+    const at = Math.round(OUT * MORPH_START);
+    const dur = Math.round(MORPH * (location.pathname === path0 ? NEAR_SCALE : 1));
     const morph = (d: HTMLElement, from: Paper, to: Paper, fadeOut = false) => {
       const f = [frame(from), frame(to)];
       if (fadeOut) {f[0].opacity = 1; f[1].opacity = 0;}
-      anim(d, f, {duration: MORPH, delay: at, easing: MORPH_EASE, fill: 'both'});
+      anim(d, f, {duration: dur, delay: at, easing: MORPH_EASE, fill: 'both'});
     };
     const targeted = new Set<Paper>(), order = new Map<Element, number>();
     olds.forEach((o, i) => {
@@ -216,13 +233,13 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       const inks = units(now).map(el => ({el, rel: Math.min(1, Math.max(0, (blockTop(el) - top) / span))}));
       root.classList.remove('sw-holding');
       // слой бумаги лежит поверх листа: растворяется, и под ним одновременно проступают линии и текст нового экрана
-      anim(layer, [{opacity: 1}, {opacity: 0}], {duration: FADE, easing: SMOOTH, fill: 'forwards'});
+      anim(layer, [{opacity: 1}, {opacity: 0}], {duration: FADE, easing: LAYER_EASE, fill: 'forwards'});
       inks.forEach(({el, rel}) => {
         const delay = v === 'sheet-blocks' ? rel * STAGGER : 0;
-        anim(el, [{opacity: 0, filter: 'blur(4px)'}, {opacity: .45, filter: 'blur(1.5px)', offset: .5}, {opacity: 1, filter: 'blur(0)'}], {duration: INK, delay, easing: INK_EASE, fill: 'backwards'});
+        anim(el, INK_FRAMES, {duration: INK, delay, easing: INK_EASE, fill: 'backwards'});
       });
       timers.push(window.setTimeout(() => layer.remove(), FADE));
       timers.push(window.setTimeout(finish, INK + (v === 'sheet-blocks' ? STAGGER : 0)));
-    }, at + MORPH));
+    }, at + Math.round(dur * TEXT_START)));
   }, finish);
 }

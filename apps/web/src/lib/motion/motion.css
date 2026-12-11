@@ -36,5 +36,5 @@ html.sheet-blank main.main>*{visibility:hidden}
 html.sw-holding main.main>*{opacity:0!important}
 /* снимок старого листа без подложки: под ним слои бумаги в форме старых листов; новый (живой) лист пока скрыт */
 html.sheet-sheets main.main{view-transition-name:crucible-sheet}
-html.sheet-sheets::view-transition-old(crucible-sheet){-webkit-mask-image:none;mask-image:none;animation:sw-out-sheet var(--sw-out,150ms) cubic-bezier(.4,0,.6,1) both}
+html.sheet-sheets::view-transition-old(crucible-sheet){-webkit-mask-image:none;mask-image:none;animation:sw-out-sheet var(--sw-out,150ms) cubic-bezier(.37,0,.63,1) both}
 @keyframes sw-out-sheet{to{opacity:0;filter:blur(2px)}}

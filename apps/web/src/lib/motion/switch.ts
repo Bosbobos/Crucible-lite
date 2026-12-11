@@ -38,7 +38,7 @@ export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
  * текст ещё растворяется, текст начинает проступать на хвосте перетекания и нарастает ровно, из размытия. */
 // Плавность без удлинения: перетекание трогается мягко и долго «доплывает» (рывок заметнее всего на посадке);
 // текст нарастает по ступеням, ровным для глаза (линейная прозрачность в начале воспринимается скачком), и чуть всплывает.
-const MORPH_EASE = 'cubic-bezier(.5,0,.15,1)', INK_EASE = 'linear', LAYER_EASE = 'cubic-bezier(.3,0,.4,1)', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
+const MORPH_EASE = 'cubic-bezier(.5,0,.15,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
 const INK_FRAMES: Keyframe[] = [
   {opacity: 0, filter: 'blur(2.5px)', transform: 'translateY(4px)'},
   {opacity: .12, filter: 'blur(2px)', transform: 'translateY(3.2px)', offset: .2},
@@ -80,7 +80,11 @@ const blockTop = (el: HTMLElement) => ((el.closest(BLOCK) as HTMLElement | null)
 
 /* ---------- Листы: бумага экрана ---------- */
 type Paper = {x: number; y: number; w: number; h: number; bg: string; radius: string; shadow: string;
-  bw: [string, string, string, string]; bc: [string, string, string, string]; depth: number};
+  bw: [string, string, string, string]; bc: [string, string, string, string]; depth: number;
+  /** убранство: узкие полосы (шапки, панели, корешок) и глубокое оформление листа — не перетекают, а гаснут и проступают на месте */
+  decor: boolean;
+  /** фактура и тон листа (фоновая картинка, градиент) — без неё чистая бумага светлее настоящей, и тон проступал вспышкой */
+  tex: {backgroundImage: string; backgroundSize: string; backgroundPosition: string; backgroundRepeat: string} | null};
 const transparent = (c: string) => c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c);
 
 /** Листы экрана: элементы с собственной бумагой (фон, отличный от подложки, или рамка/тень), крупные и в окне. Вложенные — тоже: колонка, лист трактата. */
@@ -94,18 +98,22 @@ function papers(root: Element): Paper[] {
       const r = c.getBoundingClientRect(), cs = getComputedStyle(c);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' || r.bottom <= 0 || r.top >= vh) continue;
       const bg = cs.backgroundColor;
-      // узкие полосы (корешок книги, шапки, панели действий) и глубокое убранство листа — не листы: перетекание в них
-      // выглядит как «лист уехал в корешок»
-      if (!transparent(bg) && bg !== under && r.width * r.height >= 15000 && Math.min(r.width, r.height) >= 120 && depth < 3) {
+      const area = r.width * r.height, side = Math.min(r.width, r.height);
+      if (!transparent(bg) && bg !== under && area >= 3000 && side >= 16) {
+        // узкие полосы (корешок книги, шапки, панели действий) и глубокое убранство листа: перетекание в них выглядит как
+        // «лист уехал в корешок», а без них чистая бумага светлее готового экрана, и полосы проступают вспышкой
+        const decor = area < 15000 || side < 120 || depth >= 3;
         out.push({x: r.left, y: r.top, w: r.width, h: r.height, bg, radius: cs.borderRadius, shadow: cs.boxShadow,
           bw: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth],
-          bc: [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor], depth});
+          bc: [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor], depth, decor,
+          tex: cs.backgroundImage && cs.backgroundImage !== 'none' ? {backgroundImage: cs.backgroundImage, backgroundSize: cs.backgroundSize, backgroundPosition: cs.backgroundPosition, backgroundRepeat: cs.backgroundRepeat} : null});
         walk(c, bg, depth + 1, level + 1);
       } else walk(c, transparent(bg) ? under : bg, depth, level + 1);
     }
   };
   walk(root, getComputedStyle(root).backgroundColor, 0);
-  return out.sort((a, b) => a.depth - b.depth || b.w * b.h - a.w * a.h).slice(0, 18);
+  out.sort((a, b) => a.depth - b.depth || b.w * b.h - a.w * a.h);
+  return [...out.filter(p => !p.decor).slice(0, 18), ...out.filter(p => p.decor).slice(0, 40)];
 }
 
 const overlap = (a: Paper, b: Paper) => {
@@ -127,6 +135,16 @@ const frame = (p: Paper): Keyframe => ({left: p.x + 'px', top: p.y + 'px', width
   borderTopWidth: p.bw[0], borderRightWidth: p.bw[1], borderBottomWidth: p.bw[2], borderLeftWidth: p.bw[3],
   borderTopColor: p.bc[0], borderRightColor: p.bc[1], borderBottomColor: p.bc[2], borderLeftColor: p.bc[3]});
 
+/** Фактура листа — отдельным слоем внутри бумаги, чтобы её можно было плавно сменить. */
+function texture(d: HTMLElement, p: Paper): HTMLElement | null {
+  if (!p.tex) return null;
+  const t = document.createElement('div');
+  t.className = 'sw-tex';
+  Object.assign(t.style, p.tex);
+  d.appendChild(t);
+  return t;
+}
+
 /* ---------- Переход ---------- */
 let swapping = false;
 let abort: (() => void) | null = null;
@@ -145,7 +163,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   const main = document.querySelector<HTMLElement>('main.main');
   if (!main || reducedMotion()) {apply(); return;}
   const v = switchVariant(), MORPH = switchMorphMs(), INK = switchInkMs();
-  const OUT = Math.round(MORPH * .43), FADE = Math.round(INK * .6), STAGGER = Math.round(INK * .5);
+  const OUT = Math.round(MORPH * .43), STAGGER = Math.round(INK * .5);
   const root = document.documentElement, path0 = location.pathname;
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [];
@@ -162,6 +180,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     const d = document.createElement('div');
     d.className = 'sw-sheet';
     Object.assign(d.style, frame(p) as Record<string, string>);
+    texture(d, p);
     layer.appendChild(d);
     return d;
   };
@@ -207,7 +226,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       if (done) return;
       // React мог заменить сам элемент листа — берём текущий
       const cur = () => document.querySelector<HTMLElement>('main.main') || main;
-      const news = papers(cur());
+      const allNews = papers(cur()), news = allNews.filter(p => !p.decor), oldMain = olds.filter(p => !p.decor);
       if (!news.length) {finish(); return;}
       const dur = Math.round(MORPH * (location.pathname === path0 ? NEAR_SCALE : 1));
       // бумага, которая ещё не закрыла текст до конца, дотягивает к началу перетекания
@@ -217,6 +236,11 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       // доплывают отдельной анимацией — она в основном потоке, но рывок цвета не заметен
       const morph = (d: HTMLElement, from: Paper, to: Paper, fadeOut = false) => {
         Object.assign(d.style, frame(to) as Record<string, string>);
+        // фактура старого листа гаснет, нового — проступает за время перетекания
+        const o0 = {duration: dur, delay: at, easing: OUT_EASE, fill: 'both'} as const;
+        d.querySelectorAll('.sw-tex').forEach(t => anim(t, [{opacity: 1}, {opacity: 0}], o0));
+        const tex = texture(d, to);
+        if (tex && !fadeOut) anim(tex, [{opacity: 0}, {opacity: 1}], o0);
         const sx = from.w / Math.max(1, to.w), sy = from.h / Math.max(1, to.h);
         const t: Keyframe[] = [{transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${sx},${sy})`}, {transform: 'none'}];
         if (fadeOut) {t[0].opacity = 1; t[1].opacity = 0;}
@@ -226,15 +250,28 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         anim(d, [paint0, paint1], o);
       };
       const targeted = new Set<Paper>(), order = new Map<Element, number>();
+      if (!oldMain.length) {finish(); return;}
       olds.forEach((o, i) => {
+        if (o.decor) {
+          // убранство старого экрана гаснет на месте в первой половине перетекания
+          anim(oldSheets[i], [{opacity: 1}, {opacity: 0}], {duration: Math.round(dur * .5), delay: at, easing: OUT_EASE, fill: 'both'});
+          order.set(oldSheets[i], 20 + o.depth);
+          return;
+        }
         const n = nearest(o, news);
         // старый лист сливается с ближайшим новым; если тот вырастает из другого старого — тает по дороге
-        const merge = targeted.has(n) || nearest(n, olds) !== o;
+        const merge = targeted.has(n) || nearest(n, oldMain) !== o;
         if (!merge) targeted.add(n);
         morph(oldSheets[i], o, n, merge);
         order.set(oldSheets[i], merge ? -1 : n.depth);
       });
-      news.filter(n => !targeted.has(n)).forEach(n => {const o = nearest(n, olds), d = sheet(o); morph(d, o, n); order.set(d, n.depth);});
+      news.filter(n => !targeted.has(n)).forEach(n => {const o = nearest(n, oldMain), d = sheet(o); morph(d, o, n); order.set(d, n.depth);});
+      // убранство нового экрана проступает на своём месте во второй половине — к началу текста лист уже в полном виде
+      allNews.filter(n => n.decor).forEach(n => {
+        const d = sheet(n);
+        anim(d, [{opacity: 0}, {opacity: 1}], {duration: Math.round(dur * .5), delay: at + Math.round(dur * .3), easing: OUT_EASE, fill: 'both'});
+        order.set(d, 40 + n.depth);
+      });
       // внешние листы снизу, вложенные сверху, тающие — под всеми
       [...layer.children].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).forEach(d => layer.appendChild(d));
 
@@ -249,12 +286,12 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         if (done) return;
         // 3. лист нового экрана на месте контуров; проявляется текст
         root.classList.remove('sw-holding');
-        // слой бумаги растворяется, и под ним одновременно проступают линии и текст нового экрана
-        anim(layer, [{opacity: 1}, {opacity: 0}], {duration: FADE, easing: LAYER_EASE, fill: 'forwards'});
+        // чистая бумага уходит под содержимое экрана, и новый лист проступает поверх такой же бумаги. Раньше слой гас
+        // поверх, пока лист проступал снизу: на полпути оба были полупрозрачны, сквозь них просвечивал серый стол — вспышка
+        layer.style.zIndex = '-1';
         // тушь — целым листом (несколько слоёв вместо сотен размытых строк); по блокам — каждый блок, без размытия
         if (v === 'sheet-blocks') blocks.forEach(({el, rel}) => anim(el, INK_BLOCK, {duration: INK, delay: rel * STAGGER, easing: INK_EASE, fill: 'backwards'}));
         else [...cur().children].forEach(c => anim(c, INK_FRAMES, {duration: INK, easing: INK_EASE, fill: 'backwards'}));
-        timers.push(window.setTimeout(() => layer.remove(), FADE));
         timers.push(window.setTimeout(finish, INK + (v === 'sheet-blocks' ? STAGGER : 0)));
       }, at + Math.round(dur * TEXT_START)));
     });

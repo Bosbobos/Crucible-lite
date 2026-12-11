@@ -32,7 +32,8 @@ html.sheet-blank main.main>*{visibility:hidden}
 @keyframes sheet-wave{from{--wave-y:0px}to{--wave-y:var(--wave-to,1200px)}}
 /* Проба раунда 5 (switch.ts): слои бумаги, которые перетекают из листов старого экрана в листы нового; новый экран ждёт под ними. */
 .sw-sheets{position:fixed;inset:0;pointer-events:none;z-index:30;contain:strict}
-.sw-sheet{position:absolute;box-sizing:border-box;border-style:solid;transform-origin:0 0;will-change:transform}
+.sw-sheet{position:absolute;box-sizing:border-box;border-style:solid;transform-origin:0 0;will-change:transform;overflow:hidden}
+.sw-tex{position:absolute;inset:0;border-radius:inherit}
 /* не 0: при нулевой прозрачности браузер не рисует слой, и вся отрисовка нового экрана падала на момент проявления текста */
 html.sw-holding main.main>*{opacity:.001!important}
 /* снимок старого листа без подложки: под ним слои бумаги в форме старых листов; новый (живой) лист пока скрыт */

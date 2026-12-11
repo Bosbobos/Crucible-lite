@@ -34,22 +34,23 @@ export function setSwitchVariant(v: SwitchVariant) {write(VARIANT_KEY, v);}
 export function setSwitchMorphMs(ms: number) {write(MORPH_KEY, String(ms));}
 export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
 
-/** Перетекание — симметричная кривая (разгон и торможение без рывка). Шаги идут внахлёст: контур трогается, пока старый
- * текст ещё растворяется, текст начинает проступать на хвосте перетекания и нарастает ровно, из размытия. */
-// Плавность без удлинения: перетекание трогается мягко и долго «доплывает» (рывок заметнее всего на посадке);
-// текст нарастает по ступеням, ровным для глаза (линейная прозрачность в начале воспринимается скачком), и чуть всплывает.
-const MORPH_EASE = 'cubic-bezier(.5,0,.15,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
+/** Мягкость для глаза («бьёт по глазам и по мозгу»): 1) лист без пикового разгона — кривая близка к синусоиде, скорость
+ * распределена ровно и пик ниже; 2) пустой лист — короткий миг: новый текст начинает проступать рано; 3) текст проступает
+ * на месте, без всплытия — лишнего движения нет, размытие небольшое. Ступени прозрачности — ровные для глаза
+ * (линейная прозрачность в начале воспринимается скачком). */
+const MORPH_EASE = 'cubic-bezier(.4,0,.3,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
 const INK_FRAMES: Keyframe[] = [
-  {opacity: 0, filter: 'blur(2.5px)', transform: 'translateY(4px)'},
-  {opacity: .12, filter: 'blur(2px)', transform: 'translateY(3.2px)', offset: .2},
-  {opacity: .38, filter: 'blur(1.4px)', transform: 'translateY(2.2px)', offset: .4},
-  {opacity: .68, filter: 'blur(.8px)', transform: 'translateY(1.1px)', offset: .62},
-  {opacity: .9, filter: 'blur(.25px)', transform: 'translateY(.35px)', offset: .82},
-  {opacity: 1, filter: 'none', transform: 'none'},
+  {opacity: 0, filter: 'blur(1.6px)'},
+  {opacity: .1, filter: 'blur(1.35px)', offset: .2},
+  {opacity: .32, filter: 'blur(1px)', offset: .4},
+  {opacity: .62, filter: 'blur(.55px)', offset: .62},
+  {opacity: .88, filter: 'blur(.2px)', offset: .82},
+  {opacity: 1, filter: 'none'},
 ];
 const INK_BLOCK: Keyframe[] = INK_FRAMES.map(({filter: _f, ...k}) => k);
-// «передний фронт» (почти читаем за треть времени) владелец счёл резким — проявление снова ровное, нахлёст умеренный
-const TEXT_START = .5; // к середине времени контур по этой кривой прошёл ~80 % пути
+// «передний фронт» (почти читаем за треть времени) владелец счёл резким — проявление ровное; начало — на трети
+// перетекания: первые ступени почти прозрачны, лист к их концу уже на месте
+const TEXT_START = .35;
 /** Длительность по расстоянию: вкладки одного экрана (Стол «Задача ↔ Теория» — сдвиг одной границы, адрес тот же) — короче;
  * смена экрана («Сегодня» ↔ Стол) — полная. Мерить по геометрии не вышло: доля совпавшей бумаги у них одинаковая. */
 const NEAR_SCALE = .8;
@@ -216,7 +217,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   // проявлению): бумага на такой же бумаге не видна, исчезает только текст — без смены тона и просвета серого стола
   layer.style.zIndex = '-1';
   // не в anims: React может оставить те же элементы на новом экране — их гашение снимаем, а не доигрываем
-  const outs = [...main.children, ...chrome()].map(c => c.animate([{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(2px)'}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
+  const outs = [...main.children, ...chrome()].map(c => c.animate([{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(1.6px)'}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
   unOut = () => outs.forEach(a => a.cancel());
   // новый экран рисуем на 85 % растворения: старый текст виден на ~5 %, его исчезновение не заметно
   timers.push(window.setTimeout(async () => {

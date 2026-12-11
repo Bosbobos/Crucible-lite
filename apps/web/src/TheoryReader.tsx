@@ -35,6 +35,7 @@ import type {ActiveAttemptSummary, EmbeddedProblemTarget} from './TheoryProblemP
 import {THEORY_WIDTH, useLayoutWidth} from './WidthControl';
 import {TheoryMaterialContext} from './TheoryCodeModel';
 import './reader-editorial.css';
+import './reader-sheet.css';
 
 type TopicLink={id:string;title:string;kind:TheoryKind};
 type ProblemSection=TheoryReference & {title:string};
@@ -720,25 +721,35 @@ export function TheoryReader({
     return {left:`${left}px`,top:`${top}px`};
   })():undefined;
 
-  return <StudyNavigation.Provider value={{...navigation,lab:()=>selectLab(true),problem:problemsEnabled?openEmbeddedProblem:navigation.problem}}><section
-    ref={reader}
-    className={
-      'theory-view chapter-reader'
-      +(editorial?' reader-editorial':'')
-      +(alongside?' theory-with-draft':'')
-      +(notesOpen&&notesEnabled?' theory-with-notes':'')
-      +(problemsOpen&&problemsEnabled?' theory-with-problems':'')
-      +(!contentsInRail?' theory-compact-contents':'')
-    }
-    data-discipline={discipline?.key}
-    aria-label="Чтение материала"
-    style={{'--reading-size':fontSize+'px','--prose-measure':'64ch','--theory-width':theoryWidth.value+'px'} as CSSProperties}
-  >
-    <header className="reader-toolbar" ref={toolbar}>
-      <div className="reader-toolbar-nav">
-        <button className="back-button" onClick={onClose}>← {closeLabel}</button>
-        {libraryLink?.({chapter:index,laboratory:lab})}
-      </div>
+  const sheet=contentsInRail;
+  const navNode=<div className="reader-toolbar-nav">
+    <button className="back-button" onClick={onClose}>← {closeLabel}</button>
+    {libraryLink?.({chapter:index,laboratory:lab})}
+  </div>;
+  const infoNode=<MaterialInfo
+    label="О материале"
+    buttonText={<>О материале{totalSourcesCount>0&&<span className="material-info-count">{totalSourcesCount}</span>}</>}
+    metadata={materialMetadata}
+  />;
+  const toolNodes=<>
+        {material.id&&material.content_release_id&&(material.section==='core'||material.section==='theory')&&<TheoryPdfButton key={material.id+':'+material.section+':'+material.content_release_id} topicId={material.id} section={material.section} releaseId={material.content_release_id}/>}
+        {problemsEnabled&&topicProblems.length>0&&<button
+          type="button"
+          className={'notes-toggle problems-toggle'+(problemsOpen?' selected-control':'')}
+          aria-pressed={problemsOpen}
+          aria-controls="reader-problem-panel"
+          onClick={toggleProblemsPanel}
+        ><ToolbarIcon name="task"/>Задачи<span className="notes-count-pill">{topicProblems.length}</span></button>}
+        {notesEnabled&&<button
+          type="button"
+          className={'notes-toggle'+(notesOpen?' selected-control':'')}
+          aria-pressed={notesOpen}
+          aria-controls="reader-notes-panel"
+          onClick={toggleNotesPanel}
+        ><ToolbarIcon name="bookmark"/>Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
+  </>;
+  const toolbarNode=<header className="reader-toolbar" ref={toolbar}>
+      {!sheet&&navNode}
       {!lab&&chapters.length>1&&<nav className="reader-turner reader-progress" aria-label="Перелистывание разделов">
         <span className="reader-progress-label num" aria-hidden="true">Раздел <b>{String(index+1).padStart(2,'0')}</b> / {String(chapters.length).padStart(2,'0')}</span>
         <span className="reader-segments">{chapters.map((chapterItem,i)=><button
@@ -756,21 +767,7 @@ export function TheoryReader({
         </span>
       </nav>}
       <div className="reader-actions">
-        {material.id&&material.content_release_id&&(material.section==='core'||material.section==='theory')&&<TheoryPdfButton key={material.id+':'+material.section+':'+material.content_release_id} topicId={material.id} section={material.section} releaseId={material.content_release_id}/>}
-        {problemsEnabled&&topicProblems.length>0&&<button
-          type="button"
-          className={'notes-toggle problems-toggle'+(problemsOpen?' selected-control':'')}
-          aria-pressed={problemsOpen}
-          aria-controls="reader-problem-panel"
-          onClick={toggleProblemsPanel}
-        ><ToolbarIcon name="task"/>Задачи<span className="notes-count-pill">{topicProblems.length}</span></button>}
-        {notesEnabled&&<button
-          type="button"
-          className={'notes-toggle'+(notesOpen?' selected-control':'')}
-          aria-pressed={notesOpen}
-          aria-controls="reader-notes-panel"
-          onClick={toggleNotesPanel}
-        ><ToolbarIcon name="bookmark"/>Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
+        {!sheet&&toolNodes}
         {!contentsInRail&&<button className={'outline-toggle'+(contentsOpen?' selected-control':'')} aria-label="Содержание" aria-expanded={contentsOpen} aria-controls="reader-outline" onClick={()=>setContentsOpen(!contentsOpen)}>Содержание</button>}
         {editor&&<button aria-pressed={alongside} className={alongside?'selected-control':''} onClick={toggleAlongside}>{alongside?'Скрыть черновик':'Черновик рядом'}</button>}
         <div className="reader-view" role="group" aria-label="Вид текста">
@@ -778,10 +775,28 @@ export function TheoryReader({
           {widthControl}
         </div>
       </div>
-    </header>
+    </header>;
+  return <StudyNavigation.Provider value={{...navigation,lab:()=>selectLab(true),problem:problemsEnabled?openEmbeddedProblem:navigation.problem}}><section
+    ref={reader}
+    className={
+      'theory-view chapter-reader'
+      +(editorial?' reader-editorial':'')
+      +(alongside?' theory-with-draft':'')
+      +(notesOpen&&notesEnabled?' theory-with-notes':'')
+      +(problemsOpen&&problemsEnabled?' theory-with-problems':'')
+      +(!contentsInRail?' theory-compact-contents':' theory-sheet')
+    }
+    data-discipline={discipline?.key}
+    aria-label="Чтение материала"
+    style={{'--reading-size':fontSize+'px','--prose-measure':'64ch','--theory-width':theoryWidth.value+'px'} as CSSProperties}
+  >
+    {!sheet&&toolbarNode}
 
     <div className="reader-layout">
+      {sheet&&<><span className="reader-sheet-corner tl" aria-hidden="true"/><span className="reader-sheet-corner tr" aria-hidden="true"/><span className="reader-sheet-corner bl" aria-hidden="true"/><span className="reader-sheet-corner br" aria-hidden="true"/></>}
       <aside className="reader-contents" hidden={!contentsInRail&&!contentsOpen}>
+        <div className="reader-margin">
+        {sheet&&navNode}
         {contentsInRail&&<span className="eyebrow">Содержание трактата</span>}
         <div id="reader-outline" hidden={!contentsInRail&&!contentsOpen}>
           <nav aria-label="Разделы теории">
@@ -798,9 +813,12 @@ export function TheoryReader({
           {material.widget&&<button className={'lab-link'+(lab?' current':'')} onClick={()=>selectLab(true)}>Лаборатория <span>↗</span></button>}
           {assistance&&<p className="assistance-note">Чтение учтено как помощь в текущей попытке.</p>}
         </div>
+        {sheet&&<div className="reader-margin-tools">{toolNodes}<div className="reader-margin-info">{infoNode}</div></div>}
+        </div>
       </aside>
 
       <div className="reader-main-column">
+        {sheet&&toolbarNode}
         {problemPeek&&<div className="reader-peek-bar" data-theory-ui="true">
           <div className="reader-peek-head">
             <button type="button" className="text-button" aria-expanded={peekOpen} onClick={()=>setPeekOpen(!peekOpen)}>
@@ -879,7 +897,7 @@ export function TheoryReader({
         </section>}
         </article>
 
-        <aside className="reader-appendix" aria-label="Контекст и сведения о материале">
+        {(!sheet||showProblemSections||!!material.prerequisites?.length)&&<aside className="reader-appendix" aria-label="Контекст и сведения о материале">
           {showProblemSections&&<nav className="reader-prerequisites" aria-label="Разделы по задаче">
             <header className="reader-appendix-head">
               <span className="eyebrow">Теория к задаче</span>
@@ -914,19 +932,13 @@ export function TheoryReader({
               ))}
             </ul>
           </nav>}
-          <div className="reader-appendix-bar">
-            <div className="reader-appendix-info">
-              <MaterialInfo
-                label="О материале"
-                buttonText={<>О материале{totalSourcesCount>0&&<span className="material-info-count">{totalSourcesCount}</span>}</>}
-                metadata={materialMetadata}
-              />
-            </div>
+          {!sheet&&<div className="reader-appendix-bar">
+            <div className="reader-appendix-info">{infoNode}</div>
             <div className="reading-end">
               <button type="button" onClick={onClose}>← {closeLabel}</button>
             </div>
-          </div>
-        </aside>
+          </div>}
+        </aside>}
       </div>
 
       {notesEnabled&&notesOpen&&<aside id="reader-notes-panel" className="reader-notes-panel" aria-label="Пометы трактата" data-theory-ui="true">

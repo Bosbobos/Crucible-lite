@@ -83,7 +83,7 @@ test('PR02 открывает три опубликованные статьи �
   await expect(page).toHaveURL(url=>url.pathname==='/practice'&&url.searchParams.get('topic')===paths[index]&&url.searchParams.get('node')==='distributions'&&url.searchParams.get('desk')==='theory');
   await shot(page,'reader-'+paths[index]);
   if(index===0)await page.goBack();
-  else await page.locator('.reader-toolbar .back-button').click();
+  else await page.locator('.reader-toolbar-nav .back-button').click();
   await expect(link).toBeFocused();
   await expect.poll(async()=>Math.abs(await page.evaluate(()=>scrollY)-before)).toBeLessThanOrEqual(1);
   await expect(links).toHaveCount(3);
@@ -197,7 +197,7 @@ test('открытие материала своей попытки учитыв
  await expect(page.locator('.reading-paper')).toBeVisible();
  await expect(page).toHaveURL(/return=atlas/);
  expect(trace.filter(t=>t.path.endsWith('/help'))).toHaveLength(1);
- await page.locator('.reader-toolbar .back-button').click();
+ await page.locator('.reader-toolbar-nav .back-button').click();
  await expect(link).toBeFocused();
 });
 

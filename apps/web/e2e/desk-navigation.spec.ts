@@ -132,7 +132,13 @@ test('переключение Задача/Теория, кнопки Наза�
   await expect(page.locator('.desk-tab-meta')).not.toContainText('P-DESK');
   const panelGap = () => page.locator('.reader-toolbar').evaluate(toolbar =>
     toolbar.getBoundingClientRect().top - document.querySelector('.topbar')!.getBoundingClientRect().bottom);
-  await expect.poll(panelGap).toBe(0);
+  // На широком экране панель чтения — шапка страницы на листе «Поля книги»: лист отступает от рамки,
+  // а при прокрутке панель прилипает к рамке без зазора.
+  await expect(page.locator('.theory-view.theory-sheet .reader-main-column > .reader-toolbar')).toHaveCount(1);
+  await expect.poll(() => page.locator('.reader-toolbar').evaluate(toolbar => {
+    const style = getComputedStyle(toolbar);
+    return style.position === 'sticky' && Math.abs(parseFloat(style.top) - document.querySelector('.topbar')!.getBoundingClientRect().bottom) < 1;
+  })).toBe(true);
   await page.setViewportSize({width: 1100, height: 360});
   await page.evaluate(() => window.scrollTo(0, 80));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

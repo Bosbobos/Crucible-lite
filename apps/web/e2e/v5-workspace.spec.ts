@@ -34,7 +34,7 @@ test('новый конспект открывается из старой по�
  }
  await expect(prerequisites).toHaveCount(0);
  expect(trace.filter(t=>t.path.endsWith('/help')).every(t=>t.body.theory_release_id==='v5-fixture')).toBe(true);
- await page.locator('.reader-toolbar .back-button').click();
+ await page.locator('.reader-toolbar-nav .back-button').click();
  await expect(editor(page)).toHaveText('draft');
 });
 test('карточка без авторских подсказок не предлагает несуществующую помощь',async({page})=>{
@@ -165,7 +165,7 @@ test('редактор сохраняет DOM, selection, undo при герое
  await editor(page).focus();expect(await page.evaluate(()=>window.getSelection()?.toString())).toBe(selection);await editor(page).press('ArrowRight');await editor(page).press('ControlOrMeta+z');expect(await text(page)).toBe('draft');
  await page.getByRole('tab',{name:'Просмотр',exact:true}).click();await page.getByRole('tab',{name:'Пишу',exact:true}).click();expect(await editor(page).evaluate((el:any,original:any)=>el===original,e)).toBe(true);
  await page.getByRole('button',{name:'Теория по теме',exact:false}).first().click();await expect(page.locator('.reading-paper')).toBeVisible();
- expect(await editor(page).evaluate((el:any,original:any)=>el===original,e)).toBe(true);await page.locator('.reader-toolbar .back-button').click();await expect(editor(page)).toBeVisible();
+ expect(await editor(page).evaluate((el:any,original:any)=>el===original,e)).toBe(true);await page.locator('.reader-toolbar-nav .back-button').click();await expect(editor(page)).toBeVisible();
  await page.setViewportSize({width:390,height:844});expect(await editor(page).evaluate((el:any,original:any)=>el===original,e)).toBe(true);expect(await text(page)).toBe('draft');await noOverflow(page);
  expect(trace.filter(t=>t.path.endsWith('/help')).length).toBe(1);expect(trace.filter(t=>t.method==='PATCH').every(t=>t.body.state===undefined)).toBe(true);
 });
@@ -561,7 +561,7 @@ test('слайдер ширины практики расширяет и суж�
   expect(readingWideWidth).toBeGreaterThan(1400);
   await noOverflow(page);
 
-  await page.locator('.reader-toolbar .back-button').click();
+  await page.locator('.reader-toolbar-nav .back-button').click();
   await expect(editor(page)).toBeVisible();
 
   await slider.fill('992');

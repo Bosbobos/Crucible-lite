@@ -338,12 +338,15 @@ export const treatiseScene: Scene = level => {
   }
 
   // полное — первое открытие трактата: по бумаге выжигается контур листа и черта шапки, лист проступает, текст тлеет сверху вниз
+  // на листе «Поля книги» выжигается и проступает весь лист — поле вместе со страницей
+  const sheet = q('.theory-sheet .reader-layout');
+  const body = sheet || paper;
   const svg = pageOverlay();
-  const so = outline(paper, 'rect', 0, root, svg), ho = outline(head, 'b', 80, root, svg);
+  const so = outline(body, 'rect', 0, root, svg), ho = outline(head, 'b', 80, root, svg);
   const A = Math.max(so.end, ho.end) + 60;
-  materialize(paper, A, so);
+  materialize(body, A, so);
   // полосы читалки под листом (О материале, конец трактата) не опережают лист
-  [...(paper.parentElement?.children || [])].filter(el => el !== paper && visible(el) && inView(el)).forEach(el => fadeIn(el, A + 120, 300));
+  if (!sheet) [...(paper.parentElement?.children || [])].filter(el => el !== paper && visible(el) && inView(el)).forEach(el => fadeIn(el, A + 120, 300));
   ho.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 380, delay: A + 80, fill: 'forwards', easing: 'ease-in'}).addEventListener('finish', () => ln.remove()));
   if (head) qa<SVGGeometryElement>('svg path', head).forEach((p, i) => drawLine(p, A + 40 + i * 80, 640, i === 0));
   emb(brow, A + 60, .8, 600);

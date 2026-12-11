@@ -613,8 +613,8 @@ test('источники убраны из текста в «О материал
   });
   expect(boxes.appendixTop).toBeGreaterThan(boxes.paperBottom);
 
-  // Источники доступны в диалоге «О материале» с кликабельными ссылками
-  await appendix.getByRole('button', {name: 'О материале', exact: true}).click();
+  // Источники доступны в диалоге «О материале» с кликабельными ссылками; на листе «Поля книги» кнопка — в поле листа
+  await page.locator('.reader-margin-tools').getByRole('button', {name: 'О материале', exact: true}).click();
   const dialog = page.getByRole('dialog', {name: 'О материале'});
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Gilbert Strang, MIT OCW 18.06SC Linear Algebra');

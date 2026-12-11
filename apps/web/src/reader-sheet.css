@@ -1,0 +1,68 @@
+/* Лист теории «Поля книги» (docs/crucible/design/mockups/theory-sheet-knots.html, K7).
+   Пока оглавление стоит колонкой (.theory-sheet), читалка — один лист: слева тонированное поле
+   с оглавлением, инструментами и «О материале», справа белая страница. Шов — золотая нить без ромбов,
+   уголки во всех четырёх углах. Белая страница остаётся главным пятном: поле — тон бумаги и приглушённый текст. */
+
+.theory-sheet{--sheet-tone:#F3EFE5;--sheet-page:#FFFFFF;--sheet-line:#EEE8DC}
+
+.theory-sheet .reader-layout{
+  position:relative;
+  gap:0;
+  align-items:stretch;
+  margin-top:16px;
+  grid-template-columns:208px minmax(0,1fr);
+  max-width:calc(208px + var(--theory-width,720px) + 112px);
+  margin-inline:auto;
+  background:var(--sheet-page);
+  box-shadow:0 1px 0 #D9D3C6,0 18px 40px rgba(31,42,49,.10);
+}
+/* Полоса листа — цветом дисциплины, гаснет в золото. */
+.theory-sheet .reader-layout::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,var(--d-a,var(--atlas-gold)),var(--d-b,var(--atlas-gold)) 22%,color-mix(in srgb,var(--d-b,var(--atlas-gold)) 45%,var(--atlas-gold)) 42%,rgba(184,137,46,.5) 62%,rgba(184,137,46,0));
+}
+.reader-sheet-corner{position:absolute;width:15px;height:15px;border:0 solid #C9A25A;z-index:4;pointer-events:none}
+.reader-sheet-corner.tl{left:10px;top:12px;border-top-width:1.5px;border-left-width:1.5px}
+.reader-sheet-corner.tr{right:10px;top:12px;border-top-width:1.5px;border-right-width:1.5px}
+.reader-sheet-corner.bl{left:10px;bottom:10px;border-bottom-width:1.5px;border-left-width:1.5px}
+.reader-sheet-corner.br{right:10px;bottom:10px;border-bottom-width:1.5px;border-right-width:1.5px}
+
+/* Поле */
+.theory-sheet .reader-contents{
+  position:relative;top:auto;max-height:none;overflow:visible;
+  background:var(--sheet-tone);padding:0;border:0;
+}
+.theory-sheet .reader-contents::after{
+  content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:rgba(184,137,46,.55);
+}
+.theory-sheet .reader-margin{
+  position:sticky;top:calc(var(--atlas-topbar) + 8px);
+  display:flex;flex-direction:column;gap:18px;
+  max-height:calc(100dvh - var(--atlas-topbar) - 16px);overflow:auto;scrollbar-width:thin;
+  padding:32px 14px 24px 18px;
+}
+.theory-sheet .reader-margin .reader-toolbar-nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.theory-sheet .reader-margin .back-button{min-height:28px;border:0;background:none;padding:0;color:var(--atlas-gold-ink);font-weight:600;font-size:13px}
+.theory-sheet .reader-contents .eyebrow{color:#8A7A5A;margin:0}
+.theory-sheet .reader-contents nav button{color:#5F6A6E;padding:8px 8px 8px 10px;min-height:40px}
+.theory-sheet .reader-contents nav .current{background:transparent;color:var(--atlas-ink);font-weight:500;border-left-color:var(--reader-accent)}
+.theory-sheet .reader-margin-tools{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-top:14px;border-top:1px solid #E3DCCB}
+.theory-sheet .reader-margin-tools button{display:inline-flex;align-items:center;min-height:34px;padding:4px 6px;background:transparent;border:0;box-shadow:none;color:#4F5A5E;font-size:13px;gap:8px}
+.theory-sheet .reader-margin-tools button:hover:not(:disabled){background:rgba(184,137,46,.08)}
+.theory-sheet .reader-margin-tools button.selected-control{color:var(--atlas-ink);box-shadow:inset 2px 0 0 var(--atlas-gold)}
+
+/* Страница */
+.theory-sheet .reader-main-column{gap:0;background:var(--sheet-page);min-width:0}
+.theory-sheet .reader-toolbar{
+  position:sticky;top:var(--atlas-topbar);z-index:9;
+  margin:0;padding:8px 40px 8px 56px;min-height:52px;
+  background:var(--sheet-page);border-bottom:1px solid var(--sheet-line);
+}
+.theory-sheet .reading-paper{border:0;border-radius:0;box-shadow:none;background:transparent}
+.theory-sheet .reader-appendix{
+  margin:8px 56px 32px;padding:18px 0 0;
+  background:transparent;border:0;border-top:1px solid var(--sheet-line);border-radius:0;box-shadow:none;
+}
+
+/* Пока JS не перестроил читалку под узкий экран (оглавление уходит из колонки), лист не должен вылезать за край. */
+@media (max-width:1119px){.theory-sheet .reader-layout{grid-template-columns:minmax(0,1fr)}}

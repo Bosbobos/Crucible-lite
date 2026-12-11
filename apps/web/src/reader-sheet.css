@@ -6,14 +6,20 @@
 
 .theory-sheet{--sheet-tone:#F3EFE5;--sheet-page:var(--v8-paper,#FFFDF8);--sheet-line:#EEE8DC;--sheet-ink:#3A3F42}
 
+/* Лист стоит там же, где лист задачи и листы других экранов: отступ 24px под верхней панелью и та же рамка по ширине.
+   Ширина текста по-прежнему задаётся ползунком (--theory-width) внутри страницы. */
+.main:has(> .theory-view.theory-sheet){
+  padding-top:24px;
+  max-width:calc(max(var(--sheet-width,1360px),var(--theory-width,720px) + 304px) + 2 * var(--atlas-page-padding));
+}
+.theory-view.theory-sheet{max-width:none}
 .theory-sheet .reader-layout{
   position:relative;
   gap:0;
   align-items:stretch;
-  margin-top:16px;
+  margin-top:0;
   grid-template-columns:208px minmax(0,1fr);
-  max-width:calc(208px + var(--theory-width,720px) + 112px);
-  margin-inline:auto;
+  max-width:none;
   background:var(--sheet-page);
   box-shadow:0 1px 0 #D9D3C6,0 18px 40px rgba(31,42,49,.10);
 }
@@ -59,9 +65,9 @@
   margin:0;padding:8px 40px 8px 56px;min-height:52px;
   background:var(--sheet-page);border-bottom:1px solid var(--sheet-line);
 }
-.theory-sheet .reading-paper{border:0;border-radius:0;box-shadow:none;background:transparent;--atlas-ink:var(--sheet-ink);--v8-ink:var(--sheet-ink);--v8-ink-strong:var(--sheet-ink)}
+.theory-sheet .reading-paper{border:0;border-radius:0;box-shadow:none;background:transparent;max-width:calc(var(--theory-width,720px) + 112px);margin-inline:auto;--atlas-ink:var(--sheet-ink);--v8-ink:var(--sheet-ink);--v8-ink-strong:var(--sheet-ink)}
 .theory-sheet .reader-appendix{
-  margin:8px 56px 32px;padding:18px 0 0;
+  margin:8px auto 32px;width:calc(100% - 112px);max-width:var(--theory-width,720px);padding:18px 0 0;
   background:transparent;border:0;border-top:1px solid var(--sheet-line);border-radius:0;box-shadow:none;
 }
 

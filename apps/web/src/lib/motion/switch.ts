@@ -8,9 +8,9 @@ export type SwitchVariant = 'none' | 'sheet-ink' | 'sheet-cascade' | 'sheet-curt
 export const SWITCH_VARIANTS: {value: SwitchVariant; label: string; short: string; note: string}[] = [
   {value: 'none', label: 'Без анимации', short: 'Нет', note: 'Мгновенная смена экрана без перехода — точка отсчёта.'},
   {value: 'sheet-ink', label: 'Контур + тушь', short: 'Тушь', note: 'Прежний вариант: все листы перетекают, текст растворяется и собирается из размытия.'},
-  {value: 'sheet-cascade', label: 'Тот же лист · каскад', short: 'Каскад', note: 'Без вспышки и пустой бумаги: старый экран мягко тает прямо поверх нового листа, а свежий контент раскладывается коротким каскадом сверху вниз.'},
-  {value: 'sheet-curtain', label: 'Тот же лист · проявка', short: 'Проявка', note: 'Без вспышки и сдвига текста: старый экран мягко тает поверх нового листа, а контент проявляется мягкой волной сверху вниз.'},
-  {value: 'sheet-ember', label: 'Тот же лист · тление', short: 'Тление', note: 'Без вспышки: старый экран тает поверх нового листа, заголовок ловит короткое золотое тление, а тело мягко проступает каскадом.'},
+  {value: 'sheet-cascade', label: 'Тот же лист · каскад', short: 'Каскад', note: 'Без вспышки и пустой бумаги: старый экран тает поверх нового листа, новый контент проступает на месте коротким каскадом сверху вниз.'},
+  {value: 'sheet-curtain', label: 'Тот же лист · проявка', short: 'Проявка', note: 'Без вспышки и сдвига текста: старый экран тает поверх нового листа, контент проявляется мягкой волной сверху вниз.'},
+  {value: 'sheet-ember', label: 'Тот же лист · тление', short: 'Тление', note: 'Старый экран тает поверх нового листа, заголовок проступает тёплым золотом и остывает до своего цвета, остальное — коротким каскадом.'},
 ];
 /** Длительности, мс: перетекание/уход и проявление текста. Настраиваются ползунками в Настройках. */
 export const SWITCH_MORPH = {min: 100, max: 400, step: 20, defaultValue: 280};
@@ -39,7 +39,7 @@ export function setSwitchVariant(v: SwitchVariant) {write(VARIANT_KEY, v); varia
 export function setSwitchMorphMs(ms: number) {write(MORPH_KEY, String(ms));}
 export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
 
-const MORPH_EASE = 'cubic-bezier(.4,0,.3,1)', REVEAL_EASE = 'cubic-bezier(.22,1,.36,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
+const MORPH_EASE = 'cubic-bezier(.4,0,.3,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
 const INK_FRAMES: Keyframe[] = [
   {opacity: 0, filter: 'blur(1.6px)'},
   {opacity: .1, filter: 'blur(1.35px)', offset: .2},
@@ -52,7 +52,9 @@ const INK_CLEAN: Keyframe[] = INK_FRAMES.map(({filter: _f, ...k}) => k);
 const TEXT_START = .35;
 const NEAR_SCALE = .8;
 const SKIP = 'dialog,.sr-only,.character-dock,.hero-dock-host,.dk-svg,.burnlay,.today-banner-blueprint,.today-banner-cut,.today-banner-wall';
-const SHELL_DECOR = '.atlas-sheet-corners,.v8-corners,.sheet-corners,.today-banner-paper,.today-banner-blueprint,.today-banner-cut';
+// уголки одинаковы у всех листов и остаются на месте; баннер «Сегодня» — часть экрана и проступает вместе с ним
+const SHELL_DECOR = '.atlas-sheet-corners,.v8-corners,.sheet-corners,.v8-corner';
+const T_SKIP = 'dialog,.sr-only,.character-dock,.hero-dock-host';
 
 /* ---------- Листы: бумага экрана (для sheet-ink и поиска главного листа) ---------- */
 type Paper = {el: HTMLElement; x: number; y: number; w: number; h: number; bg: string; radius: string; shadow: string;
@@ -100,11 +102,13 @@ function contentTargets(root: HTMLElement, primary: HTMLElement | null): HTMLEle
   const vh = window.innerHeight, out: HTMLElement[] = [];
   const visible = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh * 1.3;
+    // картинка, которая ещё грузится, имеет нулевой размер — но проступить должна вместе со всеми, а не выскочить потом
+    const sized = (r.width > 0 && r.height > 0) || el.tagName === 'IMG' || !!el.querySelector('img');
+    return sized && r.bottom > 0 && r.top < vh * 1.3;
   };
   const pushInner = (host: HTMLElement) => {
     for (const c of host.children) {
-      if (!(c instanceof HTMLElement) || c.matches(SHELL_DECOR) || c.closest(SKIP) || !visible(c)) continue;
+      if (!(c instanceof HTMLElement) || c.matches(SHELL_DECOR) || c.closest(T_SKIP) || !visible(c)) continue;
       if (c.classList.contains('atlas-colonnade') && c.children.length > 1) {
         for (const col of c.children) if (col instanceof HTMLElement && visible(col)) out.push(col);
       } else out.push(c);
@@ -112,7 +116,7 @@ function contentTargets(root: HTMLElement, primary: HTMLElement | null): HTMLEle
   };
   const walkOutside = (node: HTMLElement) => {
     for (const c of node.children) {
-      if (!(c instanceof HTMLElement) || c.closest(SKIP)) continue;
+      if (!(c instanceof HTMLElement) || c.closest(T_SKIP)) continue;
       if (c === primary) {pushInner(c); continue;}
       if (primary && c.contains(primary)) {walkOutside(c); continue;}
       if (visible(c)) out.push(c);
@@ -158,36 +162,89 @@ let abort: (() => void) | null = null;
 export const sheetSwapping = () => swapping;
 const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
-/** Создаёт фиксированный клон старого main.main ровно в его экранных координатах (обрезанный под topbar и sidebar). */
+/** Неподвижная копия узла: без id, имён полей (иначе радиокнопки клона снимут выбор у оригинала), скелетов и
+ * перезапуска CSS-анимаций; холсты (персонаж, графики) переносятся картинкой, иначе клон показал бы пустое место. */
+function cloneStill(src: HTMLElement): HTMLElement {
+  const c = src.cloneNode(true) as HTMLElement;
+  c.removeAttribute('id');
+  c.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  c.querySelectorAll('[name]').forEach(el => el.removeAttribute('name'));
+  c.querySelectorAll('[aria-busy]').forEach(el => el.removeAttribute('aria-busy'));
+  c.querySelectorAll('dialog,.hero-dock-host').forEach(el => el.remove());
+  const from = src.querySelectorAll('canvas'), to = c.querySelectorAll('canvas');
+  to.forEach((cv, i) => {
+    try {cv.getContext('2d')?.drawImage(from[i], 0, 0);} catch { /* WebGL без буфера — останется пустым */ }
+  });
+  c.style.animation = 'none';
+  c.querySelectorAll<HTMLElement>('*').forEach(el => {el.style.animation = 'none';});
+  return c;
+}
+
+/* Копия живёт в закрытом shadow-root: её не находят ни querySelector приложения, ни тесты, ни скринридер, а настоящий
+ * экран остаётся единственным в документе. Стили документа переносятся туда собранными листами (кэш до их изменения),
+ * а предки (.shell, .body…) — пустыми обёртками с display: contents, чтобы правила вида `.shell .main` совпадали. */
+let sheetCache: {key: string; sheets: CSSStyleSheet[]} | null = null;
+const rulesOf = (s: CSSStyleSheet) => {try {return [...s.cssRules];} catch {return [];}};
+function docSheets(): CSSStyleSheet[] {
+  const list = [...document.styleSheets];
+  const key = list.map(s => rulesOf(s).length + '/' + (s.ownerNode?.textContent?.length ?? 0) + (s.href ?? '')).join(',');
+  if (sheetCache?.key === key) return sheetCache.sheets;
+  const own = new CSSStyleSheet();
+  own.replaceSync('.sw-chain{display:contents!important}.sw-chain::before,.sw-chain::after{content:none!important}');
+  const sheets = list.map(s => {
+    const c = new CSSStyleSheet();
+    const css = rulesOf(s).filter(r => !(r instanceof CSSImportRule)).map(r => r.cssText).join('\n');
+    try {c.replaceSync(s.media.mediaText ? `@media ${s.media.mediaText}{${css}}` : css);} catch { /* лист без правил */ }
+    return c;
+  });
+  sheetCache = {key, sheets: [...sheets, own]};
+  return sheetCache.sheets;
+}
+
+/** Фиксированный слой с неподвижной копией узла ровно в его экранных координатах; clip — видимая часть. */
+function ghostOf(src: HTMLElement, clip: string): HTMLElement {
+  const r = src.getBoundingClientRect();
+  const host = document.createElement('div');
+  host.className = 'sw-ghost-host';
+  host.setAttribute('aria-hidden', 'true');
+  host.style.clipPath = clip;
+  const shadow = host.attachShadow({mode: 'closed'});
+  shadow.adoptedStyleSheets = docSheets();
+  // цепочка предков: классы и атрибуты без размеров — только чтобы совпадали селекторы и наследовались переменные
+  let parent: Node = shadow;
+  const chain: Element[] = [];
+  for (let el = src.parentElement; el && el !== document.documentElement; el = el.parentElement) chain.unshift(el);
+  for (const el of chain) {
+    const w = document.createElement('div');
+    for (const at of el.attributes) if (at.name !== 'id' && at.name !== 'style') w.setAttribute(at.name, at.value);
+    w.classList.add('sw-chain');
+    parent.appendChild(w);
+    parent = w;
+  }
+  const g = cloneStill(src);
+  Object.assign(g.style, {position: 'absolute', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: '0', boxSizing: 'border-box'});
+  if (src.matches('header')) g.style.height = r.height + 'px';
+  parent.appendChild(g);
+  document.body.appendChild(host);
+  return host;
+}
+
+/** Копия верхней панели поверх настоящей: старые крошки и счётчики тают вместе со старым экраном. */
+function createHeadGhost(): HTMLElement | null {
+  const head = document.querySelector<HTMLElement>('header.topbar');
+  if (!head) return null;
+  const r = head.getBoundingClientRect();
+  return ghostOf(head, `inset(0 0 ${Math.max(0, window.innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`);
+}
+
+/** Копия старого main.main, обрезанная под верхнюю панель и сайдбар. */
 function createGhost(main: HTMLElement): HTMLElement {
   const box = main.getBoundingClientRect();
   const topbar = document.querySelector<HTMLElement>('header.topbar')?.getBoundingClientRect();
   const sidebar = document.querySelector<HTMLElement>('aside.sidebar')?.getBoundingClientRect();
   const clipTop = Math.max(0, topbar ? topbar.bottom : box.top);
   const clipLeft = Math.max(0, sidebar ? sidebar.right : box.left);
-
-  const host = document.createElement('div');
-  host.className = 'sw-ghost-host';
-  host.setAttribute('aria-hidden', 'true');
-  host.style.clipPath = `inset(${clipTop}px 0 0 ${clipLeft}px)`;
-
-  const ghost = main.cloneNode(true) as HTMLElement;
-  ghost.dataset.swGhost = '1';
-  ghost.removeAttribute('id');
-  ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-  ghost.querySelectorAll('dialog,.character-dock,.hero-dock-host').forEach(el => el.remove());
-  Object.assign(ghost.style, {
-    position: 'absolute',
-    left: box.left + 'px',
-    top: box.top + 'px',
-    width: box.width + 'px',
-    margin: '0',
-    boxSizing: 'border-box',
-  });
-  host.appendChild(ghost);
-  // Вставляем в родителя main (.body), чтобы наследовались [data-ui="v4"] и CSS-переменные .shell
-  (main.parentElement || document.body).appendChild(host);
-  return host;
+  return ghostOf(main, `inset(${clipTop}px 0 0 ${clipLeft}px)`);
 }
 
 export function sheetTransition(apply: () => void, settle: () => Promise<void>) {
@@ -200,7 +257,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [], curtained: HTMLElement[] = [];
   let applied = false, done = false, unOut = () => {}, unHead = () => {};
-  let ghostHost: HTMLElement | null = null;
+  let ghostHost: HTMLElement | null = null, headHost: HTMLElement | null = null;
   let paperLayer: HTMLElement | null = null;
   const anim = (el: Element, f: Keyframe[], o: KeyframeAnimationOptions) => {const a = el.animate(f, o); anims.push(a); return a;};
 
@@ -217,6 +274,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     curtained.forEach(el => el.classList.remove('sw-curtain'));
     root.classList.remove('sw-holding');
     ghostHost?.remove();
+    headHost?.remove();
     paperLayer?.remove();
     swapping = false;
     if (abort === finish) abort = null;
@@ -224,64 +282,52 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   abort = finish;
   INPUT.forEach(ev => document.addEventListener(ev, finish, opts));
 
-  // === Новые спокойные режимы «Тот же лист, другой контент» (без вспышки и пустой бумаги) ===
+  // === Режимы «тот же лист, другой контент»: клон старого экрана тает поверх уже отрисованного нового ===
+  // Порядок, а не одновременность: сначала уходит старый текст, новый проступает со второй половины — без двойной экспозиции.
   if (v !== 'sheet-ink') {
     ghostHost = createGhost(main);
+    headHost = createHeadGhost();
     applied = true;
     apply();
-    // Ждём данные и кадр раскладки под живым клоном старого экрана — ни одного пустого кадра
+    // новая верхняя панель ждёт под копией старой и проступает вместе с контентом
+    const heads = chrome().map(c => c.animate([{opacity: 0}, {opacity: 0}], {duration: 1e6, fill: 'both'}));
+    unHead = () => heads.forEach(a => a.cancel());
     void settle().then(() => {
       if (done) return;
       requestAnimationFrame(() => {
         if (done) return;
-        const now = document.querySelector<HTMLElement>('main.main:not([data-sw-ghost])') || main;
+        const now = document.querySelector<HTMLElement>('main.main') || main;
         const scale = location.pathname === path0 ? NEAR_SCALE : 1;
-        const ghostFade = Math.round(MORPH * .52 * scale); // ~145 мс
-        const contentDelay = Math.round(ghostFade * .22);  // ~32 мс — перекрытие, никакой белой вспышки!
-        const baseInk = Math.round(INK * .52 * scale);     // ~208 мс
+        const fade = Math.round(MORPH * .6 * scale);   // уход старого, ~170 мс
+        const start = Math.round(fade * .4);           // новый начинает проступать, когда старый почти наполовину ушёл
+        const ink = Math.round(INK * .6 * scale);      // проявление блока, ~240 мс
 
-        // 1. Старый экран мягко растворяется прямо поверх нового листа (бумага и уголки совпадают 1-в-1)
-        if (ghostHost) anim(ghostHost, [{opacity: 1}, {opacity: 0}], {duration: ghostFade, easing: OUT_EASE, fill: 'forwards'});
+        for (const h of [ghostHost, headHost]) if (h) anim(h, [{opacity: 1}, {opacity: 0}], {duration: fade, easing: OUT_EASE, fill: 'forwards'});
 
-        // 2. Новый контент приятно проявляется внутри уже лежащего на месте листа
-        const primary = primarySheetEl(now);
-        const targets = contentTargets(now, primary);
-        let totalWait = ghostFade;
-
-        if (v === 'sheet-curtain') {
-          const revealDur = Math.round(INK * .62 * scale);
-          targets.forEach((el, i) => {
+        const targets = contentTargets(now, primarySheetEl(now));
+        const step = v === 'sheet-cascade' ? 22 : 12, spread = v === 'sheet-cascade' ? 110 : 60;
+        const delayOf = (i: number) => start + Math.min(i * step, spread);
+        let end = fade;
+        targets.forEach((el, i) => {
+          if (v === 'sheet-curtain') {
             el.classList.add('sw-curtain');
             curtained.push(el);
-            const delay = contentDelay + Math.min(i * 16, 64);
-            anim(el, [{'--sw-reveal': '0%', opacity: .45}, {'--sw-reveal': '135%', opacity: 1}], {duration: revealDur, delay, easing: REVEAL_EASE, fill: 'both'});
-          });
-          totalWait = Math.max(totalWait, contentDelay + Math.min(targets.length * 16, 64) + revealDur);
-        } else {
-          const lift = v === 'sheet-ember' ? 4 : 5;
-          const step = v === 'sheet-ember' ? 18 : 22;
-          targets.forEach((el, i) => {
-            const delay = contentDelay + Math.min(i * step, 120);
-            anim(el, [{opacity: 0, transform: `translateY(${lift}px)`}, {opacity: 1, transform: 'none'}], {duration: baseInk, delay, easing: REVEAL_EASE, fill: 'both'});
-          });
-          totalWait = Math.max(totalWait, contentDelay + Math.min(targets.length * step, 120) + baseInk);
-
-          if (v === 'sheet-ember') {
-            const h1 = now.querySelector<HTMLElement>('h1');
-            if (h1) {
-              const emberDur = Math.round(INK * .68 * scale);
-              anim(h1, [
-                {textShadow: '0 0 12px rgba(212,150,42,.55), 0 0 3px rgba(184,137,46,.7)'},
-                {textShadow: '0 0 7px rgba(212,150,42,.3), 0 0 2px rgba(184,137,46,.4)', offset: .5},
-                {textShadow: '0 0 0 transparent'},
-              ], {duration: emberDur, delay: contentDelay, easing: REVEAL_EASE, fill: 'both'});
-              totalWait = Math.max(totalWait, contentDelay + emberDur);
-            }
+            anim(el, [{'--sw-reveal': '0%', opacity: 0}, {'--sw-reveal': '60%', opacity: .7, offset: .45}, {'--sw-reveal': '135%', opacity: 1}], {duration: ink, delay: delayOf(i), easing: 'cubic-bezier(.33,0,.4,1)', fill: 'both'});
+          } else anim(el, INK_CLEAN, {duration: ink, delay: delayOf(i), easing: INK_EASE, fill: 'both'});
+          end = Math.max(end, delayOf(i) + ink);
+        });
+        if (v === 'sheet-ember') {
+          // заголовок проступает тёплым золотом и остывает до своего цвета — без свечения и размытия
+          const h1 = now.querySelector<HTMLElement>('h1');
+          if (h1) {
+            const ember = Math.round(INK * 1.1 * scale);
+            anim(h1, [{color: '#B8892E'}, {color: '#B8892E', offset: .35}, {color: getComputedStyle(h1).color}], {duration: ember, delay: start, easing: 'ease-in-out', fill: 'both'});
+            end = Math.max(end, start + ember);
           }
         }
-
-        chrome().forEach(c => anim(c, INK_CLEAN, {duration: Math.round(baseInk * .8), easing: INK_EASE, fill: 'both'}));
-        timers.push(window.setTimeout(finish, totalWait + 20));
+        unHead();
+        chrome().forEach(c => anim(c, INK_CLEAN, {duration: ink, delay: start, easing: INK_EASE, fill: 'both'}));
+        timers.push(window.setTimeout(finish, end + 20));
       });
     });
     return;
@@ -373,4 +419,10 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       }, at + Math.round(dur * TEXT_START)));
     });
   }, Math.round(OUT * .85)));
+}
+
+// листы для копии собираем заранее, в простое, — первый клик не платит за это задержкой
+if (typeof window !== 'undefined') {
+  const warm = () => {const v = switchVariant(); if (v !== 'none' && v !== 'sheet-ink') docSheets();};
+  if ('requestIdleCallback' in window) window.requestIdleCallback(warm, {timeout: 3000}); else setTimeout(warm, 1500);
 }

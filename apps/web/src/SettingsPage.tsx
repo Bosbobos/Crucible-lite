@@ -132,9 +132,9 @@ function ScreenSwitchSetting() {
     <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме «Без анимации»).</p>
     {variant !== 'none' && <>
       <MsSlider label="Перетекание листа" spec={SWITCH_MORPH} value={morph} onChange={ms => {setSwitchMorphMs(ms); setMorph(ms);}}
-        note="Растворение старого текста и перетекание контура (идут внахлёст). Вкладки Стола «Задача / Теория» — 80 % этого времени."/>
+        note="Уход старого экрана (и перетекание контура в «Туши»). Вкладки Стола «Задача / Теория» — 80 % этого времени."/>
       <MsSlider label="Проявление текста" spec={SWITCH_INK} value={ink} onChange={ms => {setSwitchInkMs(ms); setInk(ms);}}
-        note="Текст начинает проступать, когда контур почти встал (60 % перетекания), и ровно собирается из размытия."/>
+        note="Как долго проступает новый контент. Начинается, когда старый экран ушёл примерно наполовину."/>
     </>}
   </div>;
 }

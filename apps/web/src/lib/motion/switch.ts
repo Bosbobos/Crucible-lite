@@ -40,13 +40,14 @@ export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
 // текст нарастает по ступеням, ровным для глаза (линейная прозрачность в начале воспринимается скачком), и чуть всплывает.
 const MORPH_EASE = 'cubic-bezier(.5,0,.15,1)', INK_EASE = 'linear', LAYER_EASE = 'cubic-bezier(.3,0,.4,1)', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
 const INK_FRAMES: Keyframe[] = [
-  {opacity: 0, filter: 'blur(4px)', transform: 'translateY(3px)'},
-  {opacity: .12, filter: 'blur(3.2px)', transform: 'translateY(2.4px)', offset: .2},
-  {opacity: .38, filter: 'blur(2.2px)', transform: 'translateY(1.6px)', offset: .4},
-  {opacity: .68, filter: 'blur(1.2px)', transform: 'translateY(.8px)', offset: .62},
-  {opacity: .9, filter: 'blur(.4px)', transform: 'translateY(.25px)', offset: .82},
-  {opacity: 1, filter: 'blur(0)', transform: 'none'},
+  {opacity: 0, filter: 'blur(2.5px)', transform: 'translateY(4px)'},
+  {opacity: .12, filter: 'blur(2px)', transform: 'translateY(3.2px)', offset: .2},
+  {opacity: .38, filter: 'blur(1.4px)', transform: 'translateY(2.2px)', offset: .4},
+  {opacity: .68, filter: 'blur(.8px)', transform: 'translateY(1.1px)', offset: .62},
+  {opacity: .9, filter: 'blur(.25px)', transform: 'translateY(.35px)', offset: .82},
+  {opacity: 1, filter: 'none', transform: 'none'},
 ];
+const INK_BLOCK: Keyframe[] = INK_FRAMES.map(({filter: _f, ...k}) => k);
 // «передний фронт» (почти читаем за треть времени) владелец счёл резким — проявление снова ровное, нахлёст умеренный
 const TEXT_START = .5; // к середине времени контур по этой кривой прошёл ~80 % пути
 /** Длительность по расстоянию: вкладки одного экрана (Стол «Задача ↔ Теория» — сдвиг одной границы, адрес тот же) — короче;
@@ -85,7 +86,9 @@ const transparent = (c: string) => c === 'transparent' || /rgba\(.*,\s*0\)$/.tes
 /** Листы экрана: элементы с собственной бумагой (фон, отличный от подложки, или рамка/тень), крупные и в окне. Вложенные — тоже: колонка, лист трактата. */
 function papers(root: Element): Paper[] {
   const vh = window.innerHeight, out: Paper[] = [];
-  const walk = (el: Element, under: string, depth: number) => {
+  // листы лежат неглубоко: дальше 9 уровней разметки не спускаемся — на тяжёлых экранах обход всего дерева со стилями стоит десятки мс
+  const walk = (el: Element, under: string, depth: number, level = 0) => {
+    if (level > 9) return;
     for (const c of el.children) {
       if (!(c instanceof HTMLElement) || c.closest(SKIP)) continue;
       const r = c.getBoundingClientRect(), cs = getComputedStyle(c);
@@ -97,8 +100,8 @@ function papers(root: Element): Paper[] {
         out.push({x: r.left, y: r.top, w: r.width, h: r.height, bg, radius: cs.borderRadius, shadow: cs.boxShadow,
           bw: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth],
           bc: [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor], depth});
-        walk(c, bg, depth + 1);
-      } else walk(c, transparent(bg) ? under : bg, depth);
+        walk(c, bg, depth + 1, level + 1);
+      } else walk(c, transparent(bg) ? under : bg, depth, level + 1);
     }
   };
   walk(root, getComputedStyle(root).backgroundColor, 0);
@@ -189,7 +192,8 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   // не в anims: React может оставить те же элементы на новом экране — их гашение снимаем, а не доигрываем
   const outs = [...main.children].map(c => c.animate([{opacity: 1}, {opacity: 0}], {duration: OUT, easing: OUT_EASE, fill: 'forwards'}));
   unOut = () => outs.forEach(a => a.cancel());
-  // новый экран рисуем, когда бумага почти закрыла текст: исчезновение старого текста под ней уже не видно
+  // новый экран рисуем на 60 % растворения: текст гаснет сам и уходит под бумагу — виден на ~12 %, его исчезновение не заметно,
+  // а отрисовка успевает к концу растворения, и бумага трогается без паузы
   timers.push(window.setTimeout(async () => {
     if (done) return;
     applied = true;
@@ -208,10 +212,18 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       const dur = Math.round(MORPH * (location.pathname === path0 ? NEAR_SCALE : 1));
       // бумага, которая ещё не закрыла текст до конца, дотягивает к началу перетекания
       const at = Math.max(0, OUT - (performance.now() - t0));
+      // перетекание — только transform (и прозрачность у тающих): его ведёт видеокарта, и оно не спотыкается, пока основной
+      // поток занят новым экраном. Лист сразу ставится в новую рамку и «растягивается» из старой; цвет, рамка и тень
+      // доплывают отдельной анимацией — она в основном потоке, но рывок цвета не заметен
       const morph = (d: HTMLElement, from: Paper, to: Paper, fadeOut = false) => {
-        const f = [frame(from), frame(to)];
-        if (fadeOut) {f[0].opacity = 1; f[1].opacity = 0;}
-        anim(d, f, {duration: dur, delay: at, easing: MORPH_EASE, fill: 'both'});
+        Object.assign(d.style, frame(to) as Record<string, string>);
+        const sx = from.w / Math.max(1, to.w), sy = from.h / Math.max(1, to.h);
+        const t: Keyframe[] = [{transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${sx},${sy})`}, {transform: 'none'}];
+        if (fadeOut) {t[0].opacity = 1; t[1].opacity = 0;}
+        const o = {duration: dur, delay: at, easing: MORPH_EASE, fill: 'both'} as const;
+        anim(d, t, o);
+        const {left: _l, top: _t, width: _w, height: _h, ...paint0} = frame(from), {left: _l2, top: _t2, width: _w2, height: _h2, ...paint1} = frame(to);
+        anim(d, [paint0, paint1], o);
       };
       const targeted = new Set<Paper>(), order = new Map<Element, number>();
       olds.forEach((o, i) => {
@@ -226,22 +238,25 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
       // внешние листы снизу, вложенные сверху, тающие — под всеми
       [...layer.children].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)).forEach(d => layer.appendChild(d));
 
+      // замеры для проявления — сейчас, пока бумага перетекает на видеокарте: к началу текста основной поток свободен
+      const now = cur();
+      const blocks = v === 'sheet-blocks' ? (() => {
+        const top = now.getBoundingClientRect().top, span = Math.max(300, window.innerHeight - top);
+        return units(now).map(el => ({el, rel: Math.min(1, Math.max(0, (blockTop(el) - top) / span))}));
+      })() : [];
+
       timers.push(window.setTimeout(() => {
         if (done) return;
         // 3. лист нового экрана на месте контуров; проявляется текст
-        const now = cur(), top = now.getBoundingClientRect().top, span = Math.max(300, window.innerHeight - top);
-        // сначала все замеры, потом запуск: чтение раскладки между animate() пересчитывает стили на каждом блоке
-        const inks = units(now).map(el => ({el, rel: Math.min(1, Math.max(0, (blockTop(el) - top) / span))}));
         root.classList.remove('sw-holding');
         // слой бумаги растворяется, и под ним одновременно проступают линии и текст нового экрана
         anim(layer, [{opacity: 1}, {opacity: 0}], {duration: FADE, easing: LAYER_EASE, fill: 'forwards'});
-        inks.forEach(({el, rel}) => {
-          const delay = v === 'sheet-blocks' ? rel * STAGGER : 0;
-          anim(el, INK_FRAMES, {duration: INK, delay, easing: INK_EASE, fill: 'backwards'});
-        });
+        // тушь — целым листом (несколько слоёв вместо сотен размытых строк); по блокам — каждый блок, без размытия
+        if (v === 'sheet-blocks') blocks.forEach(({el, rel}) => anim(el, INK_BLOCK, {duration: INK, delay: rel * STAGGER, easing: INK_EASE, fill: 'backwards'}));
+        else [...cur().children].forEach(c => anim(c, INK_FRAMES, {duration: INK, easing: INK_EASE, fill: 'backwards'}));
         timers.push(window.setTimeout(() => layer.remove(), FADE));
         timers.push(window.setTimeout(finish, INK + (v === 'sheet-blocks' ? STAGGER : 0)));
       }, at + Math.round(dur * TEXT_START)));
     });
-  }, Math.round(OUT * .85)));
+  }, Math.round(OUT * .6)));
 }

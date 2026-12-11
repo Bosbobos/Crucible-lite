@@ -129,8 +129,8 @@ function ScreenSwitchSetting() {
   return <div className="settings-switch">
     <ChoiceButtons label="Смена экрана · проба" value={variant} onChange={v => setSwitchVariant(v as SwitchVariant)}
       options={SWITCH_VARIANTS.map(x => ({value: x.value, label: x.label}))}/>
-    <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме волны).</p>
-    {variant !== 'wave' && <>
+    <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме «Без анимации»).</p>
+    {variant !== 'none' && <>
       <MsSlider label="Перетекание листа" spec={SWITCH_MORPH} value={morph} onChange={ms => {setSwitchMorphMs(ms); setMorph(ms);}}
         note="Растворение старого текста и перетекание контура (идут внахлёст). Вкладки Стола «Задача / Теория» — 80 % этого времени."/>
       <MsSlider label="Проявление текста" spec={SWITCH_INK} value={ink} onChange={ms => {setSwitchInkMs(ms); setInk(ms);}}

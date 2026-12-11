@@ -1,9 +1,12 @@
 /* Лист теории «Поля книги» (docs/crucible/design/mockups/theory-sheet-knots.html, K7).
    Пока оглавление стоит колонкой (.theory-sheet), читалка — один лист: слева тонированное поле
-   с оглавлением, инструментами и «О материале», справа белая страница. Шов — золотая нить без ромбов,
-   уголки во всех четырёх углах. Белая страница остаётся главным пятном: поле — тон бумаги и приглушённый текст. */
+   с оглавлением, инструментами и «О материале», справа страница. Шов — золотая нить без ромбов,
+   уголки во всех четырёх углах. Палитра — R1 «Тёплый графит» (theory-sheet-reading.html): тёплая бумага и графитовый
+   текст (~10:1) для многочасового чтения; страница остаётся главным пятном за счёт приглушённого фона экрана. */
 
-.theory-sheet{--sheet-tone:#F3EFE5;--sheet-page:#FFFFFF;--sheet-line:#EEE8DC}
+.theory-sheet{--sheet-tone:#ECE5D6;--sheet-page:#FAF6EC;--sheet-line:#E8E0CF;--sheet-ink:#3A3F42}
+/* Фон экрана за листом темнее обычного: страница светлее окружения без белого. */
+body:has(.theory-sheet){background:#E2DDD1;transition:background-color .3s}
 
 .theory-sheet .reader-layout{
   position:relative;
@@ -58,11 +61,14 @@
   margin:0;padding:8px 40px 8px 56px;min-height:52px;
   background:var(--sheet-page);border-bottom:1px solid var(--sheet-line);
 }
-.theory-sheet .reading-paper{border:0;border-radius:0;box-shadow:none;background:transparent}
+.theory-sheet .reading-paper{border:0;border-radius:0;box-shadow:none;background:transparent;--atlas-ink:var(--sheet-ink);--v8-ink:var(--sheet-ink);--v8-ink-strong:var(--sheet-ink)}
 .theory-sheet .reader-appendix{
   margin:8px 56px 32px;padding:18px 0 0;
   background:transparent;border:0;border-top:1px solid var(--sheet-line);border-radius:0;box-shadow:none;
 }
+
+.theory-sheet .reader-toolbar .reader-view{background:transparent}
+.theory-sheet .reader-topic-completion{background:var(--sheet-tone)}
 
 /* Пока JS не перестроил читалку под узкий экран (оглавление уходит из колонки), лист не должен вылезать за край. */
 @media (max-width:1119px){.theory-sheet .reader-layout{grid-template-columns:minmax(0,1fr)}}

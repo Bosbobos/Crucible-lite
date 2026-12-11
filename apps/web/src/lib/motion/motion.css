@@ -33,7 +33,14 @@ html.sheet-blank main.main>*{visibility:hidden}
 /* Проба раунда 5 (switch.ts): слои бумаги, которые перетекают из листов старого экрана в листы нового; новый экран ждёт под ними. */
 .sw-sheets{position:fixed;inset:0;pointer-events:none;z-index:30;contain:strict}
 .sw-sheet{position:absolute;box-sizing:border-box;border-style:solid;transform-origin:0 0;will-change:transform;overflow:hidden}
-.sw-sheet-edge{background:transparent!important;border:1px solid rgba(184,137,46,.42)!important;box-shadow:0 8px 24px rgba(31,42,49,.07)!important}
+.sw-sheet-edge{background:transparent!important;border:1.5px solid rgba(184,137,46,.58)!important;box-shadow:0 0 10px rgba(184,137,46,.16),0 8px 20px rgba(31,42,49,.06)!important}
+.sw-sheet-wire{background:transparent!important;border:1px solid rgba(184,137,46,.22)!important;box-shadow:none!important}
+.sw-corner{position:absolute;width:14px;height:14px;box-sizing:border-box;pointer-events:none;will-change:transform,opacity}
+.sw-corner-tl{border-top:1.5px solid #B8892E;border-left:1.5px solid #B8892E}
+.sw-corner-tr{border-top:1.5px solid #B8892E;border-right:1.5px solid #B8892E}
+.sw-corner-bl{border-bottom:1.5px solid #B8892E;border-left:1.5px solid #B8892E}
+.sw-corner-br{border-bottom:1.5px solid #B8892E;border-right:1.5px solid #B8892E}
+.sw-stripe{position:absolute;pointer-events:none;will-change:opacity}
 .sw-tex{position:absolute;inset:0;border-radius:inherit}
 /* не 0: при нулевой прозрачности браузер не рисует слой, и вся отрисовка нового экрана падала на момент проявления текста */
 html.sw-holding main.main>*{opacity:.001!important}

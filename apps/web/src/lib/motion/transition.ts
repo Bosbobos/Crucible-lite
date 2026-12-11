@@ -8,15 +8,11 @@ import {reducedMotion} from './engine';
 import {sheetSwapping, sheetTransition, switchVariant} from './switch';
 
 type ViewTransitionLike = {finished: Promise<void>; ready: Promise<void>; skipTransition: () => void};
-type StartViewTransition = (cb: () => Promise<void> | void) => ViewTransitionLike;
 
 /** Сколько ждать данные нового экрана, прежде чем показать его скелет. */
 const READY_WAIT_MS = 250;
 /** Волна смены листа (motion.css, sheet-wave). */
 const WAVE_MS = 260;
-/** Ширина мягкой полосы волны (motion.css, маска старого листа). */
-const WAVE_SOFT = 200;
-const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
 let active: ViewTransitionLike | null = null;
 let pending: (() => void)[] | null = null;
@@ -68,55 +64,28 @@ function settle(): Promise<void> {
  * update должен синхронно поменять состояние маршрута (setRoute и т. п.).
  */
 export function screenTransition(update: () => void) {
-  const start = (document as Document & {startViewTransition?: StartViewTransition}).startViewTransition;
+  const v = switchVariant();
+  if (v === 'none') {
+    update();
+    return;
+  }
   const main = document.querySelector('main.main');
-  if (!start || reducedMotion() || document.visibilityState !== 'visible' || !main) {
+  if (reducedMotion() || document.visibilityState !== 'visible' || !main) {
     update();
     return;
   }
   active?.skipTransition();
-  // проба раунда 5 (switch.ts): листы перетекают в листы нового экрана, затем проявляется текст — своя последовательность без View Transitions
-  if (switchVariant() !== 'wave') {
-    const y0 = window.scrollY, queue: (() => void)[] = [];
-    let target: number | null = null;
-    pending = queue;
-    queueMicrotask(() => {
-      if (window.scrollY !== y0) {target = window.scrollY; window.scrollTo({top: y0, behavior: 'instant'});}
-    });
-    sheetTransition(() => {
-      if (pending === queue) pending = null;
-      flushSync(update);
-      if (target !== null) window.scrollTo({top: target, behavior: 'instant'});
-      queue.forEach(fn => fn());
-    }, settle);
-    return;
-  }
-  // Прокрутка наверх в том же обработчике сдвинула бы старый лист до снимка: возвращаем её и применяем уже к новому экрану.
+  // проба раунда 5 (switch.ts): своя последовательность без View Transitions
   const y0 = window.scrollY, queue: (() => void)[] = [];
   let target: number | null = null;
   pending = queue;
   queueMicrotask(() => {
     if (window.scrollY !== y0) {target = window.scrollY; window.scrollTo({top: y0, behavior: 'instant'});}
   });
-  // волне нужно пройти только видимую часть листа — до низа окна, с запасом на мягкую полосу
-  const root = html();
-  root.style.setProperty('--wave-to', `${Math.max(300, window.innerHeight - main.getBoundingClientRect().top + WAVE_SOFT)}px`);
-  root.classList.add('sheet-switching');
-  const vt = start.call(document, async () => {
+  sheetTransition(() => {
     if (pending === queue) pending = null;
     flushSync(update);
     if (target !== null) window.scrollTo({top: target, behavior: 'instant'});
     queue.forEach(fn => fn());
-    await settle();
-  });
-  active = vt;
-  // ввод не ждёт анимацию: любой клик, клавиша или колесо сразу показывают новый экран
-  const skip = () => vt.skipTransition();
-  const opts = {passive: true, capture: true} as const;
-  INPUT.forEach(ev => document.addEventListener(ev, skip, opts));
-  vt.finished.catch(() => {}).finally(() => {
-    INPUT.forEach(ev => document.removeEventListener(ev, skip, opts));
-    if (active === vt) {active = null; root.classList.remove('sheet-switching', 'sheet-blank');}
-    if (pending === queue) {pending = null; queue.forEach(fn => fn());}
-  });
+  }, settle);
 }

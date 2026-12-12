@@ -1,1 +1,28 @@
-<!doctype html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#FBFAF7"/><meta name="description" content="Crucible — задачи по математике, теория и повторение для подготовки к магистратуре."/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/><title>Crucible</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#FBFAF7"/><meta name="description" content="Crucible — задачи по математике, теория и повторение для подготовки к магистратуре."/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<!-- шрифты «Сегодня» грузятся вместе с JS, а не после первых данных -->
+<link rel="preload" href="/fonts/atlas-0.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="/fonts/atlas-1.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="/fonts/atlas-2.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="/fonts/atlas-3.woff2" as="font" type="font/woff2" crossorigin/>
+<title>Crucible</title>
+<style>
+/* Заставка до JS (lib/motion/boot.ts): на бумаге стола выжигается контур сигила, затем он проступает. Гаснет, когда React нарисовал вход или чертёж «Сегодня». */
+#boot-splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#ECEAE4;transition:opacity .26s ease-out}
+#boot-splash.gone{opacity:0;pointer-events:none}
+#boot-splash .bs{position:relative;width:56px;height:56px;animation:bs-breathe 1.8s ease-in-out 1.9s infinite}
+#boot-splash svg,#boot-splash img{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#boot-splash path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bs-line{stroke:#5b2a10;stroke-width:1;stroke-dasharray:1 1;stroke-dashoffset:1;animation:bs-draw .9s cubic-bezier(.45,.05,.55,1) .15s forwards,bs-cool .5s ease-in 1.45s forwards}
+.bs-star{stroke-width:.9;animation-delay:.45s,1.45s}
+.bs-spark{stroke:#fff6dc;stroke-width:2;stroke-dasharray:.03 1.2;stroke-dashoffset:.03;opacity:0;filter:drop-shadow(0 0 2px rgba(255,190,110,.9));animation:bs-spark .9s cubic-bezier(.45,.05,.55,1) .15s forwards}
+.bs-star.bs-spark{animation-delay:.45s}
+#boot-splash img{opacity:0;animation:bs-fill .55s ease-out 1.2s forwards}
+@keyframes bs-draw{to{stroke-dashoffset:0}}
+@keyframes bs-cool{to{opacity:0}}
+@keyframes bs-spark{0%{opacity:0}5%{opacity:1}94%{stroke-dashoffset:-.97;opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+@keyframes bs-fill{to{opacity:1}}
+@keyframes bs-breathe{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){#boot-splash svg{display:none}#boot-splash img{opacity:1;animation:none}#boot-splash .bs{animation:none}}
+</style></head><body>
+<div id="boot-splash" aria-hidden="true"><div class="bs">
+<svg viewBox="0 0 64 64"><path class="bs-line" pathLength="1" d="M32 2L62 32L32 62L2 32Z"/><path class="bs-spark" pathLength="1" d="M32 2L62 32L32 62L2 32Z"/><g transform="translate(32 32) scale(.78) translate(-32 -32)"><path class="bs-line bs-star" pathLength="1" d="M32 9L36.2 22.8L48 16L41.2 27.8L55 32L41.2 36.2L48 48L36.2 41.2L32 55L27.8 41.2L16 48L22.8 36.2L9 32L22.8 27.8L16 16L27.8 22.8Z"/><path class="bs-spark bs-star" pathLength="1" d="M32 9L36.2 22.8L48 16L41.2 27.8L55 32L41.2 36.2L48 48L36.2 41.2L32 55L27.8 41.2L16 48L22.8 36.2L9 32L22.8 27.8L16 16L27.8 22.8Z"/></g></svg>
+<img src="/favicon.svg" alt=""/>
+</div></div>
+<div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

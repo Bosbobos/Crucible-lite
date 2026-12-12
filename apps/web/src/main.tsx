@@ -1,5 +1,5 @@
 import {ToolbarIcon} from './ToolbarIcon';
-import React, {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import React, {useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import 'katex/dist/katex.min.css';
 import './tokens.css';
@@ -76,6 +76,10 @@ import {displayReason, sections, skillLabels} from './studyLabels';
 import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
+import {abortBlueprint, blueprintActive, dismissBootSplash, startTodayBlueprint} from './lib/motion/boot';
+// Проба чертежа загрузки: ?boot-delay=мс задерживает первые данные, чтобы увидеть чертёж на быстрой сети.
+const BOOT_DELAY_MS=Math.min(10000,Number(new URLSearchParams(window.location.search).get('boot-delay'))||0);
+let bootDelayUsed=false;
 import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion, useVisit} from './lib/motion';
 import {SWITCH_VARIANTS, setSwitchVariant, subscribeSwitchVariant, switchVariant} from './lib/motion/switch';
 
@@ -197,6 +201,7 @@ function App(){
 
  async function load(){
   const generation=++loadGeneration.current;
+  if(BOOT_DELAY_MS&&!bootDelayUsed){bootDelayUsed=true;await new Promise(r=>setTimeout(r,BOOT_DELAY_MS));}
   setDataLoading(true);
   const results=await Promise.allSettled([api('practice/current'),api('learning/today?at_least_practice_seq='+seqRef.current),api('learning/progress?at_least_practice_seq='+seqRef.current),api('content/catalog'),api('practice/attempts'),api('practice/review-queue')]);
   if(generation!==loadGeneration.current)return;
@@ -788,6 +793,9 @@ function App(){
  // Банк задач, Пометы и Настройки — раз за сессию на экран.
  useScreenMotion({key:logged&&page==='settings'?'settings':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:settingsScene});
  useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:bankScene});
+ // загрузка под чертежом (проба, lib/motion/boot.ts): заставка index.html гаснет, лист «Сегодня» выжигается, пока идут данные
+ useLayoutEffect(()=>{if(!loading)dismissBootSplash();},[loading]);
+ useLayoutEffect(()=>{const onToday=logged&&page==='today';if(onToday&&!loading&&dataLoading)startTodayBlueprint();else if(!onToday&&blueprintActive('today'))abortBlueprint();});
  useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:notesScene});
  const screenHasMotion=useScreenHasMotion();
  const activeSwitchVariant=useSyncExternalStore(subscribeSwitchVariant,switchVariant,switchVariant);

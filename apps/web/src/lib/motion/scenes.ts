@@ -5,6 +5,7 @@ import {
   pageOverlay, play, reducedMotion, removeOverlay, segsIn, smolder, spark, SMOOTH, type Outline,
 } from './engine';
 import type {MotionLevel} from './levels';
+import {bannerCut, boxOf, sameBox, takeBlueprint} from './boot';
 
 /** Сцена экрана; root — лист, без которого сцене нечего рисовать (ждём его, если модуль или данные ещё в пути). */
 export type Scene = ((level: Exclude<MotionLevel, 'none'>) => void) & {root?: string};
@@ -32,7 +33,17 @@ export const todayScene: Scene = level => {
     return;
   }
 
-  const svg = pageOverlay();
+  // первый вход: часть контуров уже выжжена чертежом загрузки (boot.ts) — берём их, если раскладка не сдвинулась
+  const bp = takeBlueprint('today');
+  const svg = bp?.svg ?? pageOverlay();
+  const reuse = (key: string, el: Element | null): Outline | null => {
+    const d = bp?.drawn.get(key);
+    if (!d) return null;
+    bp!.drawn.delete(key);
+    if (el && sameBox(d.box, boxOf(el))) return {end: 0, lines: d.outline.lines};
+    d.outline.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards', easing: 'ease-in'}).addEventListener('finish', () => ln.remove()));
+    return null;
+  };
   const plate = q('.today-task-plate'), pl = q('.today-hero-plaque'), hud = q('.today-hud');
   const cards = qa('.v8-contract'), deck = q('.v8-deck'), deckCard = q('.v8-deck-card');
   const rh = q('.today-rhythm'), ra = q('.recent-attempts-card');
@@ -40,12 +51,11 @@ export const todayScene: Scene = level => {
   // 1. Единый чертёж всего экрана: контуры баннера (с косым разделителем), плашек, контрактов, колоды и правой колонки.
   let ready = 0;
   const add = (o: Outline) => {ready = Math.max(ready, o.end); return o;};
-  const bo = add(outline(banner, 'rect', 0, root, svg));
   const cut = q('.today-banner-cut');
-  if (banner && visible(cut)) {
-    const b = banner.getBoundingClientRect(), r = root.getBoundingClientRect(), x = b.left - r.left, y = b.top - r.top;
-    const co = add(outlinePaths([`M${x + b.width * .6} ${y + .75}L${x + b.width * .54} ${y + b.height - .75}`], 220, svg, 280));
-    bo.lines.push(...co.lines);
+  let bo = reuse('banner', banner);
+  if (!bo) {
+    bo = add(outline(banner, 'rect', 0, root, svg));
+    if (banner && visible(cut)) bo.lines.push(...add(outlinePaths([bannerCut(banner)], 220, svg, 280)).lines);
   }
   const po = add(outline(plate, 'rect', 110, root, svg));
   const plSigEl = pl ? q('.v8-level-sigil', pl) : null;
@@ -56,7 +66,9 @@ export const todayScene: Scene = level => {
   });
   const deckSigEl = deckCard ? q('.v8-sigil', deckCard) : null;
   const dko = add(outline(deckCard, 'rect', 260, root, svg)), dkSig = add(outline(deckSigEl, 'dia', 330, root, svg));
-  const rho = add(outline(rh, 'rect', 120, root, svg)), rao = add(outline(ra, 'rect', 220, root, svg));
+  const rho = reuse('rhythm', rh) ?? add(outline(rh, 'rect', 120, root, svg)), rao = reuse('recent', ra) ?? add(outline(ra, 'rect', 220, root, svg));
+  // остатки чертежа, которым на готовом экране нет места, гаснут
+  bp?.drawn.forEach((_, key) => reuse(key, null));
 
   // 2. Чертёж готов — верх и низ проступают согласованно.
   const A = ready + 60, O = A - 80;

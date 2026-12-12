@@ -5,6 +5,7 @@ import {decideLevel, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
 import {afterSwap, screenSwapping} from './transition';
 import {switchVariant} from './switch';
+import {abortBlueprint, blueprintActive, whenAssetsReady} from './boot';
 
 /** Любое действие пользователя мгновенно завершает анимацию: ввод не ждёт движение. */
 function useInterrupt() {
@@ -68,7 +69,9 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     finishAll();
     const entering = visit !== undefined && visit !== decidedVisit.current;
     decidedVisit.current = visit;
-    const level = decideLevel(key, policy, entering);
+    // первый вход под чертежом загрузки (boot.ts): сцена играет полностью и подхватывает уже выжженные контуры
+    const boot = blueprintActive(key);
+    const level = boot ? (decideLevel(key, policy, entering), 'full') : decideLevel(key, policy, entering);
     if (level === 'none') return;
     const swapping = screenSwapping();
     const play = () => {try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}};
@@ -82,7 +85,13 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     };
     // ленивый модуль экрана или его данные ещё в пути: сцена ждёт свой лист, а не рисует заглушку
     cancelWait.current?.();
-    cancelWait.current = whenSceneReady(scene, () => {cancelWait.current = null; if (done.current === key) start();});
+    cancelWait.current = whenSceneReady(scene, () => {
+      cancelWait.current = null;
+      if (done.current !== key) return;
+      if (!boot) {start(); return;}
+      // под чертежом лист ещё скрыт: ждём шрифты и картинки, чтобы текст не перескочил под контурами
+      cancelWait.current = whenAssetsReady(() => {cancelWait.current = null; if (done.current === key && blueprintActive(key)) start(); if (blueprintActive(key)) abortBlueprint();});
+    });
   });
   const cancelWait = useRef<(() => void) | null>(null);
   useEffect(() => () => {cancelWait.current?.(); finishAll(); if (currentOwner === done) setCurrentScene(null, null);}, []);

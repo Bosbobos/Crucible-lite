@@ -233,13 +233,13 @@ export function edgePaths(el: Element, root: Element, e: Edge): string[] {
 export type Outline = {end: number; lines: SVGPathElement[]};
 
 /** Выжигание: искра оставляет на бумаге обугленный контур будущего элемента. */
-export function outlinePaths(paths: string[], delay: number, svg: SVGSVGElement, durFix = 0): Outline {
+export function outlinePaths(paths: string[], delay: number, svg: SVGSVGElement, durFix = 0, cls = 'dk-scorch'): Outline {
   const lines: SVGPathElement[] = [];
   let end = delay;
   paths.forEach(d => {
     const ln = document.createElementNS(NS, 'path');
     ln.setAttribute('d', d);
-    ln.setAttribute('class', 'dk-scorch');
+    ln.setAttribute('class', cls);
     ln.style.filter = 'none';
     ln.style.strokeWidth = '1.1';
     svg.insertBefore(ln, svg.firstChild);

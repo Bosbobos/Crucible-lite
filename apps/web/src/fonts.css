@@ -3,68 +3,68 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/atlas-0.ttf) format('truetype');
+  src: url(/fonts/atlas-0.woff2) format('woff2'), url(/fonts/atlas-0.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/atlas-1.ttf) format('truetype');
+  src: url(/fonts/atlas-1.woff2) format('woff2'), url(/fonts/atlas-1.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Onest';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/atlas-2.ttf) format('truetype');
+  src: url(/fonts/atlas-2.woff2) format('woff2'), url(/fonts/atlas-2.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Onest';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/atlas-3.ttf) format('truetype');
+  src: url(/fonts/atlas-3.woff2) format('woff2'), url(/fonts/atlas-3.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Onest';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/atlas-4.ttf) format('truetype');
+  src: url(/fonts/atlas-4.woff2) format('woff2'), url(/fonts/atlas-4.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: italic;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/atlas-5.ttf) format('truetype');
+  src: url(/fonts/atlas-5.woff2) format('woff2'), url(/fonts/atlas-5.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: italic;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/atlas-6.ttf) format('truetype');
+  src: url(/fonts/atlas-6.woff2) format('woff2'), url(/fonts/atlas-6.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/atlas-7.ttf) format('truetype');
+  src: url(/fonts/atlas-7.woff2) format('woff2'), url(/fonts/atlas-7.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Onest';
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url(/fonts/atlas-8.ttf) format('truetype');
+  src: url(/fonts/atlas-8.woff2) format('woff2'), url(/fonts/atlas-8.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Onest';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/atlas-9.ttf) format('truetype');
+  src: url(/fonts/atlas-9.woff2) format('woff2'), url(/fonts/atlas-9.ttf) format('truetype');
 }

@@ -5,7 +5,7 @@
 // View Transitions держат снимок старого листа, пока идёт волна, и React не нужно хранить два экрана в DOM.
 import {flushSync} from 'react-dom';
 import {reducedMotion} from './engine';
-import {sheetSwapping, sheetTransition, switchVariant} from './switch';
+import {sheetSwapping, sheetTransition} from './switch';
 
 type ViewTransitionLike = {finished: Promise<void>; ready: Promise<void>; skipTransition: () => void};
 
@@ -67,11 +67,6 @@ function settle(): Promise<void> {
  * update должен синхронно поменять состояние маршрута (setRoute и т. п.).
  */
 export function screenTransition(update: () => void, deskTab = false) {
-  const v = switchVariant();
-  if (v === 'none') {
-    update();
-    return;
-  }
   const main = document.querySelector('main.main');
   if (reducedMotion() || document.visibilityState !== 'visible' || !main) {
     update();

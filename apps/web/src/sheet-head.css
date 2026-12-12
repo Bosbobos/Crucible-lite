@@ -1,6 +1,10 @@
 /* Общий лист экрана и его шапка. Ширина листа — ширина .main (как «Сегодня» и «Разбор»), верх — сразу под панелью. */
 .sheet{position:relative;background:var(--v8-paper);box-shadow:var(--v8-sheet-shadow)}
 .sheet:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--v8-gold),rgba(184,137,46,0));pointer-events:none}
+/* Уголки — общая мерка листа (tokens.css), как на остальных экранах. */
+.sheet:after{content:'';position:absolute;top:var(--sheet-corner-y);left:var(--sheet-corner-x);right:var(--sheet-corner-x);height:var(--sheet-corner);pointer-events:none;z-index:2;
+  background:linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top left/var(--sheet-corner) 1.5px no-repeat,linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top left/1.5px var(--sheet-corner) no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top right/var(--sheet-corner) 1.5px no-repeat,linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top right/1.5px var(--sheet-corner) no-repeat}
 .sheet-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;padding:24px 36px 22px;font-family:var(--atlas-ui)}
 .sheet-head-main{min-width:0;flex:1 1 420px}
 .sheet-head-main.has-seal{display:flex;align-items:center;gap:24px}

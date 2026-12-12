@@ -4,7 +4,6 @@ import {buttonClick, buttonHover, buttonPress, cardHover, cardLeave, finishAll, 
 import {decideLevel, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
 import {afterSwap, screenSwapping} from './transition';
-import {switchVariant} from './switch';
 import {abortBlueprint, blueprintActive, whenAssetsReady} from './boot';
 
 /** Любое действие пользователя мгновенно завершает анимацию: ввод не ждёт движение. */
@@ -78,8 +77,8 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     // при смене экрана лёгкий вариант не нужен — новый лист уже проступил волной;
     // полному выжиганию волна открывает чистый стол, и сцена рисует экран, когда она прошла
     const start = () => {
-      // проба смены экрана (switch.ts): переход сам проявляет новый экран, а «Без анимации» не играет автосцены; полная — по кнопке «Анимация»
-      if (swapping || switchVariant() === 'none') return;
+      // смена экрана (switch.ts) сама проявляет новый экран; полная сцена — по кнопке «Анимация»
+      if (swapping) return;
       if (level === 'full') afterSwap(play);
       else if (!swapping) play();
     };

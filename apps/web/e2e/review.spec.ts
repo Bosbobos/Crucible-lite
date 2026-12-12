@@ -60,8 +60,8 @@ test.beforeEach(async ({page}) => {
 test('Тление при первом входе в Разбор дожидается листа и завершается по вводу', async ({page}) => {
   await page.setViewportSize({width: 1440, height: 900});
   await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.addInitScript(() => localStorage.setItem('crucible-switch-variant', 'sheet-ember'));
   await page.goto('/');
-  await page.locator('.sidebar').getByRole('radio', {name: 'Тление', exact: true}).click();
   await page.locator('.sidebar').getByRole('button', {name: 'Разбор'}).click();
 
   // При первом открытии заглушка Suspense сменяется настоящим листом. Переход должен достаться ему.
@@ -78,19 +78,20 @@ test('Тление при первом входе в Разбор дожидае
   await expect(page.locator('.rv-tabs')).toHaveCSS('opacity', '1');
 });
 
-test('«Без жара» сохраняет плавную смену листа без окраски заголовка', async ({page}) => {
+test('По умолчанию «Без жара»: плавная смена листа без окраски заголовка', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'no-preference'});
   await page.goto('/');
   const sidebar = page.locator('.sidebar');
-  await sidebar.getByRole('radio', {name: 'Без жара'}).click();
   await sidebar.getByRole('button', {name: 'Разбор'}).click();
   await page.waitForFunction(() => document.querySelector('.rv-head-grid')?.getAnimations().length);
   const title = page.locator('#rv-title');
   expect(await title.evaluate(el => el.getAnimations().length)).toBe(0);
   await expect(title).toHaveCSS('text-shadow', 'none');
   await expect(page.locator('.sw-ghost-host')).toHaveCount(0);
-  await page.reload();
-  await expect(sidebar.getByRole('radio', {name: 'Без жара'})).toBeChecked();
+  await sidebar.getByRole('button', {name: 'Настройки'}).click();
+  await expect(page.getByRole('radio', {name: 'Без жара'})).toBeChecked();
+  await expect(page.getByRole('radio', {name: 'Тление'})).toBeVisible();
+  await expect(page.getByRole('radio', {name: 'Тушь'})).toBeVisible();
 });
 
 test('Разбор: журнал с условием по клику, вопросы и нейтральная история', async ({page}) => {

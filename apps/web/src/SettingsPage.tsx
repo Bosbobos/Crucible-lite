@@ -129,15 +129,13 @@ function ScreenSwitchSetting() {
   const [morph, setMorph] = useState(switchMorphMs);
   const [ink, setInk] = useState(switchInkMs);
   return <div className="settings-switch">
-    <ChoiceButtons label="Смена экрана · проба" value={variant} onChange={v => setSwitchVariant(v as SwitchVariant)}
+    <ChoiceButtons label="Смена экрана" value={variant} onChange={v => setSwitchVariant(v as SwitchVariant)}
       options={SWITCH_VARIANTS.map(x => ({value: x.value, label: x.label}))}/>
-    <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме «Без анимации»).</p>
-    {variant !== 'none' && <>
+    <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом.</p>
       <MsSlider label="Перетекание листа" spec={SWITCH_MORPH} value={morph} onChange={ms => {setSwitchMorphMs(ms); setMorph(ms);}}
-        note={variant === 'sheet-ember' || variant === 'sheet-plain' ? 'Задаёт темп ухода старого листа. На Столе смена вкладок занимает на 20 % меньше времени.' : 'Задаёт темп ухода старого экрана и перетекания контура в «Туши».'}/>
+        note={variant !== 'sheet-ink' ? 'Задаёт темп ухода старого листа. На Столе смена вкладок занимает на 20 % меньше времени.' : 'Задаёт темп ухода старого экрана и перетекания контура в «Туши».'}/>
       <MsSlider label="Проявление текста" spec={SWITCH_INK} value={ink} onChange={ms => {setSwitchInkMs(ms); setInk(ms);}}
         note={variant === 'sheet-ember' ? 'Заголовок сохраняет янтарный оттенок, пока проступает текст, и затем плавно остывает.' : 'Задаёт темп появления содержимого нового листа.'}/>
-    </>}
   </div>;
 }
 

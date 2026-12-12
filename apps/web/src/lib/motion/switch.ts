@@ -1,19 +1,15 @@
-// Проба смены экрана (docs/worklog.md). Все экраны стоят на листах одной ширины с общим верхним краем.
-// В новых режимах клон старого экрана (ghost) плавно тает прямо поверх уже отрендеренного нового экрана: нет пустого
+// Смена экрана. Все экраны стоят на листах одной ширины с общим верхним краем.
+// По умолчанию «Без жара»; «Тление» и «Тушь» выбираются в Настройках → «Интерфейс».
+// В «Без жара» и «Тлении» клон старого экрана (ghost) плавно тает прямо поверх уже отрендеренного нового экрана: нет пустого
 // белого листа, нет просвета серого стола и вспышки, бумага/уголки совпадают пиксель-в-пиксель, верхняя полоса сама
 // переливается в новый цвет, а новый контент мягко проявляется внутри листа.
 import {reducedMotion} from './engine';
 
-export type SwitchVariant = 'none' | 'sheet-ink' | 'sheet-ember' | 'sheet-plain' | 'sheet-ember-classic' | 'sheet-ember-heads' | 'sheet-ember-warm' | 'sheet-ember-ash';
-export const SWITCH_VARIANTS: {value: SwitchVariant; label: string; short: string; note: string}[] = [
-  {value: 'none', label: 'Без анимации', short: 'Нет', note: 'Мгновенная смена экрана без перехода — точка отсчёта.'},
-  {value: 'sheet-ink', label: 'Контур + тушь', short: 'Тушь', note: 'Прежний вариант: все листы перетекают, текст растворяется и собирается из размытия.'},
-  {value: 'sheet-ember', label: 'Тление', short: 'Тление', note: 'Текст проступает одновременно по всему листу. На тёмных буквах заголовка медленно гаснет тонкая янтарная кромка.'},
-  {value: 'sheet-plain', label: 'Без жара', short: 'Без жара', note: 'Та же плавная смена листа, что в «Тлении». Заголовок сразу проступает обычными чернилами, без свечения.'},
-  {value: 'sheet-ember-classic', label: 'Тление · прежнее', short: 'Прежнее', note: 'Блоки проступают с небольшой задержкой друг за другом, заголовок меняет цвет от золота до чернил.'},
-  {value: 'sheet-ember-heads', label: 'Тление · заголовки', short: 'Титулы', note: 'Золотом проступают все заголовки экрана и остывают по очереди сверху вниз.'},
-  {value: 'sheet-ember-warm', label: 'Тление · остывание', short: 'Тёплое', note: 'Новый экран проступает под тёплой золотистой дымкой, которая за полсекунды остывает.'},
-  {value: 'sheet-ember-ash', label: 'Тление · пепел', short: 'Пепел', note: 'Старый экран, уходя, теплеет. Новый проступает с золотым заголовком.'},
+export type SwitchVariant = 'sheet-plain' | 'sheet-ember' | 'sheet-ink';
+export const SWITCH_VARIANTS: {value: SwitchVariant; label: string; note: string}[] = [
+  {value: 'sheet-plain', label: 'Без жара', note: 'Старый лист тает, новый текст проступает одновременно по всему листу. Заголовок сразу обычными чернилами.'},
+  {value: 'sheet-ember', label: 'Тление', note: 'Та же смена листа. На тёмных буквах заголовка медленно гаснет тонкая янтарная кромка.'},
+  {value: 'sheet-ink', label: 'Тушь', note: 'Листы перетекают по контуру, текст растворяется и собирается из размытия.'},
 ];
 /** Длительности, мс: перетекание/уход и проявление текста. Настраиваются ползунками в Настройках. */
 export const SWITCH_MORPH = {min: 100, max: 400, step: 20, defaultValue: 280};
@@ -29,7 +25,7 @@ const ranged = (k: string, r: {min: number; max: number; defaultValue: number}) 
 
 export function switchVariant(): SwitchVariant {
   const v = read(VARIANT_KEY) as SwitchVariant | null;
-  return v && SWITCH_VARIANTS.some(x => x.value === v) ? v : 'sheet-ember';
+  return v && SWITCH_VARIANTS.some(x => x.value === v) ? v : 'sheet-plain';
 }
 export const switchMorphMs = () => ranged(MORPH_KEY, SWITCH_MORPH);
 export const switchInkMs = () => ranged(INK_KEY, SWITCH_INK);
@@ -42,8 +38,6 @@ export function setSwitchVariant(v: SwitchVariant) {write(VARIANT_KEY, v); varia
 export function setSwitchMorphMs(ms: number) {write(MORPH_KEY, String(ms));}
 export function setSwitchInkMs(ms: number) {write(INK_KEY, String(ms));}
 
-/** Гладкая S-кривая проявления: без изломов скорости, как у ступенчатых кадров. */
-const EMBER_EASE = 'cubic-bezier(.42,0,.28,1)';
 const SOFT_EASE = 'cubic-bezier(.33,0,.52,1)';
 const MORPH_EASE = 'cubic-bezier(.4,0,.3,1)', INK_EASE = 'linear', OUT_EASE = 'cubic-bezier(.37,0,.63,1)';
 const INK_FRAMES: Keyframe[] = [
@@ -62,7 +56,7 @@ const SKIP = 'dialog,.sr-only,.character-dock,.hero-dock-host,.dk-svg,.burnlay,.
 const SHELL_DECOR = '.atlas-sheet-corners,.v8-corners,.sheet-corners,.v8-corner,.reader-sheet-corner,.rv-corners';
 const T_SKIP = 'dialog,.sr-only,.character-dock,.hero-dock-host';
 
-/* ---------- Листы: бумага экрана (для sheet-ink и поиска главного листа) ---------- */
+/* ---------- Листы: бумага экрана (для «Туши» и поиска главного листа) ---------- */
 type Paper = {el: HTMLElement; x: number; y: number; w: number; h: number; bg: string; radius: string; shadow: string;
   bw: [string, string, string, string]; bc: [string, string, string, string]; depth: number;
   decor: boolean;
@@ -106,7 +100,7 @@ function primarySheetEl(root: Element): HTMLElement | null {
 }
 
 /** Смысловые блоки содержимого внутри главного листа (сам лист остаётся на opacity: 1) и секции ниже него. */
-function contentTargets(root: HTMLElement, primary: HTMLElement | null, stagger: boolean): HTMLElement[] {
+function contentTargets(root: HTMLElement, primary: HTMLElement | null): HTMLElement[] {
   const vh = window.innerHeight, out: HTMLElement[] = [];
   const visible = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -117,9 +111,7 @@ function contentTargets(root: HTMLElement, primary: HTMLElement | null, stagger:
   const pushInner = (host: HTMLElement) => {
     for (const c of host.children) {
       if (!(c instanceof HTMLElement) || c.matches(SHELL_DECOR) || c.closest(T_SKIP) || !visible(c)) continue;
-      if (stagger && c.classList.contains('atlas-colonnade') && c.children.length > 1) {
-        for (const col of c.children) if (col instanceof HTMLElement && visible(col)) out.push(col);
-      } else out.push(c);
+      out.push(c);
     }
   };
   const walkOutside = (node: HTMLElement) => {
@@ -278,16 +270,15 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>, 
   abort?.();
   const main = document.querySelector<HTMLElement>('main.main');
   const v = switchVariant();
-  if (!main || reducedMotion() || v === 'none') {apply(); return;}
+  if (!main || reducedMotion()) {apply(); return;}
   const MORPH = switchMorphMs(), INK = switchInkMs();
   const root = document.documentElement, heavy = heaviness(main);
-  // В прежних пробах сохраняем исходный темп для сравнения. В «Тлении» ускоряем только вкладки Стола.
-  const softFade = v === 'sheet-ember' || v === 'sheet-plain';
-  const pace = softFade && !deskTab ? 1 : NEAR_SCALE;
+  // Вкладки Стола и «Тушь» идут быстрее обычной смены экрана.
+  const pace = v !== 'sheet-ink' && !deskTab ? 1 : NEAR_SCALE;
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [];
   let applied = false, done = false, unOut = () => {}, unHead = () => {};
-  let ghostHost: HTMLElement | null = null, headHost: HTMLElement | null = null, warmLayer: HTMLElement | null = null;
+  let ghostHost: HTMLElement | null = null, headHost: HTMLElement | null = null;
   let paperLayer: HTMLElement | null = null;
   const anim = (el: Element, f: Keyframe[], o: KeyframeAnimationOptions) => {const a = el.animate(f, o); anims.push(a); return a;};
 
@@ -306,7 +297,6 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>, 
     root.classList.remove('sw-holding');
     ghostHost?.remove();
     headHost?.remove();
-    warmLayer?.remove();
     paperLayer?.remove();
     swapping = false;
     if (abort === finish) abort = null;
@@ -315,7 +305,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>, 
   INPUT.forEach(ev => document.addEventListener(ev, finish, opts));
   window.addEventListener('resize', finish);
 
-  // === Режимы «тот же лист, другой контент»: клон старого экрана тает поверх уже отрисованного нового ===
+  // === «Без жара» и «Тление»: тот же лист, другой контент: клон старого экрана тает поверх уже отрисованного нового ===
   if (v !== 'sheet-ink') {
     const ghost = createGhost(main);
     ghostHost = ghost.host;
@@ -330,86 +320,39 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>, 
       requestAnimationFrame(() => {
         if (done) return;
         const now = document.querySelector<HTMLElement>('main.main') || main;
-        // Видимость нового текста = (1 − плотность копии) × плотность текста.
-        // В «Тлении» обе кривые идут с первого кадра. Задержка сжимала весь набор
-        // контраста в несколько кадров посередине, особенно на обратном пути с «Сегодня».
-        const fade = Math.round(MORPH * pace * (softFade ? .75 * Math.min(heavy, 1.2) : .6 * heavy));
-        const ink = Math.round(INK * pace * (softFade ? .75 : .66));
-        const start = softFade ? 0 : Math.round(fade * (heavy > 1 ? .28 : .4));
-        const ease = softFade ? SOFT_EASE : EMBER_EASE;
-
+        // Видимость нового текста = (1 − плотность копии) × плотность текста. Обе кривые идут с первого кадра:
+        // задержка сжимала весь набор контраста в несколько кадров посередине, особенно на обратном пути с «Сегодня».
+        const fade = Math.round(MORPH * pace * .75 * Math.min(heavy, 1.2));
+        const ink = Math.round(INK * pace * .75);
         // только opacity: фильтры (размытие, сепия) на большом слое перерисовываются кадрами и дают вспышки
-        for (const h of [ghostHost, headHost]) if (h) anim(h, [{opacity: 1}, {opacity: 0}], {duration: fade, easing: softFade ? SOFT_EASE : OUT_EASE, fill: 'forwards'});
+        for (const h of [ghostHost, headHost]) if (h) anim(h, [{opacity: 1}, {opacity: 0}], {duration: fade, easing: SOFT_EASE, fill: 'forwards'});
         // Буквы уже гаснут вместе с копией. Линейно ослабляем их на всей длине ухода.
-        if (softFade && ghost.title) anim(ghost.title, [{opacity: 1}, {opacity: 0}], {duration: fade, easing: 'linear', fill: 'forwards'});
-        let end = Math.max(fade, start + ink);
-        // тепло — отдельный полупрозрачный тёплый слой: в «Пепле» над уходящим экраном, в «Тёплом» — над новым, и остывает
-        if ((v === 'sheet-ember-ash' || v === 'sheet-ember-warm') && ghostHost) {
-          warmLayer = document.createElement('div');
-          warmLayer.className = 'sw-warm';
-          warmLayer.setAttribute('aria-hidden', 'true');
-          warmLayer.style.clipPath = ghostHost.style.clipPath;
-          warmLayer.style.zIndex = v === 'sheet-ember-ash' ? '26' : '24';
-          document.body.appendChild(warmLayer);
-          if (v === 'sheet-ember-ash') anim(warmLayer, [{opacity: 0}, {opacity: 1, offset: .55}, {opacity: 0}], {duration: fade, easing: 'linear', fill: 'both'});
-          else {
-            const cool = Math.round(INK * 1.3 * pace);
-            end = Math.max(end, start + cool);
-            anim(warmLayer, [{opacity: 0}, {opacity: 1, offset: .3}, {opacity: 0}], {duration: start + cool, easing: EMBER_EASE, fill: 'both'});
-          }
+        if (ghost.title) anim(ghost.title, [{opacity: 1}, {opacity: 0}], {duration: fade, easing: 'linear', fill: 'forwards'});
+        let end = Math.max(fade, ink);
+        for (const el of contentTargets(now, primarySheetEl(now))) {
+          // Бумага уже на месте. Стена и персонаж проявляются вместе, отдельно от текста.
+          if (el.matches('.today-banner-paper')) continue;
+          const duration = el.matches('.today-banner-wall,.today-hero') ? Math.round(ink * 1.3) : ink;
+          // Минимальная ненулевая плотность даёт браузеру отрисовать слой под непрозрачной копией.
+          anim(el, [{opacity: .001}, {opacity: 1}], {duration, easing: SOFT_EASE, fill: 'backwards'});
+          end = Math.max(end, duration);
         }
-
-        const targets = contentTargets(now, primarySheetEl(now), !softFade);
-        const heavyNew = softFade ? 1 : heaviness(now);
-        targets.forEach((el, i) => {
-          if (softFade) {
-            // Бумага уже на месте. Стена и персонаж проявляются вместе, отдельно от текста.
-            if (el.matches('.today-banner-paper')) return;
-            const art = el.matches('.today-banner-wall,.today-hero');
-            const duration = art ? Math.round(ink * 1.3) : ink;
-            // Минимальная ненулевая плотность даёт браузеру отрисовать слой под непрозрачной копией.
-            anim(el, [{opacity: .001}, {opacity: 1}], {duration, easing: ease, fill: 'backwards'});
-            end = Math.max(end, start + duration);
-            return;
-          }
-          // крупная картинка (даже ещё не загруженная — меряем по родителю) проступает дольше: резкая смена цвета бьёт по глазам
-          const media = el.matches('img,canvas') || !!el.querySelector('img,canvas');
-          const box = (el.tagName === 'IMG' && el.parentElement ? el.parentElement : el).getBoundingClientRect();
-          const pic = media && (heavyNew > 1 || box.width * box.height > .1 * window.innerWidth * window.innerHeight);
-          const d = Math.round(pic ? ink * Math.max(1.7, heavyNew) : ink);
-          const delay = start + Math.min(i * 12, 60);
-          anim(el, [{opacity: 0}, {opacity: 1}], {duration: d, delay, easing: EMBER_EASE, fill: 'both'});
-          end = Math.max(end, delay + d);
-        });
-        // После остывания заголовок снова получает цвет и тень из своих стилей.
-        const cool = (el: HTMLElement, delay: number) => {
-          const ember = v === 'sheet-ember';
-          const d = Math.round(INK * pace * (ember ? 1.5 : 1.2));
-          const hot = ember ? {color: '#79401c', textShadow: '0 0 1px rgba(196,110,40,.5)'} : {color: '#B8892E'};
-          anim(el, [hot, {}], {duration: d, delay, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'backwards'});
-          end = Math.max(end, delay + d);
-        };
-        if (v === 'sheet-ember-heads') {
-          const vh = window.innerHeight;
-          [...now.querySelectorAll<HTMLElement>('h1,h2,h3')]
-            .map(el => ({el, y: el.getBoundingClientRect().top}))
-            .filter(x => x.y > 0 && x.y < vh).slice(0, 14)
-            .sort((p, q) => p.y - q.y)
-            .forEach((x, i) => cool(x.el, start + Math.min(i * 40, 240)));
-        } else if (v !== 'sheet-ember-warm' && v !== 'sheet-plain') {
-          const h1 = now.querySelector<HTMLElement>('h1');
-          // В «Тлении» держим жар до полного проявления текста, затем даём буквам остыть.
-          if (h1) cool(h1, v === 'sheet-ember' ? ink : start);
+        // «Тление»: заголовок держит жар, пока проступает текст, затем остывает и возвращает цвет и тень из своих стилей.
+        const h1 = v === 'sheet-ember' ? now.querySelector<HTMLElement>('h1') : null;
+        if (h1) {
+          const d = Math.round(INK * pace * 1.5);
+          anim(h1, [{color: '#79401c', textShadow: '0 0 1px rgba(196,110,40,.5)'}, {}], {duration: d, delay: ink, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'backwards'});
+          end = Math.max(end, ink + d);
         }
         unHead();
-        chrome().forEach(c => anim(c, [{opacity: 0}, {opacity: 1}], {duration: ink, delay: start, easing: ease, fill: 'backwards'}));
+        chrome().forEach(c => anim(c, [{opacity: 0}, {opacity: 1}], {duration: ink, easing: SOFT_EASE, fill: 'backwards'}));
         timers.push(window.setTimeout(finish, end + 20));
       });
     });
     return;
   }
 
-  // === Прежний режим «Контур + тушь» (sheet-ink) для сравнения ===
+  // === «Тушь» (sheet-ink): листы перетекают по контуру ===
   const OUT = Math.round(MORPH * .65 * heavy);
   const box = main.getBoundingClientRect();
   paperLayer = document.createElement('div');
@@ -499,6 +442,6 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>, 
 
 // листы для копии собираем заранее, в простое, — первый клик не платит за это задержкой
 if (typeof window !== 'undefined') {
-  const warm = () => {const v = switchVariant(); if (v !== 'none' && v !== 'sheet-ink') docSheets();};
+  const warm = () => {if (switchVariant() !== 'sheet-ink') docSheets();};
   if ('requestIdleCallback' in window) window.requestIdleCallback(warm, {timeout: 3000}); else setTimeout(warm, 1500);
 }

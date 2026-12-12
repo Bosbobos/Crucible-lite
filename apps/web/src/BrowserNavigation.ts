@@ -1,7 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MouseEvent} from 'react';
 import {afterScreenUpdate, screenTransition} from './lib/motion/transition';
-import {switchVariant} from './lib/motion/switch';
 
 export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'settings';
 export type ReviewTab = 'errors' | 'questions' | 'history';
@@ -191,8 +190,8 @@ function screenOf(r: Route) {
   // Стол — один экран: вкладки «Практика / Теория» сменяются без волны, лист играет лёгкую сцену (PRINCIPLES «Движение»).
   // Читалка вне Стола — один экран, откуда бы её ни открыли (Библиотека, Сайд-квесты).
   if (r.material && r.page !== 'practice') return 'reader';
-  // проба раунда 5: вкладки Стола «Задача / Теория» тоже сменяются переходом — кроме режима «Без анимации»
-  if (r.page === 'practice' && !r.bank && switchVariant() !== 'none') return r.material ? 'practice:theory' : 'practice';
+  // вкладки Стола «Задача / Теория» тоже сменяются переходом
+  if (r.page === 'practice' && !r.bank) return r.material ? 'practice:theory' : 'practice';
   return page + (page === 'library' ? ':' + (r.atlasDiscipline || '') : '');
 }
 

@@ -118,6 +118,17 @@ export function smolder(el: Element | null | undefined, {delay = 0, dur = 600, m
   const light = lum > .6, accent = ember > 1, k = Math.min(ember, 1.6);
   const ch = light ? base : moon ? '#2b3360' : '#3b2618';
   const off = '0 0 0 transparent';
+  if (shown && !light) {
+    // текст уже виден: обугленный цвет неотличим от чернил, поэтому тлеет тёмным янтарём с тонкой кромкой
+    const hot = moon ? '#46559a' : '#8a4318';
+    const rim = moon ? `0 0 ${.9 + .6 * k}px rgba(120,140,210,.5)` : `0 0 ${.9 + .6 * k}px rgba(196,110,40,.5)`;
+    b._mAnims = [play(b, [
+      {color: base, textShadow: off},
+      {color: hot, textShadow: rim, offset: .2},
+      {color: base, textShadow: off},
+    ], {duration: dur, delay, easing: SMOOTH})];
+    return;
+  }
   if (!accent) {
     b._mAnims = [play(b, [
       {opacity: o0, color: ch},
@@ -406,5 +417,5 @@ export function cardHover(card: HTMLElement, {band, title}: {band?: string; titl
   later(520, () => svg.remove());
   const bd = band ? card.querySelector(band) : null;
   if (bd) play(bd, [{filter: 'none'}, {filter: 'brightness(1.15)', offset: .3}, {filter: 'none'}], {duration: 620});
-  smolder(title ? card.querySelector(title) : null, {ember: .45, dur: 420, delay: 60, shown: true});
+  smolder(title ? card.querySelector(title) : null, {ember: .45, dur: 520, delay: 40, shown: true});
 }

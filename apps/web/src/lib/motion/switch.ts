@@ -10,8 +10,8 @@ export const SWITCH_VARIANTS: {value: SwitchVariant; label: string; short: strin
   {value: 'sheet-ink', label: 'Контур + тушь', short: 'Тушь', note: 'Прежний вариант: все листы перетекают, текст растворяется и собирается из размытия.'},
   {value: 'sheet-ember', label: 'Тление', short: 'Тление', note: 'Старый экран тает поверх нового листа, новый проступает почти разом, заголовок проступает тёплым золотом и плавно остывает до своего цвета.'},
   {value: 'sheet-ember-heads', label: 'Тление · заголовки', short: 'Титулы', note: 'Как «Тление», но золотом проступают все заголовки экрана и остывают по очереди сверху вниз — глаз проходит по структуре листа.'},
-  {value: 'sheet-ember-warm', label: 'Тление · остывание', short: 'Тёплое', note: 'Весь новый экран проступает тёплым, чуть золотистым и за полсекунды остывает до своих цветов.'},
-  {value: 'sheet-ember-ash', label: 'Тление · пепел', short: 'Пепел', note: 'Старый экран не просто тает, а истлевает: теплеет и мягко расплывается, уходя; новый — как в «Тлении».'},
+  {value: 'sheet-ember-warm', label: 'Тление · остывание', short: 'Тёплое', note: 'Новый экран проступает под тёплой золотистой дымкой, которая за полсекунды остывает.'},
+  {value: 'sheet-ember-ash', label: 'Тление · пепел', short: 'Пепел', note: 'Старый экран, уходя, теплеет — будто истлевает; новый — как в «Тлении».'},
 ];
 /** Длительности, мс: перетекание/уход и проявление текста. Настраиваются ползунками в Настройках. */
 export const SWITCH_MORPH = {min: 100, max: 400, step: 20, defaultValue: 280};
@@ -274,7 +274,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [];
   let applied = false, done = false, unOut = () => {}, unHead = () => {};
-  let ghostHost: HTMLElement | null = null, headHost: HTMLElement | null = null;
+  let ghostHost: HTMLElement | null = null, headHost: HTMLElement | null = null, warmLayer: HTMLElement | null = null;
   let paperLayer: HTMLElement | null = null;
   const anim = (el: Element, f: Keyframe[], o: KeyframeAnimationOptions) => {const a = el.animate(f, o); anims.push(a); return a;};
 
@@ -291,6 +291,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
     root.classList.remove('sw-holding');
     ghostHost?.remove();
     headHost?.remove();
+    warmLayer?.remove();
     paperLayer?.remove();
     swapping = false;
     if (abort === finish) abort = null;
@@ -320,25 +321,33 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         // новый проступает, когда старый почти наполовину ушёл; если с любой стороны крупная картинка — раньше, без пустого листа
         const start = Math.round(fade * (heavy > 1 ? .28 : .4));
 
-        // старый экран тает с лёгким размытием — края букв не «обрываются»; в «Пепле» ещё и теплеет
-        const gone: Keyframe[] = v === 'sheet-ember-ash'
-          ? [{opacity: 1, filter: 'none'}, {opacity: .55, filter: 'sepia(.55) blur(.8px)', offset: .45}, {opacity: 0, filter: 'sepia(.9) blur(2.2px)'}]
-          : [{opacity: 1, filter: 'none'}, {opacity: 0, filter: 'blur(1.2px)'}];
-        for (const h of [ghostHost, headHost]) if (h) anim(h, gone, {duration: fade, easing: OUT_EASE, fill: 'forwards'});
+        // только opacity: фильтры (размытие, сепия) на большом слое перерисовываются кадрами и дают вспышки
+        for (const h of [ghostHost, headHost]) if (h) anim(h, [{opacity: 1}, {opacity: 0}], {duration: fade, easing: OUT_EASE, fill: 'forwards'});
+        // тепло — отдельный полупрозрачный тёплый слой: в «Пепле» над уходящим экраном, в «Тёплом» — над новым, и остывает
+        if ((v === 'sheet-ember-ash' || v === 'sheet-ember-warm') && ghostHost) {
+          warmLayer = document.createElement('div');
+          warmLayer.className = 'sw-warm';
+          warmLayer.setAttribute('aria-hidden', 'true');
+          warmLayer.style.clipPath = ghostHost.style.clipPath;
+          warmLayer.style.zIndex = v === 'sheet-ember-ash' ? '26' : '24';
+          document.body.appendChild(warmLayer);
+          if (v === 'sheet-ember-ash') anim(warmLayer, [{opacity: 0}, {opacity: 1, offset: .55}, {opacity: 0}], {duration: fade, easing: 'linear', fill: 'both'});
+          else {
+            const cool = Math.round(INK * 1.3 * scale);
+            anim(warmLayer, [{opacity: 0}, {opacity: 1, offset: .3}, {opacity: 0}], {duration: start + cool, easing: EMBER_EASE, fill: 'both'});
+          }
+        }
 
         const targets = contentTargets(now, primarySheetEl(now));
         const delayOf = (i: number) => start + Math.min(i * 12, 60);
-        const warm: Keyframe[] = [{opacity: 0, filter: 'sepia(.75) saturate(1.5)'}, {opacity: 1, filter: 'sepia(.45) saturate(1.3)', offset: .5}, {opacity: 1, filter: 'sepia(0) saturate(1)'}];
         let end = fade;
         targets.forEach((el, i) => {
           // крупная картинка (даже ещё не загруженная — меряем по родителю) проступает дольше: резкая смена цвета бьёт по глазам
           const media = el.matches('img,canvas') || !!el.querySelector('img,canvas');
           const box = (el.tagName === 'IMG' && el.parentElement ? el.parentElement : el).getBoundingClientRect();
           const pic = media && (heavyNew > 1 || box.width * box.height > .1 * window.innerWidth * window.innerHeight);
-          // тёплый фильтр — только на тексте: на большой картинке и холсте он стоит полсекунды отрисовки
-          const tint = v === 'sheet-ember-warm' && !pic && !el.querySelector('img,canvas');
-          const d = Math.round(tint ? ink * 1.9 : pic ? ink * Math.max(1.7, heavyNew) : ink);
-          anim(el, tint ? warm : [{opacity: 0}, {opacity: 1}], {duration: d, delay: delayOf(i), easing: EMBER_EASE, fill: 'both'});
+          const d = Math.round(pic ? ink * Math.max(1.7, heavyNew) : ink);
+          anim(el, [{opacity: 0}, {opacity: 1}], {duration: d, delay: delayOf(i), easing: EMBER_EASE, fill: 'both'});
           end = Math.max(end, delayOf(i) + d);
         });
         // золото заголовков непрерывно остывает до своего цвета — без паузы на пике, без свечения и размытия

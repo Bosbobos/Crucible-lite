@@ -14,14 +14,14 @@
 .contest-builder.card::after{
   content:'';
   position:absolute;
-  top:9px;
-  width:14px;
-  height:14px;
-  border-top:1.5px solid var(--v8-gold-soft);
+  top:var(--sheet-corner-y);
+  width:var(--sheet-corner);
+  height:var(--sheet-corner);
+  border-top:1.5px solid var(--sheet-corner-color);
   pointer-events:none;
 }
-.contest-builder.card::before{left:9px;border-left:1.5px solid var(--v8-gold-soft)}
-.contest-builder.card::after{right:9px;border-right:1.5px solid var(--v8-gold-soft)}
+.contest-builder.card::before{left:var(--sheet-corner-x);border-left:1.5px solid var(--sheet-corner-color)}
+.contest-builder.card::after{right:var(--sheet-corner-x);border-right:1.5px solid var(--sheet-corner-color)}
 
 .contest-builder h2{
   display:flex;

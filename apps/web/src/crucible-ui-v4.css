@@ -41,16 +41,16 @@ button,input,textarea{font:inherit;color:inherit}button{min-height:44px;border:1
 .study-workspace:not(.desk-reading) .desk-frame{outline:1px solid var(--v8-sheet-line);outline-offset:3px}
 .study-workspace .workspace-heading{background:linear-gradient(90deg,var(--atlas-paper-warm),var(--atlas-paper) 55%);border-color:var(--atlas-gold)}
 .desk-frame:after{
-  content:'';position:absolute;inset:9px;pointer-events:none;z-index:4;
+  content:'';position:absolute;inset:var(--sheet-corner-y) var(--sheet-corner-x);pointer-events:none;z-index:4;
   background:
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) top left/28px 1px no-repeat,
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) top left/1px 23px no-repeat,
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) top right/28px 1px no-repeat,
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) top right/1px 23px no-repeat,
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) bottom left/28px 1px no-repeat,
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) bottom left/1px 23px no-repeat,
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) bottom right/28px 1px no-repeat,
-    linear-gradient(var(--atlas-gold-deep),var(--atlas-gold-deep)) bottom right/1px 23px no-repeat;
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top left/var(--sheet-corner) 1.5px no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top left/1.5px var(--sheet-corner) no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top right/var(--sheet-corner) 1.5px no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) top right/1.5px var(--sheet-corner) no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) bottom left/var(--sheet-corner) 1.5px no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) bottom left/1.5px var(--sheet-corner) no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) bottom right/var(--sheet-corner) 1.5px no-repeat,
+    linear-gradient(var(--sheet-corner-color),var(--sheet-corner-color)) bottom right/1.5px var(--sheet-corner) no-repeat;
 }
 .workspace-grid{--desk-left:max(340px,38%);position:relative;display:grid;grid-template-columns:var(--desk-left) minmax(0,1fr);min-width:0}
 .study-workspace:not(.desk-reading) .workspace-grid{min-height:598px}

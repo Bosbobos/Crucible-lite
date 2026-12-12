@@ -1,6 +1,11 @@
 /* Единственный источник дизайн-токенов интерфейса. Цвета, отступы, радиусы и время — только через var(--atlas-*). */
 :root {
   color-scheme: light;
+  /* Уголки главного листа: одна мерка на всех экранах (PRINCIPLES «Уголки») */
+  --sheet-corner: 16px;
+  --sheet-corner-x: 10px;
+  --sheet-corner-y: 12px;
+  --sheet-corner-color: #C9A25A;
   --atlas-stone: #ECEAE4;
   --atlas-paper: #FFFEFA;
   --atlas-white: #FFFFFF;

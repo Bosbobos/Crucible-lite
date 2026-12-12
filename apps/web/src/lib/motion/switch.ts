@@ -59,7 +59,7 @@ const TEXT_START = .35;
 const NEAR_SCALE = .8;
 const SKIP = 'dialog,.sr-only,.character-dock,.hero-dock-host,.dk-svg,.burnlay,.today-banner-blueprint,.today-banner-cut,.today-banner-wall';
 // уголки одинаковы у всех листов и остаются на месте; баннер «Сегодня» — часть экрана и проступает вместе с ним
-const SHELL_DECOR = '.atlas-sheet-corners,.v8-corners,.sheet-corners,.v8-corner';
+const SHELL_DECOR = '.atlas-sheet-corners,.v8-corners,.sheet-corners,.v8-corner,.reader-sheet-corner,.rv-corners';
 const T_SKIP = 'dialog,.sr-only,.character-dock,.hero-dock-host';
 
 /* ---------- Листы: бумага экрана (для sheet-ink и поиска главного листа) ---------- */

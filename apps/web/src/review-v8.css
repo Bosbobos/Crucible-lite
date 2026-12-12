@@ -9,9 +9,9 @@
 .rv-sheet{position:relative;background:var(--v8-paper);box-shadow:var(--v8-card-shadow)}
 .rv-head,.rv-ledger{box-shadow:var(--v8-sheet-shadow)}
 .rv-head:before,.rv-ledger:before,.rv-panel:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--v8-gold),rgba(184,137,46,0))}
-.rv-corners:before,.rv-corners:after{content:'';position:absolute;top:12px;width:14px;height:14px;border-top:1.5px solid var(--v8-gold-soft);pointer-events:none}
-.rv-corners:before{left:10px;border-left:1.5px solid var(--v8-gold-soft)}
-.rv-corners:after{right:10px;border-right:1.5px solid var(--v8-gold-soft)}
+.rv-corners:before,.rv-corners:after{content:'';position:absolute;top:var(--sheet-corner-y);width:var(--sheet-corner);height:var(--sheet-corner);border-top:1.5px solid var(--sheet-corner-color);pointer-events:none}
+.rv-corners:before{left:var(--sheet-corner-x);border-left:1.5px solid var(--sheet-corner-color)}
+.rv-corners:after{right:var(--sheet-corner-x);border-right:1.5px solid var(--sheet-corner-color)}
 .rv-corner{position:absolute;right:10px;top:12px;width:12px;height:12px;border-top:1.5px solid var(--v8-gold-soft);border-right:1.5px solid var(--v8-gold-soft);pointer-events:none}
 .rv-brow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--v8-gold-text);font-weight:600}
 .rv-muted{color:var(--v8-text-3)}

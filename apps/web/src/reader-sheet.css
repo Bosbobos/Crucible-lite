@@ -23,16 +23,18 @@
   background:var(--sheet-page);
   box-shadow:0 1px 0 #D9D3C6,0 18px 40px rgba(31,42,49,.10);
 }
-/* Полоса листа — цветом дисциплины, гаснет в золото. */
+/* Полоса листа — цветом дисциплины. Видна только над полем: дальше её закрывает шапка страницы.
+   Полоса не шире поля, иначе при смене экрана (прозрачность колонки страницы снимает её слой) она вылезала бы на всю ширину. */
 .theory-sheet .reader-layout::before{
-  content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:3;pointer-events:none;
-  background:linear-gradient(90deg,var(--d-a,var(--atlas-gold)),var(--d-b,var(--atlas-gold)) 22%,color-mix(in srgb,var(--d-b,var(--atlas-gold)) 45%,var(--atlas-gold)) 42%,rgba(184,137,46,.5) 62%,rgba(184,137,46,0));
+  content:"";position:absolute;left:0;top:0;width:208px;height:3px;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,var(--d-a,var(--atlas-gold)),color-mix(in srgb,var(--d-b,var(--atlas-gold)) 70%,var(--d-a,var(--atlas-gold))));
 }
-.reader-sheet-corner{position:absolute;width:15px;height:15px;border:0 solid #C9A25A;z-index:4;pointer-events:none}
-.reader-sheet-corner.tl{left:10px;top:12px;border-top-width:1.5px;border-left-width:1.5px}
-.reader-sheet-corner.tr{right:10px;top:12px;border-top-width:1.5px;border-right-width:1.5px}
-.reader-sheet-corner.bl{left:10px;bottom:10px;border-bottom-width:1.5px;border-left-width:1.5px}
-.reader-sheet-corner.br{right:10px;bottom:10px;border-bottom-width:1.5px;border-right-width:1.5px}
+/* Уголки выше прилипающей шапки страницы (z-index 9), иначе правый верхний прятался бы под ней и появлялся только при смене экрана. */
+.reader-sheet-corner{position:absolute;width:var(--sheet-corner);height:var(--sheet-corner);border:0 solid var(--sheet-corner-color);z-index:10;pointer-events:none}
+.reader-sheet-corner.tl{left:var(--sheet-corner-x);top:var(--sheet-corner-y);border-top-width:1.5px;border-left-width:1.5px}
+.reader-sheet-corner.tr{right:var(--sheet-corner-x);top:var(--sheet-corner-y);border-top-width:1.5px;border-right-width:1.5px}
+.reader-sheet-corner.bl{left:var(--sheet-corner-x);bottom:var(--sheet-corner-y);border-bottom-width:1.5px;border-left-width:1.5px}
+.reader-sheet-corner.br{right:var(--sheet-corner-x);bottom:var(--sheet-corner-y);border-bottom-width:1.5px;border-right-width:1.5px}
 
 /* Поле */
 .theory-sheet .reader-contents{

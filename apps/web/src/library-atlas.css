@@ -140,9 +140,9 @@
 /* Обзор библиотеки: лист «Твой трек» с цветком и полка «Архив Белого Атласа» (docs/crucible/design/PRINCIPLES.md). */
 .atlas-sheet{position:relative;background:var(--v8-paper);box-shadow:var(--v8-sheet-shadow)}
 .atlas-sheet:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--v8-gold),rgba(184,137,46,.35) 60%,rgba(184,137,46,0))}
-.atlas-sheet-corners:before,.atlas-sheet-corners:after{content:"";position:absolute;top:12px;width:16px;height:16px;border-top:1.5px solid var(--v8-gold-soft);pointer-events:none}
-.atlas-sheet-corners:before{left:10px;border-left:1.5px solid var(--v8-gold-soft)}
-.atlas-sheet-corners:after{right:10px;border-right:1.5px solid var(--v8-gold-soft)}
+.atlas-sheet-corners:before,.atlas-sheet-corners:after{content:"";position:absolute;top:var(--sheet-corner-y);width:var(--sheet-corner);height:var(--sheet-corner);border-top:1.5px solid var(--sheet-corner-color);pointer-events:none}
+.atlas-sheet-corners:before{left:var(--sheet-corner-x);border-left:1.5px solid var(--sheet-corner-color)}
+.atlas-sheet-corners:after{right:var(--sheet-corner-x);border-right:1.5px solid var(--sheet-corner-color)}
 .atlas-sheet-meta{margin:0;font-size:13px;color:var(--v8-text-mid);font-variant-numeric:tabular-nums}
 .atlas-brow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--v8-gold-text)}
 .atlas-track-sheet .atlas-map{border:0;background:none;box-shadow:none}

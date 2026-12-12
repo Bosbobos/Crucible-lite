@@ -100,17 +100,19 @@ function textRange(el: Element) {
   return r;
 }
 
-type BurnOptions = {delay?: number; dur?: number; moon?: boolean; ember?: number};
+/** shown — текст уже на экране (наведение, нажатие): не гасить его прозрачностью, только тлеть цветом. */
+type BurnOptions = {delay?: number; dur?: number; moon?: boolean; ember?: number; shown?: boolean};
 
 /**
  * Тление: текст сразу на месте и тёмный, затем остывает до чернил.
  * Иерархия жара: тонкая тёмно-янтарная кромка — только у акцентов (ember > 1: заголовки, подпись нажатой кнопки);
  * основной текст, подписи и кнопки (ember ≤ 1) проступают из обугленного цвета в чернила без свечения.
  */
-export function smolder(el: Element | null | undefined, {delay = 0, dur = 600, moon = false, ember = .7}: BurnOptions = {}) {
+export function smolder(el: Element | null | undefined, {delay = 0, dur = 600, moon = false, ember = .7, shown = false}: BurnOptions = {}) {
   if (!el || reducedMotion()) return;
   const b = el as Burnable;
   unburn(b);
+  const o0 = shown ? 1 : 0;
   const base = getComputedStyle(b).color;
   const lum = (base.match(/[\d.]+/g) || ['0', '0', '0']).slice(0, 3).reduce((acc, v, i) => acc + Number(v) * [.299, .587, .114][i], 0) / 255;
   const light = lum > .6, accent = ember > 1, k = Math.min(ember, 1.6);
@@ -118,7 +120,7 @@ export function smolder(el: Element | null | undefined, {delay = 0, dur = 600, m
   const off = '0 0 0 transparent';
   if (!accent) {
     b._mAnims = [play(b, [
-      {opacity: 0, color: ch},
+      {opacity: o0, color: ch},
       {opacity: 1, color: ch, offset: .15},
       {opacity: 1, color: base},
     ], {duration: Math.min(dur, 480), delay, easing: SMOOTH, fill: 'backwards'})];
@@ -126,7 +128,7 @@ export function smolder(el: Element | null | undefined, {delay = 0, dur = 600, m
   }
   const edge = moon ? `0 0 ${.7 * k}px rgba(120,140,210,.55)` : `0 0 ${.7 * k}px rgba(176,96,34,.55)`;
   b._mAnims = [play(b, [
-    {opacity: 0, color: ch, textShadow: edge},
+    {opacity: o0, color: ch, textShadow: edge},
     {opacity: 1, color: ch, textShadow: edge, offset: .15},
     {opacity: 1, color: base, textShadow: off},
   ], {duration: dur, delay, easing: SMOOTH, fill: 'backwards'})];
@@ -389,7 +391,7 @@ export function buttonPress(b: HTMLElement, e: PointerEvent) {
 export function buttonClick(b: HTMLElement) {
   if (reducedMotion()) return;
   const label = b.querySelector<HTMLElement>(':scope>span:not(.btn-ember):not(.burnlay):not([aria-hidden])');
-  smolder(label || (b.querySelector('svg') ? null : b), {ember: 1.1, dur: 520});
+  smolder(label || (b.querySelector('svg') ? null : b), {ember: 1.1, dur: 520, shown: true});
 }
 
 /** Наведение на карточку — искра по верхней кромке, накал цветной полосы, лёгкое тление названия. */
@@ -404,5 +406,5 @@ export function cardHover(card: HTMLElement, {band, title}: {band?: string; titl
   later(520, () => svg.remove());
   const bd = band ? card.querySelector(band) : null;
   if (bd) play(bd, [{filter: 'none'}, {filter: 'brightness(1.15)', offset: .3}, {filter: 'none'}], {duration: 620});
-  smolder(title ? card.querySelector(title) : null, {ember: .45, dur: 420, delay: 60});
+  smolder(title ? card.querySelector(title) : null, {ember: .45, dur: 420, delay: 60, shown: true});
 }

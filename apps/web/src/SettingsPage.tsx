@@ -132,9 +132,9 @@ function ScreenSwitchSetting() {
     <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме «Без анимации»).</p>
     {variant !== 'none' && <>
       <MsSlider label="Перетекание листа" spec={SWITCH_MORPH} value={morph} onChange={ms => {setSwitchMorphMs(ms); setMorph(ms);}}
-        note={variant === 'sheet-ember' ? 'Задаёт темп ухода старого листа. На Столе смена вкладок занимает на 20 % меньше времени.' : 'Задаёт темп ухода старого экрана и перетекания контура в «Туши».'}/>
+        note={variant === 'sheet-ember' || variant === 'sheet-plain' ? 'Задаёт темп ухода старого листа. На Столе смена вкладок занимает на 20 % меньше времени.' : 'Задаёт темп ухода старого экрана и перетекания контура в «Туши».'}/>
       <MsSlider label="Проявление текста" spec={SWITCH_INK} value={ink} onChange={ms => {setSwitchInkMs(ms); setInk(ms);}}
-        note={variant === 'sheet-ember' ? 'Задаёт время остывания заголовка. Текст проступает за три четверти этого времени.' : 'Задаёт темп появления содержимого нового листа.'}/>
+        note={variant === 'sheet-ember' ? 'Заголовок сохраняет янтарный оттенок, пока проступает текст, и затем плавно остывает.' : 'Задаёт темп появления содержимого нового листа.'}/>
     </>}
   </div>;
 }

@@ -66,13 +66,31 @@ test('Тление при первом входе в Разбор дожидае
 
   // При первом открытии заглушка Suspense сменяется настоящим листом. Переход должен достаться ему.
   await page.waitForFunction(() => document.querySelector('#rv-title')?.getAnimations().length);
-  const timing = await page.evaluate(() => ['.rv-head-grid', '.rv-tabs', '.rv-grid'].map(selector =>
-    document.querySelector(selector)?.getAnimations().find(a => a.effect?.getTiming().fill === 'backwards')?.effect?.getTiming().delay));
-  expect(timing).toEqual([0, 0, 0]);
+  const [title, ...blocks] = await page.evaluate(() => ['#rv-title', '.rv-head-grid', '.rv-tabs', '.rv-grid'].map(selector =>
+    document.querySelector(selector)!.getAnimations().find(a => a.effect?.getTiming().fill === 'backwards')!.effect!.getTiming()));
+  expect(blocks.map(t => t.delay)).toEqual([0, 0, 0]);
+  // Пока проявляется текст, заголовок сохраняет жар. Остывание длится дольше самого проявления.
+  expect(title.delay).toBe(blocks[0].duration);
+  expect(title.duration).toBeGreaterThan(Number(blocks[0].duration));
   await page.keyboard.press('Shift');
   await expect(page.locator('.sw-ghost-host')).toHaveCount(0);
   expect(await page.locator('#rv-title').evaluate(el => el.getAnimations().length)).toBe(0);
   await expect(page.locator('.rv-tabs')).toHaveCSS('opacity', '1');
+});
+
+test('«Без жара» сохраняет плавную смену листа без окраски заголовка', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.goto('/');
+  const sidebar = page.locator('.sidebar');
+  await sidebar.getByRole('radio', {name: 'Без жара'}).click();
+  await sidebar.getByRole('button', {name: 'Разбор'}).click();
+  await page.waitForFunction(() => document.querySelector('.rv-head-grid')?.getAnimations().length);
+  const title = page.locator('#rv-title');
+  expect(await title.evaluate(el => el.getAnimations().length)).toBe(0);
+  await expect(title).toHaveCSS('text-shadow', 'none');
+  await expect(page.locator('.sw-ghost-host')).toHaveCount(0);
+  await page.reload();
+  await expect(sidebar.getByRole('radio', {name: 'Без жара'})).toBeChecked();
 });
 
 test('Разбор: журнал с условием по клику, вопросы и нейтральная история', async ({page}) => {

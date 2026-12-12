@@ -538,3 +538,16 @@ export function materialDiscipline(
   const loc = findAtlasLocation(materialId, materials, problems);
   return (loc && atlasDiscipline(loc.discipline.id, loc.discipline.title, loc.discipline.hall)) || disciplineByMaterialId(materialId);
 }
+
+/* Вспышка темы при переходе в Библиотеку из открытой теории: одноразовая заявка, её забирает атлас после прокрутки. */
+let atlasBeacon: {topic: string; material?: string} | null = null;
+
+export function requestAtlasBeacon(topic: string, material?: string) {
+  atlasBeacon = {topic, material};
+}
+
+export function takeAtlasBeacon(topic: string): {topic: string; material?: string} | null {
+  const beacon = atlasBeacon?.topic === topic ? atlasBeacon : null;
+  atlasBeacon = null;
+  return beacon;
+}

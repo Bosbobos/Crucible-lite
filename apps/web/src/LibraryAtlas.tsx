@@ -11,10 +11,12 @@ import {
   columnRows,
   readingMarks,
   topicMaterials,
+  takeAtlasBeacon,
   topicProblems,
 } from './LibraryAtlasModel';
 import type {AtlasDiscipline,AtlasMaterial,AtlasProblem,AtlasSkill,AtlasTopic,TrackMeta} from './LibraryAtlasModel';
 import {activateRoute,routeHref} from './BrowserNavigation';
+import {atlasTopicBeacon} from './lib/motion';
 import type {Route} from './BrowserNavigation';
 import type {CharacterState} from './Character';
 import {DisciplineMotif} from './DisciplineMotif';
@@ -142,7 +144,12 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
           window.scrollTo(0,saved.scroll);
           const link=saved.focus&&document.getElementById(saved.focus);
           if(link instanceof HTMLElement&&root.current?.contains(link))link.focus({preventScroll:true});
-        }else if(chapter)chapter.scrollIntoView({block:'start'});
+        }else if(chapter){
+          chapter.scrollIntoView({block:'start'});
+          // Пришли из открытой теории: тема вспыхивает после смены экрана.
+          const beacon=takeAtlasBeacon(route.atlasTopic as string);
+          if(beacon)atlasTopicBeacon(chapter,beacon.material?document.getElementById(chapter.id+'-'+beacon.material):null,420);
+        }
       });
     });
     return()=>{cancelled=true;cancelAnimationFrame(frame);};

@@ -46,6 +46,7 @@ import {LibraryAtlas} from './LibraryAtlas';
 import {
   atlasDisciplines,
   findAtlasLocation,
+  requestAtlasBeacon,
   materialDiscipline,
   isDigestMaterial,
   isSideQuestId,
@@ -583,13 +584,13 @@ function App(){
  const currentCatalogTopic=catalog?.topics?.find((t:Obj)=>t.id===currentMaterialId);
  const currentTopicProblems=materialProblems(currentCatalogTopic,catalog?.problems||[],catalog?.topics||[]);
  const isSideQuestMaterial=!!currentMaterialId&&(isSideQuestTopic(currentCatalogTopic)||isSideQuestId(currentMaterialId));
- // Ссылка из открытой теории на её тему в Библиотеке; лишняя, если «назад» и так ведёт к этой теме.
+ // Название теории в верхней полосе Стола ведёт к её теме в Библиотеке; там тема вспыхивает «Тлением».
  const libraryLocation=currentMaterialId&&!isSideQuestMaterial&&page!=='side-quests'?findAtlasLocation(currentMaterialId,catalog?.topics||[],catalog?.problems||[]):undefined;
- const backLeadsToLibraryTopic=!!libraryLocation&&route.atlasTopic===libraryLocation.topic.id&&(page==='library'||!!route.atlasReturn||route.from==='library');
- const libraryLink=libraryLocation&&!backLeadsToLibraryTopic?()=>{
-  const target:Route={page:'library',atlasDiscipline:libraryLocation.discipline.id,atlasTopic:libraryLocation.topic.id};
-  return <a className="reader-library-link" href={routeHref(target)} onClick={e=>activateRoute(e,target,navigateRoute)}>Тема в библиотеке →</a>;
- }:undefined;
+ const libraryTopicTarget:Route|undefined=libraryLocation?{page:'library',atlasDiscipline:libraryLocation.discipline.id,atlasTopic:libraryLocation.topic.id}:undefined;
+ function openLibraryTopic(next:Route){
+  if(next.atlasTopic)requestAtlasBeacon(next.atlasTopic,currentMaterialId);
+  navigateRoute(next);
+ }
  const nextTopicTarget=(page==='library'||page==='side-quests'||(page==='practice'&&!inBank&&(route.material==='core'||route.material==='theory')))&&currentMaterialId
   ? (isSideQuestMaterial||page==='side-quests'
      ? nextSideQuestMaterial(currentMaterialId,catalog?.topics||[],route.material==='core'?'core':'theory')
@@ -639,7 +640,6 @@ function App(){
   laboratory:route.laboratory,
   focusNoteId:route.noteId,
   problemSections,
-  libraryLink,
   nextTopic,
   onNextTopic:nextTopic?goToNextTopic:undefined,
   topicProblems:currentTopicProblems,
@@ -812,7 +812,9 @@ function App(){
      </div>
      {deskContextTitle&&<span className="desk-crumb">
        {deskDiscipline&&<><span className="desk-crumb-sigil" data-discipline={deskDiscipline.key} title={deskDiscipline.name}><span>{deskDiscipline.code}</span></span><span className="desk-crumb-sep" aria-hidden="true">/</span></>}
-       <span className="desk-tab-meta"><MathText text={deskContextTitle} inline/></span>
+       {standaloneTheoryReading&&libraryTopicTarget
+         ?<a className="desk-tab-meta desk-crumb-link" href={routeHref(libraryTopicTarget)} title="Открыть тему в библиотеке" onClick={e=>activateRoute(e,libraryTopicTarget,openLibraryTopic)}><MathText text={deskContextTitle} inline/></a>
+         :<span className="desk-tab-meta"><MathText text={deskContextTitle} inline/></span>}
      </span>}
      {/* Сдвоенный сигил: два ромба касаются вершинами, залит ромб текущего режима (макет desk-mode-sigils.html, вариант 02). */}
      <div className="desk-mode-tabs" role="tablist" aria-label="Переключение между задачей и теорией">

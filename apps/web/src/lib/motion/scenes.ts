@@ -2,7 +2,7 @@
 // Перенесены из макетов docs/crucible/design/mockups/snap/today.html и motion.html («Стол: появление по глубине»).
 import {
   countUp, cornerSpark, drawLine, edgeIn, edgePaths, fadeIn, heroDawn, inscribe, later, leaves, materialize, outline, outlinePaths,
-  pageOverlay, play, removeOverlay, segsIn, smolder, spark, SMOOTH, type Outline,
+  pageOverlay, play, reducedMotion, removeOverlay, segsIn, smolder, spark, SMOOTH, type Outline,
 } from './engine';
 import type {MotionLevel} from './levels';
 
@@ -475,3 +475,35 @@ export const bankScene = sheetScene({root: '.problem-bank', sheets: '.problem-ba
 export const notesScene = sheetScene({root: '.library-atlas[data-scale="notes"]', sheets: '.atlas-notes-folio', cards: '.atlas-notes-group', sigils: SEAL});
 /** Настройки: шапка и панели настроек. */
 export const settingsScene = sheetScene({root: '.settings-page', sheets: '.settings-head, .settings-sheet', sigils: SEAL});
+
+/* ---------- Вспышка темы в Библиотеке (переход из открытой теории) ---------- */
+/**
+ * Тема, к которой пришли из теории, явно отмечается «Тлением»: искра обводит главу и оставляет подпалину,
+ * название загорается «Надписью», глава и строка трактата прогревают фон и остывают до своих цветов.
+ */
+export function atlasTopicBeacon(chapter: HTMLElement, item?: HTMLElement | null, delay = 0) {
+  if (reducedMotion()) return;
+  const root = document.documentElement, svg = pageOverlay();
+  const o = outline(chapter, 'rect', delay, root, svg);
+  later(o.end + 1600, () => {
+    o.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 700, fill: 'forwards', easing: 'ease-in'}));
+    later(760, () => removeOverlay(svg));
+  });
+  inscribe(q('.atlas-chapter-heading h2', chapter), {delay: delay + 120});
+  // глава прогревается золотом и держит жар, пока глаз её находит, затем остывает до своей бумаги
+  play(chapter, [
+    {backgroundColor: 'rgba(240,170,80,0)', boxShadow: '0 0 0 1px rgba(214,140,50,0), 0 0 0 rgba(232,134,46,0)'},
+    {backgroundColor: 'rgba(240,170,80,.16)', boxShadow: '0 0 0 1px rgba(214,140,50,.75), 0 0 36px rgba(232,134,46,.32)', offset: .15},
+    {backgroundColor: 'rgba(240,170,80,.12)', boxShadow: '0 0 0 1px rgba(214,140,50,.6), 0 0 28px rgba(232,134,46,.24)', offset: .5},
+    {backgroundColor: 'rgba(240,170,80,0)', boxShadow: '0 0 0 1px rgba(214,140,50,0), 0 0 0 rgba(232,134,46,0)'},
+  ], {duration: 3400, delay, easing: SMOOTH});
+  if (item) {
+    play(item, [
+      {backgroundColor: 'rgba(240,170,80,0)'},
+      {backgroundColor: 'rgba(240,170,80,.3)', offset: .15},
+      {backgroundColor: 'rgba(240,170,80,.22)', offset: .55},
+      {backgroundColor: 'rgba(240,170,80,0)'},
+    ], {duration: 3400, delay: delay + 300, easing: SMOOTH});
+    smolder(q(':scope>span', item) || item, {delay: delay + 300, ember: 1.4, dur: 1400, shown: true});
+  }
+}

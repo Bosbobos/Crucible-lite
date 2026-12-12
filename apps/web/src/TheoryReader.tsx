@@ -832,7 +832,7 @@ export function TheoryReader({
           </div>}
         </div>}
         <article className="reading-paper" ref={paper}>
-        <header className={'reading-heading'+(index===0?'':' compact-title')}>
+        {(index===0||lab)&&<header className="reading-heading">
           {discipline&&<DisciplineMotif discipline={discipline.key}/>}
           <span className="eyebrow">{material.kind==='help'?'Помощь к задаче':discipline?discipline.name+(discipline.hall?' · '+discipline.hall:''):'Библиотека Белого Атласа'}</span>
           <h1><MathText text={title} inline/></h1>
@@ -842,13 +842,13 @@ export function TheoryReader({
           </div>
           <progress className="chapter-progress" aria-label="Положение в конспекте" max={chapters.length} value={index+1}/>
           {!lab&&chapters.length>1&&<p className="reader-gesture-hint"><span><kbd>←</kbd> <kbd>→</kbd> или жест в сторону</span><span>Жест вверх и вниз — с усилием у края</span></p>}
+        </header>}
           {notesEnabled&&!lab&&currentChapterPageNotes.length>0&&<div className="reader-page-marks-banner" data-theory-ui="true">
             <button type="button" className="text-button" onClick={()=>{setNotesOpen(true);setAlongside(false);setNotesView('page');setActiveNoteId(currentChapterPageNotes[0].id);}}>
               <span className="marginalia-tone-dot" data-tone={currentChapterPageNotes[0].tone} aria-hidden="true"/>
               На полях этой страницы: {pluralNotes(currentChapterPageNotes.length)} →
             </button>
           </div>}
-        </header>
 
         <div
           hidden={lab}

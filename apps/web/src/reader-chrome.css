@@ -77,7 +77,7 @@
 .reader-actions .notes-count-pill{background:color-mix(in srgb,var(--reader-accent) 14%,#fff);color:color-mix(in srgb,var(--reader-accent) 80%,#000)}
 .reader-view{display:flex;align-items:center;gap:4px;margin-left:8px;padding:2px 4px;border:1px solid var(--atlas-line-warm,#E6DFD0);border-radius:4px;background:var(--atlas-white,#fff)}
 .reader-actions .reader-view .text-size{border:0;padding:0;background:transparent}
-.reader-view .text-size button{min-height:28px;height:28px;min-width:30px;border-radius:3px}
+.reader-view .text-size button{min-height:28px;height:28px;min-width:30px;border-radius:4px}
 .reader-actions .reader-view .reader-width-control{border-inline-start:1px solid var(--atlas-line-warm,#E6DFD0);padding-inline-start:6px}
 
 @media(max-width:1100px){.reader-progress-name{display:none}}

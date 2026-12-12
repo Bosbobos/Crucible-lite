@@ -11,7 +11,7 @@
 .af-svg-wrap {
   background: var(--atlas-white);
   border: 1px solid var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 10px 12px;
   overflow-x: auto;
 }
@@ -77,7 +77,7 @@
 .af-metric {
   background: var(--atlas-white);
   border: 1px solid var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -184,7 +184,7 @@
   text-align: left;
   padding: 10px 12px;
   border: 1px solid var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-white);
   display: flex;
   flex-direction: column;
@@ -232,7 +232,7 @@
   text-align: left;
   padding: 9px 10px;
   border: 1px solid var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-white);
   display: flex;
   flex-direction: column;
@@ -266,7 +266,7 @@
 .af-detail-panel {
   background: var(--atlas-white);
   border: 1px solid var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 12px 14px;
 }
 
@@ -304,7 +304,7 @@
 
 .af-tx-card {
   padding: 8px 10px;
-  border-radius: 3px;
+  border-radius: 4px;
   border: 1px solid var(--interactive-line);
   background: var(--atlas-white);
   display: flex;
@@ -347,7 +347,7 @@
 .af-exec-row {
   background: var(--atlas-white);
   border: 1px solid var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 8px 10px;
 }
 
@@ -396,7 +396,7 @@
   text-align: left;
   padding: 9px 11px;
   border: 1px solid var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-white);
   display: flex;
   flex-direction: column;
@@ -418,7 +418,7 @@
 .af-bridge-target {
   padding: 10px 12px;
   border: 1px dashed var(--interactive-line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-white);
   font-size: 13px;
   color: var(--atlas-muted);

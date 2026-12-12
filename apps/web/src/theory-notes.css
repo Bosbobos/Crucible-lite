@@ -19,7 +19,7 @@
 .theory-highlight,
 .theory-highlight-math {
   color: inherit;
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 0 2px;
   cursor: pointer;
   transition: background-color 140ms ease, box-shadow 140ms ease;
@@ -141,7 +141,7 @@
   min-height: 36px;
   padding: 5px 10px;
   border: 1px solid var(--atlas-line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-paper);
   font-size: 12px;
   color: var(--atlas-ink);
@@ -200,7 +200,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: rgba(186, 149, 84, 0.2);
   color: var(--atlas-gold-ink);
   font-size: 11px;
@@ -211,7 +211,7 @@
   margin-left: auto;
   flex-shrink: 0;
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: rgba(186, 149, 84, 0.18);
   color: var(--atlas-gold-ink);
   font-size: 11px;
@@ -335,7 +335,7 @@
   min-height: 36px;
   padding: 5px 11px;
   border: 1px solid var(--atlas-line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-paper);
   font-size: 12px;
   color: var(--atlas-ink);
@@ -580,7 +580,7 @@
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--atlas-gold);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--atlas-paper);
   color: var(--atlas-ink);
   text-decoration: none;
@@ -598,7 +598,7 @@
   justify-content: center;
   margin-left: 8px;
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: rgba(186, 149, 84, 0.18);
   color: var(--atlas-gold-ink);
   font-size: 11px;
@@ -971,7 +971,7 @@
   text-align: left;
   background: var(--atlas-paper);
   border: 1px solid var(--atlas-line);
-  border-radius: 8px;
+  border-radius: 4px;
   color: var(--atlas-ink);
   font-size: 13px;
   line-height: 1.45;
@@ -1034,7 +1034,7 @@
   min-height: 38px;
   padding: 6px 13px;
   border: 1px solid var(--atlas-line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-paper);
   color: var(--atlas-ink);
   font-size: 13px;
@@ -1060,7 +1060,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--atlas-soft);
   color: var(--atlas-muted);
   font-size: 11px;

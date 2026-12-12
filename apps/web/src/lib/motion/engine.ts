@@ -4,7 +4,7 @@
 // чтобы любое действие пользователя могло мгновенно их завершить (finishAll).
 import './motion.css';
 
-type Burnable = HTMLElement & {_mAnims?: Animation[]; _mLay?: HTMLElement | null; _mSavedColor?: string; _mSetPos?: boolean; _mSp?: number; _mRo?: ResizeObserver};
+type Burnable = HTMLElement & {_mAnims?: Animation[]; _mLay?: HTMLElement | null; _mSavedColor?: string; _mSetPos?: boolean; _mSp?: number; _mRo?: ResizeObserver; _mHold?: Animation};
 
 const NS = 'http://www.w3.org/2000/svg';
 export const SMOOTH = 'cubic-bezier(.3,.4,.3,1)';
@@ -405,10 +405,41 @@ export function buttonClick(b: HTMLElement) {
   smolder(label || (b.querySelector('svg') ? null : b), {ember: 1.1, dur: 520, shown: true});
 }
 
-/** Наведение на карточку — искра по верхней кромке, накал цветной полосы, лёгкое тление названия. */
+/** Жар названия на всё время наведения: разгорается тёмным янтарём с тонкой кромкой, после ухода курсора остывает до чернил. */
+function emberHold(el: Element | null | undefined, on: boolean) {
+  if (!el) return;
+  const b = el as Burnable;
+  if (on) {
+    if (b._mHold) return;
+    unburn(b);
+    const base = getComputedStyle(b).color;
+    const lum = (base.match(/[\d.]+/g) || ['0', '0', '0']).slice(0, 3).reduce((acc, v, i) => acc + Number(v) * [.299, .587, .114][i], 0) / 255;
+    if (lum > .6) return;
+    b._mHold = play(b, [
+      {color: base, textShadow: '0 0 0 transparent'},
+      {color: '#8a4318', textShadow: '0 0 1.2px rgba(196,110,40,.5)'},
+    ], {duration: 240, easing: SMOOTH, fill: 'forwards'});
+    return;
+  }
+  const hold = b._mHold;
+  if (!hold) return;
+  const cs = getComputedStyle(b), color = cs.color, textShadow = cs.textShadow === 'none' ? '0 0 0 transparent' : cs.textShadow;
+  hold.cancel();
+  b._mHold = undefined;
+  b._mAnims = [play(b, [{color, textShadow}, {color: getComputedStyle(b).color, textShadow: '0 0 0 transparent'}], {duration: 520, easing: SMOOTH})];
+}
+
+/** Курсор ушёл с карточки — название остывает. */
+export function cardLeave(card: HTMLElement, {title}: {title?: string} = {}) {
+  emberHold(title ? card.querySelector(title) : null, false);
+}
+
+/** Наведение на карточку — искра по верхней кромке, накал цветной полосы, название горит, пока курсор на карточке. */
 export function cardHover(card: HTMLElement, {band, title}: {band?: string; title?: string} = {}) {
   const t = card as Burnable;
-  if (reducedMotion() || (t._mSp && performance.now() - t._mSp < 700)) return;
+  if (reducedMotion()) return;
+  emberHold(title ? card.querySelector(title) : null, true);
+  if (t._mSp && performance.now() - t._mSp < 700) return;
   t._mSp = performance.now();
   ensurePositioned(card);
   const svg = overlay(card, 'inset:0');
@@ -417,5 +448,4 @@ export function cardHover(card: HTMLElement, {band, title}: {band?: string; titl
   later(520, () => svg.remove());
   const bd = band ? card.querySelector(band) : null;
   if (bd) play(bd, [{filter: 'none'}, {filter: 'brightness(1.15)', offset: .3}, {filter: 'none'}], {duration: 620});
-  smolder(title ? card.querySelector(title) : null, {ember: .45, dur: 520, delay: 40, shown: true});
 }

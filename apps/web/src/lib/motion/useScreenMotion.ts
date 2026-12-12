@@ -1,6 +1,6 @@
 // React-обвязка системы «Тление»: запуск сцены экрана при входе и общий интерактив кнопок и карточек.
 import {useEffect, useLayoutEffect, useRef, useSyncExternalStore} from 'react';
-import {buttonClick, buttonHover, buttonPress, cardHover, finishAll, hasRunning, reducedMotion} from './engine';
+import {buttonClick, buttonHover, buttonPress, cardHover, cardLeave, finishAll, hasRunning, reducedMotion} from './engine';
 import {decideLevel, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
 import {afterSwap, screenSwapping} from './transition';
@@ -138,6 +138,13 @@ export function useMotionInteractions() {
         if (c && !c.contains(from)) cardHover(c, o);
       }
     };
+    const out = (e: PointerEvent) => {
+      const t = e.target as Element | null, to = e.relatedTarget as Element | null;
+      for (const [sel, o] of CARDS) {
+        const c = t?.closest?.<HTMLElement>(sel);
+        if (c && !c.contains(to)) cardLeave(c, o);
+      }
+    };
     const down = (e: PointerEvent) => {
       const b = (e.target as Element | null)?.closest?.<HTMLElement>(BUTTONS);
       if (b) buttonPress(b, e);
@@ -147,10 +154,12 @@ export function useMotionInteractions() {
       if (b) requestAnimationFrame(() => {if (b.isConnected) buttonClick(b);});
     };
     document.addEventListener('pointerover', over, {passive: true});
+    document.addEventListener('pointerout', out, {passive: true});
     document.addEventListener('pointerdown', down, {passive: true});
     document.addEventListener('click', click, {passive: true});
     return () => {
       document.removeEventListener('pointerover', over);
+      document.removeEventListener('pointerout', out);
       document.removeEventListener('pointerdown', down);
       document.removeEventListener('click', click);
     };

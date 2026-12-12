@@ -478,32 +478,31 @@ export const settingsScene = sheetScene({root: '.settings-page', sheets: '.setti
 
 /* ---------- Вспышка темы в Библиотеке (переход из открытой теории) ---------- */
 /**
- * Тема, к которой пришли из теории, явно отмечается «Тлением»: искра обводит главу и оставляет подпалину,
- * название загорается «Надписью», глава и строка трактата прогревают фон и остывают до своих цветов.
+ * Строка трактата, из которого пришли, разгорается углём: по её кромкам слева направо бежит искра,
+ * от левого края расходится тёплый жар, название тлеет янтарём — и всё спокойно остывает до бумаги.
+ * Если строки нет, тлеет название главы.
  */
 export function atlasTopicBeacon(chapter: HTMLElement, item?: HTMLElement | null, delay = 0) {
   if (reducedMotion()) return;
-  const root = document.documentElement, svg = pageOverlay();
-  const o = outline(chapter, 'rect', delay, root, svg);
-  later(o.end + 1600, () => {
-    o.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 700, fill: 'forwards', easing: 'ease-in'}));
-    later(760, () => removeOverlay(svg));
-  });
-  inscribe(q('.atlas-chapter-heading h2', chapter), {delay: delay + 120});
-  // глава прогревается золотом и держит жар, пока глаз её находит, затем остывает до своей бумаги
-  play(chapter, [
-    {backgroundColor: 'rgba(240,170,80,0)', boxShadow: '0 0 0 1px rgba(214,140,50,0), 0 0 0 rgba(232,134,46,0)'},
-    {backgroundColor: 'rgba(240,170,80,.16)', boxShadow: '0 0 0 1px rgba(214,140,50,.75), 0 0 36px rgba(232,134,46,.32)', offset: .15},
-    {backgroundColor: 'rgba(240,170,80,.12)', boxShadow: '0 0 0 1px rgba(214,140,50,.6), 0 0 28px rgba(232,134,46,.24)', offset: .5},
-    {backgroundColor: 'rgba(240,170,80,0)', boxShadow: '0 0 0 1px rgba(214,140,50,0), 0 0 0 rgba(232,134,46,0)'},
-  ], {duration: 3400, delay, easing: SMOOTH});
-  if (item) {
-    play(item, [
-      {backgroundColor: 'rgba(240,170,80,0)'},
-      {backgroundColor: 'rgba(240,170,80,.3)', offset: .15},
-      {backgroundColor: 'rgba(240,170,80,.22)', offset: .55},
-      {backgroundColor: 'rgba(240,170,80,0)'},
-    ], {duration: 3400, delay: delay + 300, easing: SMOOTH});
-    smolder(q(':scope>span', item) || item, {delay: delay + 300, ember: 1.4, dur: 1400, shown: true});
+  if (!item) {
+    smolder(q('.atlas-chapter-heading h2', chapter), {delay, ember: 1.4, dur: 1800, shown: true});
+    return;
   }
+  const root = document.documentElement, svg = pageOverlay();
+  edgePaths(item, root, 't').concat(edgePaths(item, root, 'b')).forEach(d => spark(svg, d, delay, 620));
+  later(delay + 900, () => removeOverlay(svg));
+  const glow = document.createElement('span');
+  glow.className = 'atlas-leaf-beacon';
+  glow.setAttribute('aria-hidden', 'true');
+  item.appendChild(glow);
+  const fade = play(glow, [
+    {opacity: 0},
+    {opacity: 1, offset: .14},
+    {opacity: 1, offset: .5},
+    {opacity: 0},
+  ], {duration: 3800, delay: delay + 120, easing: SMOOTH, fill: 'both'});
+  const drop = () => glow.remove();
+  fade.addEventListener('finish', drop);
+  fade.addEventListener('cancel', drop);
+  smolder(q(':scope>span', item) || item, {delay: delay + 160, ember: 1.25, dur: 2200, shown: true});
 }

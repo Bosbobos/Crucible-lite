@@ -146,9 +146,11 @@ export function LibraryAtlas({catalog,loading,catalogError,route,skills,progress
           if(link instanceof HTMLElement&&root.current?.contains(link))link.focus({preventScroll:true});
         }else if(chapter){
           chapter.scrollIntoView({block:'start'});
-          // Пришли из открытой теории: тема вспыхивает после смены экрана.
+          // Пришли из открытой теории: если строка трактата ниже экрана — встаём на её уровень, затем она вспыхивает.
           const beacon=takeAtlasBeacon(route.atlasTopic as string);
-          if(beacon)atlasTopicBeacon(chapter,beacon.material?document.getElementById(chapter.id+'-'+beacon.material):null,420);
+          const item=beacon?.material?document.getElementById(chapter.id+'-'+beacon.material):null;
+          if(item&&item.getBoundingClientRect().bottom>window.innerHeight-24)item.scrollIntoView({block:'center'});
+          if(beacon)atlasTopicBeacon(chapter,item,420);
         }
       });
     });

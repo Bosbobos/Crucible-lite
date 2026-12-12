@@ -85,6 +85,16 @@ document.documentElement.dataset.ui=import.meta.env.VITE_CRUCIBLE_UI==='0'?'plai
 migrateBrowserStorage(localStorage);
 installLatexCopyHandler();
 
+// Не собираем сотни скрытых карточек до первого раскрытия списка. Ссылки с фильтрами
+// по-прежнему восстанавливают поле поиска и выбранный раздел при загрузке.
+function LibraryCatalog({filtered,children}:{filtered:boolean;children:()=>React.ReactNode}){
+ const [opened,setOpened]=useState(false);
+ return <details className="atlas-catalog" onToggle={event=>{if(event.currentTarget.open)setOpened(true);}}>
+   <summary>Все трактаты и задачи списком</summary>
+   {(opened||filtered)&&children()}
+ </details>;
+}
+
 function App(){
  const visible=useSyncExternalStore(subscribeVisibility,isVisible);
  const {
@@ -1007,13 +1017,13 @@ function App(){
          onSearch={()=>setPaletteOpen(true)}
          onTrial={trial=>{try{sessionStorage.setItem('crucible-contest-preset',JSON.stringify({count:trial.problem_count,minutes:trial.suggested_minutes,title:'Пробник · '+trial.id}));}catch{/* Без пресета откроется обычный конструктор. */}navigate('contest');}}/>
        {!route.notes&&<>
-         <details className="atlas-catalog"><summary>Все трактаты и задачи списком</summary>
+         <LibraryCatalog filtered={!!(libraryQuery||librarySection)}>{()=>
          <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}>
            <div className="topic-grid">{sortMaterials((catalog?.topics||[]).filter((t:Obj)=>!isSideQuestTopic(t))).filter((t:Obj)=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map((t:Obj)=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
            <h2>Задачи</h2>
          </ProblemBank>
-         </details>
+         }</LibraryCatalog>
          {catalog&&<ExtensionBank key={catalog.content_release_id} releaseId={catalog.content_release_id}
            busy={busy} onPreview={previewProblem} onStart={start}/>}
        </>}

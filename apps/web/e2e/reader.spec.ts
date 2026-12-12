@@ -74,6 +74,8 @@ test.beforeEach(async ({page}) => {
   });
   await page.goto('/');
   await page.getByRole('button', {name: 'Библиотека', exact: true}).click();
+  await expect(page.locator('.atlas-catalog > summary').first()).toBeVisible();
+  await expect(page.locator('.atlas-catalog .topic-grid')).toHaveCount(0);
   await page.locator('.atlas-catalog > summary').first().click();
   await expect(page.locator('.topic-grid .card')).toHaveCount(3);
   await page.locator('.topic-grid .card').first().getByRole('button').click();

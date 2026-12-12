@@ -196,7 +196,7 @@
 .atlas-hud>div{display:flex;flex-direction:column;justify-content:center;padding:4px 18px 2px;border-left:1px solid rgba(31,42,49,.12)}
 .atlas-hud>div:first-child{border-left:0;padding-left:0}
 .atlas-hud span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--v8-gold-text)}
-.atlas-hud b{font:300 28px/1.05 var(--atlas-ui);letter-spacing:-.03em;color:var(--v8-ink-strong);font-variant-numeric:tabular-nums;margin-top:2px}
+.atlas-hud b{font-family:var(--atlas-ui);font-weight:300;font-size:28px;line-height:1.05;letter-spacing:-.03em;color:var(--v8-ink-strong);font-variant-numeric:tabular-nums;margin-top:2px}
 .atlas-hud small{font-size:12px;font-weight:500;color:var(--v8-text-3);letter-spacing:0;margin-left:4px}
 .atlas-colonnade{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));padding:20px 24px 26px}
 .atlas-column{

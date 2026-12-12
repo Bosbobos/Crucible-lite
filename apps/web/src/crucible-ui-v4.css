@@ -647,7 +647,7 @@ html[data-ui=plain] :is(.body:before,.session-banner:after,.reading-paper:after)
 .c-chronicle-dock{border-top:1px solid var(--v8-sheet-line);background:linear-gradient(90deg,var(--atlas-paper-warm) 0%,var(--v8-paper-shade) 100%);padding:10px 14px 12px 16px;display:grid;gap:8px;min-width:0;animation:atlas-panel-reveal var(--atlas-panel-time) ease-out both}
 .day-chronicle-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .day-chronicle-meta{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
-.day-chronicle-meta strong{font:600 16px/1.1 var(--atlas-display);font-variant-numeric:lining-nums;color:var(--atlas-ink)}
+.day-chronicle-meta strong{font-family:var(--atlas-display);font-weight:600;font-size:16px;line-height:1.1;font-variant-numeric:lining-nums;color:var(--atlas-ink)}
 .day-chronicle-meta span{font-size:12px;color:var(--atlas-muted)}
 .day-chronicle-items{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .chronicle-chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 9px;border-radius:var(--atlas-r-control);border:1px solid var(--v8-sheet-line);background:var(--atlas-paper);font-size:12px;color:var(--atlas-ink);max-width:100%;min-width:0;text-align:left}

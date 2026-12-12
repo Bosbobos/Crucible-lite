@@ -57,6 +57,24 @@ test.beforeEach(async ({page}) => {
   });
 });
 
+test('Тление при первом входе в Разбор дожидается листа и завершается по вводу', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.goto('/');
+  await page.locator('.sidebar').getByRole('radio', {name: 'Тление', exact: true}).click();
+  await page.locator('.sidebar').getByRole('button', {name: 'Разбор'}).click();
+
+  // При первом открытии заглушка Suspense сменяется настоящим листом. Переход должен достаться ему.
+  await page.waitForFunction(() => document.querySelector('#rv-title')?.getAnimations().length);
+  const timing = await page.evaluate(() => ['.rv-head-grid', '.rv-tabs', '.rv-grid'].map(selector =>
+    document.querySelector(selector)?.getAnimations().find(a => a.effect?.getTiming().fill === 'backwards')?.effect?.getTiming().delay));
+  expect(timing).toEqual([0, 0, 0]);
+  await page.keyboard.press('Shift');
+  await expect(page.locator('.sw-ghost-host')).toHaveCount(0);
+  expect(await page.locator('#rv-title').evaluate(el => el.getAnimations().length)).toBe(0);
+  await expect(page.locator('.rv-tabs')).toHaveCSS('opacity', '1');
+});
+
 test('Разбор: журнал с условием по клику, вопросы и нейтральная история', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

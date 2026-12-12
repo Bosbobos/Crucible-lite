@@ -76,7 +76,8 @@
 .hud-cell{padding:12px 14px;min-width:0}.hud-cell+.hud-cell{border-left:1px solid rgba(31,42,49,.12)}.hud-cell:first-child{padding-left:0}
 .hud-head{display:flex;justify-content:space-between;gap:6px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--v8-text-2);font-weight:700}
 .hud-head b{color:var(--v8-gold);margin-right:5px;font-variant-numeric:tabular-nums}.hud-ratio{color:var(--v8-text-3);font-variant-numeric:tabular-nums}
-.hud-value{display:block;font:300 40px/46px var(--atlas-ui);letter-spacing:-.03em;color:var(--v8-ink-strong);margin-top:4px;font-variant-numeric:tabular-nums}
+/* В копии листа CSSOM теряет сокращённый font с var(), если здесь же задан font-variant-numeric. */
+.hud-value{display:block;font-family:var(--atlas-ui);font-weight:300;font-size:40px;line-height:46px;letter-spacing:-.03em;color:var(--v8-ink-strong);margin-top:4px;font-variant-numeric:tabular-nums}
 .hud-value small{font-size:11px;font-weight:600;color:var(--v8-text-3);margin-left:5px;letter-spacing:.08em;text-transform:uppercase}
 .hud-segs{display:block;height:4px;margin-top:10px;background:linear-gradient(90deg,var(--v8-gold) 0 var(--fill),transparent var(--fill)),repeating-linear-gradient(90deg,rgba(31,42,49,.16) 0 calc(100% / var(--segs) - 3px),transparent calc(100% / var(--segs) - 3px) calc(100% / var(--segs)))}
 .hud-note{display:block;font-size:12px;color:var(--v8-text-mid);margin-top:7px}
@@ -173,7 +174,7 @@
 .sidebar-switch{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--v8-frame-line);display:flex;flex-direction:column;gap:1px}
 .sidebar-switch-label{display:block;text-align:center;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--v8-gold-text);margin:0 0 4px}
 .sidebar-foot button{border:0;border-radius:0;background:transparent;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:58px;padding:5px 6px;color:var(--v8-text-3)}
-.sidebar-foot .sidebar-switch button{height:22px;padding:0 6px;flex-direction:row;gap:0;font-size:10.5px;line-height:1;white-space:nowrap}
+.sidebar-foot .sidebar-switch button{min-height:32px;height:32px;padding:0 6px;flex-direction:row;gap:0;font-size:10.5px;line-height:1;white-space:nowrap}
 .sidebar-foot .sidebar-switch button.selected:before{top:3px;bottom:3px}
 .sidebar-foot button:hover:not(.selected){color:var(--v8-ink);background:linear-gradient(90deg,rgba(184,137,46,.07),rgba(184,137,46,0))}
 .sidebar-foot button.selected{color:var(--v8-ink);font-weight:600;background:linear-gradient(90deg,rgba(184,137,46,.14),rgba(184,137,46,0))}

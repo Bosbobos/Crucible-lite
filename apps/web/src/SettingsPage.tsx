@@ -121,7 +121,7 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
   </div>;
 }
 
-/** Проба смены экрана (раунд 4): вариант и темп хранятся в браузере, применяются со следующего перехода. */
+/** Вариант и темп хранятся в браузере, применяются со следующего перехода. */
 function ScreenSwitchSetting() {
   const variant = useSyncExternalStore(subscribeSwitchVariant, switchVariant, switchVariant);
   const [morph, setMorph] = useState(switchMorphMs);
@@ -132,9 +132,9 @@ function ScreenSwitchSetting() {
     <p className="settings-note">{SWITCH_VARIANTS.find(x => x.value === variant)?.note} Вкладки Стола «Задача / Теория» тоже переключаются с переходом (кроме «Без анимации»).</p>
     {variant !== 'none' && <>
       <MsSlider label="Перетекание листа" spec={SWITCH_MORPH} value={morph} onChange={ms => {setSwitchMorphMs(ms); setMorph(ms);}}
-        note="Уход старого экрана (и перетекание контура в «Туши»). Вкладки Стола «Задача / Теория» — 80 % этого времени."/>
+        note={variant === 'sheet-ember' ? 'Задаёт темп ухода старого листа. На Столе смена вкладок занимает на 20 % меньше времени.' : 'Задаёт темп ухода старого экрана и перетекания контура в «Туши».'}/>
       <MsSlider label="Проявление текста" spec={SWITCH_INK} value={ink} onChange={ms => {setSwitchInkMs(ms); setInk(ms);}}
-        note="Как долго проступает новый контент. Начинается, когда старый экран ушёл примерно наполовину."/>
+        note={variant === 'sheet-ember' ? 'Задаёт время остывания заголовка. Текст проступает за три четверти этого времени.' : 'Задаёт темп появления содержимого нового листа.'}/>
     </>}
   </div>;
 }

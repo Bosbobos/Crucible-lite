@@ -11,6 +11,8 @@ type ViewTransitionLike = {finished: Promise<void>; ready: Promise<void>; skipTr
 
 /** Сколько ждать данные нового экрана, прежде чем показать его скелет. */
 const READY_WAIT_MS = 250;
+// При первом входе Suspense может держать заглушку около 300 мс даже для локального модуля.
+const MODULE_WAIT_MS = 360;
 /** Волна смены листа (motion.css, sheet-wave). */
 const WAVE_MS = 260;
 
@@ -44,15 +46,16 @@ export function afterSwap(fn: () => void) {
   }, WAVE_MS), () => {});
 }
 
-/** Ждёт, пока в листе не останется скелета загрузки (или истечёт срок): лучше задержать снимок, чем показать два скачка. */
+/** Ждём и данные, и ленивый модуль. Иначе анимация достаётся заглушке, которую React тут же удалит. */
 function settle(): Promise<void> {
   // таймеры, а не кадры: в фоновой вкладке кадров нет, и ожидание не должно зависнуть
   return new Promise(resolve => {
-    const stop = window.setTimeout(done, READY_WAIT_MS);
+    const loadingModule = document.querySelector('main.main .lazy-fallback[aria-busy="true"]');
+    const stop = window.setTimeout(done, loadingModule ? MODULE_WAIT_MS : READY_WAIT_MS);
     let poll = 0;
     function done() {window.clearTimeout(stop); window.clearTimeout(poll); resolve();}
     const check = () => {
-      if (!document.querySelector('main.main .sheet-skeleton[aria-busy="true"]')) done();
+      if (!document.querySelector('main.main :is(.sheet-skeleton,.lazy-fallback)[aria-busy="true"]')) done();
       else poll = window.setTimeout(check, 16);
     };
     check();
@@ -63,7 +66,7 @@ function settle(): Promise<void> {
  * Применяет смену экрана с волной, если она уместна; иначе — сразу.
  * update должен синхронно поменять состояние маршрута (setRoute и т. п.).
  */
-export function screenTransition(update: () => void) {
+export function screenTransition(update: () => void, deskTab = false) {
   const v = switchVariant();
   if (v === 'none') {
     update();
@@ -80,12 +83,12 @@ export function screenTransition(update: () => void) {
   let target: number | null = null;
   pending = queue;
   queueMicrotask(() => {
-    if (window.scrollY !== y0) {target = window.scrollY; window.scrollTo({top: y0, behavior: 'instant'});}
+    if (pending === queue && window.scrollY !== y0) {target = window.scrollY; window.scrollTo({top: y0, behavior: 'instant'});}
   });
   sheetTransition(() => {
     if (pending === queue) pending = null;
     flushSync(update);
     if (target !== null) window.scrollTo({top: target, behavior: 'instant'});
     queue.forEach(fn => fn());
-  }, settle);
+  }, settle, deskTab);
 }

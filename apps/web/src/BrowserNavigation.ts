@@ -205,7 +205,11 @@ export function useBrowserNavigation() {
     shownRef.current = next;
     if (!animate || screenOf(prev) === screenOf(next)) setRouteState(next);
     // в момент снимка берём самый свежий маршрут: за кадр ожидания его могли уточнить (replace того же экрана)
-    else screenTransition(() => setRouteState(shownRef.current));
+    else {
+      // К этому моменту адрес уже новый. Сравниваем сами маршруты до и после смены вкладки.
+      const deskTab = prev.page === 'practice' && next.page === 'practice' && !prev.bank && !next.bank;
+      screenTransition(() => setRouteState(shownRef.current), deskTab);
+    }
   }, []);
   const navRef = useRef<{entries: NavHistoryEntry[]; index: number} | null>(null);
   if (!navRef.current) {

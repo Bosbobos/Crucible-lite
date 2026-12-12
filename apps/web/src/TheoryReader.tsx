@@ -809,8 +809,11 @@ export function TheoryReader({
                 {count>0&&<span className="outline-note-badge" aria-hidden="true" title={pluralNotes(count)}>{count}</span>}
               </button>;
             })}
+            {material.widget&&<button className={'outline-lab'+(lab?' current':'')} aria-current={lab?'step':undefined} onClick={()=>selectLab(true)}>
+              <span className="chapter-number" aria-hidden="true">◇</span>
+              Лаборатория
+            </button>}
           </nav>
-          {material.widget&&<button className={'lab-link'+(lab?' current':'')} onClick={()=>selectLab(true)}>Лаборатория <span>↗</span></button>}
           {assistance&&<p className="assistance-note">Чтение учтено как помощь в текущей попытке.</p>}
         </div>
         {sheet&&<div className="reader-margin-tools">{toolNodes}<div className="reader-margin-info">{infoNode}</div></div>}

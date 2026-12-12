@@ -198,22 +198,29 @@ function App(){
  }
  function enqueue(work:()=>Promise<void>){chain.current=chain.current.then(async()=>{try{await work();return true;}catch(e){setError((e as Error).message);setSaveState('error');setPendingCommand(unknownCommand());return false;}});return chain.current;}
 
- async function load(){
+ // Что перечитывать после действия: полный load() — только при входе; после команд — лишь затронутые части.
+ type LoadPart='current'|'today'|'progress'|'catalog'|'history'|'questions';
+ const LOAD_PARTS:LoadPart[]=['current','today','progress','catalog','history','questions'];
+ const LOAD_LABELS:Record<LoadPart,string>={current:'попытки',today:'план',progress:'прогресс',catalog:'материалы',history:'история',questions:'вопросы'};
+ async function load(parts:LoadPart[]=LOAD_PARTS){
   const generation=++loadGeneration.current;
+  const full=parts.length===LOAD_PARTS.length;
+  if(full)setDataLoading(true);
   if(BOOT_DELAY_MS&&!bootDelayUsed){bootDelayUsed=true;await new Promise(r=>setTimeout(r,BOOT_DELAY_MS));}
-  setDataLoading(true);
-  const results=await Promise.allSettled([api('practice/current'),api('learning/today?at_least_practice_seq='+seqRef.current),api('learning/progress?at_least_practice_seq='+seqRef.current),api('content/catalog'),api('practice/attempts'),api('practice/review-queue')]);
+  const request:Record<LoadPart,()=>Promise<any>>={current:()=>api('practice/current'),today:()=>api('learning/today?at_least_practice_seq='+seqRef.current),progress:()=>api('learning/progress?at_least_practice_seq='+seqRef.current),catalog:()=>api('content/catalog'),history:()=>api('practice/attempts'),questions:()=>api('practice/review-queue')};
+  const settled=await Promise.allSettled(parts.map(part=>request[part]()));
+  const results=Object.fromEntries(parts.map((part,i)=>[part,settled[i]])) as Partial<Record<LoadPart,PromiseSettledResult<any>>>;
   if(generation!==loadGeneration.current)return;
-  if(results[0].status==='fulfilled'){seqRef.current=Math.max(seqRef.current,results[0].value.learning_input_seq);const current=results[0].value.attempt,wanted=routeRef.current;if((wanted.page!=='practice'||!wanted.attemptId||wanted.attemptId===current?.id)&&(!aRef.current||aRef.current.state!=='completed'))receive(current);}
-  if(results[1].status==='fulfilled'){let t=results[1].value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setZone(t.settings.timezone);}
-  if(results[2].status==='fulfilled')setProgress(results[2].value);
+  const current=results.current,todayResult=results.today,progressResult=results.progress,catalogResult=results.catalog,historyResult=results.history,questionsResult=results.questions;
+  if(current?.status==='fulfilled'){seqRef.current=Math.max(seqRef.current,current.value.learning_input_seq);const value=current.value.attempt,wanted=routeRef.current;if((wanted.page!=='practice'||!wanted.attemptId||wanted.attemptId===value?.id)&&(!aRef.current||aRef.current.state!=='completed'))receive(value);}
+  if(todayResult?.status==='fulfilled'){let t=todayResult.value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setZone(t.settings.timezone);}
+  if(progressResult?.status==='fulfilled')setProgress(progressResult.value);
   if(generation!==loadGeneration.current)return;
-  setCatalogError(results[3].status==='rejected');
-  if(results[3].status==='fulfilled')setCatalog(results[3].value);
-  if(results[4].status==='fulfilled')setHistory(results[4].value.attempts);
-  if(results[5].status==='fulfilled')setQuestions(results[5].value.questions);
-  const missing=results.map((r,i)=>r.status==='rejected'?['попытки','план','прогресс','материалы','история','вопросы'][i]:null).filter(Boolean);
-  setDataLoading(false);
+  if(catalogResult){setCatalogError(catalogResult.status==='rejected');if(catalogResult.status==='fulfilled')setCatalog(catalogResult.value);}
+  if(historyResult?.status==='fulfilled')setHistory(historyResult.value.attempts);
+  if(questionsResult?.status==='fulfilled')setQuestions(questionsResult.value.questions);
+  const missing=parts.filter(part=>results[part]?.status==='rejected').map(part=>LOAD_LABELS[part]);
+  if(full)setDataLoading(false);
   if(missing.length)setError('Временно недоступны: '+missing.join(', ')+'. Сохранение текущей попытки не требует планировщика.');
  }
  useEffect(()=>{api('practice/auth/session').then(s=>{setCsrf(s.csrf);setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}).catch(()=>{}).finally(()=>setLoading(false));},[]);
@@ -294,7 +301,7 @@ function App(){
  function problemRelease(p:Obj){return p.content_release_id||today?.plan?.content_release_id||catalog?.content_release_id;}
  function catalogProblem(p:Obj){return {...p,content_release_id:catalog?.content_release_id};}
  function previewProblem(p:Obj){setProblemDialog({kind:'preview',problem:{...p,content_release_id:problemRelease(p)}});}
- async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused','verifying'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setProblemDialog({kind:'conflict',problem:p});return;}if(aRef.current.state!=='verifying'&&!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const path=p.pool==='extension'?'practice/attempts?pool=extension':'practice/attempts';const a=await send(path,'POST',{problem_id:p.id,content_release_id:problemRelease(p),...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load();});}
+ async function start(p:Obj){await run(async()=>{await chain.current;if(aRef.current&&['running','paused','verifying'].includes(aRef.current.state)){if(aRef.current.problem.id!==p.id){setProblemDialog({kind:'conflict',problem:p});return;}if(aRef.current.state!=='verifying'&&!await enqueue(()=>persist()))return;rememberAtlasPosition();receive(aRef.current,true);go({page:'practice',attemptId:aRef.current.id,...atlasContext()},false,inBank);window.scrollTo(0,0);return;}const path=p.pool==='extension'?'practice/attempts?pool=extension':'practice/attempts';const a=await send(path,'POST',{problem_id:p.id,content_release_id:problemRelease(p),...(p.review_obligation_id?{review_obligation_id:p.review_obligation_id}:{})});rememberAtlasPosition();receive(a,true);go({page:'practice',attemptId:a.id,...atlasContext()},false,inBank);window.scrollTo(0,0);await load(['today','history']);});}
  function openAttempt(id:string){go({page:'practice',attemptId:id});window.scrollTo({top:0});}
  async function help(kind:string,topicId?:string,anchor?:string,atlasLeaf?:Route,theoryReleaseId?:string,standalone=false){
   const origin=routeHref(routeRef.current),context=atlasLeaf?{atlasDiscipline:atlasLeaf.atlasDiscipline,atlasTopic:atlasLeaf.atlasTopic,chapter:atlasLeaf.chapter}:atlasContext(),atlasReturn=page==='library'||route.atlasReturn;
@@ -361,8 +368,8 @@ function App(){
    ...extra,
   };
  }
- async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/complete','POST',completePayload(a));receive(result);setAdminPassword('');setSaveState('saved');if(routeRef.current.attemptId!==result.id)go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);if(result.part_outcomes?.some((p:Obj)=>['correct','minor_gap'].includes(p.verdict)))api('learning/next-harder?problem_id='+encodeURIComponent(a.problem.id)).then(setNextHarder).catch(()=>{});if(errorNotes.loaded)void errorNotes.refresh();await load();});}
- async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load();});}
+ async function finish(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/complete','POST',completePayload(a));receive(result);setAdminPassword('');setSaveState('saved');if(routeRef.current.attemptId!==result.id)go({page:'practice',attemptId:result.id,...atlasContext()});if(result.character_operation_id)void character.wait(result.character_operation_id);if(result.part_outcomes?.some((p:Obj)=>['correct','minor_gap'].includes(p.verdict)))api('learning/next-harder?problem_id='+encodeURIComponent(a.problem.id)).then(setNextHarder).catch(()=>{});if(errorNotes.loaded)void errorNotes.refresh();await load(['today','progress','history','questions']);});}
+ async function addQuestion(){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;await send('practice/attempts/'+a.id+'/questions','POST',{expected_revision:a.revision,text:question});setQuestion('');receive(await api('practice/attempts/'+a.id));await load(['questions']);});}
  const completedIds=new Set(history.filter(h=>h.state==='completed'&&today?.plan&&h.completed_at>=today.plan.generated_at).map(h=>h.problem_id));
  const plan=today?.plan;
  const completedTodayCount=plan?.items?.filter((p:Obj)=>completedIds.has(p.id)).length||0;
@@ -413,7 +420,7 @@ function App(){
      setToday((current:Obj|null)=>current?{...current,settings}:current);
      setTrackChangedHint(Boolean(plan));
      setTrackDialogOpen(false);
-     await load();
+     await load(['today','progress']);
    }finally{
      setTrackSaving(false);
      setPendingCommand(unknownCommand());
@@ -683,7 +690,7 @@ function App(){
      seqRef.current=Math.max(seqRef.current,result.learning_input_seq||0);
      if(aRef.current?.id===result.id)receive(result);
      if(result.character_operation_id)void character.wait(result.character_operation_id);
-     void load();
+     void load(['today','progress','history']);
    },
  };
  const routePending=attemptLoading||attemptUnavailable&&!attemptError;
@@ -803,7 +810,7 @@ function App(){
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px','--sheet-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><CrucibleSigil/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)} onPointerEnter={id==='practice'?warmDeskEditors:undefined} onFocus={id==='practice'?warmDeskEditors:undefined}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
      <div className="sidebar-foot"><button type="button" aria-label="Проиграть полную анимацию экрана" title={screenHasMotion?'Проиграть полную анимацию этого экрана':'У этого экрана нет анимации входа'} disabled={!screenHasMotion} onClick={()=>replayScreenMotion()}><span className="nav-icon" aria-hidden="true"><Emblem name="motion"/></span><span className="nav-label">Анимация</span></button><button aria-label="Настройки" aria-current={page==='settings'?'page':undefined} className={page==='settings'?'selected':''} onClick={()=>navigate('settings')}><span className="nav-icon" aria-hidden="true"><Emblem name="settings"/></span><span className="nav-label">Настройки</span></button></div>
    </aside>
    <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола" data-discipline={deskDiscipline?.key}>
@@ -873,7 +880,7 @@ function App(){
        <CheckinToast banner={character.dailyCheckinBanner} onDismiss={character.dismissDailyCheckin}/>
        {trackChangedHint&&plan&&<div className="alert track-refresh-banner">
          <span>Трек изменён — план дня на сегодня ещё собран по прошлому треку.</span>
-         <button type="button" disabled={busy} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});setTrackChangedHint(false);await load();})}>Пересобрать план дня</button>
+         <button type="button" disabled={busy} onClick={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});setTrackChangedHint(false);await load(['today']);})}>Пересобрать план дня</button>
        </div>}
        <div className="dashboard today-v8"><section>
          <TodayPlan
@@ -887,7 +894,7 @@ function App(){
            busy={busy}
            sections={sections}
            displayReason={displayReason}
-           onRefreshPlan={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});await load();})}
+           onRefreshPlan={()=>run(async()=>{await send('learning/daily-plans','POST',{refresh:true,expected_revision:plan.revision});await load(['today']);})}
            onReload={()=>run(load)}
            onStart={start}
            onTakeExtra={takeExtra}
@@ -936,19 +943,19 @@ function App(){
        updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRecheck={recheckAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution}
        codeJudge={attempt.problem.answer_format==='code' ? {path:'practice/attempts/'+attempt.id,request:api,mutate:(suffix:string,body:Obj)=>mutateCodeJudge(attempt.id,suffix,body)} : undefined} onFinish={finish}
        handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
-       onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load();navigate('today');})} onToday={returnFromWorkspace}
+       onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load(['current','today','progress','history']);navigate('today');})} onToday={returnFromWorkspace}
        onVerdict={(id:string,value:string)=>setVerdicts({...verdicts,[id]:value})} onEffectiveSupport={setEffectiveSupport} onOverrideReason={setOverrideReason} onAdminPassword={setAdminPassword}
        onErrorTag={setErrorTag} onErrorRule={setErrorRule}
        onToggleResolvedError={(id:string)=>setResolvedErrorIds(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}
        onSetFreshnessAll={setFreshness} onFreshness={(key:string,value:boolean|null)=>setFreshness({...freshness,[key]:value})} onReflection={setReflection} onQuestion={setQuestion} onAddQuestion={addQuestion}
-       onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load();})}
-       onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load();})}
+       onResolve={(q:Obj)=>run(async()=>{await send('practice/questions/'+q.id,'PATCH',{expected_revision:q.revision,status:'resolved'});receive(await api('practice/attempts/'+attempt.id));await load(['questions']);})}
+       onCorrect={(reason:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{reason}));receive(result);setAdminPassword('');if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load(['today','progress','history','questions']);})}
        dayProgress={plan?.items?.length?{closed:completedTodayCount,total:plan.items.length}:null}
-       onAddRule={(rule:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{error_rule:rule,reason:'Правило ошибки записано из итогов попытки'}));receive(result);setErrorRule(rule);if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load();})}
+       onAddRule={(rule:string)=>run(async()=>{const a=aRef.current!;setBeforeSummary(character.data.summary?structuredClone(character.data.summary):null);const result=await send('practice/attempts/'+a.id+'/assessment','PATCH',completePayload(a,{error_rule:rule,reason:'Правило ошибки записано из итогов попытки'}));receive(result);setErrorRule(rule);if(result.character_operation_id)void character.wait(result.character_operation_id);if(errorNotes.loaded)void errorNotes.refresh();await load(['today','progress','history','questions']);})}
        onStartHarder={(problem:Obj)=>void start(problem)}
        onStartNext={()=>void startNextDaily()}
        onOpenInventory={(slot?:string)=>{if(slot)character.setSlot(slot);heroPanel.launch((document.activeElement as HTMLElement|null)||document.body);}}
-       onApprove={(id:string)=>run(async()=>{receive(await send('practice/proposals/'+id+'/approve','POST',{}));await load();})}
+       onApprove={(id:string)=>run(async()=>{receive(await send('practice/proposals/'+id+'/approve','POST',{}));await load(['today','progress','history','questions']);})}
        onRestore={()=>{changeDraft(restore!.draft);setRestore(null);}} onKeepServer={()=>{localStorage.removeItem('crucible-emergency-'+attempt.id);setRestore(null);}}
      />)}
      {inBank&&<section className="problem-bank sheet">
@@ -993,7 +1000,7 @@ function App(){
          contests.setSelected(finished);
          go({page:'contest',contestId:finished.id});
          window.scrollTo({top:0});
-         await load();
+         await load(['today','progress','history']);
        });}}
        onAbandonContest={async contest=>{await run(async()=>{
          await send('practice/contests/'+contest.id+'/abandon','POST',{expected_revision:contest.revision});
@@ -1101,5 +1108,7 @@ function App(){
    </main></div>
  </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['practice','Стол'],['contest','Контест'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={navPage===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button>{screenHasMotion&&<button onClick={()=>{setMoreOpen(false);requestAnimationFrame(()=>replayScreenMotion());}}>Анимация</button>}<button onClick={()=>{setMoreOpen(false);navigate('settings');}}>Настройки</button></section>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
+/** Наведение на «Стол»: CodeMirror (~190 КБ сжатого) начинает грузиться сразу, не дожидаясь простоя. */
+function warmDeskEditors(){void import('./MathEditor');void import('./PythonEditor');}
 createRoot(document.getElementById('root')!).render(<App/>);
 prefetchEditors();

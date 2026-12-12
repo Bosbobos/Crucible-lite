@@ -100,22 +100,32 @@ export function CodeEditor({
     if (!request || !path || !pendingId) return;
     const controller = new AbortController();
     let timer: number;
+    // Проверка обычно укладывается в секунды: начинаем с 0,5 с и растягиваем паузу до 4 с.
+    // Если сервер раз за разом отвечает ошибкой, через 8 попыток перестаём опрашивать.
+    let delay = 500, failures = 0;
     async function poll() {
       if (controller.signal.aborted) return;
       try {
         const item: Submission = await request!(path + '/code-submissions/' + pendingId, 'GET', undefined, controller.signal);
         if (controller.signal.aborted) return;
+        failures = 0;
         setJudgeError('');
         setSubmission(item);
         setHistory(items => [item, ...items.filter(other => other.id !== item.id)]);
         if (!isPending(item)) return;
       } catch (error) {
         if (controller.signal.aborted) return;
+        failures += 1;
+        if (failures >= 8) {
+          setJudgeError((error as Error).message + ' Проверка не отвечает — обновите страницу позже.');
+          return;
+        }
         setJudgeError((error as Error).message);
       }
-      timer = window.setTimeout(poll, 500);
+      delay = Math.min(delay * 1.5, 4000);
+      timer = window.setTimeout(poll, delay);
     }
-    timer = window.setTimeout(poll, 500);
+    timer = window.setTimeout(poll, delay);
     return () => {
       controller.abort();
       window.clearTimeout(timer);

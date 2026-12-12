@@ -6,6 +6,14 @@
   --sheet-corner-x: 10px;
   --sheet-corner-y: 12px;
   --sheet-corner-color: #C9A25A;
+  /* Полоса сверху листа: золото, гаснущее вправо. Короткая — у листов, длинная — у панелей и карточек. */
+  --stripe-h: 3px;
+  --stripe-gold: linear-gradient(90deg, var(--v8-gold), rgba(184,137,46,0));
+  --stripe-gold-long: linear-gradient(90deg, var(--v8-gold), rgba(184,137,46,.35) 60%, rgba(184,137,46,0));
+  /* Малые уголки карточек и панелей (лист — --sheet-corner) */
+  --card-corner: 12px;
+  --card-corner-x: 8px;
+  --card-corner-y: 12px;
   --atlas-stone: #ECEAE4;
   --atlas-paper: #FFFEFA;
   --atlas-white: #FFFFFF;

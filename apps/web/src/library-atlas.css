@@ -139,7 +139,7 @@
 
 /* Обзор библиотеки: лист «Твой трек» с цветком и полка «Архив Белого Атласа» (docs/crucible/design/PRINCIPLES.md). */
 .atlas-sheet{position:relative;background:var(--v8-paper);box-shadow:var(--v8-sheet-shadow)}
-.atlas-sheet:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--v8-gold),rgba(184,137,46,.35) 60%,rgba(184,137,46,0))}
+.atlas-sheet:before{content:"";position:absolute;inset:0 0 auto;height:var(--stripe-h);background:var(--stripe-gold-long)}
 .atlas-sheet-corners:before,.atlas-sheet-corners:after{content:"";position:absolute;top:var(--sheet-corner-y);width:var(--sheet-corner);height:var(--sheet-corner);border-top:1.5px solid var(--sheet-corner-color);pointer-events:none}
 .atlas-sheet-corners:before{left:var(--sheet-corner-x);border-left:1.5px solid var(--sheet-corner-color)}
 .atlas-sheet-corners:after{right:var(--sheet-corner-x);border-right:1.5px solid var(--sheet-corner-color)}
@@ -169,7 +169,7 @@
   background:var(--v8-paper);color:var(--v8-ink);text-decoration:none;box-shadow:0 0 0 1px var(--v8-sheet-line),0 8px 22px rgba(31,42,49,.06);
 }
 .atlas-archive-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--da),var(--db) 60%,transparent)}
-.atlas-archive-card:after{content:"";position:absolute;left:8px;top:12px;width:12px;height:12px;border-left:1.5px solid var(--v8-gold-soft);border-top:1.5px solid var(--v8-gold-soft)}
+.atlas-archive-card:after{content:"";position:absolute;left:var(--card-corner-x);top:var(--card-corner-y);width:var(--card-corner);height:var(--card-corner);border-left:1.5px solid var(--v8-gold-soft);border-top:1.5px solid var(--v8-gold-soft)}
 .atlas-archive-card:is(:hover,:focus-visible){box-shadow:0 0 0 1px rgba(184,137,46,.55),0 8px 22px rgba(31,42,49,.08)}
 .atlas-archive-card:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:2px}
 .atlas-archive-card-head{display:flex;align-items:center;gap:10px}

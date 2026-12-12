@@ -21,12 +21,12 @@
   grid-template-columns:208px minmax(0,1fr);
   max-width:none;
   background:var(--sheet-page);
-  box-shadow:0 1px 0 #D9D3C6,0 18px 40px rgba(31,42,49,.10);
+  box-shadow:var(--v8-sheet-shadow);
 }
 /* Полоса листа — цветом дисциплины. Видна только над полем: дальше её закрывает шапка страницы.
    Полоса не шире поля, иначе при смене экрана (прозрачность колонки страницы снимает её слой) она вылезала бы на всю ширину. */
 .theory-sheet .reader-layout::before{
-  content:"";position:absolute;left:0;top:0;width:208px;height:3px;z-index:3;pointer-events:none;
+  content:"";position:absolute;left:0;top:0;width:208px;height:var(--stripe-h);z-index:3;pointer-events:none;
   background:linear-gradient(90deg,var(--d-a,var(--atlas-gold)),color-mix(in srgb,var(--d-b,var(--atlas-gold)) 70%,var(--d-a,var(--atlas-gold))));
 }
 /* Уголки выше прилипающей шапки страницы (z-index 9), иначе правый верхний прятался бы под ней и появлялся только при смене экрана. */

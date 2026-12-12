@@ -1,7 +1,7 @@
 /* Печати пути в Библиотеке и путь героя в оверлее. Язык — docs/crucible/design/PRINCIPLES.md. */
 .path-seals{margin:0 28px 24px;padding:18px 0 0;border-top:1px solid var(--v8-sheet-line)}
 .path-mock{margin:18px 0 0;padding:18px 22px 18px;background:var(--v8-paper);border-top:0;box-shadow:0 0 0 1px var(--v8-sheet-line),0 8px 22px rgba(31,42,49,.06);position:relative}
-.path-mock::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--v8-gold),rgba(184,137,46,.35) 60%,rgba(184,137,46,0))}
+.path-mock::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--stripe-h);background:var(--stripe-gold-long)}
 .path-seals-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .path-seals-title{display:flex;align-items:center;gap:9px;margin:0;font:700 12px/1.2 var(--atlas-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--v8-ink)}
 .path-seals-title::before{content:"";width:7px;height:7px;background:var(--v8-gold);transform:rotate(45deg)}

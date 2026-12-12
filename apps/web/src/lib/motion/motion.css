@@ -35,8 +35,6 @@ html.sheet-blank main.main>*{visibility:hidden}
 .sw-sheet{position:absolute;box-sizing:border-box;border-style:solid;transform-origin:0 0;will-change:transform;overflow:hidden}
 .sw-ghost-host{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden;will-change:opacity}
 .sw-tex{position:absolute;inset:0;border-radius:inherit}
-@property --sw-reveal{syntax:'<percentage>';inherits:false;initial-value:0%}
-.sw-curtain{-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--sw-reveal) - 35%),transparent var(--sw-reveal));mask-image:linear-gradient(to bottom,#000 calc(var(--sw-reveal) - 35%),transparent var(--sw-reveal))}
 /* не 0: при нулевой прозрачности браузер не рисует слой, и вся отрисовка нового экрана падала на момент проявления текста */
 html.sw-holding main.main>*{opacity:.001!important}
 /* снимок старого листа без подложки: под ним слои бумаги в форме старых листов; новый (живой) лист пока скрыт */

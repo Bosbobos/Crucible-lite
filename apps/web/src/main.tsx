@@ -572,7 +572,6 @@ function App(){
   {id:'hero',title:'Герой',subtitle:'Снаряжение и награды',keywords:'персонаж инвентарь награды',run:()=>heroPanel.launch(document.querySelector<HTMLElement>('.hero-launcher')||document.body)},
   {id:'settings',title:'Настройки',subtitle:'План дня, норма фокуса, пояс, выход',keywords:'настройки выход часовой пояс норма',run:()=>navigate('settings')},
  ];
- const libraryLink=undefined;
  const problemSections=page==='practice'&&route.releaseId===catalog?.content_release_id
   ? ((updatedCard?.theory_sections||[]) as string[]).flatMap(reference=>{
      const section=parseTheoryReference(reference);
@@ -584,6 +583,13 @@ function App(){
  const currentCatalogTopic=catalog?.topics?.find((t:Obj)=>t.id===currentMaterialId);
  const currentTopicProblems=materialProblems(currentCatalogTopic,catalog?.problems||[],catalog?.topics||[]);
  const isSideQuestMaterial=!!currentMaterialId&&(isSideQuestTopic(currentCatalogTopic)||isSideQuestId(currentMaterialId));
+ // Ссылка из открытой теории на её тему в Библиотеке; лишняя, если «назад» и так ведёт к этой теме.
+ const libraryLocation=currentMaterialId&&!isSideQuestMaterial&&page!=='side-quests'?findAtlasLocation(currentMaterialId,catalog?.topics||[],catalog?.problems||[]):undefined;
+ const backLeadsToLibraryTopic=!!libraryLocation&&route.atlasTopic===libraryLocation.topic.id&&(page==='library'||!!route.atlasReturn||route.from==='library');
+ const libraryLink=libraryLocation&&!backLeadsToLibraryTopic?()=>{
+  const target:Route={page:'library',atlasDiscipline:libraryLocation.discipline.id,atlasTopic:libraryLocation.topic.id};
+  return <a className="reader-library-link" href={routeHref(target)} onClick={e=>activateRoute(e,target,navigateRoute)}>Тема в библиотеке →</a>;
+ }:undefined;
  const nextTopicTarget=(page==='library'||page==='side-quests'||(page==='practice'&&!inBank&&(route.material==='core'||route.material==='theory')))&&currentMaterialId
   ? (isSideQuestMaterial||page==='side-quests'
      ? nextSideQuestMaterial(currentMaterialId,catalog?.topics||[],route.material==='core'?'core':'theory')

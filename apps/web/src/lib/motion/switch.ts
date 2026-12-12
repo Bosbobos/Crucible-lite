@@ -247,13 +247,27 @@ function createGhost(main: HTMLElement): HTMLElement {
   return ghostOf(main, `inset(${clipTop}px 0 0 ${clipLeft}px)`);
 }
 
+/** Насколько «тяжёл» уходящий экран: крупные картинки и холсты (баннер «Сегодня», персонаж) — самые контрастные пятна,
+ * и их быстрое исчезновение бьёт по глазам. Для такого экрана уход растягивается (1 — обычный экран, до 1.7). */
+function heaviness(root: Element): number {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let area = 0;
+  root.querySelectorAll('img,canvas,video').forEach(el => {
+    const r = el.getBoundingClientRect();
+    const w = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+    area += w * h;
+  });
+  const share = area / (vw * vh);
+  return share < .05 ? 1 : Math.min(1.7, 1 + (share - .05) * 3.5);
+}
+
 export function sheetTransition(apply: () => void, settle: () => Promise<void>) {
   abort?.();
   const main = document.querySelector<HTMLElement>('main.main');
   const v = switchVariant();
   if (!main || reducedMotion() || v === 'none') {apply(); return;}
   const MORPH = switchMorphMs(), INK = switchInkMs();
-  const root = document.documentElement, path0 = location.pathname;
+  const root = document.documentElement, path0 = location.pathname, heavy = heaviness(main);
   swapping = true;
   const anims: Animation[] = [], timers: number[] = [], curtained: HTMLElement[] = [];
   let applied = false, done = false, unOut = () => {}, unHead = () => {};
@@ -298,8 +312,8 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
         if (done) return;
         const now = document.querySelector<HTMLElement>('main.main') || main;
         const scale = location.pathname === path0 ? NEAR_SCALE : 1;
-        const fade = Math.round(MORPH * .6 * scale);   // уход старого, ~170 мс
-        const start = Math.round(fade * .4);           // новый начинает проступать, когда старый почти наполовину ушёл
+        const fade = Math.round(MORPH * .6 * scale * heavy); // уход старого, ~170 мс; с баннером и персонажем — до ~290
+        const start = Math.round(fade * (heavy > 1 ? .28 : .4)); // новый проступает, когда старый почти наполовину ушёл; из-под картинки — раньше, чтобы не было пустого листа
         const ink = Math.round(INK * .6 * scale);      // проявление блока, ~240 мс
 
         for (const h of [ghostHost, headHost]) if (h) anim(h, [{opacity: 1}, {opacity: 0}], {duration: fade, easing: OUT_EASE, fill: 'forwards'});
@@ -334,7 +348,7 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>) 
   }
 
   // === Прежний режим «Контур + тушь» (sheet-ink) для сравнения ===
-  const OUT = Math.round(MORPH * .65);
+  const OUT = Math.round(MORPH * .65 * heavy);
   const box = main.getBoundingClientRect();
   paperLayer = document.createElement('div');
   paperLayer.className = 'sw-sheets';

@@ -1,0 +1,58 @@
+schema_version: 1
+id: P-141201
+title: Mean and standard deviation of a three-point distribution
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch12-standard-deviation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch12-standard-deviation
+    number: 1
+    source_file: content/Chapter_12/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch12.py:ex_1
+  self_check_values:
+    mean: 2.1
+    sd: 0.7
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $X$ have the distribution given by
+
+  |$~~~~~~~~~~~~~~~~~~~~~~~~~x$|1|2|3|
+  |---:|---:|---:|---:|
+  |$P(X=x)$| 0.2 | 0.5 | 0.3 |
+
+  Find $E(X)$ and $SD(X)$.
+hints: []
+solution: |-
+  Answer: $E(X)=2.1$ and $SD(X)=0.7$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The weighted mean is $1(0.2)+2(0.5)+3(0.3)=2.1$. The second moment is $1(0.2)+4(0.5)+9(0.3)=4.9$. Subtract the squared mean to get variance $4.9-2.1^2=0.49$, and take the square root.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch12-standard-deviation/theory#12-1-definition

@@ -1,0 +1,113 @@
+schema_version: 1
+id: P-140802
+title: Expectations of five functions of a variable
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.07
+  title: (a)
+- id: b
+  skill_id: v2.PR.07
+  title: (b)
+- id: c
+  skill_id: v2.PR.07
+  title: (c)
+- id: d
+  skill_id: v2.PR.07
+  title: (d)
+- id: e
+  skill_id: v2.PR.07
+  title: (e)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 2
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch08.py:ex_2
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $X$ have the distribution given in the table below.
+
+  | value | -2  | -1  | 0   | 1   |
+  |------:|:---:|:---:|:---:|:---:|
+  |**probability**| 1/8 | 1/2 | 1/4 | 1/8|
+
+  Find
+
+  (a) $E(X)$
+
+  (b) $E(\vert X \vert )$
+
+  (c) $E(\min(X, -1))$
+
+  (d) $E(X-1)$
+
+  (e) $E((X-1)^2)$
+hints: []
+solution: |-
+  Answer: (a) $-5/8$. (b) $7/8$. (c) $-9/8$. (d) $-13/8$. (e) $27/8$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Use $E(g(X))=\sum_x g(x)P(X=x)$. For the four values $-2,-1,0,1$, the probability weights in eighths are $1,4,2,1$.
+  >
+  > (a) The weighted numerator is $-2-4+0+1=-5$.
+  >
+  > (b) For absolute values it is $2+4+0+1=7$.
+  >
+  > (c) For the minimum with $-1$ it is $-2-4-2-1=-9$.
+  >
+  > (d) Subtract one from the answer to (a).
+  >
+  > (e) The squared deviations from 1 are $9,4,1,0$, with weighted numerator $9+16+2=27$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-3-expectations-of-functions
+numeric_parts:
+- part_id: a
+  expected: -0.625
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value
+- part_id: b
+  expected: 0.875
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value
+- part_id: c
+  expected: -1.125
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value
+- part_id: d
+  expected: -1.625
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value
+- part_id: e
+  expected: 3.375
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value

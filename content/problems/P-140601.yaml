@@ -1,0 +1,81 @@
+schema_version: 1
+id: P-140601
+title: Heads and tails in twelve tosses
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 1
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch06.py:ex_1
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A coin is tossed 12 times. Find the chance that
+
+  (a) there are six heads
+
+  (b) there are more than four tails
+
+  (c) one of the faces appears twice as many times as the other
+hints: []
+solution: |-
+  Answer: (a) $\binom{12}{6}/2^{12}$. (b) $1-\sum_{k=0}^4\binom{12}{k}/2^{12}$. (c) $2\binom{12}{4}/2^{12}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Choose the six head positions among the twelve equally likely binary choices.
+  >
+  > (b) The number of tails has the same distribution as the number of heads. Subtract the probability of zero through four tails.
+  >
+  > (c) The two counts must be 4 and 8. Choose which face has count 4 and choose its four positions.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-1-the-binomial-distribution
+numeric_parts:
+- part_id: a
+  expected: 0.2255859375
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.80615234375
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: c
+  expected: 0.24169921875
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

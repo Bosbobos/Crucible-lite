@@ -1,0 +1,51 @@
+schema_version: 1
+id: P-140808
+title: Expected occurrences of a typed word
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 8
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: A robot types on a 26-letter keyboard that has lowercase letters only. Each letter is chosen
+  independently and uniformly at random from the alphabet. If the robot types $n$ letters ($n \geq 11$),
+  what is the expected number of times the sequence *probability* appears?
+hints: []
+solution: |-
+  Answer: $(n-10)/26^{11}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Each of the $n-10$ candidate start positions has an indicator for the next eleven letters spelling probability. Its expectation is $1/26^{11}$. The indicator sum gives the count even for overlapping positions, and additivity does not require independent indicators.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-5-method-of-indicators

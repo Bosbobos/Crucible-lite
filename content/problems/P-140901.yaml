@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-140901
+title: Expected hearts in a partner's hand
+primary_skill_id: v2.PR.09
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.09
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch09-conditioning-revisited
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.09
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch09-conditioning-revisited
+    number: 1
+    source_file: content/Chapter_09/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: My bridge partner and I are playing a game of bridge against two other people. In the game,
+  four hands of 13 cards each are dealt to the four players, at random without replacement from a standard
+  deck. Let $X$ be the number of hearts in my hand and let $Y$ be the number of hearts in my partner's
+  hand. For $k = 0, 1, 2, \ldots, 13$, find $E(Y \mid X=k)$.
+hints: []
+solution: |-
+  Answer: $(13-k)/3$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Given $X=k$, there are $13-k$ hearts left among 39 cards. The partner has a simple random sample of size 13 from those cards. Each position in that hand is a heart with conditional probability $(13-k)/39$. Add the 13 indicator expectations.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch09-conditioning-revisited/theory#9-2-expectation-by-conditioning

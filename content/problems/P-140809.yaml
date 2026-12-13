@@ -1,0 +1,56 @@
+schema_version: 1
+id: P-140809
+title: Waiting until the last red ball
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 9
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch08.py:ex_9
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: A box contains $n_R$ red balls, $n_B$ blue balls, and $n_G$ green balls. Balls are drawn one
+  by one without replacement until all the red balls are drawn. Let $D$ be the number of draws made. Find
+  $E(D)$. Then evaluate it (no calculators or computers) when $n_R=5, n_B=3, n_G=3$.
+hints: []
+solution: |-
+  Answer: $n_R+(n_B+n_G)n_R/(n_R+1)$, which is 10 for the specified counts.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Every red ball is counted. A given non-red ball contributes one if it precedes the last red ball. Among that ball and the $n_R$ red balls, by symmetry its chance to be last is $1/(n_R+1)$. Sum its chance of contributing over all non-red balls. Substitution gives $5+6\cdot5/6=10$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-5-method-of-indicators
+numeric_parts:
+- part_id: result
+  expected: 10
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected number of draws for the supplied counts

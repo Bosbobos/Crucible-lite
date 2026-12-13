@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-141206
+title: Sharp probability bounds from a mean and SD
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch12-standard-deviation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch12-standard-deviation
+    number: 6
+    source_file: content/Chapter_12/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch12.py:ex_6
+  self_check_values:
+    a_lower: 0.84
+    a_upper: 1
+    b_lower: 0.862068965517
+    b_upper: 1
+  answer_sim: none
+  answer_sim_reason: Достижимые границы по моментам, продемонстрированы явными распределениями в решении.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A random variable $X$ has expectation $20$ and SD $2$. Find the best upper and
+  lower bounds you can on
+
+  (a) $P(15 < X < 25)$
+
+  (b) $P(15 < X < 30)$
+hints: []
+solution: |-
+  Answer: (a) $[21/25,1]$. (b) $[25/29,1]$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Write $Z=X-20$, so $E(Z)=0$ and $E(Z^2)=4$.
+  >
+  > (a) Chebyshev gives $P(|Z|\ge5)\le4/25$. Equality occurs by placing mass $2/25$ at each of $-5$ and $5$, and the rest at 0.
+  >
+  > (b) For $Z\le-5$ or $Z\ge10$, $(Z-4/5)^2\ge(29/5)^2$. Markov's bound yields probability at most $(4+16/25)/(29/5)^2=4/29$. Equality is attained when $Z$ is $-5$ with probability $4/29$ and $4/5$ otherwise. This two-point distribution has the required mean and second moment.
+  >
+  > The upper bound 1 for both events is attained by taking $Z=\pm2$ with equal probability.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch12-standard-deviation/theory#12-3-tail-bounds

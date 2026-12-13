@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141205
+title: Failures before the first Bernoulli success
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch12-standard-deviation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch12-standard-deviation
+    number: 5
+    source_file: content/Chapter_12/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Consider a sequence of i.i.d. Bernoulli $(p)$ trials. Let $T$ be the number of trials till the first success and let $F$ be the number of failures before the first success. You know that $T$ has the geometric $(p)$ distribution on $\{1, 2, 3, \ldots\}$ and that $E(T) = \frac{1}{p}$. We will show later, by conditioning, that $SD(T) = \frac{\sqrt{q}}{p}$ where $q = 1-p$. For now you can just assume that it is true.
+
+  (a) Write $F$ as a function of $T$ and hence find $E(F)$ and $SD(F)$.
+
+  (b) Find the distribution of $F$. It is called the geometric $(p)$ distribution on $\{0, 1, 2, \ldots \}$.
+hints: []
+solution: |-
+  Answer: (a) $F=T-1$, with $E(F)=q/p$ and $SD(F)=\sqrt q/p$. (b) $P(F=k)=q^kp$ for $k\ge0$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) All trials before the unique final success are failures. Subtracting one shifts the mean by one and leaves the SD unchanged.
+  >
+  > (b) To have $k$ failures, the first $k$ trials must fail and the next must succeed. Independence gives $q^kp$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch12-standard-deviation/theory#12-1-definition

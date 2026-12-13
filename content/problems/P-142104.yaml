@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-142104
+title: Comparing two posterior coin biases
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch21-the-beta-and-the-binomial
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: (a)
+- id: b
+  skill_id: v2.PR.02
+  title: (b)
+- id: c
+  skill_id: v2.PR.02
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch21-the-beta-and-the-binomial
+    number: 4
+    source_file: content/Chapter_21/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch21.py:ex_4
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Person A creates a coin by picking its chance of heads uniformly on $(0, 1)$. In three tosses of that coin, Person A gets two heads.
+
+  Independently of Person A, Person B creates a coin by picking its chance of heads uniformly on $(0, 1)$. In three tosses of that coin, Person B gets one head.
+
+  (a) Given the data, what is the distribution of the chance of heads of Person A's coin?
+
+  (b) Given the data, what is the distribution of the chance of heads of Person B's coin?
+
+  (c) Given the data, what is the probability that Person A's coin has a higher chance of heads than Person B's coin? You should be able to do this by using beta facts, without any direct integration.
+hints: []
+solution: |-
+  Answer: (a) Beta $(3,2)$. (b) Beta $(2,3)$. (c) $53/70$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a), (b) The uniform priors are beta $(1,1)$. Add the observed numbers of heads and tails to the two shape parameters. The resulting posterior biases are independent since the two experiments were independent.
+  >
+  > (c) Represent the first bias as the third order statistic of four independent uniforms, and the second bias as the second order statistic of four other independent uniforms. In the combined ordering of eight values, the second B appears before the third A exactly when at least two of the first four values are from B. The first four labels have a hypergeometric count, so this probability is $[\binom42^2+\binom43\binom41+\binom44\binom40]/\binom84=53/70$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch21-the-beta-and-the-binomial/theory#21-1-updating-and-prediction
+numeric_parts:
+- part_id: c
+  expected: 0.757142857143
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

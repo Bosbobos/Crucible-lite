@@ -1,0 +1,55 @@
+schema_version: 1
+id: P-140502
+title: At most one jack, queen, king or ace
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 2
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_2
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: 'In a hand of 13 cards drawn randomly from a pack of 52, find the chance of getting at most
+  one card of the following ranks: Jack, Queen, King, Ace.'
+hints: []
+solution: |-
+  Answer: $\big(\binom{36}{13}+16\binom{36}{12}\big)/\binom{52}{13}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > There are 16 cards of the named ranks. A successful hand consists either of 13 of the other 36 cards, or of one of the 16 named cards and 12 of the other 36. Add the disjoint counts and divide by the number of hands.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-4-sampling-without-replacement
+numeric_parts:
+- part_id: result
+  expected: 0.0351766233371
+  tolerance: 0.0001758831166855
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

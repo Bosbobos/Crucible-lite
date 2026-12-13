@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141903
+title: Normal moments and a squared difference
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch19-distributions-of-sums
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch19-distributions-of-sums
+    number: 3
+    source_file: content/Chapter_19/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Recognizing distributions saves a lot of work. See if you can do the following without explicit integration or differentation.
+
+  (a) $W$ is a normal $(0, \sigma^2)$ random variable. For $n = 0, 1, 2, 3$, and $4$, find $E(W^n)$.
+
+  (b) $X$ and $Y$ are i.i.d. with moment generating function $M(t) = e^{t + t^2}$, $-\infty < t < \infty$. What is the distribution of $(X-Y)^2$?
+hints: []
+solution: |-
+  Answer: (a) $1,0,\sigma^2,0,3\sigma^4$. (b) Gamma $(1/2,1/8)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Symmetry gives odd moments zero. The second moment is the variance. For the fourth moment, write $W^2/\sigma^2$ as chi-squared with one degree of freedom. Its mean is 1 and variance 2, so its second moment is $2+1=3$.
+  >
+  > (b) The supplied MGF is that of normal $(1,2)$. Their independent difference is normal $(0,4)$, so its square has the law of $4Z^2$. Apply the gamma scaling rule to chi-squared with one degree of freedom.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch19-distributions-of-sums/theory#19-3-mgfs-the-normal-and-the-clt

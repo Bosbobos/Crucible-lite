@@ -1,0 +1,66 @@
+schema_version: 1
+id: P-141902
+title: Moment generating functions for geometric waiting times
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch19-distributions-of-sums
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+- id: c
+  skill_id: v2.PR.06
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch19-distributions-of-sums
+    number: 2
+    source_file: content/Chapter_19/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A coin lands heads with probability $p$. Let $X$ be the number of tosses till the first head appears and let $Y$ be the number of tails before the first head.
+
+  (a) Find the moment generating function of $X$.
+
+  (b) Use the answer to (a) to find $E(X)$. Note that by now you have found $E(X)$ in several ways: by the tail sum formula, by conditioning on the first toss, by the pgf, and now by the mgf.
+
+  (c) Use the answer to (a) to find the moment generating function of $Y$.
+hints: []
+solution: |-
+  Answer: (a) $pe^t/(1-qe^t)$. (b) $1/p$. (c) $p/(1-qe^t)$, with $q=1-p$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Sum $\sum_{k\ge1}e^{tk}q^{k-1}p$ as a geometric series on $qe^t<1$.
+  >
+  > (b) Differentiation gives $pe^t/(1-qe^t)^2$. At zero this is $p/(1-q)^2=1/p$.
+  >
+  > (c) Since $Y=X-1$, its MGF is $e^{-t}M_X(t)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch19-distributions-of-sums/theory#19-2-moment-generating-functions

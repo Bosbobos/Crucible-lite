@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-140707
+title: Vehicle-type counts before and after Poissonization
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch07-poissonization
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch07-poissonization
+    number: 7
+    source_file: content/Chapter_07/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch07.py:ex_7
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Each car that I see has chance 0.2 of being a hybrid and chance 0.1 of being electric, independently of all other cars.
+
+  (a) Suppose I see $15$ cars. Find the chance that I see 3 hybrid cars, 2 electric cars,
+  and 10 cars of other types.
+
+  (b) Suppose the number of cars I see has the Poisson $(15)$ distribution. Find the chance that I see 3 hybrid cars, 2 electric cars,
+  and 10 cars of other types.
+hints: []
+solution: |-
+  Answer: (a) The multinomial mass at $(3,2,10)$. (b) A product of three Poisson masses.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The three categories have probabilities $0.2,0.1,0.7$. Choose which cars are of the first two kinds and multiply their probabilities and those of the remaining ten. The result is $15!\,0.2^3 0.1^2 0.7^{10}/(3!2!10!)$.
+  >
+  > (b) Poisson splitting makes the three counts independent with rates $3,1.5,10.5$. Multiply their masses at $3,2,10$, giving $e^{-15}3^3 1.5^2 10.5^{10}/(3!2!10!)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch07-poissonization/theory#7-3-poissonizing-the-multinomial
+numeric_parts:
+- part_id: a
+  expected: 0.06786185381976
+  tolerance: 0.0003393092690988
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: b
+  expected: 0.006951487809489
+  tolerance: 3.4757439047445e-05
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

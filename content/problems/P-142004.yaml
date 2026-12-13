@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-142004
+title: Dependence of tosses with a shared random bias
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch20-approaches-to-estimation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: (a)
+- id: b
+  skill_id: v2.PR.02
+  title: (b)
+- id: c
+  skill_id: v2.PR.02
+  title: (c)
+- id: d
+  skill_id: v2.PR.02
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch20-approaches-to-estimation
+    number: 4
+    source_file: content/Chapter_20/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch20.py:ex_4
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A coin that has a uniform $(0, 1)$ probability of landing heads is tossed three times. That is, if $X$ has the uniform distribution on $(0, 1)$, then conditionally given $X=p$, the data are three i.i.d. Bernoulli $(p)$ random variables.
+
+  (a) Prove or find the correct chance: The chance that the first toss lands heads is $1/2$.
+
+  (b) Prove or find the correct chance: The chance that the second toss lands heads is $1/2$.
+
+  (c) Prove or find the correct chance: The chance that all three tosses land heads is $(1/2)^3$.
+
+  (d) Prove or disprove: The three tosses are independent of each other.
+hints: []
+solution: |-
+  Answer: (a), (b) True. (c) False, $1/4$. (d) False.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a), (b) Each toss is conditionally heads with probability $p$. Averaging over the uniform $p$ gives $1/2$ at either position.
+  >
+  > (c) Conditional independence gives $p^3$ for all heads. Its average is $\int_0^1p^3\,dp=1/4$.
+  >
+  > (d) If all three were independent, the joint head probability would be the product $(1/2)^3$, which differs from (c).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch20-approaches-to-estimation/theory#20-2-independence-revisited
+numeric_parts:
+- part_id: c
+  expected: 0.25
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

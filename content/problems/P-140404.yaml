@@ -1,0 +1,66 @@
+schema_version: 1
+id: P-140404
+title: Comparisons and sum of two discrete uniforms
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch04-relations-between-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch04-relations-between-variables
+    number: 4
+    source_file: content/Chapter_04/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $U_1$ and $U_2$ be independent, each uniformly distributed on $1,2,…,n$. Let $S=U_1+U_2$.
+
+  (a) Find $P(U_1 = U_2)$.
+
+  (b) Use Part (a) and symmetry to find $P(U_1 < U_2)$ and $P(U_1 > U_2)$.
+
+  (c) Find the distribution of $S$.
+hints: []
+solution: |-
+  Answer: (a) $1/n$. (b) Each strict inequality has probability $(n-1)/(2n)$. (c) See below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) There are $n$ equal pairs out of $n^2$ pairs.
+  >
+  > (b) Swapping the two coordinates bijects the pairs with $U_1<U_2$ and those with $U_1>U_2$. Together these cases have probability $1-1/n$.
+  >
+  > (c) For sum $s$ the first coordinate ranges from $\max(1,s-n)$ to $\min(n,s-1)$, with one second coordinate for each choice. Thus the mass is $(s-1)/n^2$ for $2\le s\le n+1$ and $(2n+1-s)/n^2$ for $n+1\le s\le2n$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch04-relations-between-variables/theory#4-2-examples

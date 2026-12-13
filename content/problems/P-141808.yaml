@@ -1,0 +1,88 @@
+schema_version: 1
+id: P-141808
+title: Comparing two sample means of household incomes
+primary_skill_id: PR-08
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-08
+  title: (a)
+- id: b
+  skill_id: PR-08
+  title: (b)
+- id: c
+  skill_id: PR-08
+  title: (c)
+- id: d
+  skill_id: PR-08
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 8
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch18.py:ex_8
+  answer_sim: none
+  answer_sim_reason: Нормальное приближение для исходных распределений, чьи законы не заданы. Размер выборки
+    из уравнения для приближённого нормального интервала.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Annual household incomes in City A have a mean of 68,000 dollars and an SD of 40,000 dollars. Annual household incomes in City B have a mean of 75,000 dollars and an SD of 50,000 dollars.
+
+  A random sample of 400 households is taken in City A. Independently, a random sample of 625 households in taken in City B. You can assume that the sampling procedures can be well approximated by sampling at random with replacement.
+
+  (a) Is the distribution of annual household incomes in City A approximately normal? Why or why not? What about City B?
+
+  (b) Find or approximate the distribution of the average annual household income in the sample from City A. Justify your answer.
+
+  (c) Find or approximate the chance that the average annual household income is greater in the City B sample than in the City A sample.
+
+  (d) About how large must a sample from City A be so that there is about a 90% chance that the sample average annual household income is within 1000 dollars of the population average?
+hints: []
+solution: |-
+  Answer: (a) Normal population shapes are implausible. (b) Approximately Normal $(68000,2000^2)$. (c) $\Phi(7000/(2000\sqrt2))$. (d) About 4329 households.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) For nonnegative annual incomes, the matched normal models put substantial mass below zero: $\Phi(-1.7)$ in A and $\Phi(-1.5)$ in B. The two moments do not specify the population shape.
+  >
+  > (b) By the CLT the mean of 400 observations is approximately normal with mean 68,000 and SD $40{,}000/20=2000$.
+  >
+  > (c) The second mean similarly has SD $50{,}000/25=2000$. The independent difference B minus A is approximately normal with mean 7000 and variance $2(2000)^2$. Standardize zero and take the upper tail.
+  >
+  > (d) Set $\Phi^{-1}(0.95)\,40000/\sqrt n=1000$ to target central coverage 90%. The resulting squared sample size expression is about 4328.87, or 4329 when rounded up.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-2-sums-of-independent-normal-variables
+numeric_parts:
+- part_id: c
+  expected: 0.9933358356096
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: d
+  expected: 4329
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: approximate sample size

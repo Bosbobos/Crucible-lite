@@ -1,0 +1,50 @@
+schema_version: 1
+id: P-141602
+title: Fourth power of a positive random variable
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch16-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.06
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch16-transformations
+    number: 2
+    source_file: content/Chapter_16/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Let $X$ have density $f(x) = 2x^{-3}e^{-x^{-2}}$ on the positive real numbers. Find the density
+  of $X^4$.
+hints: []
+solution: |-
+  Answer: $\tfrac12 y^{-3/2} e^{-y^{-1/2}}$ for $y>0$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Put $Y=X^4$. Its inverse $x=y^{1/4}$ has derivative $y^{-3/4}/4$. Substitution gives $2y^{-3/4}e^{-y^{-1/2}}y^{-3/4}/4$. The support remains positive.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch16-transformations/theory#16-2-monotone-functions

@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-140702
+title: Combining two kinds of rare wins
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch07-poissonization
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch07-poissonization
+    number: 2
+    source_file: content/Chapter_07/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A gambler places two different kinds of bets. All her bets are independent of each other.
+
+  - She has chance $1/n$ of winning the first kind of bet. She decides to place this bet $n$ times.
+  - She has chance $1/m$ of winning the second kind of bet. She decides to place this bet $m$ times.
+
+  Suppose $m \ne n$ and assume both $m$ and $n$ are large.
+
+  Let $T$ be the total number of bets the gambler wins. Find or approximate the distribution of $T$. Your answer should be one of the famous distributions along with the appropriate parameters.
+hints: []
+solution: |-
+  Answer: Approximately Poisson $(2)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The first count is binomial $(n,1/n)$ and the second is binomial $(m,1/m)$. Each is approximately Poisson $(1)$ because its number of trials is large and its chance of success small. Independence gives the Poisson $(1+1)$ approximation for their sum.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch07-poissonization/theory#7-1-poisson-distribution

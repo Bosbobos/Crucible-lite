@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141406
+title: Sample size for one-point accuracy
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch14-the-central-limit-theorem
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.11
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch14-the-central-limit-theorem
+    number: 6
+    source_file: content/Chapter_14/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch14.py:ex_6
+  answer_sim: none
+  answer_sim_reason: Размер выборки из уравнения для приближённого интервала, закон оценок SAT не задан.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: In the old days, the SD of the General Math SAT scores remained quite steady at around $100$
+  points every year while the mean fluctuated. In such a situation, how large should an i.i.d. sample
+  of scores be so that you can be about $95\%$ confident of estimating the population mean score in a
+  particular year correct to within $1$ point?
+hints: []
+solution: |-
+  Answer: About $38{,}416$ scores.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The approximate 95% margin is $1.96$ standard errors, and the sample mean has standard error about $100/\sqrt n$. Set $1.96\cdot100/\sqrt n=1$ and square to get $n=38{,}416$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch14-the-central-limit-theorem/theory#14-6-confidence-intervals
+numeric_parts:
+- part_id: result
+  expected: 38416
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: approximate sample size

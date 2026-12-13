@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-140705
+title: CDF of a Poisson sample average
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch07-poissonization
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch07-poissonization
+    number: 5
+    source_file: content/Chapter_07/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $X_1, X_2, \ldots, X_n$ be i.i.d. Poisson $(\lambda)$ random variables, and let $S_n = X_1 + X_2 + \cdots + X_n$.
+
+  Let $A_n = S_n/n$ be the *sample average*. For a non-negative integer $k$, find $P(A_n \le k)$.
+hints: []
+solution: |-
+  Answer: $e^{-n\lambda}\sum_{j=0}^{nk}(n\lambda)^j/j!$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The sample sum is Poisson $(n\lambda)$. Since $n>0$, the event $A_n\le k$ is the same as $S_n\le nk$. Evaluate the Poisson CDF at the integer $nk$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch07-poissonization/theory#7-1-poisson-distribution

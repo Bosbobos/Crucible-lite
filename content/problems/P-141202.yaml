@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-141202
+title: Standard deviation of a two-point variable
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch12-standard-deviation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch12-standard-deviation
+    number: 2
+    source_file: content/Chapter_12/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Suppose $P(X = x_0) = 1-p$ and $P(X = x_1) = p$ for values $x_0$ and $x_1$ such that $x_1 > x_0$.
+
+  Write $X$ as a linear function of an indicator that has value $1$ with probability $p$, and hence find $SD(X)$ in terms of $p$, $q=1-p$, and $d=x_1-x_0$.
+hints: []
+solution: |-
+  Answer: $X=x_0+dI$ and $SD(X)=d\sqrt{pq}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let $I$ indicate $X=x_1$. Then $E(I)=p$ and $I^2=I$, so $Var(I)=p-p^2=pq$. Translation does not change SD and multiplication by the positive constant $d$ scales it by $d$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch12-standard-deviation/theory#12-1-definition

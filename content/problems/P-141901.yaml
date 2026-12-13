@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-141901
+title: Convolution of exponentials with distinct rates
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch19-distributions-of-sums
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+- id: c
+  skill_id: v2.PR.06
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch19-distributions-of-sums
+    number: 1
+    source_file: content/Chapter_19/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $X_i$, $i = 1,2$ be independent random variables such that $X_i$ has the exponential $(\lambda_i)$ distribution. Suppose $\lambda_1 \ne \lambda_2$.
+
+  (a) Use the convolution formula to find the density of the sum $S = X_1 + X_2$.
+
+  (b) Show by algebra that the expression you got for the density in Part (a) is non-negative for all positive $\lambda_1 \ne \lambda_2$.
+
+  (c) For $i=1, 2$, let $f_i$ denote the exponential density of $X_i$. Show that the density you got in part (a) is equal to $c_1f_1 + c_2f_2$ for two constants $c_1$ and $c_2$ such that $c_1+c_2 = 1$. Are $c_1$ and $c_2$ both positive?
+hints: []
+solution: |-
+  Answer: (a) See density below. (b) Nonnegative. (c) The coefficients add to one and have opposite signs.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) For $s>0$ the convolution is $\lambda_1\lambda_2 e^{-\lambda_2s}\int_0^s e^{(\lambda_2-\lambda_1)x}\,dx$. It equals
+  > $$
+  > \frac{\lambda_1\lambda_2}{\lambda_2-\lambda_1}(e^{-\lambda_1s}-e^{-\lambda_2s}).
+  > $$
+  > For $s<0$ the density is zero.
+  >
+  > (b) If $\lambda_2>\lambda_1$, both the denominator and the parenthesized difference are positive. If $\lambda_2<\lambda_1$, both are negative.
+  >
+  > (c) Extract the coefficients of $f_1$ and $f_2$ as $\lambda_2/(\lambda_2-\lambda_1)$ and $-\lambda_1/(\lambda_2-\lambda_1)$. Their sum is one and just one is negative.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch19-distributions-of-sums/theory#19-1-the-convolution-formula

@@ -1,0 +1,78 @@
+schema_version: 1
+id: P-140401
+title: Maximum and sum of two ticket values
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch04-relations-between-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+- id: d
+  skill_id: v2.PR.04
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch04-relations-between-variables
+    number: 1
+    source_file: content/Chapter_04/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch04.py:ex_1
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  In a box of numbered tickets, 20% of the tickets are numbered 0, 30% are numbered 1, and 50% are numbered 2. Two tickets are drawn from the box at random with replacement. Let $M$ be the maximum and $S$ the sum of the two numbers drawn.
+
+  (a) Find the joint distribution of $M$ and $S$.
+
+  (b) Find $P(S > 1, M \ge 1)$.
+
+  (c) Find the marginal distribution of $S$.
+
+  (d) Find the conditional distribution of $S$ given $M=1$.
+hints: []
+solution: |-
+  Answer: (a), (c), (d) See distributions below. (b) $0.84$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) For unequal values, both orders have the same maximum and sum. In order of increasing $(M,S)$, the nonzero masses are $(0,0):0.04$, $(1,1):0.12$, $(1,2):0.09$, $(2,2):0.20$, $(2,3):0.30$, and $(2,4):0.25$.
+  >
+  > (b) The four masses at sums 2, 3 and 4 total $0.09+0.20+0.30+0.25=0.84$.
+  >
+  > (c) Sum the masses at each fixed sum from 0 to 4, getting $0.04,0.12,0.29,0.30,0.25$.
+  >
+  > (d) The row $M=1$ has mass $0.21$. It gives conditional probabilities $4/7$ at 1 and $3/7$ at 2.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch04-relations-between-variables/theory#4-4-conditional-distributions
+numeric_parts:
+- part_id: b
+  expected: 0.84
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

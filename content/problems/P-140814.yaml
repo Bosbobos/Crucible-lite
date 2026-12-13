@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-140814
+title: Estimating a proportion by randomized response
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.07
+  title: (a)
+- id: b
+  skill_id: v2.PR.07
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 14
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Survey respondents understandably don’t like to answer questions about sensitive topics such as illegal drug use. If data scientists want to estimate the proportion of illegal drug users in a population, they have to devise methods of getting the information they need while maintaining the privacy of the individual respondents.
+
+  *Randomized response* schemes are often used in such situations. In one such scheme, each surveyed person is given a coin and asked to answer YES or NO after following these instructions out of sight of the surveyor:
+
+  - Toss the coin.
+      - If it lands heads, then truthfully answer, “Do you use illegal drugs?”
+      - If it lands tails, then toss it again and answer, “Did the second toss land heads?”
+
+  This way each respondent answers YES or NO but the surveyor doesn’t know which question was answered. The data scientists then have to estimate the proportion of illegal drug users based on the overall proportion of YES answers, which includes the YES answers to the second question.
+
+  Let the unknown proportion of illegal drug users in a large population be $p$, and suppose a random sample of size $n$ is surveyed using the scheme above. You can assume that the sampling is equivalent to drawing at random with replacement.
+
+  (a) Let $X$ be the proportion of sampled people who answer YES. Find $E(X)$.
+
+  (b) Use $X$ to construct an unbiased estimate of $p$.
+hints: []
+solution: |-
+  Answer: (a) $p/2+1/4$. (b) $2X-1/2$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) A YES can come from heads on the first toss and a respondent in the target group, or from tails on the first toss and heads on the second. The disjoint probabilities are $p/2$ and $1/4$. The expectation of the sample proportion equals their sum.
+  >
+  > (b) Linearity gives $E(2X-1/2)=p$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-4-additivity

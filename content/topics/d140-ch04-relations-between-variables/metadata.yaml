@@ -2,7 +2,9 @@ id: d140-ch04-relations-between-variables
 title: 'Chapter 4: Relations Between Variables'
 widget: null
 role: canonical
-skill_ids: []
+skill_ids:
+- v2.PR.04
+- v2.PR.10
 prerequisites:
 - d140-ch03-random-variables
 provenance:

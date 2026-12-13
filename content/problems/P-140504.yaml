@@ -1,0 +1,55 @@
+schema_version: 1
+id: P-140504
+title: Exactly three keys fit
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 4
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_4
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: I have 10 locked boxes, along with their 10 keys. Each key opens exactly one box. If I randomly
+  assign the keys to the boxes, find the chance that exactly 3 of the boxes open.
+hints: []
+solution: |-
+  Answer: $\binom{10}{3}\,\frac{7!}{10!}\sum_{j=0}^7(-1)^j/j!$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Choose the three correctly matched boxes. The other seven must be mismatched. Among their $7!$ permutations, inclusion-exclusion leaves $7!\sum_{j=0}^7(-1)^j/j!$ with no match. Divide the resulting count by $10!$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-3-the-matching-problem
+numeric_parts:
+- part_id: result
+  expected: 0.0613095238095
+  tolerance: 0.0003065476190475
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-140511
+title: Distinct raffle winners
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.01
+  title: (a)
+- id: b
+  skill_id: v2.PR.01
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 11
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_11
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  In a raffle with 100 tickets, 10 people buy 10 tickets each. Three winning tickets are drawn at random from this pool of 100 tickets. Let $W$ be the number of people with at least one winning ticket. Find:
+
+  (a) $P(W > 1)$
+
+  (b) $P(W = 3)$
+hints: []
+solution: |-
+  Answer: (a) $1-10\binom{10}{3}/\binom{100}{3}$. (b) $\binom{10}{3}10^3/\binom{100}{3}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) For one winner, choose the person and then choose all three tickets from the ten they own. Subtract the resulting fraction from one.
+  >
+  > (b) For three winners, choose the three people. Independently choose one of the ten tickets owned by each chosen person. Divide this count by the total number of winning ticket sets.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-4-sampling-without-replacement
+numeric_parts:
+- part_id: a
+  expected: 0.992578849722
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.742115027829
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

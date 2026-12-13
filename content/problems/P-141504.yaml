@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-141504
+title: Exceeding four times the mean
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 4
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch15.py:ex_4
+  self_check_values:
+    a_lower: 0
+    a_upper: 0.25
+  answer_sim_exempt:
+    a_lower: Граница по моментам для произвольного закона.
+    a_upper: Граница по моментам для произвольного закона.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  In each of Parts (a) and (b), find $P(X > 4E(X))$ if you can. If you can’t, then approximate it if you can, and if you can’t approximate it, then provide the best upper and lower bounds that you can find.
+
+  (a) $X$ is a non-negative random variable
+
+  (b) $X$ has the exponential $(\lambda)$ distribution
+hints: []
+solution: |-
+  Answer: (a) Infimum 0 and supremum $1/4$ for finite positive mean. (b) $e^{-4}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Markov gives the upper bound $1/4$ for a finite positive mean. A positive constant attains zero. To approach the upper bound, let $X$ equal a positive constant with probability $q<1/4$ and zero otherwise. The event then has probability $q$, which can approach $1/4$. If the mean is zero, $X=0$ almost surely.
+  >
+  > (b) The exponential mean is $1/\lambda$. At $4/\lambda$ the survival function is $e^{-\lambda(4/\lambda)}=e^{-4}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-4-exponential-distribution
+numeric_parts:
+- part_id: b
+  expected: 0.01831563888873
+  tolerance: 9.157819444365e-05
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

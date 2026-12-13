@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-142003
+title: Maximum likelihood in capture and recapture
+primary_skill_id: v2.ST.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.03
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch20-approaches-to-estimation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.03
+  title: (a)
+- id: b
+  skill_id: v2.ST.03
+  title: (b)
+- id: c
+  skill_id: v2.ST.03
+  title: (c)
+- id: d
+  skill_id: v2.ST.03
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch20-approaches-to-estimation
+    number: 3
+    source_file: content/Chapter_20/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  *Capture-recapture* methods are sometimes used to estimate population sizes. A standard image is that a pond contains $N$ fish for some fixed but unknown $N$, and that $G$ of the $N$ fish have been captured, tagged, and returned alive to the pond.
+
+  In the recapture phase, assume that a simple random sample of $n$ fish is drawn from the $N$ fish in the pond (you might have to use some imagination to believe this assumption). We can observe $X$, the random number of tagged fish in the sample.
+
+  The goal is to use the observation to estimate $N$.
+
+  (a) For large $n$, the sample proportion $X/n$ is likely to be close to a constant. Identify the constant and hence construct an estimate of $N$ based on $X$. Later in this exercise you will see how your estimate is related to the MLE of $N$.
+
+  (b) For $N \ge n$, find the likelihood $lik(N)$. You can assume $n > G$.
+
+  (c) Find the likelihood ratio $R(N) = \frac{lik(N)}{lik(N-1)}$ for $N > n$. Simplify the answer as much as you can.
+
+  (d) Find the maximum likelihood estimate of $N$ by comparing the likelihood ratios and 1. How does the MLE compare with your estimate in (a)?
+hints: []
+solution: |-
+  Answer: For $x>0$, $nG/x$ is the proportion-based estimate and $\lfloor nG/x\rfloor$ maximizes likelihood, possibly with an adjacent tie.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The sample proportion estimates the tagged fraction $G/N$, giving $nG/x$ when $x>0$.
+  >
+  > (b) The likelihood at $N$ is $\binom Gx\binom{N-G}{n-x}/\binom Nn$, positive for $N\ge N_0=G+n-x$ for a feasible observation and $n>G$.
+  >
+  > (c) For $N>N_0$, the consecutive ratio simplifies to $(N-G)(N-n)/[N(N-G-n+x)]$. Below the positive support the ratio may be undefined.
+  >
+  > (d) The ratio exceeds one exactly when $nG>Nx$. Hence the last increasing term is at the floor of $nG/x$ when that is nonintegral. If $nG/x$ is integral and greater than $N_0$, the values at it and one less tie. If $nG/x=N_0$, only that boundary value maximizes. For $x=0<G$, the likelihood increases towards one as $N$ increases without bound, so there is no finite maximizer; if $G=0$, the observation is uninformative.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch20-approaches-to-estimation/theory#20-1-maximum-likelihood

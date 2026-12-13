@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141803
+title: Total and minimum of exponential lifetimes
+primary_skill_id: PR-08
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-08
+  title: (a)
+- id: b
+  skill_id: PR-08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 3
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $X_i$, $1 \le i \le 5$ be i.i.d. exponential $(\lambda)$ lifetimes of electrical components.
+
+  (a) Assume that as soon as one component dies it is replaced by another, so that $T = \sum_{i=1}^5 X_i$ is the total lifetime of all five components. Find the distribution, mean, and SD of $T$.
+
+  (b) Find the distribution, mean, and SD of the shortest of the five lifetimes.
+hints: []
+solution: |-
+  Answer: (a) Gamma $(5,\lambda)$, mean $5/\lambda$, SD $\sqrt5/\lambda$. (b) Exponential $(5\lambda)$, mean and SD $1/(5\lambda)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Each exponential has gamma shape 1. Independent gamma variables with the same rate add by summing their shape parameters. The gamma mean and variance are $5/\lambda$ and $5/\lambda^2$.
+  >
+  > (b) Survival of the minimum past $t$ requires all five lifetimes to exceed $t$. The survival product is $e^{-5\lambda t}$, giving the exponential rate.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-3-the-gamma-family

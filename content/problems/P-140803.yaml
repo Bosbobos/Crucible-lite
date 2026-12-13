@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-140803
+title: Expected score from guessing with a die
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.07
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 3
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch08.py:ex_3
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A student is taking a True/False test in which there are 30 questions. For each correct answer, the student will get 2 points. For each wrong answer, the student will lose 1 point. If the student leaves a question unanswered, the student will get 0 points for that question.
+
+  The student answers all of the questions by rolling a die. If the die shows 1 or 2 spots, the student doesn’t answer the question. If it shows 3 or 4 spots, the student chooses False. If it shows 5 or 6 spots, the student chooses True. Find the student’s expected score on the test.
+hints: []
+solution: |-
+  Answer: $10$ points.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Whatever the correct answer to a question, the score is 2, −1, or 0, each with chance $1/3$. Its expected value is therefore $1/3$. Add this over 30 questions.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-4-additivity
+numeric_parts:
+- part_id: result
+  expected: 10
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected score in points

@@ -1,0 +1,56 @@
+schema_version: 1
+id: P-141502
+title: Both callers miss the start of a meeting
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 2
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch15.py:ex_2
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: A Zoom call starts at 10:00. Suppose I join the call at a time uniformly distributed over the
+  interval 10:00 to 10:05, and you join the call at an independent time normally distributed with mean
+  10:03 and SD $0.5$ minutes. What is the chance that we both miss the first two minutes of the call?
+hints: []
+solution: |-
+  Answer: $(3/5)\Phi(2)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Measure times in minutes after 10:00. The uniform time exceeds 2 with probability $3/5$. The normal time exceeds 2 with probability $1-\Phi((2-3)/0.5)=\Phi(2)$. By independence, multiply.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-1-density-and-cdf
+numeric_parts:
+- part_id: result
+  expected: 0.5863499208311
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

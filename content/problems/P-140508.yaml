@@ -1,0 +1,50 @@
+schema_version: 1
+id: P-140508
+title: Aces among the last five dealt cards
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 8
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Cards are dealt from a standard deck till the deck is empty. Find the distribution of the number
+  of aces among the last 5 cards dealt.
+hints: []
+solution: |-
+  Answer: $P(X=k)=\binom{4}{k}\binom{48}{5-k}/\binom{52}{5}$ for $k=0,\ldots,4$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Every set of five cards has the same chance to occupy the final five positions in a uniform shuffle. Count the sets selecting $k$ of the four aces and $5-k$ of the other 48.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-4-sampling-without-replacement

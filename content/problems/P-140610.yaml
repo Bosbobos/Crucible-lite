@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-140610
+title: At most five incorrect test results
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 10
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch06.py:ex_10
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A test for a disease produces a correct result with chance 0.99. Suppose the test is run on 300 patients, independently of each other.
+
+  (a)  What is the chance that for at least 295 patients the result is correct? Find the numerical value.
+
+  (b)  Justify a Poisson approximation for the chance in (a) and find the value of the approximation.
+hints: []
+solution: |-
+  Answer: (a) $\sum_{j=0}^5\binom{300}{j}0.01^j0.99^{300-j}$. (b) $e^{-3}\sum_{j=0}^5 3^j/j!$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) There can be at most five errors. Their number is binomial $(300,0.01)$.
+  >
+  > (b) There are many independent trials with small error probability and mean error count 3, giving a Poisson $(3)$ approximation. The required probability is its lower tail through 5.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-6-the-law-of-small-numbers
+numeric_parts:
+- part_id: a
+  expected: 0.9170964367157
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.9160820579687
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

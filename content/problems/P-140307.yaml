@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-140307
+title: Positions of two aces
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch03-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch03-random-variables
+    number: 7
+    source_file: content/Chapter_03/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A deck of five cards contains two aces and three queens. The five cards are shuffled and dealt one by one. This exercise is about the number of cards dealt till the aces appear. For example, if the order of the cards dealt was QAQQA, then the number of cards dealt until the first ace is $2$, and until the second ace is $5$.
+
+  (a) Draw a table that displays the distribution of the number of cards dealt until the first ace.
+
+  (b) Draw a table that displays the distribution of the number of cards dealt until the second ace.
+
+  (c) Explain why the probabilities in the second table are just those in the first in a different order. [Hint: think about dealing off the bottom of the deck!]
+hints: []
+solution: |-
+  Answer: (a) Positions 1–4 have masses $(4,3,2,1)/10$. (b) Positions 2–5 have masses $(1,2,3,4)/10$. (c) See below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The two ace positions form one of the ten equally likely pairs.
+  >
+  > (a) For first position $i$, the other ace can be any of the $5-i$ later cards.
+  >
+  > (b) For second position $j$, the other ace can be any of the $j-1$ earlier cards.
+  >
+  > (c) Deal the same deck from the bottom. The second ace counted from the top at position $j$ becomes the first ace counted from the bottom at position $6-j$. Reversal preserves the uniform law of the pair of positions.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch03-random-variables/theory#3-2-distributions

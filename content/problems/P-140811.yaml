@@ -1,0 +1,51 @@
+schema_version: 1
+id: P-140811
+title: Expected number of intact sock pairs
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 11
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Suppose there are $m$ distinguishable pairs of socks, but a prankster chooses $d$ of these
+  $2m$ socks at random and pokes holes in them. Let $X$ be the number of undamaged pairs of socks. Find
+  $E(X)$.
+hints: []
+solution: |-
+  Answer: $m\binom{2m-2}{d}/\binom{2m}{d}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > For a fixed pair to be intact, the $d$ chosen socks must all come from the other $2m-2$ socks. The number of undamaged pairs is a sum of $m$ indicators of this event. Add their expectations, with the numerator taken as zero if $d>2m-2$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-5-method-of-indicators

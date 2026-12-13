@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-141906
+title: Simplifying the Chernoff exponent
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch19-distributions-of-sums
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+- id: c
+  skill_id: v2.PR.06
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch19-distributions-of-sums
+    number: 6
+    source_file: content/Chapter_19/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  **Simplified Chernoff Bounds on Poisson-Binomial Upper Tail**
+
+  The bound in the previous exercise is a bit complicated. Often, simpler versions are used because they are good enough even though they are weaker.
+
+  (a) It is not hard to show that $\log(1+c) \ge \frac{2c}{2+c}$ for $c > 0$. You don't have to show it but please look at the [graphs](http://prob140.org/resources/exponential_approximations/).
+  Use the fact to show that $c - (1+c)\log(1+c) \le -\frac{c^2}{2+c}$ for $c > 0$.
+
+  (b) Show that if $X$ has a Poisson-binomial distribution with mean $\mu$ then
+
+  $$
+  P\big( X \ge (1+c)\mu\big) ~ \le ~ \exp\big(-\frac{c^2}{2+c}\mu\big), ~~~~ c > 0
+  $$
+
+  (c) A simpler but weaker version of the bound in (b) is also often used. Show that
+
+  $$
+  P\big( X \ge (1+c)\mu\big) ~ \le ~ \exp\big(-\frac{c^2}{3}\mu\big), ~~~~ c \in (0, 1)
+  $$
+hints: []
+solution: |-
+  Answer: See the three inequalities below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Substitute the given lower bound for $\log(1+c)$ in the negative term. The expression is at most $c-2c(1+c)/(2+c)=-c^2/(2+c)$.
+  >
+  > (b) The preceding Chernoff bound has exponent $\mu[c-(1+c)\log(1+c)]$. Use (a).
+  >
+  > (c) For $0<c<1$, $2+c<3$, so $-c^2\mu/(2+c)\le-c^2\mu/3$. Exponentiation preserves the order.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch19-distributions-of-sums/theory#19-4-chernoff-bound

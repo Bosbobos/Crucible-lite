@@ -1,0 +1,66 @@
+schema_version: 1
+id: P-140604
+title: Counts of freshmen and sophomores
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 4
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A class consists of 40 freshmen, 60 sophomores, 30 juniors, and 20 seniors. A simple random sample of 10 students is taken.
+
+  (a) Find the distribution of the number of sophomores in the sample.
+
+  (b) Find the joint distribution of the numbers of freshmen and sophomores in the sample.
+
+  (c) Find the conditional distribution of the number of freshmen in the sample given that there are 4 sophomores in the sample.
+hints: []
+solution: |-
+  Answer: See the three probability mass functions below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The sophomore count $S$ has $P(S=k)=\binom{60}{k}\binom{90}{10-k}/\binom{150}{10}$.
+  >
+  > (b) For freshman count $F$, the joint mass is $P(F=j,S=k)=\binom{40}{j}\binom{60}{k}\binom{50}{10-j-k}/\binom{150}{10}$ for nonnegative $j,k$ with $j+k\le10$.
+  >
+  > (c) Given $S=4$, the other six are drawn uniformly from the 90 non-sophomores. Thus $P(F=j\mid S=4)=\binom{40}{j}\binom{50}{6-j}/\binom{90}{6}$ for $0\le j\le6$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-4-the-hypergeometric-revisited

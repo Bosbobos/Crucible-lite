@@ -1,0 +1,66 @@
+schema_version: 1
+id: P-140704
+title: Counting and noticing misprints
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch07-poissonization
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch07-poissonization
+    number: 4
+    source_file: content/Chapter_07/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  On every page of a book, the number of misprints has the Poisson $(\mu)$ distribution, and misprints on different pages are independent of each other.
+
+  (a) What is the distribution of the number of misprints on the first 20 pages?
+
+  (b) A proof-reader reads the book starting at Page 1. Assume that the proof-reader finds every misprint. What is the chance that he finds the fifth misprint on Page 21?
+
+  (c) I also read the book starting at Page 1. Assume that I notice each misprint with chance $3/4$ independently of all other misprints. What is the chance that I notice at least one misprint on the first 20 pages and also miss at least one misprint on those pages?
+hints: []
+solution: |-
+  Answer: (a) Poisson $(20\mu)$. (b) See sum below. (c) $(1-e^{-15\mu})(1-e^{-5\mu})$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Add the rates of twenty independent Poisson variables.
+  >
+  > (b) If the first twenty pages have $j<5$ misprints, page 21 must have at least $5-j$. By independence the desired probability is $\sum_{j=0}^4 P(A=j)P(B\ge5-j)$ for $A\sim\mathrm{Poisson}(20\mu)$ and $B\sim\mathrm{Poisson}(\mu)$.
+  >
+  > (c) Thinning gives independent Poisson counts with rates $(3/4)20\mu$ and $(1/4)20\mu$. Both counts must be positive, giving the product.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch07-poissonization/theory#7-2-poissonizing-the-binomial

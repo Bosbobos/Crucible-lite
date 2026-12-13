@@ -1,0 +1,100 @@
+schema_version: 1
+id: P-142005
+title: Posterior mode, mean and prediction after 81 heads
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch20-approaches-to-estimation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: (a)
+- id: b
+  skill_id: v2.PR.02
+  title: (b)
+- id: c
+  skill_id: v2.PR.02
+  title: (c)
+- id: d
+  skill_id: v2.PR.02
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch20-approaches-to-estimation
+    number: 5
+    source_file: content/Chapter_20/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch20.py:ex_5
+  answer_sim_exempt:
+    a: Мода найдена максимизацией плотности.
+    b: MAP равен максимуму той же плотности.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A coin lands heads with probability $X$ where the prior density of $X$ is uniform on the interval $(0, 1)$. The coin is tossed 100 times. Formally, for each $p \in (0, 1)$, conditionally given $X=p$ the tosses are 100 i.i.d. Bernoulli $(p)$ random variables.
+
+  Suppose there are 81 heads and 19 tails.
+
+  (a) Given these data, what is the mode of the posterior distribution of $X$?
+
+  (b) Given these data, what is the MAP estimate of the probability of heads?
+
+  (c) Given these data, what is the mean of the posterior distribution of $X$?
+
+  (d) Given these data, what is the chance that the 101st toss of this coin lands heads?
+hints: []
+solution: |-
+  Answer: (a), (b) $0.81$. (c), (d) $82/102$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The uniform prior times the likelihood gives posterior density proportional to $p^{81}(1-p)^{19}$, the beta $(82,20)$ density.
+  >
+  > (a) The log derivative is $81/p-19/(1-p)$ and changes sign from positive to negative at $81/100$.
+  >
+  > (b) The MAP estimate is that posterior mode.
+  >
+  > (c) The beta mean is $82/(82+20)$.
+  >
+  > (d) Given the actual bias $p$, the next head has probability $p$. Average over the posterior to get the same value as in (c).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch20-approaches-to-estimation/theory#20-3-prior-and-posterior
+numeric_parts:
+- part_id: a
+  expected: 0.81
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: posterior mode
+- part_id: b
+  expected: 0.81
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: MAP estimate
+- part_id: c
+  expected: 0.803921568627
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: posterior mean
+- part_id: d
+  expected: 0.803921568627
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

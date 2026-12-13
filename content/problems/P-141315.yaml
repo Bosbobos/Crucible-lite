@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-141315
+title: Mean and variance of occupied birthday dates
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 15
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Students in a class are comparing their birthdays. Assume that each student has a birthday
+  which is equally likely to be any of 365 days of the year, independent of all other students. Suppose
+  there are $n$ students in the class, and let $X$ be the number of days on which at least one student
+  has a birthday. Find $E(X)$ and $Var(X)$.
+hints: []
+solution: |-
+  Answer: $365(1-a)$ and $365a(1-a)+365\cdot364(b-a^2)$, where $a=(364/365)^n$ and $b=(363/365)^n$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Use the indicator that a given date is empty. The number of occupied dates is 365 minus the sum of the empty-date indicators. Each has expectation $a$ and variance $a(1-a)$. For different dates the joint probability of emptiness is $b$, giving covariance $b-a^2$. Add the individual and ordered-pair terms.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-4-symmetry-and-indicators

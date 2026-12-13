@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-140804
+title: Mean absolute deviation of a flattened die
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.07
+  title: (a)
+- id: b
+  skill_id: v2.PR.07
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 4
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch08.py:ex_4
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $p \in (0, 1)$ and let $X$ be the number of spots showing on a flattened die that shows its six faces according to the following chances:
+
+  - $P(X = 1) = P(X = 6)$
+
+  - $P(X = 2) = P(X = 3) = P(X = 4) = P(X = 5)$
+
+  - $P(X = 1 \text{ or } 6) = p$
+
+  (a) Find $E(X)$.
+
+  (b) Find $E(\vert X - 3.5 \vert)$. Explain algebraically and also by an intuitive argument why the answer is an increasing function of $p$.
+hints: []
+solution: |-
+  Answer: (a) $3.5$. (b) $1+1.5p$, which increases with $p$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The paired face values $(1,6),(2,5),(3,4)$ are symmetric about 3.5 with equal probabilities within each pair. The mean is 3.5.
+  >
+  > (b) The outer pair contributes $2.5p$. The other outcomes have mean absolute deviation $(1.5+0.5+0.5+1.5)/4=1$ conditional on landing in the inner four, so they contribute $1-p$. Increasing $p$ transfers mass from outcomes closer to the center to the two farthest outcomes.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-3-expectations-of-functions
+numeric_parts:
+- part_id: a
+  expected: 3.5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected face value

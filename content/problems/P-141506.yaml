@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-141506
+title: Minimum of independent exponential waiting times
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 6
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  For $i = 1, 2, \ldots, n$, let $X_i$ have the exponential $(\lambda_i)$ distribution, and assume that $X_1, X_2, \ldots, X_n$ are independent.
+
+  Let $M = \min(X_1, X_2, \ldots, X_n)$. Find the distribution of $M$. Recognize it as one of the famous ones and provide its name and parameters.
+hints: []
+solution: |-
+  Answer: $M\sim\mathrm{Exponential}(\sum_{i=1}^n\lambda_i)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > For $t\ge0$, all waiting times must exceed $t$ for their minimum to do so. The product of their survival probabilities is $\prod_i e^{-\lambda_i t}=e^{-t\sum_i\lambda_i}$. For negative $t$ the survival probability is one.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-4-exponential-distribution

@@ -1,0 +1,66 @@
+schema_version: 1
+id: P-141809
+title: Gamma values at integers and half-integers
+primary_skill_id: CA-05
+secondary_skill_ids: []
+problem_family_id: unclassified-CA-05
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: CA-05
+  title: (a)
+- id: b
+  skill_id: CA-05
+  title: (b)
+- id: c
+  skill_id: CA-05
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 9
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  As you know, the Gamma function is defined as an integral. It turns out that its numerical values are hard to calculate exactly except in some cases. Here are two of those cases.
+
+  (a) If $n$ is an integer, what is the value of $\Gamma(n)$?
+
+  (b) Let $Z$ be standard normal. Use the density of $Z^2$ to show that $\Gamma(\frac{1}{2}) = \sqrt{\pi}$.
+
+  (c) For odd integer $n$, find $\Gamma(\frac{n}{2})$. [For even $n$, $n/2$ is an integer and you already dealt with that case in Part (a).]
+hints: []
+solution: |-
+  Answer: (a) $(n-1)!$ for positive integers. (b) $\sqrt\pi$. (c) See the recurrence formula below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Integration by parts gives $\Gamma(x+1)=x\Gamma(x)$ for $x>0$, and $\Gamma(1)=1$.
+  >
+  > (b) By the positive-root and negative-root change of variables, $Z^2$ has density $y^{-1/2}e^{-y/2}/\sqrt{2\pi}$ for $y>0$. The gamma $(1/2,1/2)$ density has the same powers with coefficient $1/(\sqrt2\,\Gamma(1/2))$. Comparing their normalizing coefficients gives $\Gamma(1/2)=\sqrt\pi$.
+  >
+  > (c) For $n=2k+1$, iterate the recurrence to get $\Gamma(k+1/2)=\sqrt\pi\,(2k)!/(4^k k!)$, including $k=0$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-3-the-gamma-family

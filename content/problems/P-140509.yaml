@@ -1,0 +1,69 @@
+schema_version: 1
+id: P-140509
+title: Four of a kind and one pair
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.01
+  title: (a)
+- id: b
+  skill_id: v2.PR.01
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 9
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_9
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Consider a 5 card hand dealt from a standard card deck. Find the probability of being dealt:
+
+  (a) four of a kind (ranks a,a,a,a,b)
+
+  (b) one pair (ranks a,a,b,c,d)
+hints: []
+solution: |-
+  Answer: (a) $13\cdot48/\binom{52}{5}$. (b) See below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Choose the rank of the four cards in 13 ways. The other card is any of the remaining 48. Divide by the total number of hands.
+  >
+  > (b) Choose the pair's rank and two suits in $13\binom42$ ways. Choose three distinct other ranks, then one suit for each, in $\binom{12}{3}4^3$ ways. Divide the product by $\binom{52}{5}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-4-sampling-without-replacement
+numeric_parts:
+- part_id: a
+  expected: 0.000240096038415
+  tolerance: 1.200480192075e-06
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: b
+  expected: 0.422569027611
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

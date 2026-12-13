@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-141313
+title: Mean and variance of the number of affected project pairs
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 13
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: A data science class has $2n$ students partnered into $n$ project pairs. On the night that
+  the first project is due, $d$ students among the $2n$ students fall sick from the flu. Assume the $d$
+  students are selected uniformly at random from all $2n$ students. Let $X$ be the number of project pairs
+  that can’t finish because both members get the flu. Find $E(X)$ and $Var(X)$.
+hints: []
+solution: |-
+  Answer: $E(X)=np_2$, $Var(X)=np_2(1-p_2)+n(n-1)(p_4-p_2^2)$, with $p_j$ defined below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Put $p_j=\binom{2n-j}{d-j}/\binom{2n}{d}$ for the probability that a specified $j$ students are all absent, with value zero if $d<j$. Each pair's indicator has mean $p_2$ and variance $p_2(1-p_2)$. Distinct pairs require four specified absences jointly, hence covariance $p_4-p_2^2$. Add the individual and ordered-pair terms. If there is only one pair, the covariance term is absent.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-4-symmetry-and-indicators

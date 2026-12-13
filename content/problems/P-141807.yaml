@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141807
+title: Kinetic energy under Maxwell's velocity model
+primary_skill_id: PR-08
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-08
+  title: (a)
+- id: b
+  skill_id: PR-08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 7
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  [This is Pitman 5.rev.22, with his permission]. In Maxwell’s model of a gas, molecules of mass $m$ are assumed to have velocity components $V_x$, $V_y,$ and $V_z$ that are independent, with a joint distribution that is invariant under rotation of the three-dimensional coordinate system. Maxwell showed that $V_x$, $V_y$, and $V_z$ must each have the normal $(0, \sigma^2)$ distribution for some $\sigma$. Taking this result for granted:
+
+  (a) Find a formula for the density of the kinetic energy $K ~ = ~ \frac{1}{2}mV_x^2 + \frac{1}{2}mV_y^2 + \frac{1}{2}mV_z^2$.
+
+  (b) Find the mean and mode of the energy distribution.
+hints: []
+solution: |-
+  Answer: (a) Gamma $(3/2,1/(m\sigma^2))$. (b) Mean $3m\sigma^2/2$, mode $m\sigma^2/2$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The energy equals $(m\sigma^2/2)$ times a sum of three independent squared standard normals. This sum is gamma $(3/2,1/2)$. Scaling it gives rate $\lambda=1/(m\sigma^2)$, so the positive density is $\lambda^{3/2}k^{1/2}e^{-\lambda k}/\Gamma(3/2)$.
+  >
+  > (b) The gamma mean is $(3/2)/\lambda$. Differentiating the log density gives $1/(2k)-\lambda$, positive before and negative after $k=1/(2\lambda)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-3-the-gamma-family

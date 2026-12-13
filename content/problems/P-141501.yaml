@@ -1,0 +1,112 @@
+schema_version: 1
+id: P-141501
+title: Normalizing and integrating a quadratic density
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+- id: d
+  skill_id: v2.PR.04
+  title: (d)
+- id: e
+  skill_id: v2.PR.04
+  title: (e)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 1
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch15.py:ex_1
+  answer_sim_exempt:
+    a: Нормировочная константа интеграла.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $X$ have density given by
+
+  $$
+  f(x) ~ = ~
+  \begin{cases}
+  c(1 - x^2), ~~ -1 < x < 1 \\
+  0 ~~~~~ \text{otherwise}
+  \end{cases}
+  $$
+
+  Find
+
+  (a) $c$
+
+  (b) the cdf of $X$
+
+  (c) $P(\vert X \vert > 0.5)$
+
+  (d) $E(X)$
+
+  (e) $SD(X)$
+hints: []
+solution: |-
+  Answer: (a) $3/4$. (b) See below. (c) $5/16$. (d) $0$. (e) $1/\sqrt5$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The integral of $1-x^2$ over $(-1,1)$ is $4/3$, so $c=3/4$.
+  >
+  > (b) Integrate from $-1$ to $x$ for $-1<x<1$ to get $F(x)=1/2+3x/4-x^3/4$. It is zero at and below $-1$ and one at and above 1.
+  >
+  > (c) By symmetry the tail probability is $2(1-F(1/2))=5/16$.
+  >
+  > (d) The density is even and $x$ is odd, so the mean is zero.
+  >
+  > (e) The second moment is $(3/4)(2/3-2/5)=1/5$. Take its square root.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-1-density-and-cdf
+numeric_parts:
+- part_id: a
+  expected: 0.75
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: density constant
+- part_id: c
+  expected: 0.3125
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: d
+  expected: 0
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value
+- part_id: e
+  expected: 0.4472135955
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: standard deviation

@@ -1,0 +1,79 @@
+schema_version: 1
+id: P-140302
+title: Comparing and transforming a symmetric distribution
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch03-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: d
+  skill_id: v2.PR.04
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch03-random-variables
+    number: 2
+    source_file: content/Chapter_03/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch03.py:ex_2
+  self_check_values:
+    b_0: 0.4
+    b_1: 0.4
+    b_2: 0.2
+    d_m2: 0.1
+    d_m1: 0.2
+    d_0: 0.4
+    d_1: 0.3
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  The distribution table for a random variable $X$ is given below.
+
+  |$x$ |$-2$|$-1$|$0$|$1$|$2$|
+  |:---:|:---:|:---:|:---:|:---:|:---:|
+  |$P(X=x)$|$0.1$|$0.2$|$0.4$|$0.2$|$0.1$|
+
+  (a) Fill in the blank with $=$ or $\stackrel{d}{=}$, picking the stronger one if both are applicable, and leaving it blank if neither is applicable. Explain your choice.
+
+  $X ~~ \underline{~~~~~~~~~~~~~~} ~~ -X$
+
+  (b) Draw a distribution table for $\vert X \vert$.
+
+  (d) Draw a distribution table for $\min(X, 1)$.
+hints: []
+solution: |-
+  Answer: (a) Equal in distribution. (b) Masses $0.4,0.4,0.2$. (d) Masses $0.1,0.2,0.4,0.3$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The probabilities at $x$ and $-x$ coincide for every possible $x$. But $X=-X$ only when $X=0$, so equality in distribution is the stronger valid claim here.
+  >
+  > (b) At $0$ retain its original mass $0.4$. At $1$ add the masses at $-1,1$ to get $0.4$. At $2$ add those at $-2,2$ to get $0.2$.
+  >
+  > (d) The masses at $-2,-1,0$ are unchanged. The outcomes $1$ and $2$ both map to $1$, so its new probability is $0.2+0.1=0.3$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch03-random-variables/theory#3-3-equality

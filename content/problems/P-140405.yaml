@@ -1,0 +1,75 @@
+schema_version: 1
+id: P-140405
+title: Comparing independent discrete variables
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch04-relations-between-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+- id: d
+  skill_id: v2.PR.04
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch04-relations-between-variables
+    number: 5
+    source_file: content/Chapter_04/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Independent random variables $R$ and $S$ have possible values $0, 1, 2, \ldots, N$ for an integer $N > 3$. For $0 \le k \le N$ let $r_k = P(R = k)$ and let $s_k = P(S = k)$.
+
+  Write expressions for the following probabilities in terms of $r_0, r_1, \ldots, r_N$ and $s_1, s_2, \ldots, s_N$.
+
+  (a) $P(S = R+3)$
+
+  (b) $P(S > R+3)$
+
+  (c) $P(\max(R, S) \le n)$ for $0 \le n \le N$
+
+  (d) $P(\min(R, S) \le n)$ for $0 \le n \le N$
+hints: []
+solution: |-
+  Answer: See the sums below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Sum the joint masses $r_k s_{k+3}$ over $k=0,\ldots,N-3$.
+  >
+  > (b) Sum $r_k\sum_{j=k+4}^{N}s_j$ over $k=0,\ldots,N-4$, with an empty sum equal to zero.
+  >
+  > (c) Both variables must be at most $n$, giving $(\sum_{k=0}^n r_k)(\sum_{j=0}^n s_j)$. Use $s_0=1-\sum_{j=1}^Ns_j$ if eliminating $s_0$ explicitly.
+  >
+  > (d) Subtract the chance that both variables exceed $n$ from one. The result is $1-(\sum_{k=n+1}^N r_k)(\sum_{j=n+1}^N s_j)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch04-relations-between-variables/theory#4-5-dependence-and-independence

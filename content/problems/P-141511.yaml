@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-141511
+title: A tail integral for the expectation
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 11
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $T$ be a non-negative random variable that has density $f$. For each $t > 0$, let $S(t) = P(T > t)$. Show that $E(T) = \int_0^\infty S(t)dt$.
+
+  [Write $S(t)$ as an integral of $f$, then switch the order of integration.]
+hints: []
+solution: |-
+  Answer: $E(T)=\int_0^\infty S(t)\,dt$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Write $S(t)=\int_t^\infty f(u)\,du$. The integration region is $0\le t\le u<\infty$. Reverse the integrals, which is valid for their nonnegative integrand. This gives $\int_0^\infty (\int_0^u dt)f(u)\,du=\int_0^\infty u f(u)\,du=E(T)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-5-calculus-in-sympy

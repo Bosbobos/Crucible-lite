@@ -1,0 +1,84 @@
+schema_version: 1
+id: P-141509
+title: CDF and moments of a bilateral exponential
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 9
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch15.py:ex_9
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $X$ have the *bilateral exponential* density given by
+
+  $$
+  f_X(x) ~ = ~  \frac{1}{2}e^{-|x|}, ~~~~ -\infty < x < \infty.
+  $$
+
+  Use what you know about the exponential density to find, *without integration*,
+
+  (a) the cdf of $X$
+
+  (b) $E(X)$
+
+  (c) $Var(X)$
+hints: []
+solution: |-
+  Answer: (a) $e^x/2$ for $x<0$ and $1-e^{-x}/2$ for $x\ge0$. (b) 0. (c) 2.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > View $X$ as an independent fair sign times an exponential $(1)$ magnitude. Its density on each half-line is the corresponding half of the exponential density.
+  >
+  > (a) On the negative half-line, the sign must be negative and the magnitude at least $-x$. On the nonnegative half-line, the complement requires a positive sign and magnitude above $x$.
+  >
+  > (b) The fair sign has mean zero.
+  >
+  > (c) Squaring removes the sign. The exponential magnitude has mean and SD both 1, so its second moment is $1^2+1^2=2$. This is also the variance of $X$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-4-exponential-distribution
+numeric_parts:
+- part_id: b
+  expected: 0
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value
+- part_id: c
+  expected: 2
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: variance

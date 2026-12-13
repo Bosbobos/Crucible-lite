@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-141810
+title: Standard normal second moment from a Gamma integral
+primary_skill_id: CA-05
+secondary_skill_ids: []
+problem_family_id: unclassified-CA-05
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: CA-05
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 10
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $Z$ be standard normal. You have seen a [probabilistic argument](https://data140.org/textbook/content/chapter-18/standard-normal-basics/#variance) for the fact that $E(Z^2) = 1$. Derive the same fact by writing $E(Z^2)$ as an integral and evaluating the integral.
+
+  [Notice that you are integrating an even function, then make a variable substitution to convert your integral into a gamma integral, then use gamma facts.]
+hints: []
+solution: |-
+  Answer: $E(Z^2)=1$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > By evenness, $E(Z^2)=2\int_0^\infty z^2 e^{-z^2/2}\,dz/\sqrt{2\pi}$. With $u=z^2/2$, this is $2\Gamma(3/2)/\sqrt\pi$. Apply $\Gamma(3/2)=\tfrac12\Gamma(1/2)=\sqrt\pi/2$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-3-the-gamma-family

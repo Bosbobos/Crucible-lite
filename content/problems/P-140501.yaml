@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-140501
+title: Bounds on agreement with any survey statement
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 1
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_1
+  self_check_values:
+    lower: 0.2
+    upper: 0.47
+  answer_sim: none
+  answer_sim_reason: Границы достижимы для разных зависимостей между событиями, заданных только маргинальными
+    вероятностями.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  In a 2019 survey of US adults,
+
+  - 15% agreed that medical doctors are transparent about conflicts of interest
+  - 12% agreed that medical doctors admit and take responsibility for mistakes
+  - 20% agreed that medical doctors face serious consequences for misconduct
+
+  Suppose one of the surveyed adults is picked at random. If possible, find the chance that the selected person agreed with at least one of the three statements. If this is not possible with the information given, find the best bounds you can for the chance.
+hints: []
+solution: |-
+  Answer: The sharp bounds are 20% and 47%.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The union contains the largest event and its probability is at most the sum, so it lies between $0.20$ and $0.15+0.12+0.20=0.47$. The lower bound occurs if both smaller events are subsets of the largest. The upper bound occurs if all three are disjoint. Both arrangements fit the given margins.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-1-bounding-the-chance-of-a-union

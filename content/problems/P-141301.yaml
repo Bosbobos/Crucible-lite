@@ -1,0 +1,82 @@
+schema_version: 1
+id: P-141301
+title: Moments of a linear combination
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+- id: c
+  skill_id: v2.PR.08
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 1
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch13.py:ex_1
+  self_check_values:
+    a_mean: 77
+    a_var: 695
+    b_mean: 77
+    b_var: 911
+  answer_sim: none
+  answer_sim_reason: Ковариация задана через моменты, конкретная совместная модель для симуляции не задана.
+    Моменты заданы, совместный закон не задан.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  For random variables $X$ and $Y$, suppose
+
+  - $E(X)=5$ , $Var(X)=2$
+  - $E(Y)=-3$ , $Var(Y)=7$
+
+  Let $W=8X-9Y+10$.
+
+  (a) Find $E(W)$ and $Var(W)$ if X and Y are independent.
+
+  (b) Find $E(W)$ and $Var(W)$ if $Cov(X, Y)=-1.5$ .
+
+  (c) If $Cov(X, Y)=-1.5$, find $Cov(X, W)$.
+hints: []
+solution: |-
+  Answer: (a) Mean 77, variance 695. (b) Mean 77, variance 911. (c) Covariance $59/2$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The mean is $8(5)-9(-3)+10=77$ in either case. The variance is $8^2(2)+9^2(7)-144Cov(X,Y)$. This equals 695 when the covariance vanishes and 911 when it is $-1.5$.
+  >
+  > (c) Bilinearity gives $Cov(X,W)=8Var(X)-9Cov(X,Y)=16+13.5=59/2$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-2-properties-of-covariance
+numeric_parts:
+- part_id: c
+  expected: 29.5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: covariance

@@ -1,0 +1,50 @@
+schema_version: 1
+id: P-141505
+title: Scaling an exponential waiting time
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 5
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Let $X$ have the exponential $(\lambda)$ distribution and let $c$ be a positive constant. Let
+  $Y=cX$. Find the survival function of $Y$ and hence identify the distribution of $Y$.
+hints: []
+solution: |-
+  Answer: $Y\sim\mathrm{Exponential}(\lambda/c)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > For $y\ge0$, $P(Y>y)=P(X>y/c)=e^{-\lambda y/c}$. For $y<0$, the survival function is one. These are precisely the exponential survival probabilities for rate $\lambda/c$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-4-exponential-distribution

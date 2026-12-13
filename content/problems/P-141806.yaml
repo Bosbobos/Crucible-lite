@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-141806
+title: A weight percentile and the difference of two weights
+primary_skill_id: PR-08
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-08
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-08
+  title: (a)
+- id: b
+  skill_id: PR-08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 6
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch18.py:ex_6
+  answer_sim_exempt:
+    a: Масштаб вычисляется из заданного квантиля нормального распределения.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Weights in a population are normally distributed with mean 150 pounds. Just about 5% of the people weigh more than 185 pounds.
+
+  (a) Find the SD of the weights. You can leave your answer in terms of the standard normal cdf $\Phi$ if you don’t have access to a notebook cell in which to do the numerical calculation.
+
+  (b) Two people are drawn at random. Find the chance that their weights are within 10 pounds of each other. If your answer to (a) isn’t numerical, you can just call it $\sigma$ for brevity.
+hints: []
+solution: |-
+  Answer: (a) $\sigma=35/\Phi^{-1}(0.95)$. (b) $2\Phi(10/(\sqrt2\,\sigma))-1$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The 95th percentile is 185, so standardizing gives $(185-150)/\sigma=\Phi^{-1}(0.95)$.
+  >
+  > (b) For independent draws the difference is centered normal with variance $2\sigma^2$. The required probability is between its cutoffs $-10$ and 10; standardize both and use symmetry.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-2-sums-of-independent-normal-variables
+numeric_parts:
+- part_id: a
+  expected: 21.27848911691
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: standard deviation in pounds
+- part_id: b
+  expected: 0.2603452749436
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

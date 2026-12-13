@@ -1,0 +1,50 @@
+schema_version: 1
+id: P-141605
+title: Simulating an exponential variable from a uniform
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch16-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.06
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch16-transformations
+    number: 5
+    source_file: content/Chapter_16/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Let $U$ have the uniform $(0, 1)$ distribution. For $\lambda > 0$, find a function of $U$ that
+  has the exponential $(\lambda)$ distribution.
+hints: []
+solution: |-
+  Answer: $-\log(1-U)/\lambda$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The target CDF for $t\ge0$ is $1-e^{-\lambda t}$. Set $U=1-e^{-\lambda t}$ and solve for $t$. The inverse-CDF transformation gives the result. The function $-\log(U)/\lambda$ has the same law because $1-U$ is also uniform.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch16-transformations/theory#16-3-simulation-via-the-cdf

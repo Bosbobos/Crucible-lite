@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-141705
+title: Single and joint uniform order statistics
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch17-joint-densities
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.10
+  title: (a)
+- id: b
+  skill_id: v2.PR.10
+  title: (b)
+- id: c
+  skill_id: v2.PR.10
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch17-joint-densities
+    number: 5
+    source_file: content/Chapter_17/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $U_i$, $1 \le i \le 20$ be i.i.d. uniform $(0, 1)$ variables, and let $U_{(k)}$ be the $k$th order statistic.
+
+  (a) What is the density of $U_{(7)}$?
+
+  (b) Without integrating the density, find the cdf of $U_{(7)}$.
+
+  [Draw a line representing the unit interval and put down crosses representing the variables. For $U_{(7)}$ to be less than $x$, how must you distribute the crosses?]
+
+  (c) Find the joint density of $U_{(7)}$ and $U_{(12)}$.
+hints: []
+solution: |-
+  Answer: (a) Beta $(7,14)$. (b) A binomial upper tail. (c) See the joint density below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The seventh order statistic of 20 independent uniforms has beta parameters $7$ and $20-7+1=14$.
+  >
+  > (b) For $0<x<1$, it is at most $x$ when at least seven uniforms fall below $x$. The CDF is $\sum_{k=7}^{20}\binom{20}{k} x^k(1-x)^{20-k}$, with the usual values zero and one outside the support.
+  >
+  > (c) For $0<x<y<1$, six points must fall below $x$, four between $x$ and $y$, and eight above $y$. One point falls at each of the two order-statistic intervals. Thus the joint density is $20! x^6(y-x)^4(1-y)^8/(6!4!8!)$, zero elsewhere.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch17-joint-densities/theory#17-4-beta-densities-with-integer-parameters

@@ -1,0 +1,63 @@
+schema_version: 1
+id: P-140513
+title: Simultaneous coverage for three intervals
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 13
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_13
+  answer_sim: none
+  answer_sim_reason: Порог гарантии для произвольной зависимости между покрытиями.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Remember from Data 8 that a confidence interval is a random interval estimate of a fixed population parameter. Remember also that the process for generating a $p$% confidence interval has probability $p$% of producing an interval that contains (or *covers*) the parameter being estimated.
+
+  If you are estimating several parameters, each by a confidence interval, then the *simultaneous coverage probability* is the chance that all the intervals are good. In other words it is the chance that each of the confidence intervals contains the parameter it is trying to estimate.
+
+  Suppose you are interested in a numerical variable, and suppose you plan to use a random sample to construct confidence intervals for the population median, the population medan, and the population standard deviation. Fill in the blank and justify your choice:
+
+  If each of the three confidence intervals has confidence level $\underline{~~~~~~~~~~~~~~}$%, then the simultaneous coverage probability is at least 95%.
+hints: []
+solution: |-
+  Answer: $98\tfrac13\%$ is the minimum sufficient level.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Write $q$ for the probability that a given interval misses. At least one miss has probability at most $3q$. To guarantee simultaneous coverage of at least $0.95$ it is sufficient that $q\le0.05/3=1/60$. The minimum common level is therefore $100(1-1/60)\%$. This threshold is sharp because the three miss events can be disjoint.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-1-bounding-the-chance-of-a-union
+numeric_parts:
+- part_id: result
+  expected: 98.3333333333
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: percent

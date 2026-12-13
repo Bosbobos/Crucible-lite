@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-141804
+title: Rescaling gamma variables and squared normals
+primary_skill_id: PR-08
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-08
+  title: (a)
+- id: b
+  skill_id: PR-08
+  title: (b)
+- id: c
+  skill_id: PR-08
+  title: (c)
+- id: d
+  skill_id: PR-08
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 4
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $Z$ be standard normal and let $X$ have the gamma $(r, \lambda)$ density. This exercise requires minimal calculation.
+
+  (a) For $c > 0$, $cX$ has the $\underline{~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}$ distribution.
+
+  (b) Fill in the blanks: $Z^2$ has the $\underline{~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}$ distribution.
+
+  (c) Let $W$ have the normal $(0, \sigma^2)$ density. Fill in the blank: $W \stackrel{d}{=} \underline{~~~~~~~~~}Z$.
+
+  (d) Fill in the blank: $W^2$ has the $\underline{~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}$ distribution.
+hints: []
+solution: |-
+  Answer: (a) Gamma $(r,\lambda/c)$. (b) Gamma $(1/2,1/2)$. (c) $\sigma Z$. (d) Gamma $(1/2,1/(2\sigma^2))$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Replacing $x$ by $y/c$ and dividing the density by $c$ leaves the shape unchanged and changes the rate to $\lambda/c$.
+  >
+  > (b) Squaring a standard normal produces a chi-squared variable with one degree of freedom, i.e. gamma with both parameters equal to $1/2$.
+  >
+  > (c) Multiplying by $\sigma$ yields normal with variance $\sigma^2$.
+  >
+  > (d) Since $W^2$ has the law of $\sigma^2 Z^2$, apply (a) to (b).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-3-the-gamma-family

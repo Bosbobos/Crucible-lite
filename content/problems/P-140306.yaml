@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-140306
+title: The number of Party A voters in a sample
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch03-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch03-random-variables
+    number: 6
+    source_file: content/Chapter_03/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch03.py:ex_6
+  answer_sim: none
+  answer_sim_reason: Пункт считает конечное число вариантов, а не вероятность.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A population of 50 voters contains 30 from Party A and 20 from the rival Party B. Suppose you take a simple random sample of 10 voters. That's a sample drawn at random without replacement from the population, making all possible samples of size 10 equally likely.
+
+  (a) How many possible samples are there?
+
+  (b) Pick one of the options (i) and (ii) and explain your choice.
+
+  The number of samples that contain 6 Party A voters is
+
+  $~~~~~$ (i) $\binom{30}{6}$ $~~~~~~~~~~$ (ii) $\binom{30}{6}\binom{20}{4}$
+
+  (c) Let $N_A$ be the number of Party A voters in the sample. Find the distribution of $N_A$.
+hints: []
+solution: |-
+  Answer: (a) $\binom{50}{10}$. (b) (ii). (c) See below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Order does not matter, so choose 10 of the 50 voters.
+  >
+  > (b) To get a sample of size 10 with exactly six Party A voters, choose six from Party A and four from Party B. Each pair of choices gives one distinct sample.
+  >
+  > (c) For $k=0,\ldots,10$, the same argument gives $P(N_A=k)=\binom{30}{k}\binom{20}{10-k}/\binom{50}{10}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch03-random-variables/theory#3-2-distributions
+numeric_parts:
+- part_id: a
+  expected: 10272278170
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: number of samples

@@ -1,0 +1,105 @@
+schema_version: 1
+id: P-140611
+title: Occupancy patterns in seven die rolls
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+- id: d
+  skill_id: v2.PR.04
+  title: (d)
+- id: e
+  skill_id: v2.PR.04
+  title: (e)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 11
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch06.py:ex_11
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Seven dice are rolled. Find the probabilities of each of the following events:
+
+  (a) exactly two sixes
+
+  (b) two fours, two fives, and three sixes
+
+  (c) three of one face and four of another
+
+  (d) each face appears
+
+  (e) three each of two different faces
+hints: []
+solution: |-
+  Answer: Divide each favorable count below by $6^7$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Choose two six positions and fill the other five with any non-six face: $\binom72 5^5$.
+  >
+  > (b) The counts are $2,2,3$ for specified faces: $7!/(2!2!3!)$.
+  >
+  > (c) Choose which face appears three times and which appears four times, then place them: $6\cdot5\binom73$.
+  >
+  > (d) One face appears twice and the others once. Choose that face and order the multiset: $6\cdot7!/2!$.
+  >
+  > (e) Choose the two faces that appear three times, then a different singleton face. Their positions can be chosen in $7!/(3!3!)$ ways, giving $\binom62\,4\cdot7!/(3!3!)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-1-the-binomial-distribution
+numeric_parts:
+- part_id: a
+  expected: 0.2344285836763
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.0007501714677641
+  tolerance: 3.7508573388205e-06
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: c
+  expected: 0.00375085733882
+  tolerance: 1.87542866941e-05
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: d
+  expected: 0.05401234567901
+  tolerance: 0.00027006172839505
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: e
+  expected: 0.03000685871056
+  tolerance: 0.0001500342935528
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-141405
+title: Probability within two standard errors
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch14-the-central-limit-theorem
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.11
+  title: (a)
+- id: b
+  skill_id: v2.PR.11
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch14-the-central-limit-theorem
+    number: 5
+    source_file: content/Chapter_14/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch14.py:ex_5
+  answer_sim: none
+  answer_sim_reason: Нормальное приближение для неизвестного закона исходных наблюдений.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $A_n$ be the average of an i.i.d. random sample of size $n$ drawn from a population that has mean $100$ and SD $2$.
+
+  (a) What can you say about the value of $P(A_n \text{ is in the interval } 100 \pm 2)$ if $n = 4$?
+
+  (b) What can you say about the value of $P(A_n \text{ is in the interval } 100 \pm 0.2)$ if $n = 400$?
+hints: []
+solution: |-
+  Answer: (a) At least $3/4$. (b) At least $3/4$, with normal approximation about $0.9545$ when the CLT approximation is accurate.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The two half-widths equal twice the respective standard errors $2/\sqrt n$. Chebyshev guarantees at least $1-1/4$ in both cases. Four observations do not justify assuming a normal shape from the given moments. With 400 observations, the CLT motivates the approximation $\Phi(2)-\Phi(-2)$, whose accuracy still depends on the population distribution.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch14-the-central-limit-theorem/theory#14-5-the-sample-mean
+numeric_parts:
+- part_id: b
+  expected: 0.9544997361036
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

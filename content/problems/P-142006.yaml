@@ -1,0 +1,78 @@
+schema_version: 1
+id: P-142006
+title: Exponential survival with fixed and random rates
+primary_skill_id: v2.PR.09
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.09
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch20-approaches-to-estimation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.09
+  title: (a)
+- id: b
+  skill_id: v2.PR.09
+  title: (b)
+- id: i
+  skill_id: v2.PR.09
+  title: (i)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch20-approaches-to-estimation
+    number: 6
+    source_file: content/Chapter_20/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch20.py:ex_6
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $X$ have an exponential distribution. In this exercise you will compare two scenarios: one where the rate of the exponential is a constant, and one where the rate is a random variable.
+
+  (a) If $X$ has the exponential $(0.5)$ distribution, find the numerical value of $P(X > 4)$.
+
+  (b) Now suppose $X$ has the exponential $(Y)$ distribution where $Y$ is a random variable with the gamma $(0.5, 1)$ distribution. That is, for each $y > 0$, let the conditional distribution of $X$ given $Y = y$ be exponential $(y)$. For each statement (i) and (ii), say whether is true or false. If it is true, prove it. If it is false, find the correct numerical value of the quantity involved.
+
+  (i) $E(Y) = 0.5$.
+
+  (ii) $P(X > 4)$ is equal to the answer in (a).
+hints: []
+solution: |-
+  Answer: (a) $e^{-2}$. (b)(i) True. (ii) False, $1/\sqrt5$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The exponential survival probability at 4 is $e^{-0.5\cdot4}$.
+  >
+  > (b)(i) The gamma mean is the shape divided by the rate, $0.5/1$.
+  >
+  > (ii) Integrating the conditional survival $e^{-4y}$ against the gamma density changes the integrand's rate from 1 to 5 but keeps its original normalizing coefficient. The integral is therefore $(1/5)^{1/2}$, different from $e^{-2}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch20-approaches-to-estimation/theory#20-3-prior-and-posterior
+numeric_parts:
+- part_id: a
+  expected: 0.135335283237
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.4472135955
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

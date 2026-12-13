@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141503
+title: Comparing the minimum and average of uniforms
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch15-continuous-distributions
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch15-continuous-distributions
+    number: 3
+    source_file: content/Chapter_15/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $U_1, U_2, \ldots, U_n$ be i.i.d. uniform on the interval $(-1, 1)$. Assume $n$ is large.
+
+  (a) Let $M_n = \min(U_1, U_2, \ldots, U_n)$. For $-1 < x < 1$, find or approximate $P(M_n > x)$.
+
+  (b) Let $A_n = \frac{1}{n}\sum_{i=1}^n U_i$. For $-1 < x < 1$, find or approximate $P(A_n > x)$.
+hints: []
+solution: |-
+  Answer: (a) $((1-x)/2)^n$. (b) Approximately $1-\Phi(x\sqrt{3n})$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) For the minimum to exceed $x$, all independent variables must exceed it. Each has probability $(1-x)/2$.
+  >
+  > (b) The uniform population has mean zero and variance $1/3$. The CLT approximates the mean by a normal variable with SD $1/\sqrt{3n}$. Standardize $x$ and take the upper tail.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch15-continuous-distributions/theory#15-3-expectation

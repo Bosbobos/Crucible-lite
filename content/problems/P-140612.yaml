@@ -1,0 +1,91 @@
+schema_version: 1
+id: P-140612
+title: Exact randomization tests for group allocations
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 12
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch06.py:ex_12
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  The Early Start Denver Model (EDSM) is a developmental behavioral intervention for toddlers diagnosed with Autism Spectrum Disorder. In a [randomized controlled trial](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4951085/) to evaluate the efficacy of ESDM, 48 children were assigned randomly to an ESDM group and a control group.
+
+  You can assume that a simple random sample of 24 children was chosen for the ESDM group and the remainder for the control group. In this exercise you will analyze some of the data from the study using [Fisher's Exact Test](http://prob140.org/textbook/content/Chapter_06/03_Hypergeometric_Distribution.html#fisher-s-exact-test), one of the primary tools used in the paper.
+
+  You will need Python to compute numerical values of the probabilities.
+
+  (a) As in all RCTs, researchers studied the compositions of the treatment and control groups before the start of the interventions, to see how similar or different the two groups were just due to the random assignment.
+
+  Children in the study had two levels of Autistic Spectrum Disorder, one less severe than the other. Of the 48 children in the study, 9 had the less severe kind, and 3 of them were assigned to the treatment group.
+
+  What is the chance that randomization would result in 3 or fewer of the 9 children with the less severe condition being assigned to the treatment group? Find the numerical value of the chance and say what it suggests about the randomization.
+
+  (b) The paper's report of the calculation in Part (a) says, "At baseline, the diagnoses in each group were not significantly different (Fisher’s exact test, P =.461)." What is the relation between the $P$-value reported in the paper and the answer you got in (a)? Explain where the difference comes from and show how the value of $0.461$ arises.
+
+  (c) After two years, 7 children in the ESDM group had improved outcomes compared with 1 child in the control group. Use these data and Fisher's exact test to draw a conclusion about whether or not the treatment was beneficial.
+
+  [The authors of the paper performed a more complicated test but their conclusion is consistent with the conclusion here.]
+hints: []
+solution: |-
+  Answer: (a) Lower tail through 3. (b) The two-sided tail is approximately 0.461. (c) The beneficial-direction tail is about 0.024.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Under random assignment, the count $J$ of less severe diagnoses in the treatment group has mass $\binom9j\binom{39}{24-j}/\binom{48}{24}$. The observed lower tail is the sum through $j=3$. This probability is substantial, so the baseline imbalance does not provide strong evidence against random assignment.
+  >
+  > (b) The observed imbalance in the opposite direction corresponds to $J\ge6$: the control group then has at most three such diagnoses. The two tails are equally probable, so the two-sided test doubles the one-sided probability.
+  >
+  > (c) Under the null that treatment has no effect, treat the 8 improved outcomes as fixed, and count how many went to the treatment group under random assignment. The one-sided probability is $[\binom87\binom{40}{17}+\binom88\binom{40}{16}]/\binom{48}{24}$. The observed allocation provides evidence in the direction of benefit under this test.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-3-multinomial-distribution
+numeric_parts:
+- part_id: a
+  expected: 0.2306983985228
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.4613967970457
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: c
+  expected: 0.02396181557065
+  tolerance: 0.00011980907785325
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

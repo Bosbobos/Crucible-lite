@@ -1,0 +1,76 @@
+schema_version: 1
+id: P-140608
+title: Education in a sample from a large city
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 8
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch06.py:ex_8
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A city has one million residents, of whom 48% have some college education. A simple random sample of 200 residents is taken.
+
+  (a) What is the chance that the majority (more than half) of the sampled residents have some college education?
+
+  (b) Find the binomial approximation to the chance in Part (a).
+
+  (c) Do you think the binomial approximation in Part (b) is justified? Why or why not?
+hints: []
+solution: |-
+  Answer: (a) Hypergeometric upper tail from 101. (b) Binomial upper tail from 101. (c) Yes.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Sum $\binom{480000}{j}\binom{520000}{200-j}/\binom{1000000}{200}$ for $j=101,\ldots,200$.
+  >
+  > (b) The approximation is $\sum_{j=101}^{200}\binom{200}{j}0.48^j0.52^{200-j}$.
+  >
+  > (c) Two hundred draws change the composition of a population of one million very little. Conditional chances of drawing an educated resident stay close to $0.48$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-4-the-hypergeometric-revisited
+numeric_parts:
+- part_id: a
+  expected: 0.261941041495
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.2619617257828
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

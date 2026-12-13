@@ -1,0 +1,72 @@
+schema_version: 1
+id: P-141304
+title: Means and standard deviations for three models
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+- id: c
+  skill_id: v2.PR.08
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 4
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch13.py:ex_4
+  self_check_values:
+    a_mean: 4
+    a_sd: 1.632993161855
+    b_mean: 1.153846153846
+    b_sd: 0.904411587842
+    c_mean: 4.5
+    c_sd: 2.872281323269
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Find the expectation and SD of
+
+  (a) the number of times red faces appear in 12 rolls of a die that has two red faces and four green faces
+
+  (b) the number of face cards in a 5-card poker hand
+
+  (c) one random draw from the 10 digits 0, 1, 2, 3, 4, 5, 6, 7, 8, and 9
+hints: []
+solution: |-
+  Answer: (a) $4,\sqrt{8/3}$. (b) $15/13,\sqrt{5(3/13)(10/13)(47/51)}$. (c) $4.5,\sqrt{33/4}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The red count is binomial $(12,1/3)$, with mean $12/3$ and variance $12(1/3)(2/3)$.
+  >
+  > (b) For any of the five card positions the success probability is $12/52=3/13$. Add their means. Sampling without replacement multiplies the binomial variance by $(52-5)/(52-1)$ by the finite population correction.
+  >
+  > (c) The sum of the digits divided by ten is $4.5$. The sum of their squares divided by ten is $28.5$, so the variance is $28.5-4.5^2=33/4$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-3-sums-of-independent-variables

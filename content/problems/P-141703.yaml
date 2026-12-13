@@ -1,0 +1,78 @@
+schema_version: 1
+id: P-141703
+title: Integration domains for a triangular distribution
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch17-joint-densities
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.10
+  title: (a)
+- id: b
+  skill_id: v2.PR.10
+  title: (b)
+- id: c
+  skill_id: v2.PR.10
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch17-joint-densities
+    number: 3
+    source_file: content/Chapter_17/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $X$ and $Y$ have joint density $f$ given by
+
+  $$
+  f(x, y) ~ = ~
+  \begin{cases}
+  \frac{40}{243}x(3-x)(x-y), ~~~~ 0 < y < x < 3 \\
+  0 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ \text{otherwise.}
+  \end{cases}
+  $$
+
+  Write the each of the following in terms of $f$ but do not simplify the
+  expression. Integrals should not include regions where $f(x, y) = 0$.
+
+  (a) $P(Y > 1)$
+
+  (b) the conditional density of $X$ given $Y = 1$ (please be clear about
+  the values on which the density is positive)
+
+  (c) $E(e^{XY})$
+hints: []
+solution: |-
+  Answer: See the integrals below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Integrate $\int_1^3\int_y^3 f(x,y)\,dx\,dy$.
+  >
+  > (b) For $1<x<3$ the conditional density is $f(x,1)/\int_1^3 f(u,1)\,du$, and it is zero outside that range.
+  >
+  > (c) The expectation is $\int_0^3\int_0^x e^{xy} f(x,y)\,dy\,dx$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch17-joint-densities/theory#17-3-marginal-and-conditional-densities

@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-140402
+title: The first two repeated tickets
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch04-relations-between-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch04-relations-between-variables
+    number: 2
+    source_file: content/Chapter_04/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A box contains four tickets labeled $1, 2, 3$, and $4$. Suppose you draw tickets one by one at random with replacement.
+
+  - Let $X$ be the number of draws until the first time you draw a ticket that you have drawn before.
+  - Let $Y$ be the number of draws until the second time you draw a ticket that you have drawn before.
+
+  For example, if first few draws are $2, 3, 1, 3, 4, 1$ then $X = 4$ and $Y=6$.
+
+  (a) What are the possible values $(x, y)$ of the random pair $(X, Y)$?
+
+  (b) Find the joint distribution of $X$ and $Y$.
+hints: []
+solution: |-
+  Answer: (a) $2\le x\le5$ and $x+1\le y\le6$. (b) See below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) There can be at most four distinct tickets. The second repeat can occur on the very next draw after the first or on any later draw through draw 6.
+  >
+  > (b) The probability of no repeat through draw $x-1$ is $\prod_{j=0}^{x-2}(4-j)/4$. The repeat at $x$ then has conditional probability $(x-1)/4$. Each draw after $x$ and before $y$ must be new, and after draw $i$ there are $i-1$ distinct tickets for $x\le i<y$. The second repeat thus has conditional probability $(y-2)/4$ on draw $y$. Multiplying gives
+  > $$
+  > P(X=x,Y=y)=
+  > \left(\prod_{j=0}^{x-2}\frac{4-j}{4}\right)\frac{x-1}{4}
+  > \left(\prod_{i=x}^{y-2}\frac{5-i}{4}\right)\frac{y-2}{4}.
+  > $$
+  > An empty product equals one. Outside the support from (a), the probability is zero.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch04-relations-between-variables/theory#4-1-joint-distributions

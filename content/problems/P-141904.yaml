@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-141904
+title: Markov and Chebyshev bounds for a sum of independent indicators
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch19-distributions-of-sums
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+- id: c
+  skill_id: v2.PR.06
+  title: (c)
+- id: d
+  skill_id: v2.PR.06
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch19-distributions-of-sums
+    number: 4
+    source_file: content/Chapter_19/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  **Markov and Chebyshev Bounds on the Poisson-Binomial Upper Tail**
+
+  For $j \ge 1$ let $I_j$ be independent indicators such that $P(I_j = 1) = p_j$. Let $X = I_1 + I_2 + \ldots + I_n$. Then $X$ is the number of successes in $n$ independent trials that are not necessarily identically distributed.
+
+  We say that $X$ has the Poisson-binomial distribution with parameters $p_1, p_2, \ldots, p_n$. As you saw in lab, the binomial is the special case when all the $p_j$'s are equal.
+
+  These distributions arise in statistical learning theory, the theory of randomized algorithms, and other areas.
+
+  Let $E(X) = \mu$. For $c > 0$, you are going to find an upper bound on $P(X \ge (1+c)\mu)$. That's the chance that $X$ exceeds its mean by some percent.
+
+  In the special case of the binomial, $\mu = np$ and so $P(X \ge (1+c)\mu)$ can be rewritten as $P(\frac{X}{n} - p \ge cp)$. That's the chance that the sample proportion exceeds $p$ by some percent.
+
+  (a) Find $\mu = E(X)$ and $\sigma^2 = Var(X)$ in terms of $p_1, p_2, \ldots, p_n$.
+
+  (b) Find Markov's bound on $P(X \ge (1+c)\mu)$.
+
+  (c) Find Chebyshev's bound on $P(X \ge (1+c)\mu)$ in terms of $\mu$ and $\sigma$.
+
+  (d) If all the $p_j$'s are equal to $p$, what is the value of the bound in (c)?
+hints: []
+solution: |-
+  Answer: (a) $\mu=\sum_jp_j$, $\sigma^2=\sum_jp_j(1-p_j)$. (b) $1/(1+c)$. (c) $\sigma^2/(c^2\mu^2)$. (d) $(1-p)/(c^2np)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Add the indicator means and, by independence, their variances.
+  >
+  > (b) Markov at the positive threshold $(1+c)\mu$ gives $\mu/[(1+c)\mu]$.
+  >
+  > (c) The event implies $|X-\mu|\ge c\mu$. Apply Chebyshev at this threshold.
+  >
+  > (d) Substitute $\sigma^2=np(1-p)$ and $\mu=np$. The bounds with denominators involving $\mu$ apply when $\mu>0$. If $\mu=0$, all indicators are zero almost surely and the threshold event has probability one.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch19-distributions-of-sums/theory#19-4-chernoff-bound

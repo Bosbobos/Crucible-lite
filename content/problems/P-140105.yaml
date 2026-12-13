@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-140105
+title: Typing the letters of ORANGE
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch01-fundamentals
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.01
+  title: (a)
+- id: b
+  skill_id: v2.PR.01
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch01-fundamentals
+    number: 5
+    source_file: content/Chapter_01/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch01.py:ex_5
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A monkey hits the keys of a typewriter at random, picking each of the 26
+  letters of the English alphabet uniformly each time regardless of what
+  it has picked at all other times.
+
+  (a)  What is the chance that the first six letters are ORANGE, in that order?
+
+  (b)  What is the chance that the first six letters can form the word ORANGE, by rearrangement if necessary?
+hints: []
+solution: |-
+  Answer: (a) $1/26^6$. (b) $6!/26^6$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) There are $26^6$ equally likely six-letter sequences and exactly one spells ORANGE.
+  >
+  > (b) The six letters of ORANGE are distinct, so there are $6!$ different sequences that can be rearranged to spell it. Each has the probability from (a).
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch01-fundamentals/theory#1-2-equally-likely-outcomes
+numeric_parts:
+- part_id: a
+  expected: 3.23712829739e-09
+  tolerance: 1.618564148695e-11
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: b
+  expected: 2.33073237412e-06
+  tolerance: 1.16536618706e-08
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

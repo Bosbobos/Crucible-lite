@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-140506
+title: Bounds on using all three platforms
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 6
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_6
+  self_check_values:
+    lower: 0.25
+    upper: 0.68
+  answer_sim: none
+  answer_sim_reason: Границы достижимы для разных зависимостей между событиями, заданных только маргинальными
+    вероятностями.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: In 2018, 85% of US teens used YouTube, 72% used Instagram, and 68% used Snapchat. Suppose a
+  US teen was picked at random in 2018. If possible, find the chance that the selected teen used all of
+  these platforms. If this is not possible with the information given, find the best bounds you can for
+  the chance.
+hints: []
+solution: |-
+  Answer: The sharp bounds are 25% and 68%.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The intersection has probability at most that of its least probable event, $0.68$. Its complement is the union of the three non-use events. Their probabilities total $0.15+0.28+0.32=0.75$, so the intersection has probability at least $0.25$. Disjoint non-use events attain the lower bound. Making the Snapchat users a subset of both other groups attains the upper bound.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-1-bounding-the-chance-of-a-union

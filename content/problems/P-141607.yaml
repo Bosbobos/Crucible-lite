@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141607
+title: Mapping between two continuous distributions
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch16-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch16-transformations
+    number: 7
+    source_file: content/Chapter_16/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let the random variable $X$ have cdf $F$ and let the random variable $Y$ have cdf $G$. You can assume that both $F$ and $G$ are continuous and increasing.
+
+  (a) Find a function $h$ such that the random variable $h(X)$ has the uniform $(0, 1)$ distribution.
+
+  (b) Use Part (a) to find a function $g$ such that the random variable $g(X)$ has the same distribution as $Y$.
+hints: []
+solution: |-
+  Answer: (a) $h=F$. (b) $g=G^{-1}\circ F$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The probability integral transform gives $P(F(X)\le u)=P(X\le F^{-1}(u))=u$ for $0<u<1$. With flat intervals one can use the generalized quantile, since those intervals carry no probability.
+  >
+  > (b) Applying the target inverse CDF to the uniform variable gives $P(G^{-1}(F(X))\le y)=P(F(X)\le G(y))=G(y)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch16-transformations/theory#16-3-simulation-via-the-cdf

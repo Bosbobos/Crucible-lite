@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-140301
+title: The first heart in a shuffled deck
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch03-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch03-random-variables
+    number: 1
+    source_file: content/Chapter_03/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch03.py:ex_1
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Cards are dealt from a standard deck until the first heart appears. Let $D$ be the number of cards dealt. Find the following probabilities.
+
+  (a) $P(D = 5)$
+
+  (b) $P(D \le 5)$
+
+  (c) $P(D = 3 \mid D \le 5)$
+hints: []
+solution: |-
+  Answer: (a) $P(D=5)$. (b) $1-P(D>5)$. (c) $P(D=3)/P(D\le5)$, with values below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let $q_j=\binom{39}{j}/\binom{52}{j}$ be the chance that the first $j$ cards are all non-hearts. Then $P(D=j)=q_{j-1}-q_j$. Hence (a) is $q_4-q_5$, (b) is $1-q_5$, and (c) is $(q_2-q_3)/(1-q_5)$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch03-random-variables/theory#3-2-distributions
+numeric_parts:
+- part_id: a
+  expected: 0.0822839135654
+  tolerance: 0.00041141956782700005
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: b
+  expected: 0.778466386555
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: c
+  expected: 0.186641478883
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

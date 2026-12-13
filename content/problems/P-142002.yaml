@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-142002
+title: Maximum likelihood and bias for a uniform endpoint
+primary_skill_id: v2.ST.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.ST.03
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch20-approaches-to-estimation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.ST.03
+  title: (a)
+- id: b
+  skill_id: v2.ST.03
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch20-approaches-to-estimation
+    number: 2
+    source_file: content/Chapter_20/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $X_1, X_2, \ldots, X_n$ be i.i.d. uniform on $(0, \theta)$.
+
+  (a) Find the MLE of $\theta$. [Don't leap into a calculation. Sketch a graph of the function you are trying to maximize, and be careful about its domain. You could start with a specific example, such as $n=3$ and observations 1.4, 17.8, and 12.3.]
+
+  (b) Is the MLE unbiased? If not, use the MLE to construct an unbiased estimate of $\theta$.
+hints: []
+solution: |-
+  Answer: (a) The sample maximum under the usual endpoint convention. (b) Multiply it by $(n+1)/n$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Write $M=\max_i X_i$. The likelihood is zero for $\theta<M$ and proportional to $\theta^{-n}$ for $\theta\ge M$, using the density version that includes the upper endpoint. It decreases over that range, so is maximized at $M$. If the density is defined to be zero at the endpoint, the same supremum is approached as $\theta\downarrow M$ from above.
+  >
+  > (b) For $0<m<\theta$, the maximum has CDF $(m/\theta)^n$ by independence. Integrating its survival function over $(0,\theta)$ gives $E(M)=n\theta/(n+1)$. Thus $M$ is biased downward, and $(n+1)M/n$ is unbiased.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch20-approaches-to-estimation/theory#20-1-maximum-likelihood

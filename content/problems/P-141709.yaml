@@ -1,0 +1,49 @@
+schema_version: 1
+id: P-141709
+title: Variance of a beta variable
+primary_skill_id: v2.PR.10
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.10
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch17-joint-densities
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.10
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch17-joint-densities
+    number: 9
+    source_file: content/Chapter_17/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Let $X$ have the beta $(r, s)$ density. Find $Var(X)$. You can assume $r$ and $s$ are integers.
+hints: []
+solution: |-
+  Answer: $rs/[(r+s)^2(r+s+1)]$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Integrating $x^j$ against the beta $(r,s)$ density gives the ratio of the normalizing integrals of powers for beta $(r+j,s)$ and beta $(r,s)$. For $j=1,2$ their factorial ratios give $E(X)=r/(r+s)$ and $E(X^2)=r(r+1)/[(r+s)(r+s+1)]$. Subtract the squared first moment and simplify.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch17-joint-densities/theory#17-4-beta-densities-with-integer-parameters

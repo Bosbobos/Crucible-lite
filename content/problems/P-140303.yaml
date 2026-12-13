@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-140303
+title: The first repeated die face
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch03-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch03-random-variables
+    number: 3
+    source_file: content/Chapter_03/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch03.py:ex_3
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Suppose you roll a die until the first time you see a face that has appeared before. Let $X$ be the number of rolls required.
+
+  **a)** What are the possible values of $X$?
+
+  **b)** Find the distribution of $X$.
+
+  **c)** Find $P(X \ge 4)$ using only multiplication, not addition. [Think about how the rolls have to come out for the event to occur.]
+hints: []
+solution: |-
+  Answer: (a) $2,\ldots,7$. (b) See below. (c) $5/9$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) A repeat is possible at roll 2 and is unavoidable by roll 7.
+  >
+  > (b) At $k=2,\ldots,7$, the first $k-1$ faces must be distinct and roll $k$ must match one of them. The probability is $\prod_{j=0}^{k-2}(6-j)/6 \cdot (k-1)/6$.
+  >
+  > (c) The first three faces must be distinct. The required probability is $1\cdot(5/6)\cdot(4/6)=5/9$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch03-random-variables/theory#3-2-distributions
+numeric_parts:
+- part_id: c
+  expected: 0.555555555556
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

@@ -1,0 +1,80 @@
+schema_version: 1
+id: P-140905
+title: Expected black fraction in a reinforced urn
+primary_skill_id: v2.PR.09
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.09
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch09-conditioning-revisited
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.09
+  title: (a)
+- id: b
+  skill_id: v2.PR.09
+  title: (b)
+- id: c
+  skill_id: v2.PR.09
+  title: (c)
+- id: d
+  skill_id: v2.PR.09
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch09-conditioning-revisited
+    number: 5
+    source_file: content/Chapter_09/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch09.py:ex_5
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  You have seen this model before; it is used in many contexts, for example to model contagion. Start with one white and one black ball. Draw one ball at random, then replace it in the urn along with another ball of its color. Keep doing this.
+
+  Let $B_n$ be the number of black balls in the urn just before the $n$th ball is drawn. So $B_1 = 1$ with probability 1.
+
+  (a) Just before the $n$th ball is drawn, how many balls are there in the urn?
+
+  (b) For each $n$, find $E(B_{n+1} \mid B_n)$.
+
+  (c) Use induction and Part **b** to find $E(B_n)$ for each $n$.
+
+  (d) Let $X_n$ be the proportion of black balls in the urn just before the $n$th ball is drawn. Find $E(X_n)$ for each $n$.
+hints: []
+solution: |-
+  Answer: (a) $n+1$. (b) $B_n(n+2)/(n+1)$. (c) $(n+1)/2$. (d) $1/2$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The starting two balls were augmented once on each of the $n-1$ preceding draws.
+  >
+  > (b) Write $B_{n+1}=B_n+I_n$ with $I_n$ the indicator of a black draw. Given $B_n$, the indicator has expectation $B_n/(n+1)$.
+  >
+  > (c) This gives $E(B_{n+1})=E(B_n)(n+2)/(n+1)$. Starting with $E(B_1)=1$, substitute $(n+1)/2$ on the right to obtain $(n+2)/2$, proving the formula by induction.
+  >
+  > (d) Divide by the deterministic total $n+1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch09-conditioning-revisited/theory#9-2-expectation-by-conditioning
+numeric_parts:
+- part_id: d
+  expected: 0.5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected proportion

@@ -1,0 +1,60 @@
+schema_version: 1
+id: P-140903
+title: Expected time to deliver candy
+primary_skill_id: v2.PR.09
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.09
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch09-conditioning-revisited
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.09
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch09-conditioning-revisited
+    number: 3
+    source_file: content/Chapter_09/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch09.py:ex_3
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A snack-delivery robot is attempting to deliver candy to Shahzar. Whenever it leaves its home base, it can take one of two paths picked independently of past behavior.
+
+  - With probability $4/5$, it heads directly towards Shahzar and reaches him at a random time with an expected duration of 10 minutes.
+  - With probability $1/5$, it heads off in the wrong direction and returns to its home base (without finding Shahzar) at a random time with an expected duration of 30 minutes, and then immediately leaves again as described.
+
+  Find the expected time between when the robot leaves home base and when it reaches Shahzar.
+hints: []
+solution: |-
+  Answer: $17.5$ minutes.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let $t$ be the expected time starting from the base. The direct branch contributes $(4/5)10$, and the other branch $(1/5)(30+t)$, since the robot starts afresh after returning. Solving $t=8+6+t/5$ gives $17.5$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch09-conditioning-revisited/theory#9-3-expected-waiting-times
+numeric_parts:
+- part_id: result
+  expected: 17.5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected minutes

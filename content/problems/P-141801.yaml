@@ -1,0 +1,95 @@
+schema_version: 1
+id: P-141801
+title: Linear combinations of standard normals
+primary_skill_id: PR-08
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-08
+  title: (a)
+- id: b
+  skill_id: PR-08
+  title: (b)
+- id: c
+  skill_id: PR-08
+  title: (c)
+- id: d
+  skill_id: PR-08
+  title: (d)
+- id: e
+  skill_id: PR-08
+  title: (e)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 1
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch18.py:ex_1
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $S$, $T$, and $R$ be independent standard normal variables. Find the following without using calculus.
+
+  (a) the distribution of $5S - 7$
+
+  (b) the distribution of $5(S-T) - 7$
+
+  (c) $P(S + T > R + 1)$
+
+  (d) $E(5S - 6T + 8R - 9)$
+
+  (e) $Var(5S - 6T + 8R - 9)$
+hints: []
+solution: |-
+  Answer: (a) Normal $(-7,25)$. (b) Normal $(-7,50)$. (c) $1-\Phi(1/\sqrt3)$. (d) $-9$. (e) $125$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Scaling and shifting give mean $-7$ and variance $5^2$.
+  >
+  > (b) Independence gives variance 2 for $S-T$, so the affine transformation has mean $-7$ and variance 50.
+  >
+  > (c) The difference $S+T-R$ is normal with mean zero and variance 3. Standardize the cutoff 1.
+  >
+  > (d) Each standard normal has mean zero, leaving only $-9$.
+  >
+  > (e) Independence removes all covariance terms. The variance is $25+36+64=125$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-2-sums-of-independent-normal-variables
+numeric_parts:
+- part_id: c
+  expected: 0.2818514308254
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: d
+  expected: -9
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected value
+- part_id: e
+  expected: 125
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: variance

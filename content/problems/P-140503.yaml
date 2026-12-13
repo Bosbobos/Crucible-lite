@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-140503
+title: Colors at two positions in a sample
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.01
+  title: (a)
+- id: b
+  skill_id: v2.PR.01
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 3
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A bag contains $m$ M&M’s, of which $g$ are green, $r$ red, and $b$ brown. There are no other colors, so $m=g+r+b$. Assume $m \geq 10$, and suppose I pick $10$ M&M’s at random without replacement.
+
+  (a) What is the chance that the tenth M&M I pick is red?
+
+  (b) What is the chance that second M&M I pick is green given that the tenth is red?
+hints: []
+solution: |-
+  Answer: (a) $r/m$. (b) $g/(m-1)$ if $r>0$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) By symmetry of the random ordering of the candies, each candy is equally likely to be tenth. There are $r$ red ones.
+  >
+  > (b) Condition on a red candy occupying tenth position. All $g$ green candies are among the $m-1$ remaining candies. By symmetry each of those candies is equally likely to occupy the second position. The conditional probability is undefined if $r=0$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-4-sampling-without-replacement

@@ -1,0 +1,51 @@
+schema_version: 1
+id: P-140507
+title: At least one of three classes is absent
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 7
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: A population has three classes of individuals, in the proportions 0.6, 0.3, and 0.1. If you
+  sample $n$ individuals at random with replacement, what is the chance that the sample doesn't contain
+  all the classes?
+hints: []
+solution: |-
+  Answer: $0.4^n+0.7^n+0.9^n-0.6^n-0.3^n-0.1^n$ for $n\ge1$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let each event specify a missing class. Its probability is $(1-p)^n$ for the appropriate class proportion $p$. Each pairwise intersection forces all observations to be from the only remaining class. The triple intersection is impossible for a nonempty sample. Apply inclusion-exclusion to the three absence events.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-2-inclusion-exclusion

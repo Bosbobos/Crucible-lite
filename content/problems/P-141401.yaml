@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-141401
+title: Reading and multiplying probability generating functions
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch14-the-central-limit-theorem
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.11
+  title: (a)
+- id: b
+  skill_id: v2.PR.11
+  title: (b)
+- id: c
+  skill_id: v2.PR.11
+  title: (c)
+- id: d
+  skill_id: v2.PR.11
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch14-the-central-limit-theorem
+    number: 1
+    source_file: content/Chapter_14/07_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A non-negative integer valued random variable $X$ has probability generating function given by $G(s) = 0.4s + 0.3s^3 + 0.3s^5$ for all $s$.
+
+  (a) Find the distribution of $X$.
+
+  (b) Find the probability generating function of $2X$.
+
+  (c) Find the probability generating function of $X+Y$ where $Y$ is independent of $X$ and has the same distribution as $X$.
+
+  (d) Use the result of Part (c) to find the distribution of $X+Y$.
+hints: []
+solution: |-
+  Answer: See the coefficients and polynomials below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The probabilities at $1,3,5$ are $0.4,0.3,0.3$.
+  >
+  > (b) $E(s^{2X})=G(s^2)=0.4s^2+0.3s^6+0.3s^{10}$.
+  >
+  > (c) Independence gives the product $G(s)G(s)=G(s)^2$.
+  >
+  > (d) On expanding, the masses at $2,4,6,8,10$ are $0.16,0.24,0.33,0.18,0.09$ respectively.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch14-the-central-limit-theorem/theory#14-2-pgfs-in-numpy

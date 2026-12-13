@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141305
+title: Degree counts under fixed and Poisson sample sizes
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 5
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  A proportion $p$ of the members of a population have a college degree. Draws are made at random with replacement from this population. Find the expectation and standard deviation of the number of sampled people who have college degrees,
+
+  (a) if the number of draws is a fixed integer $n$
+
+  (b) if the number of draws has the Poisson $(\mu)$ distribution independent the educational levels of the people drawn
+hints: []
+solution: |-
+  Answer: (a) $np,\sqrt{np(1-p)}$. (b) $\mu p,\sqrt{\mu p}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The sample count is binomial $(n,p)$ from independent draws. Use its mean and variance.
+  >
+  > (b) Splitting a Poisson $(\mu)$ total gives a Poisson $(\mu p)$ degree count. In a Poisson distribution the variance equals the mean.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-3-sums-of-independent-variables

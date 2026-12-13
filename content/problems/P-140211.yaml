@@ -52,6 +52,6 @@ theory_sections:
 numeric_parts:
 - part_id: result
   expected: 9.10946533799e-06
-  tolerance: 0.0001
-  rounding_digits: 4
-  unit_hint: probability
+  tolerance: 4.554732668995001e-08
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

@@ -2,7 +2,8 @@ id: d140-ch03-random-variables
 title: 'Chapter 3: Random Variables'
 widget: null
 role: canonical
-skill_ids: []
+skill_ids:
+- v2.PR.04
 prerequisites:
 - d140-ch02-calculating-chances
 provenance:

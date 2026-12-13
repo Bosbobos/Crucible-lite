@@ -1,0 +1,50 @@
+schema_version: 1
+id: P-140706
+title: Modes of a Poisson distribution
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch07-poissonization
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch07-poissonization
+    number: 6
+    source_file: content/Chapter_07/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Use consecutive odds ratios to find the mode of the Poisson($\mu$) distribution. Be careful
+  about the case where $\mu$ is an integer.
+hints: []
+solution: |-
+  Answer: $\lfloor\mu\rfloor$ if $\mu$ is nonintegral. Both $\mu-1$ and $\mu$ if $\mu$ is a positive integer.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > For $k\ge1$ and $\mu>0$, the ratio of the two consecutive masses is $\mu/k$. The mass rises strictly up to $k<\mu$, ties at $k=\mu$ if that is an integer, and falls for all $k>\mu$. If $\mu=0$ is allowed, the degenerate distribution has unique mode 0.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch07-poissonization/theory#7-1-poisson-distribution

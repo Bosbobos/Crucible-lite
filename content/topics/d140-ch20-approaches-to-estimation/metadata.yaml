@@ -2,7 +2,10 @@ id: d140-ch20-approaches-to-estimation
 title: 'Chapter 20: Approaches to Estimation'
 widget: null
 role: canonical
-skill_ids: []
+skill_ids:
+- v2.ST.03
+- v2.PR.02
+- v2.PR.09
 prerequisites:
 - d140-ch19-distributions-of-sums
 provenance:

@@ -2,7 +2,9 @@ id: d140-ch21-the-beta-and-the-binomial
 title: 'Chapter 21: The Beta and the Binomial'
 widget: null
 role: canonical
-skill_ids: []
+skill_ids:
+- v2.ST.03
+- v2.PR.02
 prerequisites:
 - d140-ch20-approaches-to-estimation
 provenance:

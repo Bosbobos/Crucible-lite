@@ -1,0 +1,52 @@
+schema_version: 1
+id: P-141403
+title: Shape of the head proportion after 400 tosses
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch14-the-central-limit-theorem
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.11
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch14-the-central-limit-theorem
+    number: 3
+    source_file: content/Chapter_14/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch14.py:ex_3
+  self_check_values:
+    mean: 0.5
+    sd: 0.025
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Sketch the rough shape of the distribution of the proportion of heads in $400$ tosses of a
+  coin. Find the numerical values of the expectation and the SD and mark them appropriately on your sketch.
+hints: []
+solution: |-
+  Answer: Approximately bell-shaped, centered at $0.5$ with SD $0.025$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The proportion is an average of 400 independent Bernoulli $(1/2)$ variables. Its mean is $1/2$ and SD is $(1/2)/\sqrt{400}=0.025$. Sketch a normal-shaped curve with central mark $0.5$ and marks one SD from the center at $0.475$ and $0.525$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch14-the-central-limit-theorem/theory#14-5-the-sample-mean

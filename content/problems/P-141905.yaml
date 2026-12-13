@@ -1,0 +1,83 @@
+schema_version: 1
+id: P-141905
+title: An exponential bound for a sum of independent indicators
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch19-distributions-of-sums
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+- id: c
+  skill_id: v2.PR.06
+  title: (c)
+- id: d
+  skill_id: v2.PR.06
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch19-distributions-of-sums
+    number: 5
+    source_file: content/Chapter_19/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  **Chernoff Bound on Poisson-Binomial Upper Tail**
+
+  This exercise continues the previous one and uses the same notation.
+
+  (a) Show that the mgf of $I_j$ is given by $M_{I_j}(t) = 1 + p_j(e^t - 1)$ for all $t$.
+
+  (b) Use (a) to derive an expression for $M_X(t)$, the mgf of $X$ evaluated at $t$.
+
+  (c) An useful exponential bound is that $e^x \ge 1 + x$ for all $x$. You don't have to show it but please look at the [graphs](http://prob140.org/resources/exponential_approximations/). Use the fact to show that $M_X(t) \le \exp\big(\mu(e^t -1)\big)$ for all $t$. Notice that the right hand side is the mgf of a Poisson random variable that has the same mean as $X$.
+
+  (d) Use Chernoff's method and the bound in (c) to show that
+
+  $$
+  P\big(X \ge (1+c)\mu\big)
+  ~ \le ~
+  \Big( \frac{\exp(c)}{ (1+c)^{1+c}} \Big)^\mu
+  $$
+
+  Remember that $\mu = np$ when all the $p_j$'s are equal. If $g(c) = \exp(c)/(1+c)^{1+c}$ is small then the bound above will decrease exponentially as $n$ gets large. That is the focus of the next exercise.
+hints: []
+solution: |-
+  Answer: Apply the MGF product bound at $t=\log(1+c)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The indicator MGF is $(1-p_j)+p_je^t$.
+  >
+  > (b) Independence gives $M_X(t)=\prod_j[1+p_j(e^t-1)]$.
+  >
+  > (c) Each factor is at most $\exp(p_j(e^t-1))$ by the given inequality, and all factors are positive. Multiply and sum the exponents.
+  >
+  > (d) Markov's inequality for $e^{tX}$ with $t>0$ bounds the desired probability by $\exp(\mu[e^t-1-t(1+c)])$. The derivative of the bracket vanishes at $t=\log(1+c)$, where the second derivative is positive. Substitute to obtain $[e^c/(1+c)^{1+c}]^\mu$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch19-distributions-of-sums/theory#19-4-chernoff-bound

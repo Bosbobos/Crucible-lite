@@ -1,0 +1,51 @@
+schema_version: 1
+id: P-140106
+title: One office-hour slot for all GSIs
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch01-fundamentals
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch01-fundamentals
+    number: 6
+    source_file: content/Chapter_01/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: A class has $n$ GSIs and $m$ slots for office hours. Suppose each GSI chooses an office hour
+  slot at random, regardless of the choices of the other GSIs. What is the chance that all the GSIs choose
+  the same slot?
+hints: []
+solution: |-
+  Answer: $m^{1-n}$ for $n\ge1$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Of the $m^n$ equally likely assignments, there are $m$ in which all GSIs choose the same slot. Dividing gives $m^{1-n}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch01-fundamentals/theory#1-2-equally-likely-outcomes

@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-140904
+title: Expected phone time with possible disconnections
+primary_skill_id: v2.PR.09
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.09
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch09-conditioning-revisited
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.09
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch09-conditioning-revisited
+    number: 4
+    source_file: content/Chapter_09/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch09.py:ex_4
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Ophelia has to call a utility company to get help with a problem at her apartment. Once she reaches a customer service representative, the length of the call till her problem is solved is random with an expectation of 7 minutes.
+
+  But it is not easy to reach a customer service representative.
+
+  - When Ophelia calls, there is 90% chance that she will be put on hold for a random time with an expected duration of 12 minutes before reaching a customer service representative.
+  - There is a 10% chance that she will be put on hold for a random time with an expected duration of 8 minutes at which point the call will be cut off for no reason and she will have to call again.
+
+  Ophelia needs her problem to be fixed, so she keeps calling until she reaches a representative and her problem is solved. You can assume there is no lag between repeated calls and that all durations of holds and conversations with representatives are independent of each other.
+
+  Find the expected length of time Ophelia is on the phone till her problem is solved.
+hints: []
+solution: |-
+  Answer: $179/9$ minutes.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let $t$ be the expected total. On a successful call, the expected duration is $12+7$ minutes. On disconnection, the expected duration is 8 minutes plus another $t$ after starting anew. Thus $t=0.9(19)+0.1(8+t)$, and $t=19+8/9=179/9$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch09-conditioning-revisited/theory#9-3-expected-waiting-times
+numeric_parts:
+- part_id: result
+  expected: 19.8888888889
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected minutes

@@ -1,0 +1,85 @@
+schema_version: 1
+id: P-141317
+title: Cards before the first ace
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+- id: c
+  skill_id: v2.PR.08
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 17
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch13.py:ex_17
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A standard deck of 52 cards has 4 aces. Cards are dealt at random without replacement until an ace appears. Let $X$ be the number of cards dealt *before* the first ace. For example, if the sequence is Non-ace, Non-ace, Ace, then $X = 2$. If an ace appears on the first draw then $X=0$.
+
+  (a) What is the chance that the 2 of Clubs appears before all the aces?
+
+  [Think how many cards are involved and use symmetry.]
+
+  (b) Use the method of indicators to find $E(X)$. You have found this expectation before in a different way, but writing $X$ as a sum of indicators will help you find the variance in the next part.
+
+  [Think about the largest $X$ can be, and hence work out how many indicators you need and what each one should represent. Part (a) will also be helpful.]
+
+  (c) Use your representation of $X$ as a sum of indicators to find $Var(X)$.
+hints: []
+solution: |-
+  Answer: (a) $1/5$. (b) $48/5$. (c) $1696/25$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Among the two of clubs and the four aces, each card is equally likely to be first.
+  >
+  > (b) Add the 48 indicators of non-aces preceding all four aces. Each has expectation $1/5$.
+  >
+  > (c) Two distinct non-aces both precede all aces if they occupy the first two positions in the relative ordering of those six cards. This has probability $(2/6)(1/5)=1/15$, giving covariance $1/15-1/25$. The variance is $48(1/5)(4/5)+48\cdot47(1/15-1/25)=1696/25$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-4-symmetry-and-indicators
+numeric_parts:
+- part_id: a
+  expected: 0.2
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 9.6
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected number of cards
+- part_id: c
+  expected: 67.84
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: variance

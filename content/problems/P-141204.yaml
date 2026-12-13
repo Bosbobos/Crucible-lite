@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141204
+title: Standard deviation of a flattened die
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch12-standard-deviation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch12-standard-deviation
+    number: 4
+    source_file: content/Chapter_12/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $p∈(0,1)$ and let $X$ be the number of spots showing on a flattened
+  die that shows its six faces according to the following chances:
+
+  $P(X=1)=P(X=6)$
+
+  $P(X=2)=P(X=3)=P(X=4)=P(X=5)$
+
+  $P(X=1$ or $6)=p$
+
+  Find $SD(X)$ and explain why it is an increasing function of $p$. Compare your answer with the answer you got for the mean absolute deviation in [Chapter 8](study-material:d140-ch08-expectation/theory#8-6-exercises).
+hints: []
+solution: |-
+  Answer: $\sqrt{1.25+5p}$, increasing in $p$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Symmetry gives mean 3.5. The outer two faces contribute squared deviation $6.25p$. The inner four have mean squared deviation $(2.25+0.25+0.25+2.25)/4=1.25$ conditional on landing among them. Add to get variance $1.25+5p$. Its square root increases with $p$. The mean absolute deviation from Chapter 8 is also increasing, but it is linear in $p$, namely $1+1.5p$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch12-standard-deviation/theory#12-1-definition

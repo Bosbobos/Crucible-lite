@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-141805
+title: Distance between two normally distributed impacts
+primary_skill_id: PR-08
+secondary_skill_ids: []
+problem_family_id: unclassified-PR-08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch18-the-normal-and-gamma-families
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: PR-08
+  title: (a)
+- id: b
+  skill_id: PR-08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch18-the-normal-and-gamma-families
+    number: 5
+    source_file: content/Chapter_18/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Suppose two shots are fired at a target. Assume each shot hits with independent normally distributed coordinates, with the same means and equal unit variances. Let $D$ be the distance between the point where the two shots strike.
+
+  (a) Find the distribution of $D^2$.
+
+  (b) Find the distribution of $D$.
+hints: []
+solution: |-
+  Answer: (a) Exponential $(1/4)$. (b) CDF $1-e^{-d^2/4}$, $d>0$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Each coordinate difference has mean zero and variance 2, and the two differences are independent. Thus $D^2$ has the law of $2(Z_1^2+Z_2^2)$ for independent standard normals. The chi-squared sum with two degrees of freedom is exponential with rate $1/2$. Doubling it changes the rate to $1/4$.
+  >
+  > (b) Taking the square root gives $P(D\le d)=1-e^{-d^2/4}$ for $d>0$, zero otherwise. The density is $(d/2)e^{-d^2/4}$ on the positive half-line, a Rayleigh density of scale $\sqrt2$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch18-the-normal-and-gamma-families/theory#18-4-chi-squared-distributions

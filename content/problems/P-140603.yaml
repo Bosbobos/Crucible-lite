@@ -1,0 +1,56 @@
+schema_version: 1
+id: P-140603
+title: Exactly two Monopoly rolls totaling four
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 3
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch06.py:ex_3
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: Each move in the game Monopoly is based on the total number of spots showing on two rolls of
+  a die. Let $X$ be the number of times I see a total of four spots in my next 10 moves in Monopoly. Find
+  $P(X =2)$.
+hints: []
+solution: |-
+  Answer: $\binom{10}{2}(1/12)^2(11/12)^8$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The sum four occurs on $(1,3),(2,2),(3,1)$, hence with probability $3/36$. Independent moves give a binomial $(10,1/12)$ count.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-1-the-binomial-distribution
+numeric_parts:
+- part_id: result
+  expected: 0.1557907021058
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

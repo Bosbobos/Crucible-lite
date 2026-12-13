@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-140605
+title: Rising bars in a binomial histogram
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 5
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Suppose $X$ has the binomial $(48, 0.16)$ distribution. Define the probability histogram of $X$ to be *rising at $k$* if $P(X = k) > P(X = k-1)$.
+
+  (a) Without using `scipy` or any factorials or combinatorial terms, say whether or not the probability histogram of $X$ is rising at 8.
+
+  (b) Is it rising at 7? What about at 9?
+hints: []
+solution: |-
+  Answer: (a) No. (b) Yes at 7, no at 9.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > The consecutive ratio is $(49-k)\,0.16/(k\,0.84)$. It exceeds one exactly when $k<49\cdot0.16=7.84$. Only 7 among the three given integers satisfies that inequality.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-5-odds-ratios

@@ -72,11 +72,11 @@ theory_sections:
 numeric_parts:
 - part_id: b
   expected: 0.0588235294118
-  tolerance: 0.001
-  rounding_digits: 3
-  unit_hint: probability
+  tolerance: 0.000294117647059
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
 - part_id: c
   expected: 0.0586215602121
-  tolerance: 0.001
-  rounding_digits: 3
-  unit_hint: probability
+  tolerance: 0.0002931078010605
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)

@@ -1,0 +1,63 @@
+schema_version: 1
+id: P-140812
+title: An unbiased estimator from a three-point distribution
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.07
+  title: (a)
+- id: b
+  skill_id: v2.PR.07
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 12
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  The distribution of a random variable $X$ involves an unknown parameter $\theta$.
+
+  - $P(X = 1 ) = \theta$
+  - $P(X = 2) = 2\theta$
+  - $P(X = 3) = 1 - 3\theta$
+
+  (a) Find $E(X)$.
+
+  (b) Let $X_1, X_2, \ldots, X_n$ be i.i.d. with the same distribution as $X$, and let $\bar{X} = \frac{1}{n}\sum_{i}^n X_i$ be the sample average. Use $\bar{X}$ to construct an unbiased estimator of $\theta$.
+hints: []
+solution: |-
+  Answer: (a) $3-4\theta$. (b) $(3-\bar X)/4$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Compute $1\theta+2(2\theta)+3(1-3\theta)=3-4\theta$.
+  >
+  > (b) The sample average has the same expectation as one observation. By linearity, $(3-\bar X)/4$ has expectation $(3-(3-4\theta))/4=\theta$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-4-additivity

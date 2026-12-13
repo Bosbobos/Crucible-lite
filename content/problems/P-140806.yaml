@@ -1,0 +1,59 @@
+schema_version: 1
+id: P-140806
+title: Mean number of truncated Bernoulli trials
+primary_skill_id: v2.PR.07
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.07
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.07
+  title: (a)
+- id: b
+  skill_id: v2.PR.07
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 6
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Fix a positive integer $n$. Suppose you decide to run i.i.d. Bernoulli $(p)$ trials until either a trial results in 1 or you have run $n$ trials, whichever happens first. Let $T$ be the number of trials you run.
+
+  (a) Find $E(T)$ by using the tail sum formula.
+
+  (b) Find $E(T)$ by using the non-linear function rule.
+hints: []
+solution: |-
+  Answer: Both methods give $\sum_{k=0}^{n-1}(1-p)^k$, or $(1-(1-p)^n)/p$ for $p>0$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Write $q=1-p$. For $k=0,\ldots,n-1$, the event $T>k$ is that the first $k$ trials are all failures. The tail sum is then $\sum_{k=0}^{n-1}q^k$.
+  >
+  > (b) If $G$ is the waiting time to the first success, use $T=\min(G,n)$. Its mean is $\sum_{g=1}^{n-1}gq^{g-1}p+nq^{n-1}$. Substitute $p=1-q$ so consecutive terms telescope to the same sum. When $p=0$, $T=n$ deterministically.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-3-expectations-of-functions

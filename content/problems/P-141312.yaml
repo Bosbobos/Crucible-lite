@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-141312
+title: Sharp upper tail bound and binomial feasibility
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 12
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch13.py:ex_12
+  answer_sim: none
+  answer_sim_reason: Точная граница по моментам, конкретный закон X не задан. Достижимость доказана двухточечным
+    распределением.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A random variable $X$ has expectation 10 and standard deviation 5.
+
+  (a) Find the best upper bound you can on $P(X\geq 20)$.
+
+  (b) Can $X$ be binomially distributed?
+hints: []
+solution: |-
+  Answer: (a) $1/5$. (b) No.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Write $Y=X-10$. On $Y\ge10$, $(Y+2.5)^2\ge12.5^2$. Its expectation is $25+2.5^2$, so Markov gives $1/5$. Equality is attained by placing mass $1/5$ at $Y=10$ and the remaining mass at $Y=-2.5$, whose mean is zero and variance 25.
+  >
+  > (b) For a binomial variable the variance is the mean times $1-p$, so it cannot exceed the mean 10. Here the variance is 25.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-6-exercises
+- d140-ch12-standard-deviation/theory#12-3-tail-bounds
+numeric_parts:
+- part_id: a
+  expected: 0.2
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

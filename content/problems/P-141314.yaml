@@ -1,0 +1,65 @@
+schema_version: 1
+id: P-141314
+title: Bankroll moments for two roulette strategies
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 14
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch13.py:ex_14
+  self_check_values:
+    a_mean: 947.3684210526
+    a_sd: 223.296878269
+    b_mean: 947.3684210526
+    b_var: 498614.958449
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Roulette can be played played in multiple independent rounds. On each round, if you bet $x$ dollars on black then with probability $\frac{18}{38}$ you will double that bet (that’s a net gain of $x$ dollars), and with probability $\frac{20}{38}$, you will lose that money.
+
+  (a) Jason hits the streets of Las Vegas with 1000 dollars to play roulette. Since Jason is an experienced Prob 140 TA, he decides to bet only 50 dollars on each round to keep his risk low. Let $J$ be the amount of money Jason has after playing 20 rounds of roulette. Find $E(J)$ and $SD(J)$.
+
+  (b) Dibya hits the streets of Las Vegas with 1000 dollars to play roulette. Since Dibya is a high-roller, he bets 500 dollars on each round. Let $D$ be the amount of money Dibya has after playing two rounds of roulette. Find $E(D)$ and $Var(D)$.
+hints: []
+solution: |-
+  Answer: (a) $E(J)=18000/19$ and $SD(J)=\sqrt{18000000/361}$. (b) $E(D)=18000/19$ and $Var(D)=180000000/361$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > At stake $x$, a round gives $x(2I-1)$ where $I$ is Bernoulli $(9/19)$. Its mean is $-x/19$ and its variance is $4x^2(9/19)(10/19)$. In each strategy, the total amount staked is 1000, so both means are $1000-1000/19$.
+  >
+  > (a) Add the variances from 20 stakes of 50 and take the square root.
+  >
+  > (b) Add the variances from two stakes of 500.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-3-sums-of-independent-variables

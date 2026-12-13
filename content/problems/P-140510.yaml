@@ -1,0 +1,56 @@
+schema_version: 1
+id: P-140510
+title: All three roulette colors occur
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 10
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch05.py:ex_10
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: A roulette wheel has 38 pockets. Of these, 18 are red, 18 black, and 2 green. The wheel is
+  spun 20 times. Assume that on each spin, each pocket is equally likely to appear; and assume that the
+  spins are independent of each other. Find the probability that all three colors appear.
+hints: []
+solution: |-
+  Answer: $1-2(10/19)^{20}-(18/19)^{20}+2(9/19)^{20}+(1/19)^{20}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Use inclusion-exclusion on the three events that a color is absent. Their probabilities are $(10/19)^{20}$ for each of red and black and $(18/19)^{20}$ for green. The pairwise intersections mean that all spins have the same color. They contribute $2(9/19)^{20}+(1/19)^{20}$ with a positive sign when subtracting the absence union from one.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-2-inclusion-exclusion
+numeric_parts:
+- part_id: result
+  expected: 0.660856054728
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

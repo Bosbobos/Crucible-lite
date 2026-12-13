@@ -1,0 +1,68 @@
+schema_version: 1
+id: P-141601
+title: Three monotone transforms of a triangular density
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch16-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+- id: c
+  skill_id: v2.PR.06
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch16-transformations
+    number: 1
+    source_file: content/Chapter_16/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $X$ have density $f_X(x) = 2x$ for $0 < x < 1$. Find the density of
+
+  (a) $5X - 3$
+
+  (b) $4X^3$
+
+  (c) $X/(1+X)$
+hints: []
+solution: |-
+  Answer: (a) $2(y+3)/25$. (b) $1/(6(y/4)^{1/3})$. (c) $2y/(1-y)^3$ on the supports below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > For each increasing transform, insert its inverse into $2x$ and multiply by the derivative of the inverse.
+  >
+  > (a) $x=(y+3)/5$ gives $2(y+3)/25$ for $-3<y<2$.
+  >
+  > (b) $x=(y/4)^{1/3}$ and $dy/dx=12x^2$ give $2x/(12x^2)=1/(6(y/4)^{1/3})$ for $0<y<4$.
+  >
+  > (c) $x=y/(1-y)$ has derivative $1/(1-y)^2$. This gives $2y/(1-y)^3$ for $0<y<1/2$. Each density is zero outside its specified support.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch16-transformations/theory#16-2-monotone-functions

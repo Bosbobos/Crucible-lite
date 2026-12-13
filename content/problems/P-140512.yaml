@@ -1,0 +1,51 @@
+schema_version: 1
+id: P-140512
+title: At least one month without a birthday
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch05-collections-of-events
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch05-collections-of-events
+    number: 12
+    source_file: content/Chapter_05/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: A small organization has $n > 12$ workers. Assume that each worker's birthday is equally likely
+  to be any of the 12 months of the year, independent of all the other workers' birthdays. Find the chance
+  that there is at least one month in which none of the workers has their birthday.
+hints: []
+solution: |-
+  Answer: $\sum_{j=1}^{12}(-1)^{j+1}\binom{12}{j}(1-j/12)^n$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let each event designate a month with no birthday. For a fixed collection of $j$ such months, each worker must have a birthday in the other $12-j$. The intersection probability is $(1-j/12)^n$. There are $\binom{12}{j}$ collections, so inclusion-exclusion gives the sum.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch05-collections-of-events/theory#5-2-inclusion-exclusion

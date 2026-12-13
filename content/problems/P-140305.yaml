@@ -1,0 +1,87 @@
+schema_version: 1
+id: P-140305
+title: Sum, minimum and maximum of two digits
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch03-random-variables
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.04
+  title: (a)
+- id: i
+  skill_id: v2.PR.04
+  title: (i)
+- id: b
+  skill_id: v2.PR.04
+  title: (b)
+- id: c
+  skill_id: v2.PR.04
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch03-random-variables
+    number: 5
+    source_file: content/Chapter_03/04_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch03.py:ex_5
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Let $X_1, X_2$ be the results of two draws made at random with replacement from the 10 digits $0, 1, 2, 3, 4, 5, 6, 7, 8, 9$. Define the following random variables.
+
+  - $S = X_1 + X_2$
+  - $M = \max(X_1, X_2)$
+  - $N = \min(X_1, X_2)$
+
+  (a) For each of the following pairs, fill in the blank with $=$ or $\stackrel{d}{=}$, picking the stronger one if both are applicable, and leaving it blank if neither is applicable. Explain your choice.
+
+  (i) $X_1 ~~ \underline{~~~~~~~~~~~~~~} ~~ X_2$
+
+  (ii) $S ~~ \underline{~~~~~~~~~~~~~~} ~~ M+N$
+
+  (b) Find $P(N > 3)$.
+
+  (c) Find $P(S \le 16)$.
+hints: []
+solution: |-
+  Answer: (a)(i) Equal in distribution. (ii) Equal. (b) $0.36$. (c) $0.97$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a)(i) Both draws are uniform on the ten digits, and the two draws can differ. (ii) For each outcome the larger plus the smaller equals the sum of the two draws.
+  >
+  > (b) Both digits must be in $\{4,\ldots,9\}$, giving $(6/10)^2$.
+  >
+  > (c) The ordered pairs yielding sums above 16 are $(8,9),(9,8),(9,9)$, so the probability is $1-3/100$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch03-random-variables/theory#3-3-equality
+numeric_parts:
+- part_id: b
+  expected: 0.36
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: c
+  expected: 0.97
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

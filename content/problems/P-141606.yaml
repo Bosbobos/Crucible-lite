@@ -1,0 +1,73 @@
+schema_version: 1
+id: P-141606
+title: Reciprocal of a standard normal
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch16-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.06
+  title: (a)
+- id: b
+  skill_id: v2.PR.06
+  title: (b)
+- id: c
+  skill_id: v2.PR.06
+  title: (c)
+- id: d
+  skill_id: v2.PR.06
+  title: (d)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch16-transformations
+    number: 6
+    source_file: content/Chapter_16/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Let $Z$ be standard normal.
+
+  (a) Use the change of variable formula to find the density of $1/Z$. Why do you not have to worry about the event $Z = 0$?
+
+  (b) A student who doesn’t like the change of variable formula decides to first find the cdf of $1/Z$ and then differentiate it to get the density. That’s a fine plan. The student starts out by writing $P(1/Z < x) = P(1/x < Z)$ and immediately the course staff say, “Are you sure?” What is the problem with what the student wrote?
+
+  (c) For all $x$, find $P(1/Z < x)$.
+
+  (d) Check by differentiation that your answer to (c) is consistent with your answer to (a).
+hints: []
+solution: |-
+  Answer: (a) $\phi(1/x)/x^2$ for $x\ne0$. (b) Signs matter. (c), (d) See below.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The reciprocal changes monotonically on each of the positive and negative half-lines, with inverse $z=1/x$ and absolute Jacobian $1/x^2$. A continuous normal variable is zero with probability zero.
+  >
+  > (b) Taking reciprocals reverses order for two values of the same sign. The comparison also changes when one side is negative and the other positive, so the proposed event identity is invalid.
+  >
+  > (c) For $x>0$, all negative $Z$ work, as do positive $Z>1/x$. The result is $3/2-\Phi(1/x)$. At $x=0$ it is $1/2$. For $x<0$, the necessary range is $1/x<Z<0$, giving $1/2-\Phi(1/x)$.
+  >
+  > (d) Differentiating either nonzero branch gives $\phi(1/x)/x^2$. The CDF has no jump at zero.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch16-transformations/theory#16-2-monotone-functions

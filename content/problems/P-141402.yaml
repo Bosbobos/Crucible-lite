@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-141402
+title: A normal approximation to net dice winnings
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch14-the-central-limit-theorem
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.11
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch14-the-central-limit-theorem
+    number: 2
+    source_file: content/Chapter_14/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch14.py:ex_2
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  My friend and I gamble on rolls of a die. Each time the die is rolled,
+
+  - my friend gives me a dollar if the number of spots is five or six,
+  - I give my friend a dollar if the number of spots is one or two,
+  - and no money changes hands if the number of spots is three or four.
+
+  If we play this game $400$ times, approximately what is the chance that my net gain is more than $20$ dollars?
+hints: []
+solution: |-
+  Answer: $1-\Phi(20.5/\sqrt{800/3})$, approximately $0.105$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > A single net gain is $-1,0,1$, each equally likely. The mean is zero and variance $2/3$, so the sum over 400 independent rolls has mean zero and SD $\sqrt{800/3}$. The event is a gain of at least 21 dollars. Use the normal approximation with a continuity correction of half a dollar, giving the normal upper tail above $20.5$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch14-the-central-limit-theorem/theory#14-4-scipy-and-normal-curves
+numeric_parts:
+- part_id: result
+  expected: 0.1046734178136
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

@@ -1,0 +1,51 @@
+schema_version: 1
+id: P-140609
+title: Winning a first-to-s tennis match
+primary_skill_id: v2.PR.04
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.04
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch06-random-counts
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.04
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch06-random-counts
+    number: 9
+    source_file: content/Chapter_06/07_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Dibya and Jason are playing tennis. The game consists of a sequence of sets. The first player
+  to win $s$ sets wins the match. Suppose the probability that Jason wins a set is $p$ independent of
+  the result of any other set. What is the probability that Jason wins the match?
+hints: []
+solution: |-
+  Answer: $\sum_{j=s}^{2s-1}\binom{2s-1}{j}p^j(1-p)^{2s-1-j}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Extend the independent sequence of sets to $2s-1$ sets even if play stops earlier. By then one player must have reached $s$ wins. Jason wins the match exactly when he wins at least $s$ of these sets. Thus the desired probability is the indicated binomial tail.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch06-random-counts/theory#6-2-examples

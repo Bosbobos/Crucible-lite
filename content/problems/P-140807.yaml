@@ -1,0 +1,71 @@
+schema_version: 1
+id: P-140807
+title: Waiting for the first Data Science major
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 7
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch08.py:ex_7
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A group of 100 students contains 20 Data Science majors. I pick students from the group one by one at random, until I pick a Data Science major. Let $S$ be the number of students I pick.
+
+  In each part below, provide a numerical answer as an integer $n$ or as a ratio of integers $\frac{n_1}{n_2}$, without using a calculator or computer.
+
+  (a) Find $E(S)$ if the students are picked with replacement.
+
+  (b) Find $E(S)$ if the students are picked without replacement.
+hints: []
+solution: |-
+  Answer: (a) $5$. (b) $101/21$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) With replacement, the count is geometric with success probability $20/100$; its mean is 5.
+  >
+  > (b) Randomly order all students. The count equals one plus the number of non-majors before the first major. For a fixed non-major, among that person and the twenty majors each is equally likely to come first. The non-major thus contributes $1/21$ to the expectation. Add over 80 non-majors and add one.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-5-method-of-indicators
+numeric_parts:
+- part_id: a
+  expected: 5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected number of students
+- part_id: b
+  expected: 4.809523809524
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected number of students

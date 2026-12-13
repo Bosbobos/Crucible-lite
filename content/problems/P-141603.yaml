@@ -1,0 +1,56 @@
+schema_version: 1
+id: P-141603
+title: Logarithm of a Pareto variable
+primary_skill_id: v2.PR.06
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.06
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch16-transformations
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.06
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch16-transformations
+    number: 3
+    source_file: content/Chapter_16/05_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  For a fixed $\alpha > 0$ let $X$ have the Pareto density given by
+
+  $$
+  f(x) ~ = ~ \frac{\alpha}{x^{\alpha+1}}, ~~ x > 1
+  $$
+
+  Find the density of $\log(X)$. Recognize this as one of the famous ones and provide its name and parameters.
+hints: []
+solution: |-
+  Answer: Exponential with rate $\alpha$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > For $Y=\log X$, the inverse is $x=e^y$ and its derivative is $e^y$. For $y>0$, the transformed density is $\alpha e^{-(\alpha+1)y}e^y=\alpha e^{-\alpha y}$. It vanishes on the negative half-line.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch16-transformations/theory#16-2-monotone-functions

@@ -1,0 +1,66 @@
+schema_version: 1
+id: P-142103
+title: Prediction after observing counts or a full toss sequence
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch21-the-beta-and-the-binomial
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: (a)
+- id: b
+  skill_id: v2.PR.02
+  title: (b)
+- id: c
+  skill_id: v2.PR.02
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch21-the-beta-and-the-binomial
+    number: 3
+    source_file: content/Chapter_21/04_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  The chance of heads of a random coin is picked according to the beta $(r, s)$ distribution. The coin is tossed repeatedly.
+
+  (a) What is the chance that the first three tosses are heads and the next three tosses are tails?
+
+  (b) Given that the first three tosses are heads and the next three tosses are tails, what is the chance that the seventh toss is a head?
+
+  (c) Given that three out of the first six tosses are heads, what is the chance that the seventh toss is a head? Compare with the answer to (b).
+hints: []
+solution: |-
+  Answer: (a) $B(r+3,s+3)/B(r,s)$. (b), (c) $(r+3)/(r+s+6)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) The likelihood of the specified order is $p^3(1-p)^3$. Its prior average is the stated beta integral ratio.
+  >
+  > (b) The posterior density is proportional to the prior times that likelihood, so it is beta $(r+3,s+3)$. Its mean is the probability of heads on the next toss.
+  >
+  > (c) Using only the count multiplies the likelihood by the constant $\binom63$, which cancels on normalizing the posterior. This yields the same predictive probability.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch21-the-beta-and-the-binomial/theory#21-1-updating-and-prediction

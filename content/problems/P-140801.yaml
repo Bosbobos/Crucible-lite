@@ -1,0 +1,77 @@
+schema_version: 1
+id: P-140801
+title: Face cards in a bridge hand
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch08-expectation
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.08
+  title: (a)
+- id: b
+  skill_id: v2.PR.08
+  title: (b)
+- id: c
+  skill_id: v2.PR.08
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch08-expectation
+    number: 1
+    source_file: content/Chapter_08/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch08.py:ex_1
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A bridge hand is a simple random sample of 13 cards from a standard deck of 52 cards. The *face cards* are the Jacks, Queens, and Kings; there are 12 face cards in all. Let $X$ be the number of face cards in a bridge hand.
+
+  (a) Fill in the blank with the name of a distribution along with the appropriate parameters:
+  $X$ has the $\underline{~~~~~~~~~~~~~~~~~}$ distribution.
+
+  (b) Find $P(X > 5)$.
+
+  (c) Find $E(X)$.
+hints: []
+solution: |-
+  Answer: (a) Hypergeometric $(52,12,13)$. (b) See sum below. (c) $3$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) This is a uniform sample of 13 out of 52 cards, including 12 face cards in the population.
+  >
+  > (b) Sum $\binom{12}{k}\binom{40}{13-k}/\binom{52}{13}$ for $k=6,\ldots,12$.
+  >
+  > (c) Each of the 13 card positions has a face card with probability $12/52$. The count is the sum of their indicators, whose expectations add to $13\cdot12/52=3$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch08-expectation/theory#8-5-method-of-indicators
+numeric_parts:
+- part_id: b
+  expected: 0.03246092516983
+  tolerance: 0.00016230462584915
+  rounding_digits: null
+  unit_hint: probability (exact fraction or 3 significant digits)
+- part_id: c
+  expected: 3
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: expected number of face cards

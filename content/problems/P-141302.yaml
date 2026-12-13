@@ -1,0 +1,49 @@
+schema_version: 1
+id: P-141302
+title: Variance of the sum and difference of independent variables
+primary_skill_id: v2.PR.08
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.08
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch13-variance-via-covariance
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.08
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch13-variance-via-covariance
+    number: 2
+    source_file: content/Chapter_13/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: Show that if $X$ and $Y$ are independent random variables then $Var(X + Y) = Var(X - Y)$.
+hints: []
+solution: |-
+  Answer: Both variances equal $Var(X)+Var(Y)$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Assuming the variances exist, independence makes $Cov(X,Y)=0$. Both variance expansions are $Var(X)+Var(Y)$ plus or minus twice that zero cross term.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch13-variance-via-covariance/theory#13-3-sums-of-independent-variables

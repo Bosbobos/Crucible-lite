@@ -1,0 +1,70 @@
+schema_version: 1
+id: P-141407
+title: Bounds for an age difference
+primary_skill_id: v2.PR.11
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.11
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch14-the-central-limit-theorem
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.11
+  title: (a)
+- id: b
+  skill_id: v2.PR.11
+  title: (b)
+- id: c
+  skill_id: v2.PR.11
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch14-the-central-limit-theorem
+    number: 7
+    source_file: content/Chapter_14/07_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch14.py:ex_7
+  self_check_values:
+    lower: 0
+    upper: 0.222222222222
+  answer_sim: none
+  answer_sim_reason: Достижимое ограничение по моментам при независимых наблюдениях.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Ages in a large population have an average of $30$ years and a standard deviation of $20$ years. Two people are sampled randomly from the population.
+
+  (a) Could the distribution of ages in the population be roughly normal? Explain.
+
+  (b) Explain why the ages of the two sampled people are essentially independent of each other.
+
+  (c) Find upper and lower bounds for the probability that the ages of the two sampled people differ by at least $60$ years.
+hints: []
+solution: |-
+  Answer: (a) A normal approximation to the population is implausible. (b) Sampling fraction is tiny. (c) $0\le P\le2/9$ under the independence approximation.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) A normal model with mean 30 and SD 20 assigns $\Phi(-1.5)$, about 7%, to negative ages.
+  >
+  > (b) Sampling just two people from a large population has negligible effect on the distribution of the second person's age after observing the first.
+  >
+  > (c) The difference has mean zero and approximate variance $2(20)^2=800$. Chebyshev gives upper bound $800/60^2=2/9$ and probability is at least zero. The lower bound is attained in an independent model with ages 10 and 50 equally likely. For the upper bound, let ages be $a$ and $a+60$ with upper probability $p<1/2$ satisfying $p(1-p)=1/9$ and $a=30-60p$. Then the difference has magnitude 60 with probability $2p(1-p)=2/9$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch14-the-central-limit-theorem/theory#14-5-the-sample-mean

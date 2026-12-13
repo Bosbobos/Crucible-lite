@@ -32,6 +32,7 @@ export const MathEditor = lazyPreload(() => import('./MathEditor').then(m => m.M
 export const PythonEditor = lazyPreload(() => import('./PythonEditor').then(m => m.PythonEditor), editorFallback);
 export const AntifraudWidget = lazyPreload(() => import('./AntifraudWidgets').then(m => m.AntifraudWidget), <LazyFallback/>);
 export const AsdWidget = lazyPreload(() => import('./AsdWidgets').then(m => m.AsdWidget), <LazyFallback/>);
+export const NotebookCell = lazyPreload(() => import('./NotebookCell').then(m => m.NotebookCell), <LazyFallback/>);
 export const InteractiveCodeBlock = lazyPreload(() => import('./InteractiveCodeBlock').then(m => m.InteractiveCodeBlock), <LazyFallback/>);
 export const PaperDollLab = lazyPreload(() => import('./PaperDollLab').then(m => m.PaperDollLab), screenFallback);
 export const ContestWorkspace = lazyPreload(() => import('./ContestWorkspace').then(m => m.ContestWorkspace), screenFallback);

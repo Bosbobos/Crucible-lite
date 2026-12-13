@@ -54,11 +54,11 @@ Sometimes, the density of a sum can be found without the convolution formula.
 ### Sum of Two IID Uniform $(0, 1)$ Random Variables
 Let $S = U_1 + U_2$ where the $U_i$'s are i.i.d. uniform on $(0, 1)$. The gold stripes in the graph below show the events $\{ S \in ds \}$ for various values of $S$.
 
-![](/source-figures/d140-ch19-s01-fig1.png)
+![Stripes of constant sum in the unit square of two uniform variables](/source-figures/d140-ch19-s01-fig1.png)
 
 The joint density surface is flat. So the shape of the density of $S$ depends only on the lengths of the stripes, which increase linearly between $s = 0$ and $s = 1$ and then decrease linearly between $s = 1$ and $s = 2$. So the joint density of $S$ is triangular. The height of the triangle is 1 since the area of the triangle has to be 1.
 
-![](/source-figures/d140-ch19-s01-fig2.png)
+![Density of S = U_1 + U_2](/source-figures/d140-ch19-s01-fig2.png)
 
 At the other end of the difficulty scale, the integral in the convolution formula can sometimes be quite intractable. In the rest of the chapter we will develop a different way of identifying distributions of sums.
 
@@ -433,7 +433,7 @@ $$
 
 The curve below is the graph of $\exp(-ct + \sigma^2t^2/2)$ as a function of $t$, in the case $\sigma = 2$ and $c = 5$. The flat line is the exact probability of $P(X - \mu \ge c)$. The curve is always above the flat line: no matter what $t$ is, the bound is an upper bound. The sharpest of all the upper bounds corresponds to the minimizing value $t^*$ which is somewhere in the 1.2 to 1.3 range.
 
-![](/source-figures/d140-ch19-s04-fig1.png)
+![Bounding P(X - μ ≥ 5) when X is normal (μ, 2²)](/source-figures/d140-ch19-s04-fig1.png)
 
 To find the minimizing value of $t$ analytically, we will use the standard calculus method of minimization. But first we will simplify our calculations by observing that finding the point at which a positive function is minimized is the same as finding the point at which the log of the function is minimized. This is because $\log$ is an increasing function.
 
@@ -463,7 +463,7 @@ $$
 
 When $c$ is large, the optimized Chernoff bound is quite a bit sharper than Chebychev's. In the case $\sigma = 2$, the graph below shows the exact value of $P(X - \mu \ge c)$ as a function of $c$, along with the Chernoff and Chebychev bounds.
 
-![](/source-figures/d140-ch19-s04-fig2.png)
+![Bounds on P(X - μ ≥ c) when X is normal (μ, 2²)](/source-figures/d140-ch19-s04-fig2.png)
 
 ### Chernoff Bound on the Left Tail
 By an analogous argument we can derive a Chernoff bound on the left tail of a distribution. For a fixed $t > 0$, the function $g(x) = e^{-tx}$ is decreasing and non-negative. So for $t > 0$ and any fixed $c$,

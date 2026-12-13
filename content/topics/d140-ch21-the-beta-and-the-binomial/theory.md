@@ -116,6 +116,10 @@ Run the cell again, keeping $r = 5$ and $s = 3$ but changing $n$ to 10 and $k$ t
 
 Also try other values of the parameters as well as $n$ and $k$, including values where the observed proportion is quite different from the mean of the prior.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\n# Prior parameters and observed counts. Edit these four values.\nr, s, n, k = 5, 3, 10, 7\np = np.linspace(0, 1, 201)\nplt.plot(p, stats.beta.pdf(p, r, s), label=\"Prior\")\nplt.plot(p, stats.beta.pdf(p, r+k, s+n-k), label=\"Posterior\")\nplt.scatter([r/(r+s), (r+k)/(r+s+n), k/n], [0,0,0], label=\"Means and observed fraction\")\nplt.legend()\n_ = plt.xlabel(\"$p$\")", "output": "", "figure": "/source-figures/d140-ch21-s01-cell1.png", "page": "d140-ch21-the-beta-and-the-binomial/21.1"}
+```
+
 You can see how the data dominate the prior. The posterior distribution is concentrated around the posterior mean. The prior mean was 0.625, but given that we got 70 heads in 100 tosses, the posterior mean is 0.694 which is very close to the observerd proportion 0.7.
 
 The formula for the posterior mean shows that for large $n$ it is likely to be close to the observed proportion of heads. Given $S_n = k$, the posterior mean is
@@ -276,17 +280,37 @@ Establishing the Strong Law is beyond the scope of this course, but we can easil
 
 We will start with the function `binomial_proportion` that takes $p$ and $n$ as its arguments and returns an array consisting of the sequence $\{ \frac{S_k}{k}: k = 1, 2, \ldots, n\}$ where $S_k = I_1 + I_2 + \cdots + I_k$. That's the sequence of the proportions of heads in trials 1 through $n$.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nrng = np.random.default_rng(140)\n\ndef binomial_proportions(p, n):\n    bernoulli = rng.binomial(1, p, size=n)\n    return np.cumsum(bernoulli)/np.arange(1,n+1)", "output": "", "figure": null, "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
+
+```py-cell
+{"n": 2, "code": "sample = binomial_proportions(0.5,4)\nsample", "output": "array([1.  , 1.  , 1.  , 0.75])", "figure": null, "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
+
 The array above is the sequence of proportions of heads in 4 tosses of a fair coin. See if you can work out the corresponding sequence of heads and tails.
 
 The function `plot_binomial_proportions` plots the proportions. Its first argument is an array of values of $p$ and its second is the number of trials. For each value of $p$ in the array, the function runs $n$ i.i.d. Bernoulli $(p)$ trials, computes the proportions of successes using `binomial_proportions`, and plots them againt the trial numbers $k = 1, 2, \ldots , n$.
 
 We will call each of the plots a *path* of the observed proportions.
 
+```py-cell
+{"n": 3, "code": "def plot_binomial_proportions(p_array, n):\n    for p in p_array:\n        plt.plot(np.arange(1, n+1), binomial_proportions(p, n), lw=2)\n    plt.ylim(-0.05, 1.05)\n    plt.xlabel('$k$')\n    plt.title('Proportion of Successes in $k$ Trials');", "output": "", "figure": null, "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
+
 Let's use `plot_binomial_proportions` to simulate two sets of 1000 fair coin tosses and keep track of the proportion of heads.
+
+```py-cell
+{"n": 4, "code": "probabilities = np.array([0.5, 0.5])\nplot_binomial_proportions(probabilities, 1000)", "output": "", "figure": "/source-figures/d140-ch21-s03-cell4.png", "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
 
 The paths fluctuate when the number of trials is low, but settle down to very near 0.5 as the number of trials increases.
 
 If you are wondering why $p$ has to be entered as an array instead of just one number, be patient for a bit. Generate 10 paths of the proportions of sixes in 1000 rolls of a die, by first creating an array of 10 values of $p$, each of which is 1/6.
+
+```py-cell
+{"n": 5, "code": "probabilities = np.full(10, 1/6)\nplot_binomial_proportions(probabilities, 1000)", "output": "", "figure": "/source-figures/d140-ch21-s03-cell5.png", "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
 
 These paths level off at $1/6$.
 
@@ -303,6 +327,10 @@ To generate paths of this process, we have to start with a random choice of $p$.
 
 Here are 10 paths. Notice how `np.random.choice` is being used to pick $p$. You have used this method in your labs.
 
+```py-cell
+{"n": 6, "code": "probabilities = rng.choice([0.2, 0.7], size=10)\nplot_binomial_proportions(probabilities, 1000)", "output": "", "figure": "/source-figures/d140-ch21-s03-cell6.png", "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
+
 Now you can see about half the paths settling down at 0.2 and the other half at 0.7. This makes sense: about half the time, the chosen value of $p$ will be 0.2, and those paths will settle at 0.2 as we saw in the earlier examples. The other half of the time, the chosen $p$ will be 0.7 and the corresponding paths will settle at 0.7
 
 What you have observed is that **if $n$ is large, the distribution of the observed proportion at time $n$ is close to the prior distribution of $p$.**
@@ -310,13 +338,25 @@ What you have observed is that **if $n$ is large, the distribution of the observ
 ### Beta Prior
 Suppose we start with the uniform prior. As in the previous section, we let $X$ be uniform on $(0, 1)$, and given $X = p$ we run i.i.d. Bernoulli $(p)$ trials. Here are 10 paths of this process, consisting of 1000 trials each. Remember that the uniform $(0, 1)$ distribution is the same as beta $(1, 1)$.
 
+```py-cell
+{"n": 7, "code": "probabilities = rng.beta(1,1,size=10)\nplot_binomial_proportions(probabilities, 1000)", "output": "", "figure": "/source-figures/d140-ch21-s03-cell7.png", "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
+
 Look at the right edge of the graph. That's a sample of 10 points from the distribution of the sample proportion of successes in 1000 trials. Run the cell a few times and you should see that the distribution looks roughly uniform.
 
 Indeed, from bottom to top you are essentially seeing the order statistics of 10 i.i.d. uniform $(0, 1)$ random variables.
 
 Here are 15 paths of the proportion of successes when the probability of success is picked according to the beta $(2, 8)$ distribution.
 
+```py-cell
+{"n": 8, "code": "probabilities = rng.beta(2,8,size=15)\nplot_binomial_proportions(probabilities, 1000)", "output": "", "figure": "/source-figures/d140-ch21-s03-cell8.png", "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
+
 The graph below shows the beta $(2, 8)$ density. The bulk of the probability is over the interval 0 to 0.6, consistent with where the paths end up in the graph above.
+
+```py-cell
+{"n": 9, "code": "x = np.linspace(0,1,101)\ny = stats.beta.pdf(x,2,8)\nplt.plot(x,y)\nplt.xlabel(\"$x$\")\n_ = plt.title(\"Beta $(2, 8)$ Density\")", "output": "", "figure": "/source-figures/d140-ch21-s03-cell9.png", "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
 
 ### Beta Prior, Beta Limit
 What the graphs in this section demonstrate is that the distribution of the long run proportion of successes is the same as the prior distribution of the chance of success.
@@ -328,6 +368,10 @@ Here is a simulation that confirms this. It consists of 10,000 repetitions of th
 - Toss a $p$-coin 1000 times and record the proportion of heads.
 
 The histogram shows the distribution the 10,000 simulated proportions, with the beta $(2, 8)$ density overlaid.
+
+```py-cell
+{"n": 10, "code": "chosen_p = rng.beta(2,8,size=10000)\nproportions = rng.binomial(1000, chosen_p)/1000\nplt.hist(proportions, bins=20, density=True, alpha=0.55)\nplt.plot(x,y,label=\"Beta (2, 8) prior\")\nplt.legend()\n_ = plt.title(\"Prior and Proportion of Successes at n = 1000\")", "output": "", "figure": "/source-figures/d140-ch21-s03-cell10.png", "page": "d140-ch21-the-beta-and-the-binomial/21.3"}
+```
 
 *Source: Adhikari & Pitman, Data 140 Textbook, §21.3 Long Run Proportion of Heads, rev 251e102.*
 

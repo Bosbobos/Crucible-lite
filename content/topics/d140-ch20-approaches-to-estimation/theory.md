@@ -40,7 +40,7 @@ $$
 
 Here is a graph of this function of $p$. Clearly, $0.6$ is a better choice of estimate of $p$ than $0.2$. But there's one that's even better.
 
-![](/source-figures/d140-ch20-s01-fig1.png)
+![Likelihood of the Data HHHTHT](/source-figures/d140-ch20-s01-fig1.png)
 
 You can see that the value of $p$ that maximizes the likelihood looks suspiciously like $2/3$, the observed proportion of heads in our data HHHTHT. Let's see why that is true.
 
@@ -163,9 +163,13 @@ $$
 
 Because $\log(C)$ doesn't affect the maximization, and nor does $\sigma$, we have defined a function to calculate $L - \log(C)$ for the sample 52.8, 51.1, 54.2, and 52.5 drawn from the normal $(\mu, 1)$ distribution. Remember that we began this section by comparing 32 and 52 as estimates of $\mu$, based on this sample.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\n\nsample = np.array([52.8, 51.1, 54.2, 52.5])\n\ndef shifted_log_lik(mu):\n    return -0.5*np.sum((sample - mu)**2)", "output": "", "figure": null, "page": "d140-ch20-approaches-to-estimation/20.1"}
+```
+
 Here is a graph of the function for $\mu$ in the interval $(30, 70)$.
 
-![](/source-figures/d140-ch20-s01-fig2.png)
+![Log-likelihood of the normal mean up to an additive constant](/source-figures/d140-ch20-s01-fig2.png)
 
 The maximizing value of $\mu$ is somewhere around $52.5$. To find exactly where it is, we have to complete the maximization.
 
@@ -184,6 +188,10 @@ $$
 Once again we should check that this is a max and not a min, but at this point you will surely be convinced that it is a max.
 
 We have shown that the MLE of $\mu$ is the sample mean $\bar{X}$, regardless of the population SD $\sigma$. In the case of the sample we used for the plot above, $\bar{X} = 52.65$.
+
+```py-cell
+{"n": 2, "code": "np.mean(sample)", "output": "52.650000000000006", "figure": null, "page": "d140-ch20-approaches-to-estimation/20.1"}
+```
 
 You know that the distribution of $\bar{X}$ is normal with mean $\mu$ and variance $\sigma^2/n$. If you don't know $\sigma$, then if the sample is large you can estimate $\sigma$ by the SD of the sample and hence construct confidence intervals for $\mu$.
 
@@ -496,7 +504,7 @@ Our data are $k=1$ head in $n=1$ tosses, so by our earlier calculation, our upda
 
 Notice that it puts more mass on the higher values of $p$, compared to the original uniform prior. Given that the first toss landed heads, our opinion has shifted away from uniform to a higher values of the chance of heads.
 
-![](/source-figures/d140-ch20-s03-fig1.png)
+![Posterior density of X given that the first toss is a head](/source-figures/d140-ch20-s03-fig1.png)
 
 This density can now serve as our *prior density for the probability of heads on the second toss*, given that the first toss landed heads.
 

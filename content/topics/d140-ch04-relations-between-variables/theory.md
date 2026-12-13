@@ -47,17 +47,21 @@ The constraints on $x$ and $y$ are that each must be in the range $\{0, 1, 2\}$ 
 
 ### Joint Distribution Table
 
-The `prob140` library contains a method for displaying the joint distribution of two random variables. As a first step, you need the possible values of each of the two variables. In our example, both $X$ and $Y$ have values $\{0, 1, 2\}$ and so the same list or array will serve for both.
+ As a first step, you need the possible values of each of the two variables. In our example, both $X$ and $Y$ have values $\{0, 1, 2\}$ and so the same list or array will serve for both.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\n\nk = np.arange(3)", "output": "", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
 
 Now let's define a function that takes $x$ and $y$ as its arguments and returns $P(X = x, Y = y)$. We found the probabilities by counting, above.
 
-The syntax for constructing a joint distribution object is analogous to that for constructing a univariate distribution, with some modifications due to the higher dimension.
+```py-cell
+{"n": 2, "code": "def joint_probability(x, y):\n    return np.where((x == 1) & (y == 1), 2/8, np.where(abs(x-y) < 2, 1/8, 0))", "output": "", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
 
-We have to specify the name of each of the two variables as well as its possible values, and then we will specify the function that we have defined to find the joint probabilities. The call is
-
-`Table().values(variable_name_1, values_1, variable_name_2, values_2).probability_function(function_name)`
-
-where `function_name` is a function that takes $x$ and $y$ as arguments and returns $P(X = x, Y = y)$.
+```py-cell
+{"n": 3, "code": "x, y = np.meshgrid(k, k[::-1])\njoint = joint_probability(x, y)\nprint(\"Rows: Y = 2, 1, 0; columns: X = 0, 1, 2\")\njoint", "output": "Rows: Y = 2, 1, 0; columns: X = 0, 1, 2\narray([[0.   , 0.125, 0.125],\n       [0.125, 0.25 , 0.125],\n       [0.125, 0.125, 0.   ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
 
 This display of the joint distribution object `joint_dist` is called a *joint distribution table* for $X$ and $Y$.
 
@@ -67,7 +71,9 @@ Joint distribution tables are analogous to the contingency tables you saw in Dat
 
 To check that we do indeed have a distribution over all the possible values of the pair $(X, Y)$, we can add up all the probabilities. The sum is 1, as it should be for a distribution.
 
-In fact this is a double check, as the the method for constructing the joint distribution object returns an error if all the probabilities don't sum to 1.
+```py-cell
+{"n": 4, "code": "joint.sum()", "output": "1.0", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
 
 ### Finding Probabilities
 The table contains complete information about the relation between $X$ and $Y$. To find the probabiilty of any event determined by $X$ and $Y$, simply identify the cells that make the event happen, and add up their chances. This is an application of the fundamental method of finding probabilities by partitioning an event.
@@ -88,17 +94,29 @@ Let's visualize this using the joint distribution table of $X$ and $Y$. To do th
 
 We will use a method that is of fundamental importance to everything that follows in this course: we will define a function called the *indicator of the event*. The function just returns a Boolean: 1 if the event occurs, and 0 otherwise. In this example, for any pair $(i, j)$ it returns 1 if $i = j$ and 0 otherwise.
 
-The `event` method applied to a joint distribution object allows us to visualize the event and also displays the probability of the event. The arguments are:
+```py-cell
+{"n": 5, "code": "def indicator_equal(i, j):\n    return i == j         # Note the == sign. This is a comparison that results in a Boolean.", "output": "", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
 
 - The name of a function that is the indicator of the event; it takes two arguments, say `a` and `b`, and returns the Boolean corresponding to whether or not the pair (`a`, `b`) is in the event
 - The name of the random variable whose value is the first co-ordinate `a`
 - The name of the random variable whose value is the second co-ordinate `b`
 
+```py-cell
+{"n": 6, "code": "event = indicator_equal(x, y)\nprint(f\"P(Event) = {joint[event].sum()}\")\nselected = np.where(event, joint, \"\")\nnp.set_printoptions(precision=7)\nselected", "output": "P(Event) = 0.5\narray([['', '', '0.125'],\n       ['', '0.25', ''],\n       ['0.125', '', '']], dtype='<U32')", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
+
 The display `P(event) = 0.5` is consistent with our earlier answer $P(X = Y) = 0.5$. In the table, probabilities are displayed only in the cells that are in the event, that is, only the cells $(x, y)$ for which $x = y$.
 
 You can see that these cells all lie along the $x = y$ diagonal line. The coordinate geometry will be visible again when we calculate $P(Y \ge X)$ below.
 
-However, if you just want to see the probability of the event without the table display, add a semicolon at the end of the line. That prevents the returned table from being printed.
+```py-cell
+{"n": 7, "code": "print(f\"P(Event) = {joint[indicator_equal(x, y)].sum()}\")", "output": "P(Event) = 0.5", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
+
+```py-cell
+{"n": 8, "code": "def indicator_y_at_least_x(i, j):\n    return j >= i\n\nevent = indicator_y_at_least_x(x, y)\nprint(f\"P(Event) = {joint[event].sum()}\")\nselected = np.where(event, joint, \"\")\nnp.set_printoptions(precision=7)\nselected", "output": "P(Event) = 0.75\narray([['0.0', '0.125', '0.125'],\n       ['0.125', '0.25', ''],\n       ['0.125', '', '']], dtype='<U32')", "figure": null, "page": "d140-ch04-relations-between-variables/4.1"}
+```
 
 The visible cells form the upper triangle corresponding to points whose coordinates $(x, y)$ satisfy the the inequality $y \ge x$. The chance of the event is $P(Y \ge X) = 0.75$.
 
@@ -183,7 +201,15 @@ $$
 
 We can display this in a joint distribution table.
 
-Define the indicator function of the event $\{S > F + 2 \}$ and then use the `event` method.
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\n\nspots = np.arange(1, 7)\nfair = np.full(6, 1/6)\nbiased = np.array([1, 1, 3, 3, 4, 4])/16\nf, s = np.meshgrid(spots, spots[::-1])\njoint = biased[s-1] * fair[f-1]\nprint(\"Rows: S = 6, …, 1; columns: F = 1, …, 6\")\njoint", "output": "Rows: S = 6, …, 1; columns: F = 1, …, 6\narray([[0.0416667, 0.0416667, 0.0416667, 0.0416667, 0.0416667, 0.0416667],\n       [0.0416667, 0.0416667, 0.0416667, 0.0416667, 0.0416667, 0.0416667],\n       [0.03125  , 0.03125  , 0.03125  , 0.03125  , 0.03125  , 0.03125  ],\n       [0.03125  , 0.03125  , 0.03125  , 0.03125  , 0.03125  , 0.03125  ],\n       [0.0104167, 0.0104167, 0.0104167, 0.0104167, 0.0104167, 0.0104167],\n       [0.0104167, 0.0104167, 0.0104167, 0.0104167, 0.0104167, 0.0104167]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.2"}
+```
+
+Define the indicator function of the event $\{S > F + 2 \}$.
+
+```py-cell
+{"n": 2, "code": "event = s > f + 2\nprint(f\"P(Event) = {joint[event].sum()}\")\nselected = np.where(event, joint, \"\")\nnp.set_printoptions(precision=7)\nselected", "output": "P(Event) = 0.23958333333333331\narray([['0.041666666666666664', '0.041666666666666664',\n        '0.041666666666666664', '', '', ''],\n       ['0.041666666666666664', '0.041666666666666664', '', '', '', ''],\n       ['0.03125', '', '', '', '', ''],\n       ['', '', '', '', '', ''],\n       ['', '', '', '', '', ''],\n       ['', '', '', '', '', '']], dtype='<U32')", "figure": null, "page": "d140-ch04-relations-between-variables/4.2"}
+```
 
 The answer $P(S > F + 2) \approx 0.24$ has been obtained by adding the chances of all the cells $(i, j)$ for which $j > i+2$ or equivalently $i < j-2$. Since $j$ can be at most 6, this implies $1 \le i \le 3$, as is visible in the display.
 
@@ -201,6 +227,10 @@ For each fixed value of $i$, the inner sum is the sum of the terms visible in th
 **Question:** What is the chance that the numbers on the two dice differ by no more than 1?
 
 **Answer:** The goal is to find $P(\vert F - S \vert \le 1)$. We defined `two_dice`, the joint distribution of $F$ and $S$, in the previous problem. So now our work is simple.
+
+```py-cell
+{"n": 3, "code": "event = abs(f - s) <= 1\nprint(f\"P(Event) = {joint[event].sum()}\")\nselected = np.where(event, joint, \"\")\nnp.set_printoptions(precision=7)\nselected", "output": "P(Event) = 0.44791666666666663\narray([['', '', '', '', '0.041666666666666664', '0.041666666666666664'],\n       ['', '', '', '0.041666666666666664', '0.041666666666666664',\n        '0.041666666666666664'],\n       ['', '', '0.03125', '0.03125', '0.03125', ''],\n       ['', '0.03125', '0.03125', '0.03125', '', ''],\n       ['0.010416666666666666', '0.010416666666666666',\n        '0.010416666666666666', '', '', ''],\n       ['0.010416666666666666', '0.010416666666666666', '', '', '', '']],\n      dtype='<U32')", "figure": null, "page": "d140-ch04-relations-between-variables/4.2"}
+```
 
 The calculation shows that $P(\vert F - S \vert \le 1) \approx 0.448$.
 
@@ -233,6 +263,10 @@ Notice that the argument doesn't depend on the nature of the bias in $S$. The ch
 
 We can check the answer by computation.
 
+```py-cell
+{"n": 4, "code": "event = f + s == 7\nprint(f\"P(Event) = {joint[event].sum()}\")\nselected = np.where(event, joint, \"\")\nnp.set_printoptions(precision=7)\nselected", "output": "P(Event) = 0.16666666666666663\narray([['0.041666666666666664', '', '', '', '', ''],\n       ['', '0.041666666666666664', '', '', '', ''],\n       ['', '', '0.03125', '', '', ''],\n       ['', '', '', '0.03125', '', ''],\n       ['', '', '', '', '0.010416666666666666', ''],\n       ['', '', '', '', '', '0.010416666666666666']], dtype='<U32')", "figure": null, "page": "d140-ch04-relations-between-variables/4.2"}
+```
+
 **Question:** Now suppose I have two $n$-sided dice, at least one of which is fair. I roll each of them once. What is the chance that the sum of the two numbers is $n+1$?
 
 **Answer:** We can't use our computational methods for this one because the model isn't numerical. But we know how to solve the problem mathematically.
@@ -260,11 +294,19 @@ Everything, of course. Let's see how.
 
 Here is the joint distribution table of two random variables $X$ and $Y$.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nx, y = np.meshgrid(np.arange(3), np.arange(5, -1, -1))\njoint = stats.binom.pmf(x, 2, 0.5) * stats.binom.pmf(y-x, 3, 0.5)\n\nprint(\"Rows: Y = 5, …, 0; columns: X = 0, 1, 2\")\njoint", "output": "Rows: Y = 5, …, 0; columns: X = 0, 1, 2\narray([[0.     , 0.     , 0.03125],\n       [0.     , 0.0625 , 0.09375],\n       [0.03125, 0.1875 , 0.09375],\n       [0.09375, 0.1875 , 0.03125],\n       [0.09375, 0.0625 , 0.     ],\n       [0.03125, 0.     , 0.     ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.3"}
+```
+
 To find the distribution of $X$ we need the possible values of $X$ and all their probabilities.
 
 At a glance, you can see that the possible values of $X$ are 0, 1, and 2.
 
 Let's look at the event $\{ X = 0 \}$.
+
+```py-cell
+{"n": 2, "code": "event = x == 0\nprint(f\"P(Event) = {joint[event].sum()}\")\nselected = np.where(event, joint, \"\")\nnp.set_printoptions(precision=7)\nselected", "output": "P(Event) = 0.2500000000000001\narray([['0.0', '', ''],\n       ['0.0', '', ''],\n       ['0.03125', '', ''],\n       ['0.09375000000000007', '', ''],\n       ['0.09375000000000008', '', ''],\n       ['0.031249999999999997', '', '']], dtype='<U32')", "figure": null, "page": "d140-ch04-relations-between-variables/4.3"}
+```
 
 These are the cells in the column labeled `X=0`. The sum of the probabilities in those cells is $P(X = 0) = 0.25$.
 
@@ -295,7 +337,11 @@ That is, $P(X = x)$ is the sum of the probabilities in the column `X=x`. Because
 
 ### Marginal Distribution of $X$
 
-To find the numerical values of the distribution of $X$, we will use a method called `marginal` that operates on a joint distribution object and takes the variable name as its argument. The reason for using the word "marginal" will become clear as soon as we see the output.
+ The reason for using the word "marginal" will become clear as soon as we see the output.
+
+```py-cell
+{"n": 3, "code": "with_x_marginal = np.vstack([joint, joint.sum(axis=0)])\nwith_x_marginal", "output": "array([[0.     , 0.     , 0.03125],\n       [0.     , 0.0625 , 0.09375],\n       [0.03125, 0.1875 , 0.09375],\n       [0.09375, 0.1875 , 0.03125],\n       [0.09375, 0.0625 , 0.     ],\n       [0.03125, 0.     , 0.     ],\n       [0.25   , 0.5    , 0.25   ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.3"}
+```
 
 Now at the bottom of the table you have all the column sums, which constitute the probabilities in the distribution of $X$.
 
@@ -306,7 +352,15 @@ You should recognize that $X$ has the same distribution as the number of heads i
 ### Both Marginals
 What you can do for $X$, you can do as well for $Y$ by looking along the rows.
 
+```py-cell
+{"n": 4, "code": "with_y_marginal = np.column_stack([joint, joint.sum(axis=1)])\nwith_y_marginal", "output": "array([[0.     , 0.     , 0.03125, 0.03125],\n       [0.     , 0.0625 , 0.09375, 0.15625],\n       [0.03125, 0.1875 , 0.09375, 0.3125 ],\n       [0.09375, 0.1875 , 0.03125, 0.3125 ],\n       [0.09375, 0.0625 , 0.     , 0.15625],\n       [0.03125, 0.     , 0.     , 0.03125]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.3"}
+```
+
 You can also get both marginals at once:
+
+```py-cell
+{"n": 5, "code": "with_marginals = np.column_stack([with_x_marginal, with_x_marginal.sum(axis=1)])\nwith_marginals", "output": "array([[0.     , 0.     , 0.03125, 0.03125],\n       [0.     , 0.0625 , 0.09375, 0.15625],\n       [0.03125, 0.1875 , 0.09375, 0.3125 ],\n       [0.09375, 0.1875 , 0.03125, 0.3125 ],\n       [0.09375, 0.0625 , 0.     , 0.15625],\n       [0.03125, 0.     , 0.     , 0.03125],\n       [0.25   , 0.5    , 0.25   , 1.     ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.3"}
+```
 
 The bottom right corner cell is the sum of all the probabilities in the table, and also the sum of all the probabilities in each of the margins. Reassuringly, it's 1.
 
@@ -320,7 +374,15 @@ To understand the relation between two variables we must examine the conditional
 
 In our example, the joint distribution of $X$ and $Y$ is given by `joint_table`. Here we also display the marginal distribution of $X$.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nx, y = np.meshgrid(np.arange(3), np.arange(5, -1, -1))\njoint = stats.binom.pmf(x, 2, 0.5) * stats.binom.pmf(y-x, 3, 0.5)\n\ndef given_rows(joint):\n    normalized = joint / joint.sum(axis=1, keepdims=True)\n    with_marginal = np.vstack([normalized, joint.sum(axis=0)])\n    return np.column_stack([with_marginal, with_marginal.sum(axis=1)])\n\n\ndef given_columns(joint):\n    normalized = joint / joint.sum(axis=0, keepdims=True)\n    with_marginal = np.column_stack([normalized, joint.sum(axis=1)])\n    return np.vstack([with_marginal, with_marginal.sum(axis=0)])\n\nwith_x_marginal = np.vstack([joint, joint.sum(axis=0)])\nwith_x_marginal", "output": "array([[0.     , 0.     , 0.03125],\n       [0.     , 0.0625 , 0.09375],\n       [0.03125, 0.1875 , 0.09375],\n       [0.09375, 0.1875 , 0.03125],\n       [0.09375, 0.0625 , 0.     ],\n       [0.03125, 0.     , 0.     ],\n       [0.25   , 0.5    , 0.25   ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.4"}
+```
+
 Now suppose we know that $Y = 3$. Then the outcome space is reduced to just the cells in the row labeled `Y=3`.
+
+```py-cell
+{"n": 2, "code": "event = y == 3\nprint(f\"P(Event) = {joint[event].sum()}\")\nselected = np.where(event, joint, \"\")\nnp.set_printoptions(precision=7)\nselected", "output": "P(Event) = 0.31250000000000033\narray([['', '', ''],\n       ['', '', ''],\n       ['0.03125', '0.18750000000000022', '0.09375000000000008'],\n       ['', '', ''],\n       ['', '', ''],\n       ['', '', '']], dtype='<U32')", "figure": null, "page": "d140-ch04-relations-between-variables/4.4"}
+```
 
 Of course, the probabilities along this row don't sum to 1. Their sum is $P(Y = 3) = 0.3125$.
 
@@ -367,7 +429,10 @@ This shows that $X$ and $Y$ are *dependent*. We will define dependence and indep
 > > (c) $2$ with chance 1
 
 ### Conditional Distribution of $X$ given $Y = y$
-The `conditional_dist` method operates on a joint distribution object and displays conditional distributions, as follows.
+
+```py-cell
+{"n": 3, "code": "conditional = given_rows(joint)\nconditional", "output": "array([[0.  , 0.  , 1.  , 1.  ],\n       [0.  , 0.4 , 0.6 , 1.  ],\n       [0.1 , 0.6 , 0.3 , 1.  ],\n       [0.3 , 0.6 , 0.1 , 1.  ],\n       [0.6 , 0.4 , 0.  , 1.  ],\n       [1.  , 0.  , 0.  , 1.  ],\n       [0.25, 0.5 , 0.25, 1.  ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.4"}
+```
 
 To understand this table, start with the row labeled `Y=3`. The entries are the probabilities in the conditional distribution of $X$ given $Y=3$.
 
@@ -432,27 +497,55 @@ Let's start with some examples and then move to precise definitions and results.
 ### Dependence
 Here is the joint distribution of two random variables $X$ and $Y$. From this, what can we say about whether $X$ and $Y$ are dependent or independent?
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\n\ndef given_rows(joint):\n    normalized = joint / joint.sum(axis=1, keepdims=True)\n    with_marginal = np.vstack([normalized, joint.sum(axis=0)])\n    return np.column_stack([with_marginal, with_marginal.sum(axis=1)])\n\n\ndef given_columns(joint):\n    normalized = joint / joint.sum(axis=0, keepdims=True)\n    with_marginal = np.column_stack([normalized, joint.sum(axis=1)])\n    return np.vstack([with_marginal, with_marginal.sum(axis=0)])\n\nfrom math import factorial\n\ndef multinomial(x, y):\n    rest = 3-x-y\n    if rest < 0:\n        return 0\n    return factorial(3)/(factorial(x)*factorial(y)*factorial(rest)) * (1/6)**x * (2/6)**y * (1/2)**rest\n\ndist1 = np.array([[multinomial(x, y) for x in range(4)] for y in range(3,-1,-1)])\ndist1", "output": "array([[0.037037 , 0.       , 0.       , 0.       ],\n       [0.1666667, 0.0555556, 0.       , 0.       ],\n       [0.25     , 0.1666667, 0.0277778, 0.       ],\n       [0.125    , 0.125    , 0.0416667, 0.0046296]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.5"}
+```
+
 You can see at once that if $X = 3$ then $Y$ can only be 0, whereas if $X = 2$ then $Y$ can be either 0 or 1. Knowing the value of $X$ changes the distribution of $Y$. That's dependence.
 
 Here is an example in which you can't quickly determine dependence or independence by just looking at the possible values.
 
+```py-cell
+{"n": 2, "code": "dist2 = np.array([[0.3, 0.1], [0.2, 0.2], [0.1, 0.1]])\ndist2", "output": "array([[0.3, 0.1],\n       [0.2, 0.2],\n       [0.1, 0.1]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.5"}
+```
+
 But you can tell by looking at the conditional distributions of $X$ given $Y$. Two of them are the same, but the third is different. Knowing the value of $Y$ affects the chances for $X$.
+
+```py-cell
+{"n": 3, "code": "x_given_y = given_rows(dist2)\nx_given_y", "output": "array([[0.75, 0.25, 1.  ],\n       [0.5 , 0.5 , 1.  ],\n       [0.5 , 0.5 , 1.  ],\n       [0.6 , 0.4 , 1.  ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.5"}
+```
 
 It follows (and you should try to prove this), that at least some of the conditional distributions of $Y$ given the different values of $X$ will also be different from each other and from the marginal of $Y$.
 
 In this example, all three conditional distributions of $Y$ given the three different values of $X$ are different from each other.
 
+```py-cell
+{"n": 4, "code": "y_given_x = given_columns(dist2)\ny_given_x", "output": "array([[0.5      , 0.25     , 0.4      ],\n       [0.3333333, 0.5      , 0.4      ],\n       [0.1666667, 0.25     , 0.2      ],\n       [1.       , 1.       , 1.       ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.5"}
+```
+
 ### Independence
 
 Here is a joint distribution table in which you can't immediately tell whether there is dependence.
 
+```py-cell
+{"n": 5, "code": "dist3 = np.outer(stats.binom.pmf(np.arange(4,-1,-1), 4, 1/6), stats.binom.pmf(np.arange(4), 3, 0.5))\ndist3", "output": "array([[9.6450617e-05, 2.8935185e-04, 2.8935185e-04, 9.6450617e-05],\n       [1.9290123e-03, 5.7870370e-03, 5.7870370e-03, 1.9290123e-03],\n       [1.4467593e-02, 4.3402778e-02, 4.3402778e-02, 1.4467593e-02],\n       [4.8225309e-02, 1.4467593e-01, 1.4467593e-01, 4.8225309e-02],\n       [6.0281636e-02, 1.8084491e-01, 1.8084491e-01, 6.0281636e-02]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.5"}
+```
+
 But look what happens when you condition $X$ on $Y$.
+
+```py-cell
+{"n": 6, "code": "x_given_y = given_rows(dist3)\nx_given_y", "output": "array([[0.125, 0.375, 0.375, 0.125, 1.   ],\n       [0.125, 0.375, 0.375, 0.125, 1.   ],\n       [0.125, 0.375, 0.375, 0.125, 1.   ],\n       [0.125, 0.375, 0.375, 0.125, 1.   ],\n       [0.125, 0.375, 0.375, 0.125, 1.   ],\n       [0.125, 0.375, 0.375, 0.125, 1.   ]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.5"}
+```
 
 All the rows are the same. That is, all the conditional distributions of $X$ given different values of $Y$ are the same, and hence are the same as the marginal of $X$ too.
 
 Given the value of $Y$, the probabilities for $X$ don't change at all. That's independence.
 
 You could have drawn the same conclusion by conditioning $Y$ on $X$:
+
+```py-cell
+{"n": 7, "code": "y_given_x = given_columns(dist3)\ny_given_x", "output": "array([[7.7160494e-04, 7.7160494e-04, 7.7160494e-04, 7.7160494e-04,\n        7.7160494e-04],\n       [1.5432099e-02, 1.5432099e-02, 1.5432099e-02, 1.5432099e-02,\n        1.5432099e-02],\n       [1.1574074e-01, 1.1574074e-01, 1.1574074e-01, 1.1574074e-01,\n        1.1574074e-01],\n       [3.8580247e-01, 3.8580247e-01, 3.8580247e-01, 3.8580247e-01,\n        3.8580247e-01],\n       [4.8225309e-01, 4.8225309e-01, 4.8225309e-01, 4.8225309e-01,\n        4.8225309e-01],\n       [1.0000000e+00, 1.0000000e+00, 1.0000000e+00, 1.0000000e+00,\n        1.0000000e+00]])", "figure": null, "page": "d140-ch04-relations-between-variables/4.5"}
+```
 
 [🎥 Independence: Formal Definition](https://www.youtube.com/watch?v=zjKrjQJzqQ4)
 

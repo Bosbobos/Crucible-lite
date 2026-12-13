@@ -49,7 +49,7 @@ $$
 
 Now let $R = \sqrt{X^2 + Y^2}$. To find the density of $R$, let's try to calculate $P(R \in dr)$. The event is shown in the diagram below.
 
-![](/source-figures/d140-ch18-s01-fig1.png)
+![\{R ∈ dr \}](/source-figures/d140-ch18-s01-fig1.png)
 
 To find the corresponding volume under the joint density surface, two observations will help.
 
@@ -80,7 +80,11 @@ $$
 \phi(z) ~ = ~ \frac{1}{\sqrt{2\pi}} e^{-\frac{1}{2}z^2}, ~~~~ -\infty < z < \infty
 $$
 
-![](/source-figures/d140-ch18-s01-fig2.png)
+![Density of X](/source-figures/d140-ch18-s01-fig2.png)
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef surface(x_limits, y_limits, density):\n    x, y = np.meshgrid(np.linspace(*x_limits, 61), np.linspace(*y_limits, 61))\n    ax = plt.figure().add_subplot(projection=\"3d\")\n    ax.plot_surface(x, y, density(x, y), cmap=\"viridis\")\n    ax.set(xlabel=\"x\", ylabel=\"y\", zlabel=\"Density\")\n    return ax\n\ndef joint(x, y):\n    return np.exp(-0.5*(x*x+y*y))/(2*np.pi)\n\nax = surface((-4, 4), (-4, 4), joint)\n_ = ax.set_title(\"Joint Density of $X$ and $Y$\")", "output": "", "figure": "/source-figures/d140-ch18-s01-cell1.png", "page": "d140-ch18-the-normal-and-gamma-families/18.1"}
+```
 
 ### Expectation
 If $Z$ is standard normal and $E(Z)$ exists, then $E(Z)$ has to be 0 by symmetry. But you have seen in exercises that not all symmetric distributions have expectations; the Cauchy is an example. To be sure that $E(Z) = 0$ we should first check that $E(\lvert Z \rvert)$ is finite. Let's do that.
@@ -123,6 +127,10 @@ This section consists of examples based on one important fact:
 
 We will prove the fact in a later section using moment generating functions. For now, we will just run a quick simulation and then see how to use the fact in examples.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(140)\nx = rng.normal(10, 2, size=10000)\ny = rng.normal(15, 3, size=10000)\ns = x + y\nplt.hist(s, bins=20, density=True)\n_ = plt.xlabel(\"S = X + Y\")", "output": "", "figure": "/source-figures/d140-ch18-s02-cell1.png", "page": "d140-ch18-the-normal-and-gamma-families/18.2"}
+```
+
 The simulation above generates 10,000 copies of $X+Y$ where $X$ has the normal distribution with mean 10 and SD 2 and $Y$ is independent of $X$ and has the normal distribution with mean 15 and SD 3. The distribution of the sum is clearly normal. You can vary the parameters and check that the distribution of the sum has the same shape, though with different labels on the axes.
 
 To identify which normal, you have to find the mean and variance of the sum. Just use properties of the mean and variance:
@@ -156,7 +164,11 @@ $$
 
 because $H_A - H_B$ is normal with mean 0 and SD $\sqrt{3^2 + 3^2} = \sqrt{18} = 4.24$ inches.
 
-![](/source-figures/d140-ch18-s02-fig1.png)
+![P(H_A - H_B > 2) = 31.87%](/source-figures/d140-ch18-s02-fig1.png)
+
+```py-cell
+{"n": 2, "code": "mu = 0\nsigma = 18**0.5\n1 - stats.norm.cdf(2, mu, sigma)", "output": "0.31867594411696853", "figure": null, "page": "d140-ch18-the-normal-and-gamma-families/18.2"}
+```
 
 ### Comparing Two Sample Proportions
 A candidate is up for election. In State 1, 50% of the voters favor the candidate. In State 2, only 27% of the voters favor the candidate. A simple random sample of 1000 voters is taken in each state. You can assume that the samples are independent of each other and that there are millions of voters in each state.
@@ -188,6 +200,10 @@ P(X_1 > 2X_2) ~ = ~ P(X_1 - 2X_2 > 0)
 ~ \approx ~ 1 - \Phi \big( \frac{0 - (-0.04)}{0.03222} \big)
 ~ \approx ~ 10.7\%
 $$
+
+```py-cell
+{"n": 3, "code": "mu = 0.5 - 2*0.27\nvar = (0.5*0.5/1000) + 4*(0.27*.73/1000)\nsigma = var**0.5\n1 - stats.norm.cdf(0, mu, sigma)", "output": "0.1072469993885582", "figure": null, "page": "d140-ch18-the-normal-and-gamma-families/18.2"}
+```
 
 > [!quiz] Quick Check
 > $X$ is normal $(20, 5^2)$ and $Y$ is normal $(75, 10^2)$. Assume $X$ and $Y$ are independent.
@@ -254,13 +270,13 @@ $$
 ### The Shape Parameter $r$
 Here are the graphs of the gamma $(r, 1)$ densities for $r = 1$, $1.5$, and 2.
 
-![](/source-figures/d140-ch18-s03-fig1.png)
+![Gamma densities with rate 1 and shapes 1, 1.5 and 2](/source-figures/d140-ch18-s03-fig1.png)
 
 When $r = 1$ the density is exponential. As $r$ gets larger the density moves to the right and flattens out, consistent with the increasing mean $r$ and SD $\sqrt{r}$.
 
 You can see why the gamma family is used for modeling right-skewed distributions. However, when $r = 10$, the gamma density looks almost normal. To see why, we will examine sums of independent gamma variables.
 
-![](/source-figures/d140-ch18-s03-fig2.png)
+![Gamma densities with rate 1 and shapes 1, 1.5, 2 and 10](/source-figures/d140-ch18-s03-fig2.png)
 
 ### Sums of Independent Gamma Variables with the Same Rate
 **If $X$ has the gamma $(r, \lambda)$ distribution and $Y$ independent of $X$ has the gamma $(s, \lambda)$ distribution, then $X+Y$ has the gamma $(r+s, \lambda)$ distribution.**
@@ -268,6 +284,10 @@ You can see why the gamma family is used for modeling right-skewed distributions
 Note that for the result to apply, the rate parameter has to be the same for $X$ and $Y$. The rate parameter turns out to be the same for $X+Y$ as well, and the shape parameters add up.
 
 We will prove this result in the next chapter along with the corresponding result for sums of independent normal variables. For now, let's test out the result by simulation just as we did with the sums of normals. The first three lines in the cell below set the values of $\lambda$, $r$, and $s$. The rest simulates 10000 values of $X+Y$ and plots the gamma $(r+s, \lambda)$ density over the simulated values.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\n# Change the shapes and the common rate.\nrate, r, s = 1, 3, 7\n\nrng = np.random.default_rng(140)\nx = rng.gamma(r, 1/rate, 10000)\ny = rng.gamma(s, 1/rate, 10000)\nw = x+y\nplt.hist(w, bins=20, density=True, alpha=0.55)\nt = np.linspace(w.min(), w.max(), 200)\nplt.plot(t, stats.gamma.pdf(t, r+s, scale=1/rate), label=\"Gamma density of the sum\")\n_ = plt.legend()", "output": "", "figure": "/source-figures/d140-ch18-s03-cell1.png", "page": "d140-ch18-the-normal-and-gamma-families/18.3"}
+```
 
 > [!quiz] Quick Check
 > If $X$ has gamma $(2, 3)$ distribution and $Y$ has gamma $(5, 3)$ distribution independent of $X$, what is the distribution of $X+Y$?
@@ -338,7 +358,7 @@ $$
 
 Here are the graphs of the chi-squared densities for degrees of freedom 2 through 5.
 
-![](/source-figures/d140-ch18-s04-fig1.png)
+![Chi-Squared (n) Densities for n = 2, 3, 4, 5](/source-figures/d140-ch18-s04-fig1.png)
 
 The chi-squared (2) distribution is exponential because it is the gamma $(1, 1/2)$ distribution. This distribution has three names:
 

@@ -47,7 +47,7 @@ is a density. It is easy to check by calculus that it integrates to 1.
 
 Here is a graph of the function $f$. The density puts all the probability on the unit interval.
 
-![](/source-figures/d140-ch15-s01-fig1.png)
+![Density f(x) = 6x(1 − x) on (0, 1) and zero outside that interval](/source-figures/d140-ch15-s01-fig1.png)
 
 ### Density is Not the Same as Probability
 In the example above, $f(0.5) = 6/4 = 1.5 > 1$. Indeed, there are many values of $x$ for which $f(x) > 1$. So the values of $f$ are clearly not probabilities.
@@ -62,7 +62,7 @@ $$
 
 And we will draw the graph of $f$ only over the region where it is positive:
 
-![](/source-figures/d140-ch15-s01-fig2.png)
+![The positive part of the density f(x) = 6x(1 − x)](/source-figures/d140-ch15-s01-fig2.png)
 
 ### Areas are Probabilities
 A random variable $X$ is said to *have density $f$* if for every pair $a < b$,
@@ -73,7 +73,7 @@ $$
 
 This integral is the area between $a$ and $b$ under the density curve. The graph below shows the area corresponding to $P(0.6 < X \le 0.8)$ for a random variable $X$ that has the density in our example.
 
-![](/source-figures/d140-ch15-s01-fig3.png)
+![Gold Area = P(0.6 < X ≤ 0.8)](/source-figures/d140-ch15-s01-fig3.png)
 
 The area is
 
@@ -105,11 +105,11 @@ $$
 F(x) ~ = ~ \int_0^x 6s(1-s)ds ~ = ~ 3x^2 - 2x^3
 $$
 
-![](/source-figures/d140-ch15-s01-fig4.png)
+![CDF of X: F(x) = P(X ≤ x)](/source-figures/d140-ch15-s01-fig4.png)
 
 In terms of the graph of the density, $F(x)$ is all the area to the left of $x$ under the density curve. The graph below shows the area corresponding to $F(0.8)$.
 
-![](/source-figures/d140-ch15-s01-fig5.png)
+![Gold Area = P(X ≤ 0.8) = F(0.8)](/source-figures/d140-ch15-s01-fig5.png)
 
 $$
 P(X \le 0.8) ~ = ~  F(0.8) ~ = ~ 3\cdot0.8^2 - 2\cdot0.8^3 ~ = ~ 0.896
@@ -121,7 +121,7 @@ $$
 P(a < X \le b) ~ = ~ F(b) - F(a)
 $$
 
-![](/source-figures/d140-ch15-s01-fig6.png)
+![Gold Area = P(0.6 < X ≤ 0.8) = F(0.8) - F(0.6)](/source-figures/d140-ch15-s01-fig6.png)
 
 $$
 \begin{align*}
@@ -184,7 +184,7 @@ $$
 
 Here is one of those narrow slivers.
 
-![](/source-figures/d140-ch15-s02-fig1.png)
+![Gold Area = P(X ∈ dx) ≈ f(x)dx](/source-figures/d140-ch15-s02-fig1.png)
 
 We will now set up some notation that will be used repeatedly in the course.
 
@@ -255,11 +255,15 @@ $$
 
 Let's take another look at the graph of $f$.
 
-![](/source-figures/d140-ch15-s02-fig2.png)
+![Graph of the density f(x) on the unit interval](/source-figures/d140-ch15-s02-fig2.png)
 
 If you simulate multiple independent copies of a random variable that has this density (exactly how to do that will be the subject of the next lab), then for example the simulated values will be more crowded around 0.5 than around 0.2.
 
 The function `simulate_f` takes the number of copies as its argument and displays a histogram of the simulated values overlaid with the graph of $f$.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(140)\nsim_x = rng.beta(2, 2, size=10000)\nx = np.linspace(0, 1, 101)\nplt.hist(sim_x, bins=np.linspace(0,1,21), density=True, alpha=0.6)\nplt.plot(x, 6*x*(1-x))\n_ = plt.title(\"$f$ and Empirical Distribution of 10000 Simulated Values\")", "output": "", "figure": "/source-figures/d140-ch15-s02-cell1.png", "page": "d140-ch15-continuous-distributions/15.2"}
+```
 
 The distribution of 10,000 simulated values follows $f$ pretty closely.
 
@@ -334,7 +338,7 @@ f_U(u) =
 \end{cases}
 $$
 
-![](/source-figures/d140-ch15-s03-fig1.png)
+![Uniform density on the unit interval](/source-figures/d140-ch15-s03-fig1.png)
 
 The area under $f_U$ over an interval is a rectangle. So it follows easily that the probability of an interval is its length relative to the total length of the unit interval, which is 1. For example, for every pair $u_1$ and $u_2$ with $u_1 < u_2$,
 
@@ -353,7 +357,7 @@ u ~~~ \text{if } 0 < u < 1 \\
 \end{cases}
 $$
 
-![](/source-figures/d140-ch15-s03-fig2.png)
+![CDF of U](/source-figures/d140-ch15-s03-fig2.png)
 
 The expectation $E(U)$ doesn't require an integral either. It's the balance point of the density "curve", which is 1/2. But if you insist, you can integrate:
 
@@ -424,6 +428,10 @@ E(S) ~ = ~ \pi E(R^2) ~ = ~ \pi\big(Var(R) + (E(R))^2\big) ~ = ~
 \pi\big( \frac{4}{12} + 1^2\big) ~ = ~ 4.19 ~ cm^2
 $$
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\ndef plot_normal(interval, mean=0, sd=1, *, left=None, right=None):\n    x = np.linspace(*interval, 501)\n    density = stats.norm.pdf(x, loc=mean, scale=sd)\n    plt.plot(x, density)\n    if left is not None or right is not None:\n        selected = (x >= (-np.inf if left is None else left)) & (x <= (np.inf if right is None else right))\n        plt.fill_between(x, density, where=selected, alpha=0.35)\n    plt.ylabel(\"Density\")\n\nnp.pi * (4/12 + 1)", "output": "4.1887902047863905", "figure": null, "page": "d140-ch15-continuous-distributions/15.3"}
+```
+
 **Question 2.** Let $\bar{R}$ be the average radius of the first 100 discs. Find a number $c$ so that $P(\lvert \bar{R} - 1 \rvert < c) \approx 99\%$.
 
 **Answer.** Let $R_1, R_2, \ldots , R_{100}$ be the first 100 radii. These are i.i.d. random variables, each with mean 1 and variance $4/12$. So $E(\bar{R}) = 1$ and
@@ -432,11 +440,35 @@ $$
 SD(\bar{R}) = \frac{\sqrt{4/12}}{\sqrt{100}} ~ = ~ 0.0577 ~ \text{cm}
 $$
 
-By the Central Limit Theorem, the distribution of $\bar{R}$ is approximately normal. Let's draw it using `Plot_norm`.
+```py-cell
+{"n": 2, "code": "sd_rbar = ((4/12)**0.5)/(100**0.5)\nsd_rbar", "output": "0.057735026918962574", "figure": null, "page": "d140-ch15-continuous-distributions/15.3"}
+```
+
+By the Central Limit Theorem, the distribution of $\bar{R}$ is approximately normal.
+
+```py-cell
+{"n": 3, "code": "plot_normal((0.8, 1.2), 1, sd_rbar)\nplt.xlabel(\"Radius in Centimeters\")\n_ = plt.title(\"Approximate Distribution of Sample Mean Radius\")", "output": "", "figure": "/source-figures/d140-ch15-s03-cell3.png", "page": "d140-ch15-continuous-distributions/15.3"}
+```
 
 We are looking for $c$ such that there is about 99% chance that $\bar{R}$ is in the interval $(1-c, 1+c)$. Therefore $1 + c$ is the 99.5th (not 99th) percent point of the curve above, from which you can find $c$.
 
+```py-cell
+{"n": 4, "code": "z = stats.norm.ppf(0.995)\nz", "output": "2.5758293035489004", "figure": null, "page": "d140-ch15-continuous-distributions/15.3"}
+```
+
+```py-cell
+{"n": 5, "code": "c = z*sd_rbar\nc", "output": "0.14871557417904838", "figure": null, "page": "d140-ch15-continuous-distributions/15.3"}
+```
+
 We can now get the endpoints of the interval. The graph below shows the corresponding area of 99%.
+
+```py-cell
+{"n": 6, "code": "1-c, 1+c", "output": "(np.float64(0.8512844258209517), np.float64(1.1487155741790485))", "figure": null, "page": "d140-ch15-continuous-distributions/15.3"}
+```
+
+```py-cell
+{"n": 7, "code": "plot_normal((0.8, 1.2), 1, sd_rbar, left=1-c, right=1+c)\nplt.xticks([1-c, 1, 1+c])\nplt.xlabel(\"Radius in Centimeters\")\n_ = plt.title(\"Gold Area is Approximately 99%\")", "output": "", "figure": "/source-figures/d140-ch15-s03-cell7.png", "page": "d140-ch15-continuous-distributions/15.3"}
+```
 
 > [!quiz] Quick Check
 > Let $X_1, X_2, \ldots, X_{100}$ be i.i.d. uniform on $(0, 1)$, and let $A_n = \frac{1}{n}\sum_{i=1}^n X_i$. Find or approximate the distribution of $A_n$. If it's a famous one, provide its name and parameters.
@@ -456,7 +488,7 @@ $$
 
 The graph below shows the density $f_T$ for $\lambda = 5$.
 
-![](/source-figures/d140-ch15-s04-fig1.png)
+![Density of T](/source-figures/d140-ch15-s04-fig1.png)
 
 [🎥 Exponential Distribution](https://www.youtube.com/watch?v=D8DAKgt-NUk)
 
@@ -510,7 +542,7 @@ Later in the course we will see how to find $E(T^2)$ without integration.
 
 The graph below shows the density $f_T$ with the labeled points on the horizontal axis corresponding to standard units of -1, 0, 1, 2, and 3. The random variable $T$ can't be negative, and the density doesn't go further than 1 SD below the mean. The spread comes from the long right hand tail.
 
-![](/source-figures/d140-ch15-s04-fig2.png)
+![Exponential (λ) Density of T](/source-figures/d140-ch15-s04-fig2.png)
 
 > [!quiz] Quick Check
 > Let $X$ have the exponential distribution with rate $1/10$. Which of the following is $E(X)$? Which is $SD(X)$?
@@ -523,7 +555,7 @@ The graph below shows the density $f_T$ with the labeled points on the horizonta
 ### Median
 Here are graphs of the cdf and the survival function.
 
-![](/source-figures/d140-ch15-s04-fig3.png)
+![CDF and Survival Function of T](/source-figures/d140-ch15-s04-fig3.png)
 
 Notice that the two curves intersect at the vertical level 0.5. If $t_{0.5}$ is the value of $t$ at which the curves intersect, then
 
@@ -612,7 +644,7 @@ $$
 
 As you can see from its graph below, $f$ could be used to model the distribution of a random proportion that you think is likely to be somewhere between 0.2 and 0.4.
 
-![](/source-figures/d140-ch15-s05-fig1.png)
+![Density f(x) = 105x²(1 − x)⁴ on the unit interval](/source-figures/d140-ch15-s05-fig1.png)
 
 The density $f$ is a polynomial on the unit interval, and in principle the algebra and calculus involved in integrating it are straightforward. But they are tedious. So let's get `SymPy` to do the work.
 
@@ -723,7 +755,7 @@ $$
 
 The density is 0 on the negative numbers. Here is its graph when $\lambda = 3$.
 
-![](/source-figures/d140-ch15-s05-fig2.png)
+![Exponential Density, Rate λ = 3](/source-figures/d140-ch15-s05-fig2.png)
 
 To check that $f$ is a density, we have to confirm that its integral is 1. We will start by constructing two symbols, `t` and `lamda`. Notice the incorrectly spelled `lamda` instead of `lambda`. That is because `lambda` has another meaning in Python, as some of you might know.
 

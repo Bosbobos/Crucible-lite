@@ -20,6 +20,10 @@ This very simple random count $X$ is called the *indicator of success* on the tr
 
 Here is the probability histogram of a random variable $X$ that has the Bernoulli $(1/3)$ distribution.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef binomial_mass(values, n, p):\n    return [comb(n, j) * p**j * (1-p)**(n-j) if 0 <= j <= n else 0 for j in values]\n\n\ndef hypergeom_mass(values, population, good, draws):\n    bad = population - good\n    return [comb(good, j) * comb(bad, draws-j) / comb(population, draws)\n            if 0 <= j <= good and 0 <= draws-j <= bad else 0 for j in values]\n\nk = [0, 1]\nprobabilities = np.array([2/3, 1/3])\nplot_pmf(k, probabilities)\nplt.xlabel(\"Value of $X$\")\n_ = plt.title(\"Bernoulli (1/3)\")", "output": "", "figure": "/source-figures/d140-ch06-s00-cell1.png", "page": "d140-ch06-random-counts/6.0"}
+```
+
 **Counting is the Same as Adding Zeros and Ones**
 
 Consider a sequence of $n$ trials and for $1 \le i \le n$ let $X_i$ be the indicator of success on Trial $i$.
@@ -151,6 +155,10 @@ To use the binomial formula, you first have to recognize that it can be used, an
 ### Binomial Probabilities in Python
 `SciPy` is a system for scientific computing, based on Python. The `stats` submodule of `scipy` does numerous calculations in probability and statistics. We will be importing it at the start of every notebook from now on.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef binomial_mass(values, n, p):\n    return [comb(n, j) * p**j * (1-p)**(n-j) if 0 <= j <= n else 0 for j in values]\n\n\ndef hypergeom_mass(values, population, good, draws):\n    bad = population - good\n    return [comb(good, j) * comb(bad, draws-j) / comb(population, draws)\n            if 0 <= j <= good and 0 <= draws-j <= bad else 0 for j in values]\n\nfrom scipy import stats", "output": "", "figure": null, "page": "d140-ch06-random-counts/6.1"}
+```
+
 The function `stats.binom.pmf` takes three arguments: $k$, $n$, and $p$, in that order. It returns the numerical value of $P(S_n = k)$ For short, we will say that the function returns the binomial $(n, p)$ probability of $k$.
 
 The acronym "pmf" stands for *probability mass function* which as we have noted earlier is sometimes used as another name for the distribution of a variable that has finitely many values.
@@ -158,17 +166,37 @@ The acronym "pmf" stands for *probability mass function* which as we have noted 
 The chance of 3 sixes in 7 rolls of a die is
 $\binom{7}{3}(1/6)^3(5/6)^4$ by the binomial formula, which works out to about 8% by the calculation below.
 
+```py-cell
+{"n": 2, "code": "stats.binom.pmf(3, 7, 1/6)", "output": "0.07814286122542301", "figure": null, "page": "d140-ch06-random-counts/6.1"}
+```
+
 You can also specify an array or list of values of $k$, and `stats.binom.pmf` will return an array consisting of all their probabilities.
 
+```py-cell
+{"n": 3, "code": "stats.binom.pmf([2, 3, 4], 7, 1/6)", "output": "array([0.2344286, 0.0781429, 0.0156286])", "figure": null, "page": "d140-ch06-random-counts/6.1"}
+```
+
 Thus to find $P(2 \le S_7 \le 4)$, you can use
+
+```py-cell
+{"n": 4, "code": "sum(stats.binom.pmf([2, 3, 4], 7, 1/6))", "output": "0.32820001714677643", "figure": null, "page": "d140-ch06-random-counts/6.1"}
+```
 
 [🎥 CDF](https://www.youtube.com/watch?v=MoBXF8icYkM)
 
 ### Cumulative Distribution Function (cdf)
 
-To visualize binomial distributions we will use the `prob140` method `Plot`, by first using `stats.binom.pmf` to calculate the binomial probabilities. The cell below plots the distribution of $S_7$ above. Notice how we start by specifying all the possible values of $S_7$ in the array `k`.
+ The cell below plots the distribution of $S_7$ above. Notice how we start by specifying all the possible values of $S_7$ in the array `k`.
+
+```py-cell
+{"n": 5, "code": "k7 = np.arange(8)\npmf7 = stats.binom.pmf(k7, 7, 1/6)\nplot_pmf(k7, pmf7)", "output": "", "figure": "/source-figures/d140-ch06-s01-cell5.png", "page": "d140-ch06-random-counts/6.1"}
+```
 
 Very often, we need probabilities of the form $P(X > x)$ or $P(X \le x)$. For example, for $X$ with the binomial $(7, 1/6)$ distribution above, here is the event $\{ X \le 2 \}$.
+
+```py-cell
+{"n": 6, "code": "plot_pmf(k7, pmf7, event=range(3))", "output": "", "figure": "/source-figures/d140-ch06-s01-cell6.png", "page": "d140-ch06-random-counts/6.1"}
+```
 
 The *cumulative distribution function* or c.d.f. of any random variable is a function that calculates this "area to the left" of any point. If you denote the c.d.f. by $F$, then
 
@@ -188,7 +216,19 @@ $$
 P(X > 2) ~ = ~ 1 - P(X \le 2) ~ = ~ 1 - F(2)
 $$
 
+```py-cell
+{"n": 7, "code": "1 - stats.binom.cdf(2, 7, 1/6)", "output": "0.09577546296296302", "figure": null, "page": "d140-ch06-random-counts/6.1"}
+```
+
+```py-cell
+{"n": 8, "code": "stats.binom.cdf(2, 7, 1/6)", "output": "0.904224537037037", "figure": null, "page": "d140-ch06-random-counts/6.1"}
+```
+
 Here is the event $P(5 < Y \le 10)$ for a random variable $Y$ that has the binomial $(20, 0.4)$ distribution.
+
+```py-cell
+{"n": 9, "code": "k20 = np.arange(21)\npmf20 = stats.binom.pmf(k20, 20, 0.4)\nplot_pmf(k20, pmf20, event=range(6, 11))", "output": "", "figure": "/source-figures/d140-ch06-s01-cell9.png", "page": "d140-ch06-random-counts/6.1"}
+```
 
 To find $P(5 < Y \le 10)$ we can sum the areas of the gold bars. But we can also use the cdf:
 
@@ -198,21 +238,45 @@ $$
 
 That's about 74.7%.
 
+```py-cell
+{"n": 10, "code": "stats.binom.cdf(10, 20, 0.4) - stats.binom.cdf(5, 20, 0.4)", "output": "0.7468797811297458", "figure": null, "page": "d140-ch06-random-counts/6.1"}
+```
+
 ### Binomial Histograms
 
 Here is the histogram of the binomial $(7, 1/6)$ distribution again. Not surprisingly, the graph shows that in 7 rolls of a die you are most likely to get around 1 six.
 
+```py-cell
+{"n": 11, "code": "plot_pmf(k7, pmf7)", "output": "", "figure": "/source-figures/d140-ch06-s01-cell11.png", "page": "d140-ch06-random-counts/6.1"}
+```
+
 This distribution is not symmetric, as you would expect. But something interesting happens to the distribution of the number of sixes when you increase the number of rolls.
+
+```py-cell
+{"n": 12, "code": "k600 = np.arange(601)\npmf600 = stats.binom.pmf(k600, 600, 1/6)\nplot_pmf(k600, pmf600)", "output": "", "figure": "/source-figures/d140-ch06-s01-cell12.png", "page": "d140-ch06-random-counts/6.1"}
+```
 
 This distribution is close to symmetric, even though the die has only a 1/6 chance of showing a six.
 
-Also notice that while the the *possible* values of the number of sixes range from 0 to 600, the *probable* values are in a much smaller range. The `plt.xlim` function allows us to zoom in on the probable values. The semicolon is just to prevent Python giving us a message that clutters up the graph. The `edges=True` option forces `Plot` to draw lines separating the bars; by default, it stops doing that if the number of bars is large.
+Also notice that while the the *possible* values of the number of sixes range from 0 to 600, the *probable* values are in a much smaller range. The `plt.xlim` function allows us to zoom in on the probable values. The semicolon is just to prevent Python giving us a message that clutters up the graph.
+
+```py-cell
+{"n": 13, "code": "plot_pmf(k600, pmf600)\n_ = plt.xlim(70, 130)", "output": "", "figure": "/source-figures/d140-ch06-s01-cell13.png", "page": "d140-ch06-random-counts/6.1"}
+```
 
 But the binomial $(n, p)$ distribution doesn't always look bell shaped if $n$ is large.
 
 Something quite different happens if for example your random variable is the number of successes in 600 independent trials that have probability 1/600 of success on each trial. Then the distribution of the number of successes is binomial $(600, 1/600)$, which looks like this:
 
+```py-cell
+{"n": 14, "code": "rare_pmf = stats.binom.pmf(k600, 600, 1/600)\nplot_pmf(k600, rare_pmf)", "output": "", "figure": "/source-figures/d140-ch06-s01-cell14.png", "page": "d140-ch06-random-counts/6.1"}
+```
+
 We really can't see that at all! Let's zoom in. When we set the limits on the horizontal axis, we have to account for the bar at 0 being centered at the 0 and hence starting at -0.5.
+
+```py-cell
+{"n": 15, "code": "plot_pmf(k600, rare_pmf)\n_ = plt.xlim(-1, 10)", "output": "", "figure": "/source-figures/d140-ch06-s01-cell15.png", "page": "d140-ch06-random-counts/6.1"}
+```
 
 Now you can see that in 600 independent trials with probability 1/600 of success on each trial, you are most likely to get no successes or 1 success. There is some chance that you get 2 through 4 successes, but the chance of any number of successes greater than 4 is barely visible on the scale of the graph.
 
@@ -249,7 +313,15 @@ $$
 
 The second form would be quicker if you were going to complete the numerical calculations by hand. But you are not going to be doing that. Rather, you will do:
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\n\nsum(stats.binom.pmf(np.arange(3, 21), 20, 0.1))", "output": "0.3230731948105342", "figure": null, "page": "d140-ch06-random-counts/6.2"}
+```
+
 or, equivalently,
+
+```py-cell
+{"n": 2, "code": "1 - sum(stats.binom.pmf(np.arange(3), 20, 0.1))", "output": "0.32307319481053365", "figure": null, "page": "d140-ch06-random-counts/6.2"}
+```
 
 **Question 2.** A class has seven GSIs and Tutors. Each  of them runs the random number generator 20 times, independently of the others. What is the chance that at most three of them get two 0's?
 
@@ -258,6 +330,10 @@ or, equivalently,
 So now what's a "trial"? It's a course staff member: GSI or tutor. There are 7 of them, and their results are independent of each other. "Success" means "gets two 0's in 20 runs". We want the chance of at most three successes.
 
 We're all set to use the binomial: $n = 7$, $k = 0, 1, 2, 3$, and $p$ is the probability of getting two 0's in 20 runs. Hence
+
+```py-cell
+{"n": 3, "code": "p = stats.binom.pmf(2, 20, 0.1)\n\nsum(stats.binom.pmf(np.arange(4), 7, p))", "output": "0.8923613061483981", "figure": null, "page": "d140-ch06-random-counts/6.2"}
+```
 
 As a math formula, this is
 
@@ -280,6 +356,10 @@ $$
 $$
 
 which is
+
+```py-cell
+{"n": 4, "code": "sum(stats.binom.pmf(np.arange(3, 8), 10, 1/2))", "output": "0.8906250000000002", "figure": null, "page": "d140-ch06-random-counts/6.2"}
+```
 
 Resist the impulse to start off by calculating $P(H \ge 3)$, the chance of at least three heads, with $H$ denoting the number of heads. It's not very helpful here. To see why, let $T$ be the number of tails in the 10 tosses. Then
 
@@ -439,12 +519,28 @@ $$
 
 The `stats.hypergeom.pmf` function allows us to calculate hypergeometric probabilities. The first argument is the set of possible values for which we want the probabilities. Then come the parameters, in the order population size, number of good elements, sample size.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef binomial_mass(values, n, p):\n    return [comb(n, j) * p**j * (1-p)**(n-j) if 0 <= j <= n else 0 for j in values]\n\n\ndef hypergeom_mass(values, population, good, draws):\n    bad = population - good\n    return [comb(good, j) * comb(bad, draws-j) / comb(population, draws)\n            if 0 <= j <= good and 0 <= draws-j <= bad else 0 for j in values]\n\nk = np.arange(5)\nN = 52 # population size\nG = 4  # number of good elements in population\nn = 5  # simple random sample size\nstats.hypergeom.pmf(k, N, G, n)", "output": "array([6.5884200e-01, 2.9947364e-01, 3.9929818e-02, 1.7360790e-03,\n       1.8468926e-05])", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
+
 Those are the chances of all the different possible numbers of aces in a poker hand. They are rather hard to read, so let's try rounding them.
 
-The number of aces among 5 cards is overwhelmingly likely to be 0 or 1. The histogram of the distribution can be drawn using `Plot`.
+```py-cell
+{"n": 2, "code": "np.round(stats.hypergeom.pmf(k, N, G, n), 3)", "output": "array([0.659, 0.299, 0.04 , 0.002, 0.   ])", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
+
+The number of aces among 5 cards is overwhelmingly likely to be 0 or 1.
+
+```py-cell
+{"n": 3, "code": "ace_probs = stats.hypergeom.pmf(k, N, G, n)\nplot_pmf(k, ace_probs)\n_ = plt.title(\"Number of Aces in a 5-Card Hand\")", "output": "", "figure": "/source-figures/d140-ch06-s04-cell3.png", "page": "d140-ch06-random-counts/6.4"}
+```
 
 ### Red Cards in a Bridge Hand
 Here is the distribution of the number of red cards in a bridge hand of 13 cards:
+
+```py-cell
+{"n": 4, "code": "k = np.arange(14)\nbridge_probs = stats.hypergeom.pmf(k, 52, 26, 13)\nplot_pmf(k, bridge_probs)\n_ = plt.title(\"Number of Red Cards in a 13-Card Hand\")", "output": "", "figure": "/source-figures/d140-ch06-s04-cell4.png", "page": "d140-ch06-random-counts/6.4"}
+```
 
 This one looks rather binomial. And indeed, there is a close relation between the binomial and the hypergeometric distributions.
 
@@ -458,6 +554,10 @@ The only difference between the two settings is the randomization: sampling with
 If the population size $N$ is large relative to the sample size $n$, then it doesn't make much difference whether you are sampling with or without replacement. If you only take out a very small proportion of the population as you sample, you make no noticeable difference to the proportions in the population.
 
 To see whether this intuition can be confirmed by calculation, let's visualize some hypergeometric distributions and the corresponding binomial approximations. You can change the parameters in the code below. Just make sure that $n$ is small relative to $N$.
+
+```py-cell
+{"n": 5, "code": "k = np.arange(11)\nhyp = stats.hypergeom.pmf(k, 100, 30, 10)\nbinomial = stats.binom.pmf(k, 10, 0.3)\nplt.bar(k - 0.2, hyp, width=0.4, label=\"Hypergeometric (100, 30, 10)\")\nplt.bar(k + 0.2, binomial, width=0.4, label=\"Binomial (10, 0.3)\")\n_ = plt.legend()", "output": "", "figure": "/source-figures/d140-ch06-s04-cell5.png", "page": "d140-ch06-random-counts/6.4"}
+```
 
 They are pretty close, though you can see that the hypergeometric distribution is a bit taller and narrower. In a later chapter we will quantify this difference in spread.
 
@@ -482,6 +582,10 @@ To find the chance that 11 or more of the "pain relief" group would have ended u
 - n = 15, the size of the treatment group
 - g = 11 or more
 
+```py-cell
+{"n": 6, "code": "sum(stats.hypergeom.pmf([11, 12, 13], 31, 13, 15))", "output": "0.0008299755046076283", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
+
 That's a very small P-value, which implies that the data support the alternative hypothesis more than they support the null. The treatment helped. This is consistent with the conclusion of the researchers and also with our own analysis in Data 8 – but all three analyses are different.
 
 In Data 8 we simulated the difference between the two group proportions under the null hypothesis, by pooling the two groups and randomly permuting the pooled sample. Our conclusion was based on an empirical, approximate P-value.
@@ -502,13 +606,33 @@ $$
 
 The SciPy module `special` allows you to calculate binomial coefficients, so let's import it.
 
+```py-cell
+{"n": 7, "code": "from scipy import special", "output": "", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
+
 The expression `special.comb(n, k)` evaluates to $\binom{n}{k}$. This allows us to calculate the joint distribution of $H$ and $S$.
 
-The distribution of $H$ can be obtained by summing along the columns, or by using the `marginal` method:
+```py-cell
+{"n": 8, "code": "k = np.arange(6)\njoint = np.array([\n    [comb(13, h) * comb(13, s) * comb(26, 5-h-s) / comb(52, 5)\n     if h+s <= 5 else 0 for h in k]\n    for s in k[::-1]\n])\nprint(\"Rows: S = 5, …, 0; columns: H = 0, …, 5\")\njoint", "output": "Rows: S = 5, …, 0; columns: H = 0, …, 5\narray([[0.0004952, 0.       , 0.       , 0.       , 0.       , 0.       ],\n       [0.0071529, 0.0035764, 0.       , 0.       , 0.       , 0.       ],\n       [0.0357643, 0.0371949, 0.0085834, 0.       , 0.       , 0.       ],\n       [0.0780312, 0.1268007, 0.0608643, 0.0085834, 0.       , 0.       ],\n       [0.0747799, 0.1690676, 0.1268007, 0.0371949, 0.0035764, 0.       ],\n       [0.0253101, 0.0747799, 0.0780312, 0.0357643, 0.0071529, 0.0004952]])", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
+
+The distribution of $H$ can be obtained by summing along the columns:
+
+```py-cell
+{"n": 9, "code": "with_marginal = np.vstack([joint, joint.sum(axis=0)])\nwith_marginal", "output": "array([[0.0004952, 0.       , 0.       , 0.       , 0.       , 0.       ],\n       [0.0071529, 0.0035764, 0.       , 0.       , 0.       , 0.       ],\n       [0.0357643, 0.0371949, 0.0085834, 0.       , 0.       , 0.       ],\n       [0.0780312, 0.1268007, 0.0608643, 0.0085834, 0.       , 0.       ],\n       [0.0747799, 0.1690676, 0.1268007, 0.0371949, 0.0035764, 0.       ],\n       [0.0253101, 0.0747799, 0.0780312, 0.0357643, 0.0071529, 0.0004952],\n       [0.2215336, 0.4114196, 0.2742797, 0.0815426, 0.0107293, 0.0004952]])", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
 
 But $H$ is the number of hearts in a five-card hand, so we already know that $H$ has the hypergeometric $(52, 13, 5)$ distribution. Let's confirm that this is the same as the marginal distribution above.
 
+```py-cell
+{"n": 10, "code": "stats.hypergeom.pmf(k, 52, 13, 5)", "output": "array([0.2215336, 0.4114196, 0.2742797, 0.0815426, 0.0107293, 0.0004952])", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
+
 If you know how many spades are in the hand, then what is the conditional distribution of $H$?
+
+```py-cell
+{"n": 11, "code": "conditional = joint / joint.sum(axis=1, keepdims=True)\nsummary = np.vstack([conditional, joint.sum(axis=0)])\nsummary = np.column_stack([summary, summary.sum(axis=1)])\nsummary", "output": "array([[1.0000000e+00, 0.0000000e+00, 0.0000000e+00, 0.0000000e+00,\n        0.0000000e+00, 0.0000000e+00, 1.0000000e+00],\n       [6.6666667e-01, 3.3333333e-01, 0.0000000e+00, 0.0000000e+00,\n        0.0000000e+00, 0.0000000e+00, 1.0000000e+00],\n       [4.3859649e-01, 4.5614035e-01, 1.0526316e-01, 0.0000000e+00,\n        0.0000000e+00, 0.0000000e+00, 1.0000000e+00],\n       [2.8449502e-01, 4.6230441e-01, 2.2190612e-01, 3.1294452e-02,\n        0.0000000e+00, 0.0000000e+00, 1.0000000e+00],\n       [1.8176071e-01, 4.1093725e-01, 3.0820294e-01, 9.0406196e-02,\n        8.6929034e-03, 0.0000000e+00, 1.0000000e+00],\n       [1.1424959e-01, 3.3755560e-01, 3.5223193e-01, 1.6143964e-01,\n        3.2287927e-02, 2.2353180e-03, 1.0000000e+00],\n       [2.2153361e-01, 4.1141957e-01, 2.7427971e-01, 8.1542617e-02,\n        1.0729292e-02, 4.9519808e-04, 1.0000000e+00]])", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
 
 Let's see if we recognize these numbers. Remember that the $(h, s)$ cell of the table contains $P(H = h \mid S =s )$.
 
@@ -528,6 +652,10 @@ P(H = h \mid S = 1) ~ = ~ \frac{\binom{13}{h}\binom{26}{4 - h}}{\binom{39}{4}}, 
 $$
 
 This is the hypergeometric $(39, 13, 4)$ distribution: given that there is one spade in the hand, the other four cards are like a simple random sample drawn from the 39 hearts, diamonds, and clubs.
+
+```py-cell
+{"n": 12, "code": "stats.hypergeom.pmf(np.arange(5), 39, 13, 4)", "output": "array([0.1817607, 0.4109373, 0.3082029, 0.0904062, 0.0086929])", "figure": null, "page": "d140-ch06-random-counts/6.4"}
+```
 
 These are the probabilities in the row corresponding to the given condition $S=1$ in the table of conditional distributions above.
 
@@ -626,6 +754,14 @@ That is why binomial histograms are either non-increasing or non-decreasing, or 
 
 Let's visualize this for a $n = 23$ and $p = 0.7$, two parameters that have no significance other than being our choice to use in this example.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef binomial_mass(values, n, p):\n    return [comb(n, j) * p**j * (1-p)**(n-j) if 0 <= j <= n else 0 for j in values]\n\n\ndef hypergeom_mass(values, population, good, draws):\n    bad = population - good\n    return [comb(good, j) * comb(bad, draws-j) / comb(population, draws)\n            if 0 <= j <= good and 0 <= draws-j <= bad else 0 for j in values]\n\nn, p = 23, 0.7\nk = np.arange(n+1)\nprobs = stats.binom.pmf(k, n, p)\nplot_pmf(k, probs)", "output": "", "figure": "/source-figures/d140-ch06-s05-cell1.png", "page": "d140-ch06-random-counts/6.5"}
+```
+
+```py-cell
+{"n": 2, "code": "# It is important to define k as an array here,\n# so you can do array operations\n# to find all the ratios at once.\nk = np.arange(1, n+1, 1)\n((n - k + 1)/k)*(p/(1-p))", "output": "array([53.6666667, 25.6666667, 16.3333333, 11.6666667,  8.8666667,\n        7.       ,  5.6666667,  4.6666667,  3.8888889,  3.2666667,\n        2.7575758,  2.3333333,  1.974359 ,  1.6666667,  1.4      ,\n        1.1666667,  0.9607843,  0.7777778,  0.6140351,  0.4666667,\n        0.3333333,  0.2121212,  0.1014493])", "figure": null, "page": "d140-ch06-random-counts/6.5"}
+```
+
 What Python is helpfully telling us is that the invisible bar at 1 is 53.666... times larger than the even more invisible bar at 0. The ratios decrease after that but they are still bigger than 1 through $k = 16$. The histogram rises till it reaches its peak at $k = 16$. You can see that $R(16) = 1.1666 > 1$. Then the ratios drop below one, so the histogram starts going down.
 
 ### Mode of the Binomial
@@ -663,6 +799,10 @@ The **mode** of the binomial $(n, p)$ distribution is the integer part of $(n+1)
 
 To see that this is consistent with what we observed in our numerical example above, let's calculate $(n+1)p$ in that case.
 
+```py-cell
+{"n": 3, "code": "(n+1) * p", "output": "16.799999999999997", "figure": null, "page": "d140-ch06-random-counts/6.5"}
+```
+
 The integer part of $(n+1)p$ is 16, which is the mode that we observed.
 
 But in fact, $np$ is a more natural quantity to calculate. For example, if you are counting the number of heads in 100 tosses of a coin, then the distribution is binomial $(100, 1/2)$ and you naturally expect $np = 50$ heads. You don't want to be worrying about $101 \times (1/2)$.
@@ -676,6 +816,10 @@ In fact you don't have to worry when $n$ is large, because then $np$ and $(n+1)p
 The consecutive odds ratios of the binomial $(n, p)$ distribution help us derive an approximation for the distribution when $n$ is large and $p$ is small. The approximation is sometimes called the *law of small numbers* because it approximates the distribution of the number of successes when the chance of success is small: you only expect a small number of successes.
 
 As an example, here is the binomial $(1000, 2/1000)$ distribution. Note that $1000$ is large, $2/1000$ is pretty small, and $1000 \times (2/1000) = 2$ is the natural number of successes to be thinking about.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef binomial_mass(values, n, p):\n    return [comb(n, j) * p**j * (1-p)**(n-j) if 0 <= j <= n else 0 for j in values]\n\n\ndef hypergeom_mass(values, population, good, draws):\n    bad = population - good\n    return [comb(good, j) * comb(bad, draws-j) / comb(population, draws)\n            if 0 <= j <= good and 0 <= draws-j <= bad else 0 for j in values]\n\nfrom math import exp, factorial\n\nk = np.arange(16)\nbin_probs = stats.binom.pmf(k, 1000, 0.002)\nplot_pmf(k, bin_probs)", "output": "", "figure": "/source-figures/d140-ch06-s06-cell1.png", "page": "d140-ch06-random-counts/6.6"}
+```
 
 Though the possible values of the number of successes in 1000 trials can be anywhere between 0 and 1000, the *probable* values are all rather small because $p$ is small. That is why we didn't even bother computing the probabilities beyond $k = 15$.
 
@@ -785,13 +929,35 @@ Use `stats.poisson.pmf` just as you would use `stats.binomial.pmf`, but keep in 
 
 Suppose $n = 1000$ and $p = 2/1000$. Then the exact binomial chance of 3 successes is
 
+```py-cell
+{"n": 2, "code": "stats.binom.pmf(3, 1000, 2/1000)", "output": "0.18062773231732265", "figure": null, "page": "d140-ch06-random-counts/6.6"}
+```
+
 The approximating Poisson distribution has parameter $1000 \times (2/1000) = 2$, and so the Poisson approximation to the probability above is
+
+```py-cell
+{"n": 3, "code": "stats.poisson.pmf(3, 2)", "output": "0.18044704431548356", "figure": null, "page": "d140-ch06-random-counts/6.6"}
+```
 
 Not bad. To compare the entire distributions, first create the two distribution objects:
 
-The `prob140` function that draws overlaid histograms is called `Plots` (note the plural). The syntax has alternating arguments: a string label you provide for a distribution, followed by that distribution, then a string label for the second distribution, then that distribution.
+```py-cell
+{"n": 4, "code": "k = np.arange(16)\nbin_probs = stats.binom.pmf(k, 1000, 0.002)\npoi_probs = stats.poisson.pmf(k, 2)", "output": "", "figure": null, "page": "d140-ch06-random-counts/6.6"}
+```
+
+```py-cell
+{"n": 5, "code": "plt.bar(k - 0.2, bin_probs, width=0.4, label=\"Binomial (1000, 2/1000)\")\nplt.bar(k + 0.2, poi_probs, width=0.4, label=\"Poisson (2)\")\n_ = plt.legend()", "output": "", "figure": "/source-figures/d140-ch06-s06-cell5.png", "page": "d140-ch06-random-counts/6.6"}
+```
 
 Does it look as though there is only one histogram? That's because the approximation is great! Here are the two histograms individually.
+
+```py-cell
+{"n": 6, "code": "plot_pmf(k, bin_probs)", "output": "", "figure": "/source-figures/d140-ch06-s06-cell6.png", "page": "d140-ch06-random-counts/6.6"}
+```
+
+```py-cell
+{"n": 7, "code": "plot_pmf(k, poi_probs)", "output": "", "figure": "/source-figures/d140-ch06-s06-cell7.png", "page": "d140-ch06-random-counts/6.6"}
+```
 
 In lab, you will use total variation distance to get a bound on the error in the approximation.
 

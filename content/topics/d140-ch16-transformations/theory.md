@@ -39,7 +39,7 @@ If $T_1$ has the exponential $(1)$ distribution, then $T = \frac{1}{\lambda}T_1$
 
 Here are graphs of the densities of $T_1$ and $T = \frac{1}{2}T_1$. By the paragraph above, $T$ has the exponential $(2)$ distribution.
 
-![](/source-figures/d140-ch16-s01-fig1.png)
+![Exponential densities with rates 1 and 2](/source-figures/d140-ch16-s01-fig1.png)
 
 The formulas for the two densities are
 
@@ -250,7 +250,7 @@ $$
 
 This is called the *Rayleigh* density. Its graph is shown below.
 
-![](/source-figures/d140-ch16-s02-fig1.png)
+![Rayleigh Density](/source-figures/d140-ch16-s02-fig1.png)
 
 > [!quiz] Quick Check
 > $V$ has density $f_V(v) = 2v$ for $v \in (0, 1)$ and 0 elsewhere. Let $W = -\log(V)$. What are the possible values of $W$? What is the density of $W$?
@@ -300,7 +300,7 @@ You should check that $f_V$ is indeed a density, that is, it integrates to 1. Yo
 
 The density $f_V$ belongs to the *Pareto* family of densities, much used in economics.
 
-![](/source-figures/d140-ch16-s02-fig2.png)
+![Density of Reciprocal of Uniform (0, 1)](/source-figures/d140-ch16-s02-fig2.png)
 
 *Source: Adhikari & Pitman, Data 140 Textbook, §16.2 Monotone Functions, rev 251e102.*
 
@@ -390,7 +390,7 @@ In this section we will find the density of $Y$ by developing a modification of 
 ### Density of $Y = X^2$
 If $X$ can take both positive and negative values, we have to account for the fact that there can be two mutually exclusive ways in which the event $\{ Y \in dy \}$ can happen: either $X$ has to be near the positive square root of $y$ or near the negative square root of $y$.
 
-![](/source-figures/d140-ch16-s04-fig1.png)
+![y = x²](/source-figures/d140-ch16-s04-fig1.png)
 
 So the density of $Y$ at $y$ has two components, as follows. For $y > 0$,
 

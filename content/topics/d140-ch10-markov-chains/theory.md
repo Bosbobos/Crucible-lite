@@ -117,11 +117,13 @@ Transition diagrams are great for understanding the rules by which a chain moves
 
 To start constructing the matrix, we set the array `s` to be the set of states and the transition function `refl_walk_probs` to take arguments $i$ and $j$ and return $P(i, j)$.
 
-You can use the `prob140` library to construct `MarkovChain` objects. The `from_transition_function` method takes two arguments:
-- an array of the states
-- a transition function
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ns = np.arange(1, 6)\n\ndef refl_walk_probs(i, j):\n    # staying in the same state\n    if i-j == 0:\n        return 0.5\n\n    # moving left or right\n    elif 2 <= i <= 4:\n        if abs(i-j) == 1:\n            return 0.25\n        else:\n            return 0\n\n    # moving right from 1\n    elif i == 1:\n        if j == 2:\n            return 0.5\n        else:\n            return 0\n\n    # moving left from 5\n    elif i == 5:\n        if j == 4:\n            return 0.5\n        else:\n            return 0", "output": "", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
 
-and displays the one-step transition matrix of a `MarkovChain` object.
+```py-cell
+{"n": 2, "code": "reflecting_walk = np.array([[refl_walk_probs(i, j) for j in s] for i in s])\nreflecting_walk", "output": "array([[0.5 , 0.5 , 0.  , 0.  , 0.  ],\n       [0.25, 0.5 , 0.25, 0.  , 0.  ],\n       [0.  , 0.25, 0.5 , 0.25, 0.  ],\n       [0.  , 0.  , 0.25, 0.5 , 0.25],\n       [0.  , 0.  , 0.  , 0.5 , 0.5 ]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
 
 Compare the transition matrix $\mathbb{P}$ with the transition diagram, and confirm that they contain the same information about transition probabilities.
 
@@ -143,7 +145,17 @@ $$
 P(1, 2)P(2, 2)P(2, 3)P(3, 4)P(4, 3) \approx 0.4\%
 $$
 
-The `MarkovChain` method `prob_of_path` saves you the trouble of doing the multiplication. It takes as its arguments the starting state and the rest of the path (in a list or array), and returns the probability of the path given the starting state.
+```py-cell
+{"n": 3, "code": "0.5 * 0.5 * 0.25 * 0.25 * 0.25", "output": "0.00390625", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
+
+```py-cell
+{"n": 4, "code": "def path_probability(path):\n    steps = np.asarray(path) - 1\n    return reflecting_walk[steps[:-1], steps[1:]].prod()\n\npath_probability([1, 2, 2, 3, 4, 3])", "output": "0.00390625", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
+
+```py-cell
+{"n": 5, "code": "path_probability([1, 2, 2, 3, 4, 3, 5])", "output": "0.0", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
 
 > [!quiz] Quick Check
 > Suppose the sticky reflecting walk starts at state 3. What is the chance that it then visits the states 2, 3, 3, and 4 in that order? You don't have to simplify the product.
@@ -151,7 +163,13 @@ The `MarkovChain` method `prob_of_path` saves you the trouble of doing the multi
 > > [!answer]- Answer
 > > $0.25 \times 0.25 \times 0.5 \times 0.25$
 
-You can simulate paths of the chain using the `simulate_path` method. It takes two arguments: the starting state and the number of steps of the path. By default it returns an array consisting of the sequence of states in the path. The optional argument `plot_path=True` plots the simulated path. Run the cells below a few times and see how the output changes.
+```py-cell
+{"n": 6, "code": "rng = np.random.default_rng(140)\n\ndef simulate(start, steps):\n    path = [start]\n    for _ in range(steps):\n        path.append(rng.choice(s, p=reflecting_walk[path[-1]-1]))\n    return np.array(path)\n\nsample = simulate(1, 7)\nsample", "output": "array([1, 2, 2, 2, 1, 2, 2, 2])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
+
+```py-cell
+{"n": 7, "code": "sample = simulate(1, 10)\nplt.step(range(len(sample)), sample, where=\"post\", marker=\"o\")\nplt.yticks(s)\nplt.xlabel(\"Time\")\n_ = plt.ylabel(\"State\")", "output": "", "figure": "/source-figures/d140-ch10-s01-cell7.png", "page": "d140-ch10-markov-chains/10.1"}
+```
 
 [🎥 n-Step Transition Matrix](https://www.youtube.com/watch?v=YQziLVkV_Ro)
 
@@ -166,7 +184,11 @@ In this notation, the one-step transition probability $P(i, j)$ can also be writ
 
 The $n$-step transition probability $P_n(i, j)$ can be represented as the $(i, j)$th element of a matrix called the $n$-step transition matrix. For each state $i$, Row $i$ of the $n$-step transition matrix contains the distribution of $X_n$ given that the chain starts at $i$.
 
-The `MarkovChain` method `transition_matrix` takes $n$ as its argument and displays the $n$-step transition matrix. Here is the 2-step transition matrix of the reflecting walk defined earlier in this section.
+ Here is the 2-step transition matrix of the reflecting walk defined earlier in this section.
+
+```py-cell
+{"n": 8, "code": "after_2 = np.linalg.matrix_power(reflecting_walk, 2)\nafter_2", "output": "array([[0.375 , 0.5   , 0.125 , 0.    , 0.    ],\n       [0.25  , 0.4375, 0.25  , 0.0625, 0.    ],\n       [0.0625, 0.25  , 0.375 , 0.25  , 0.0625],\n       [0.    , 0.0625, 0.25  , 0.4375, 0.25  ],\n       [0.    , 0.    , 0.125 , 0.5   , 0.375 ]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
 
 You can calculate the individual entries easily by hand. For example, the $(1, 1)$ entry is the chance of going from state 1 to state 1 in 2 steps. There are two paths that make this happen:
 - [1, 1, 1]
@@ -207,21 +229,41 @@ $$
 
 Here is a display of the 5-step transition matrix of the reflecting walk.
 
-This is a display, but to work with the matrix we have to represent it in a form that Python recognizes as a matrix. The method `get_transition_matrix` does this for us. It take the number of steps $n$ as its argument and returns the $n$-step transition matrix as a NumPy matrix.
+```py-cell
+{"n": 9, "code": "after_5 = np.linalg.matrix_power(reflecting_walk, 5)\nafter_5", "output": "array([[0.2460938, 0.4101562, 0.234375 , 0.0898438, 0.0195312],\n       [0.2050781, 0.3632812, 0.25     , 0.1367188, 0.0449219],\n       [0.1171875, 0.25     , 0.265625 , 0.25     , 0.1171875],\n       [0.0449219, 0.1367188, 0.25     , 0.3632812, 0.2050781],\n       [0.0195312, 0.0898438, 0.234375 , 0.4101562, 0.2460938]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
 
 For the reflecting walk, we will start by extracting $\mathbb{P}$ as the matrix `refl_walk_P`.
 
+```py-cell
+{"n": 10, "code": "refl_walk_P = reflecting_walk\nrefl_walk_P", "output": "array([[0.5 , 0.5 , 0.  , 0.  , 0.  ],\n       [0.25, 0.5 , 0.25, 0.  , 0.  ],\n       [0.  , 0.25, 0.5 , 0.25, 0.  ],\n       [0.  , 0.  , 0.25, 0.5 , 0.25],\n       [0.  , 0.  , 0.  , 0.5 , 0.5 ]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
+
 Let's check that the 5-step transition matrix displayed earlier is the same as $\mathbb{P}^5$. You can use `np.linalg.matrix_power` to raise a matrix to a non-negative integer power. The first argument is the matrix, the second is the power.
 
-This is indeed the same as the matrix displayed by `transition_matrix`, though it is harder to read.
+```py-cell
+{"n": 11, "code": "np.linalg.matrix_power(refl_walk_P, 5)", "output": "array([[0.2460938, 0.4101562, 0.234375 , 0.0898438, 0.0195312],\n       [0.2050781, 0.3632812, 0.25     , 0.1367188, 0.0449219],\n       [0.1171875, 0.25     , 0.265625 , 0.25     , 0.1171875],\n       [0.0449219, 0.1367188, 0.25     , 0.3632812, 0.2050781],\n       [0.0195312, 0.0898438, 0.234375 , 0.4101562, 0.2460938]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
 
-When we want to use $\mathbb{P}$ in computations, we will use this matrix representation. For displays, `transition_matrix` is better.
+When we want to use $\mathbb{P}$ in computations, we will use this matrix representation.
 
 ### The Long Run
 
 To understand the long run behavior of the chain, let $n$ be large and let's examine the distribution of $X_n$ for each value of the starting state. That's contained in the $n$-step transition matrix $\mathbb{P}^n$.
 
 Here is the display of $\mathbb{P}^n$ for the reflecting walk, for $n = 25, 50$, and $100$. Keep your eyes on the rows of the matrices as $n$ changes.
+
+```py-cell
+{"n": 12, "code": "after_25 = np.linalg.matrix_power(reflecting_walk, 25)\nafter_25", "output": "array([[0.1297721, 0.2567487, 0.25     , 0.2432513, 0.1202279],\n       [0.1283744, 0.2547721, 0.25     , 0.2452279, 0.1216256],\n       [0.125    , 0.25     , 0.25     , 0.25     , 0.125    ],\n       [0.1216256, 0.2452279, 0.25     , 0.2547721, 0.1283744],\n       [0.1202279, 0.2432513, 0.25     , 0.2567487, 0.1297721]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
+
+```py-cell
+{"n": 13, "code": "after_50 = np.linalg.matrix_power(reflecting_walk, 50)\nafter_50", "output": "array([[0.1250911, 0.2501288, 0.25     , 0.2498712, 0.1249089],\n       [0.1250644, 0.2500911, 0.25     , 0.2499089, 0.1249356],\n       [0.125    , 0.25     , 0.25     , 0.25     , 0.125    ],\n       [0.1249356, 0.2499089, 0.25     , 0.2500911, 0.1250644],\n       [0.1249089, 0.2498712, 0.25     , 0.2501288, 0.1250911]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
+
+```py-cell
+{"n": 14, "code": "after_100 = np.linalg.matrix_power(reflecting_walk, 100)\nafter_100", "output": "array([[0.125, 0.25 , 0.25 , 0.25 , 0.125],\n       [0.125, 0.25 , 0.25 , 0.25 , 0.125],\n       [0.125, 0.25 , 0.25 , 0.25 , 0.125],\n       [0.125, 0.25 , 0.25 , 0.25 , 0.125],\n       [0.125, 0.25 , 0.25 , 0.25 , 0.125]])", "figure": null, "page": "d140-ch10-markov-chains/10.1"}
+```
 
 The rows of $\mathbb{P}^{100}$ are all the same! That means that for the reflecting walk, the distribution at time 100 doesn't depend on the starting state. *The chain has forgotten where it started.*
 
@@ -435,7 +477,15 @@ We studied this in an earlier section. The transition diagram is
 
 Here is the transition matrix $\mathbb{P}$.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nreflecting_walk = np.array([\n    [0.50, 0.50, 0.00, 0.00, 0.00],\n    [0.25, 0.50, 0.25, 0.00, 0.00],\n    [0.00, 0.25, 0.50, 0.25, 0.00],\n    [0.00, 0.00, 0.25, 0.50, 0.25],\n    [0.00, 0.00, 0.00, 0.50, 0.50],\n])\n\n\ndef stationary_distribution(transition):\n    n = len(transition)\n    equations = np.vstack([transition.T - np.eye(n), np.ones(n)])\n    targets = np.r_[np.zeros(n), 1]\n    return np.linalg.lstsq(equations, targets, rcond=None)[0]\n\nreflecting_walk", "output": "array([[0.5 , 0.5 , 0.  , 0.  , 0.  ],\n       [0.25, 0.5 , 0.25, 0.  , 0.  ],\n       [0.  , 0.25, 0.5 , 0.25, 0.  ],\n       [0.  , 0.  , 0.25, 0.5 , 0.25],\n       [0.  , 0.  , 0.  , 0.5 , 0.5 ]])", "figure": null, "page": "d140-ch10-markov-chains/10.3"}
+```
+
 The `MarkovChain` method `steady_state` returns the stationary distribution $\pi$. You saw earlier that this is the limit of the rows of $\mathbb{P}$.
+
+```py-cell
+{"n": 2, "code": "stationary = stationary_distribution(reflecting_walk)\ndistribution = np.column_stack([np.arange(1,6), stationary])\ndistribution", "output": "array([[1.   , 0.125],\n       [2.   , 0.25 ],\n       [3.   , 0.25 ],\n       [4.   , 0.25 ],\n       [5.   , 0.125]])", "figure": null, "page": "d140-ch10-markov-chains/10.3"}
+```
 
 We could also solve for $\pi$ using the balance equations. While this might seem superfluous given that Python has already given us $\pi$, it is good practice for when transition matrices are larger and not numerical.
 
@@ -542,7 +592,19 @@ In other words, this walk is just the same as the sticky reflecting walk, except
 
 At every step, the next move is determined by a random choice from among three options and by the chain's current location, not on how it got to that location. So the process is a Markov chain. Let's call it $X_0, X_1, X_2, \ldots $ and define its transition matrix.
 
-Because of the symmetry of the transition behavior across all the states, in the long run no state should be occupied more than any other state. Hence all the $\pi(j)$'s should be equal. This is confirmed by `steady_state`, and you can also confirm it by checking that the vector $\pi = [0.2, 0.2, 0.2, 0.2, 0.2]$ solves the balance equations. Remember that the steady state distribution is unique, so there is nothing more to check.
+```py-cell
+{"n": 3, "code": "s = np.arange(1, 6)\ndelta = (s[None, :] - s[:, None]) % 5\ncircle_walk = np.where(delta == 0, 0.5, np.where((delta == 1) | (delta == 4), 0.25, 0))", "output": "", "figure": null, "page": "d140-ch10-markov-chains/10.3"}
+```
+
+```py-cell
+{"n": 4, "code": "circle_walk", "output": "array([[0.5 , 0.25, 0.  , 0.  , 0.25],\n       [0.25, 0.5 , 0.25, 0.  , 0.  ],\n       [0.  , 0.25, 0.5 , 0.25, 0.  ],\n       [0.  , 0.  , 0.25, 0.5 , 0.25],\n       [0.25, 0.  , 0.  , 0.25, 0.5 ]])", "figure": null, "page": "d140-ch10-markov-chains/10.3"}
+```
+
+Because of the symmetry of the transition behavior across all the states, in the long run no state should be occupied more than any other state. Hence all the $\pi(j)$'s should be equal.  The vector $\pi = [0.2, 0.2, 0.2, 0.2, 0.2]$ solves the balance equations. Remember that the steady state distribution is unique, so there is nothing more to check.
+
+```py-cell
+{"n": 5, "code": "stationary = stationary_distribution(circle_walk)\ndistribution = np.column_stack([s, stationary])\ndistribution", "output": "array([[1. , 0.2],\n       [2. , 0.2],\n       [3. , 0.2],\n       [4. , 0.2],\n       [5. , 0.2]])", "figure": null, "page": "d140-ch10-markov-chains/10.3"}
+```
 
 *Source: Adhikari & Pitman, Data 140 Textbook, §10.3 Long Run Behavior, rev 251e102.*
 
@@ -574,6 +636,10 @@ The chain is clearly irreducible. It is aperiodic because $P(i, i) > 0$.
 **Question:** What is the stationary distribution of the chain?
 
 **Answer:** We have computers. So let's first find the stationary distribution for $N=100$ particles, and then see if we can identify it for general $N$.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy import stats\nreflecting_walk = np.array([\n    [0.50, 0.50, 0.00, 0.00, 0.00],\n    [0.25, 0.50, 0.25, 0.00, 0.00],\n    [0.00, 0.25, 0.50, 0.25, 0.00],\n    [0.00, 0.00, 0.25, 0.50, 0.25],\n    [0.00, 0.00, 0.00, 0.50, 0.50],\n])\n\n\ndef stationary_distribution(transition):\n    n = len(transition)\n    equations = np.vstack([transition.T - np.eye(n), np.ones(n)])\n    targets = np.r_[np.zeros(n), 1]\n    return np.linalg.lstsq(equations, targets, rcond=None)[0]\n\nfrom math import comb\n\nn = 100\nstates = np.arange(n+1)\ntransitions = np.eye(n+1)/2\ntransitions[states[:-1], states[1:]] = (n-states[:-1])/(2*n)\ntransitions[states[1:], states[:-1]] = states[1:]/(2*n)\npi = stationary_distribution(transitions)\nplt.bar(states, pi, width=0.9)\nplt.xlabel(\"State\")\n_ = plt.ylabel(\"Stationary probability\")", "output": "", "figure": "/source-figures/d140-ch10-s04-cell1.png", "page": "d140-ch10-markov-chains/10.4"}
+```
 
 That looks suspiciously like the binomial (100, 1/2) distribution. In fact it *is* the binomial (100, 1/2) distribution. Let's solve the balance equations to prove this.
 
@@ -621,13 +687,25 @@ So $\pi(0) = 1/2^N$ and the stationary distribution is binomial $(N, 1/2)$.
 ### Expected Reward
 Suppose I run the sticky reflecting random walk from the previous section for a long time. As a reminder, here is its stationary distribution.
 
+```py-cell
+{"n": 2, "code": "stationary = stationary_distribution(reflecting_walk)\nstates = np.arange(1, 6)\ndistribution = np.column_stack([states, stationary])\ndistribution", "output": "array([[1.   , 0.125],\n       [2.   , 0.25 ],\n       [3.   , 0.25 ],\n       [4.   , 0.25 ],\n       [5.   , 0.125]])", "figure": null, "page": "d140-ch10-markov-chains/10.4"}
+```
+
 **Question 1:** Suppose that every time the chain is in state 4, I win 4 dollars; every time it's in state 5, I win 5 dollars; otherwise I win nothing. What is my expected long run average reward?
 
 **Answer 1:** In the long run, the chain is in steady state. So I expect that on 62.5% of the moves I will win nothing; on 25% of the moves I will win 4 dollars; and on 12.5% of the moves I will win 5 dollars. My expected long run average reward per move is 1.65 dollars.
 
+```py-cell
+{"n": 3, "code": "0*0.625 + 4*0.25 + 5*.125", "output": "1.625", "figure": null, "page": "d140-ch10-markov-chains/10.4"}
+```
+
 **Question 2:** Suppose that every time the chain is in state $i$, I toss $i$ coins and record the number of heads. In the long run, how many heads do I expect to get on average per move?
 
 **Answer 2:** Each time the chain is in state $i$, I expect to get $i/2$ heads. When the chain is in steady state, the expected number of coins I toss at any given move is 3. So, by iterated expectations, the long run average number of heads I expect to get is 1.5.
+
+```py-cell
+{"n": 4, "code": "stationary @ states / 2", "output": "1.5000000000000004", "figure": null, "page": "d140-ch10-markov-chains/10.4"}
+```
 
 If that seems artificial, consider this: Suppose I play the game above, and on every move I tell you the number of heads that I get *but I don't tell you which state the chain is in.* I *hide* the underlying Markov Chain. If you try to recreate the sequence of steps that the Markov Chain took, you are working with a Hidden Markov Model. These are much used in pattern recognition, bioinformatics, and other fields.
 

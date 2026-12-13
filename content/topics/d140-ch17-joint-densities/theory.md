@@ -77,13 +77,19 @@ For now, just assume that this is a joint density, that is, it integrates to 1. 
 ### Plotting the Surface
 To do this, we will use a 3-dimensional plotting routine. First, we define the joint density function. For use in our plotting routine, this function must take $x$ and $y$ as its inputs and return the value $f(x, y)$ as defined above.
 
-Now we will call `Plot_3d` to plot the surface. The arguments are the limits on the $x$ and $y$ axes, the name of the function to be plotted, and two optional arguments `rstride` and `cstride` that determine how many grid lines to use. Larger numbers correspond to less frequent grid lines.
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef surface(x_limits, y_limits, density):\n    x, y = np.meshgrid(np.linspace(*x_limits, 61), np.linspace(*y_limits, 61))\n    ax = plt.figure().add_subplot(projection=\"3d\")\n    ax.plot_surface(x, y, density(x, y), cmap=\"viridis\")\n    ax.set(xlabel=\"x\", ylabel=\"y\", zlabel=\"Density\")\n    return ax\n\nfrom sympy import Integral, Symbol\n\ndef joint(x, y):\n    return np.where(y < x, 0, 120*x*(y-x)*(1-y))", "output": "", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
+```py-cell
+{"n": 2, "code": "surface((0, 1), (0, 1), joint);", "output": "<Axes3D: xlabel='x', ylabel='y', zlabel='Density'>", "figure": "/source-figures/d140-ch17-s01-cell2.png", "page": "d140-ch17-joint-densities/17.1"}
+```
 
 The surface has level 0 in the lower right hand triangle because it is not possible for the point $(X, Y)$ to be in that region.
 
 The possible values of $(X, Y)$ are the blue region shown below. For calculations by hand, we will frequently draw just the possible values and not the surface.
 
-![](/source-figures/d140-ch17-s01-fig2.png)
+![Possible Values of (X, Y)](/source-figures/d140-ch17-s01-fig2.png)
 
 [🎥 Total Volume](https://www.youtube.com/watch?v=IP7qhyvy6qE)
 
@@ -105,13 +111,25 @@ $$
 #### By `SymPy`
 To use `SymPy` we must create two symbolic variables. As our variables are positive, we can specify that as well. Then we can assign the expression that defines the function to the name `f`. This specification doesn't say that $x < y$ but we will enforce that condition when we integrate.
 
+```py-cell
+{"n": 3, "code": "x = Symbol('x', positive=True)\ny = Symbol('y', positive=True)\n\nf = 120*x*(y-x)*(1-y)\nf", "output": "120*x*(1 - y)*(-x + y)", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
 Displaying the double integral requires a call to `Integral` that specifies the inner integral first and then the outer. The call says:
 
 - The function being integrated is $f$.
 - The inner integral is over the variable $x$ which goes from $0$ to y.
 - The outer integral is over the variable $y$ which goes from 0 to 1.
 
+```py-cell
+{"n": 4, "code": "Integral(f, (x, 0, y), (y, 0, 1))", "output": "Integral(120*x*(1 - y)*(-x + y), (x, 0, y), (y, 0, 1))", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
 To evaluate the integral, use `doit()`:
+
+```py-cell
+{"n": 5, "code": "Integral(f, (x, 0, y), (y, 0, 1)).doit()", "output": "1", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
 
 > [!quiz] Quick Check
 > For $f$ the joint density in the example above, integrate $f$ in the other order by replacing each ? with a number.
@@ -133,7 +151,7 @@ Probabilities are volumes under the joint density surface. In other words, they 
 ### Example 1
 Suppose you want to find $P(Y > 4X)$. The event is the blue region in the graph below.
 
-![](/source-figures/d140-ch17-s01-fig3.png)
+![Y > 4X](/source-figures/d140-ch17-s01-fig3.png)
 
 To find the region of integration, notice that for fixed $y$, the value of $x$ goes from 0 to $y/4$. So
 
@@ -148,10 +166,22 @@ $$
 
 #### By `SymPy`
 
+```py-cell
+{"n": 6, "code": "Integral(f, (x, 0, y/4), (y, 0, 1))", "output": "Integral(120*x*(1 - y)*(-x + y), (x, 0, y/4), (y, 0, 1))", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
+```py-cell
+{"n": 7, "code": "Integral(f, (x, 0, y/4), (y, 0, 1)).doit()", "output": "5/32", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
+```py-cell
+{"n": 8, "code": "5/32", "output": "0.15625", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
 ### Example 2
 Suppose you want to find $P(X > 0.25, Y > 0.5)$. The event is the colored region below.
 
-![](/source-figures/d140-ch17-s01-fig4.png)
+![X > 0.25, Y > 0.5](/source-figures/d140-ch17-s01-fig4.png)
 
 Now $P(X > 0.25, Y > 0.5)$ is the integral of the joint density function over this region. Notice that for each fixed value of $y > 0.5$, the value of $x$ in this event goes from $0.25$ to $y$. So let's integrate $x$ first and then $y$, as we did in the previous calculations.
 
@@ -160,6 +190,14 @@ P(X > 0.25, Y > 0.5) ~ = ~ \int_{0.5}^1 \int_{0.25}^y 120x(y-x)(1-y)dxdy
 $$
 
 You can crank that out by hand or use `SymPy`.
+
+```py-cell
+{"n": 9, "code": "Integral(f, (x, 0.25, y), (y, 0.5, 1))", "output": "Integral(120*x*(1 - y)*(-x + y), (x, 0.25, y), (y, 0.5, 1))", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
+```py-cell
+{"n": 10, "code": "Integral(f, (x, 0.25, y), (y, 0.5, 1)).doit()", "output": "0.578125000000000", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
 
 [🎥 Expectation](https://www.youtube.com/watch?v=iWDyZg5Ckfo)
 
@@ -188,6 +226,14 @@ $$
 
 #### By `SymPy`
 Remember that `x` and `y` have already been defined as symbolic variables that are positive.
+
+```py-cell
+{"n": 11, "code": "ev_y_over_x = Integral((y/x)*f, (x, 0, y), (y, 0, 1))\nev_y_over_x", "output": "Integral(120*y*(1 - y)*(-x + y), (x, 0, y), (y, 0, 1))", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
+
+```py-cell
+{"n": 12, "code": "ev_y_over_x.doit()", "output": "3", "figure": null, "page": "d140-ch17-joint-densities/17.1"}
+```
 
 *Source: Adhikari & Pitman, Data 140 Textbook, §17.1 Probabilities and Expectations, rev 251e102.*
 
@@ -257,6 +303,10 @@ $$
 
 Here is a graph of the joint density surface.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef surface(x_limits, y_limits, density):\n    x, y = np.meshgrid(np.linspace(*x_limits, 61), np.linspace(*y_limits, 61))\n    ax = plt.figure().add_subplot(projection=\"3d\")\n    ax.plot_surface(x, y, density(x, y), cmap=\"viridis\")\n    ax.set(xlabel=\"x\", ylabel=\"y\", zlabel=\"Density\")\n    return ax\n\nfrom sympy import Integral, Symbol, exp, oo, simplify\n\ndef indep_standard_normals(x, y):\n    return np.exp(-0.5*(x*x+y*y))/(2*np.pi)\n\nsurface((-4, 4), (-4, 4), indep_standard_normals);", "output": "<Axes3D: xlabel='x', ylabel='y', zlabel='Density'>", "figure": "/source-figures/d140-ch17-s02-cell1.png", "page": "d140-ch17-joint-densities/17.2"}
+```
+
 Notice the circular symmetry of the surface. This is because the formula for the joint density involves the pair $(x, y)$ through the expression $x^2 + y^2$ which is symmetric in $x$ and $y$.
 
 Notice also that $P(X = Y) = 0$, as the probability is the volume over a line. This is true of all pairs of independent random variables with a joint density: $P(X = Y) = 0$. So for example $P(X > Y) = P(X \ge Y)$. You don't have to worry about whether or not to the inequality should be strict.
@@ -286,9 +336,13 @@ $$
 
 The graph below shows the joint density surface in the case $\lambda = 0.5$ and $\mu = 0.25$, so that $E(X) = 2$ and $E(Y) = 4$.
 
+```py-cell
+{"n": 2, "code": "def independent_exp(x, y):\n    return 0.125*np.exp(-0.5*x - 0.25*y)\n\nsurface((0, 10), (0, 10), independent_exp);", "output": "<Axes3D: xlabel='x', ylabel='y', zlabel='Density'>", "figure": "/source-figures/d140-ch17-s02-cell2.png", "page": "d140-ch17-joint-densities/17.2"}
+```
+
 To find $P(Y > X)$ we must integrate the joint density over the upper triangle of the first quadrant, a portion of which is shown below.
 
-![](/source-figures/d140-ch17-s02-fig1.png)
+![Y > X (portion of infinite region)](/source-figures/d140-ch17-s02-fig1.png)
 
 The probability is therefore
 
@@ -353,6 +407,26 @@ $$
 
 Let's take the easy way out by using `SymPy` to confirm that we will get the same answer.
 
+```py-cell
+{"n": 3, "code": "# Create the symbols; they are all positive\n\nx = Symbol('x', positive=True)\ny = Symbol('y', positive=True)\nlamda = Symbol('lamda', positive=True)\nmu = Symbol('mu', positive=True)", "output": "", "figure": null, "page": "d140-ch17-joint-densities/17.2"}
+```
+
+```py-cell
+{"n": 4, "code": "# Construct the expression for the joint density\n\nf_X = lamda * exp(-lamda * x)\nf_Y = mu * exp(-mu * y)\njoint_density = f_X * f_Y\njoint_density", "output": "lamda*mu*exp(-lamda*x)*exp(-mu*y)", "figure": null, "page": "d140-ch17-joint-densities/17.2"}
+```
+
+```py-cell
+{"n": 5, "code": "# Display the integral – first x, then y\n\nIntegral(joint_density, (x, 0, y), (y, 0, oo))", "output": "Integral(lamda*mu*exp(-lamda*x)*exp(-mu*y), (x, 0, y), (y, 0, oo))", "figure": null, "page": "d140-ch17-joint-densities/17.2"}
+```
+
+```py-cell
+{"n": 6, "code": "# Evaluate the integral\n\nanswer = Integral(joint_density, (x, 0, y), (y, 0, oo)).doit()\nanswer", "output": "1 - mu/(lamda*(1 + mu/lamda))", "figure": null, "page": "d140-ch17-joint-densities/17.2"}
+```
+
+```py-cell
+{"n": 7, "code": "# Confirm that it is the same \n# as what we got by integrating in the other order\n\nsimplify(answer)", "output": "lamda/(lamda + mu)", "figure": null, "page": "d140-ch17-joint-densities/17.2"}
+```
+
 *Source: Adhikari & Pitman, Data 140 Textbook, §17.2 Independence, rev 251e102.*
 
 ## 17.3 Marginal and Conditional Densities
@@ -369,11 +443,23 @@ f(x, y) ~ = ~
 \end{cases}
 $$
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef surface(x_limits, y_limits, density):\n    x, y = np.meshgrid(np.linspace(*x_limits, 61), np.linspace(*y_limits, 61))\n    ax = plt.figure().add_subplot(projection=\"3d\")\n    ax.plot_surface(x, y, density(x, y), cmap=\"viridis\")\n    ax.set(xlabel=\"x\", ylabel=\"y\", zlabel=\"Density\")\n    return ax\n\nfrom sympy import Integral, Symbol\n\ndef joint(x, y):\n    return 30*np.maximum(y-x, 0)**4\n\nsurface((0, 1), (0, 1), joint);", "output": "<Axes3D: xlabel='x', ylabel='y', zlabel='Density'>", "figure": "/source-figures/d140-ch17-s03-cell1.png", "page": "d140-ch17-joint-densities/17.3"}
+```
+
 Then the possible values of $(X, Y)$ are in the upper right hand triangle of the unit square.
 
-![](/source-figures/d140-ch17-s03-fig1.png)
+![Possible Values of (X, Y)](/source-figures/d140-ch17-s03-fig1.png)
 
 Here is a quick check by `SymPy` to see that the function $f$ is indeed a joint density.
+
+```py-cell
+{"n": 2, "code": "x = Symbol('x', positive=True)\ny = Symbol('y', positive=True)\n\njoint_density = 30*(y-x)**4", "output": "", "figure": null, "page": "d140-ch17-joint-densities/17.3"}
+```
+
+```py-cell
+{"n": 3, "code": "Integral(joint_density, (y, x, 1), (x, 0, 1)).doit()", "output": "1", "figure": null, "page": "d140-ch17-joint-densities/17.3"}
+```
 
 ### Marginal Density of $X$
 We can use the joint density $f$ to find the density of $X$. Call this density $f_X$. We know that
@@ -389,7 +475,7 @@ $$
 
 You can see the reasoning behind this calculation in the graph below. The blue strip shows the event $\{ X \in dx \}$ for a value of $x$ very near 0.25. To find the volume $P(X \in dx)$, we hold $x$ fixed and add over all $y$.
 
-![](/source-figures/d140-ch17-s03-fig2.png)
+![X ∈ dx](/source-figures/d140-ch17-s03-fig2.png)
 
 So the density of $X$ is given by
 
@@ -413,9 +499,13 @@ $$
 
 Here is the joint density surface again. You can see that $X$ is much more likely to be near 0 than near 1.
 
+```py-cell
+{"n": 4, "code": "surface((0, 1), (0, 1), joint);", "output": "<Axes3D: xlabel='x', ylabel='y', zlabel='Density'>", "figure": "/source-figures/d140-ch17-s03-cell4.png", "page": "d140-ch17-joint-densities/17.3"}
+```
+
 That can be seen in the shape of the density of $X$.
 
-![](/source-figures/d140-ch17-s03-fig3.png)
+![f_X: Density of X](/source-figures/d140-ch17-s03-fig3.png)
 
 ### Density of $Y$
 Correspondingly, the density of $Y$ can be found by fixing $y$ and integrating over $x$ as follows:
@@ -432,7 +522,7 @@ $$
 f_Y(y) ~ = ~ \int_0^y 30(y-x)^4dx ~ = ~ 6y^5
 $$
 
-![](/source-figures/d140-ch17-s03-fig4.png)
+![f_Y: Density of Y](/source-figures/d140-ch17-s03-fig4.png)
 
 [🎥 Conditioning](https://www.youtube.com/watch?v=T0CkUU6V6CE)
 
@@ -474,9 +564,13 @@ $$
 
 This is a density on $(0.4, 1)$:
 
+```py-cell
+{"n": 5, "code": "y = Symbol('y', positive=True)\n\nconditional_density_Y_given_X_is_04 = (5/(0.6**5)) * (y - 0.4)**4\n\nIntegral(conditional_density_Y_given_X_is_04, (y, 0.4, 1)).doit()", "output": "0.999999999999999", "figure": null, "page": "d140-ch17-joint-densities/17.3"}
+```
+
 The figure below shows the overlaid graphs of the density of $Y$ and the conditional density of $Y$ given $X = 0.4$. You can see that the conditional density is more concentrated on large values of $Y$, because under the condition $X = 0.4$ you know that $Y$ can't be small.
 
-![](/source-figures/d140-ch17-s03-fig5.png)
+![Marginal density of Y and conditional density of Y given X = 0.4](/source-figures/d140-ch17-s03-fig5.png)
 
 ### Using a Conditional Density
 We can use conditional densities to find probabilities and expectations, just as we would use an ordinary density. Here are some examples of calculations. In each case we will set up the integrals and then use `SymPy`.
@@ -487,11 +581,19 @@ $$
 
 The answer is about 60%.
 
+```py-cell
+{"n": 6, "code": "Integral(conditional_density_Y_given_X_is_04, (y, 0.9, 1)).doit()", "output": "0.598122427983537", "figure": null, "page": "d140-ch17-joint-densities/17.3"}
+```
+
 Now we will use the conditional density to find a conditional expectation. Remember that in our example, given that $X = 0.4$ the possible values of $Y$ go from $0.4$ to 1.
 
 $$
 E(Y \mid X = 0.4) ~ = ~ \int_{0.4}^1 y \frac{5}{0.6^5} (y - 0.4)^4 dy ~ = ~ 0.9
 $$
+
+```py-cell
+{"n": 7, "code": "Integral(y*conditional_density_Y_given_X_is_04, (y, 0.4, 1)).doit()", "output": "0.899999999999998", "figure": null, "page": "d140-ch17-joint-densities/17.3"}
+```
 
 You can condition $X$ on $Y$ in the same way. By analogous arguments, for any fixed value of $y$ the conditional density of $X$ given $Y = y$ is
 
@@ -516,7 +618,7 @@ is a joint density, but there was no clue where it came from. In this section we
 ### Order Statistics of IID Uniform $(0, 1)$ Variables
 Let $U_1, U_2, \ldots, U_n$ be i.i.d. uniform on $(0, 1)$. Imagine each $U_i$ as the position of a dart thrown at the unit interval. The graph below shows the positions of five such darts, each shown as a star.
 
-![](/source-figures/d140-ch17-s04-fig1.png)
+![Five IID Uniform (0, 1) Variables](/source-figures/d140-ch17-s04-fig1.png)
 
 Based on the graph above, can you tell which star corresponds to $U_1$? You can't, because $U_1$ could be any of the five stars. So also you can't identify any of the five variables $U_1, U_2, U_3, U_4, U_5$.
 
@@ -526,7 +628,7 @@ These are called the *order statistics* of $U_1, U_2, U_3, U_4, U_5$, and are de
 
 Remember that because the $U_i$'s are independent random variables with densities, there can't be ties: the chance that two of them are equal is 0.
 
-![](/source-figures/d140-ch17-s04-fig2.png)
+![Order Statistics of the Five IID Uniform (0, 1) Variables](/source-figures/d140-ch17-s04-fig2.png)
 
 In general for $1 \le k \le n$, the *$k$th order statistic* of $U_1, U_2, \ldots, U_n$ is the $k$th value when the $U_i$'s are sorted in increasing order. This can also be thought of as the $k$th *ranked* value when the minimum has rank 1. It is denoted $U_{(k)}$.
 
@@ -537,7 +639,7 @@ Let $n = 5$ as above and let's try to work out the joint density of $U_{(2)}$ an
 
 The graph below shows the event $\{U_{(2)} \in dx, U_{(4)} \in dy\}$ for values $x$ and $y$ such that $0 < x < y < 1$.
 
-![](/source-figures/d140-ch17-s04-fig3.png)
+![n = 5; \{ U_{(2)} ∈ dx, U_{(4)} ∈ dy \}](/source-figures/d140-ch17-s04-fig3.png)
 
 To find $P(U_{(2)} \in dx, U_{(4)} \in dy)$, notice that for this event to occur:
 
@@ -593,7 +695,7 @@ The graph below displays the event $\{ U_{(k)} \in dx \}$. For the event to occu
 - One of the variables $U_1, U_2, \ldots, U_n$ has to be in $dx$.
 - Of the remaining $n-1$ variables, $k-1$ must have values in $(0, x)$ and the rest in $(x, 1)$.
 
-![](/source-figures/d140-ch17-s04-fig4.png)
+![\{ U_{(k)} ∈ dx \}](/source-figures/d140-ch17-s04-fig4.png)
 
 Apply the multinomial formula again.
 
@@ -632,6 +734,10 @@ The shape of the density is determined by the two factors that involve $x$. All 
 Notice that the uniform $(0, 1)$ density is the same as the beta density with parameters $r = 1$ and $s = 1$. The uniform $(0, 1)$ density is a member of the *beta family*.
 
 The graph below shows some beta density curves. As you would expect, the beta $(3, 3)$ density is symmetric about 0.5.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\nx = np.linspace(0, 1, 101)\nfor i in range(1, 6):\n    plt.plot(x, stats.beta.pdf(x, i, 6-i), label=f\"i = {i}\")\nplt.legend()\n_ = plt.title(\"Beta $(i, 6-i)$ densities for $1 \\leq i \\leq 5$\")", "output": "", "figure": "/source-figures/d140-ch17-s04-cell1.png", "page": "d140-ch17-joint-densities/17.4"}
+```
 
 By choosing the parameters appropriately, you can create beta densities that put much of their mass near a prescribed value. That is one of the reasons beta densities are used to model *random proportions*. For example, if you think that the probability that an email is spam is most likely in the 60% to 90% range, but might be lower, you might model your belief by choosing the density that peaks at around 0.75 in the graph above.
 

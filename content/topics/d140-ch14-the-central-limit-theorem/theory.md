@@ -123,6 +123,14 @@ In this section we will use `NumPy` to carry out this algorithm.
 
 Let's start with an example. Suppose the distribution of $X_1$ is given by $p_0 = 0.1$, $p_1 = 0.5$, $p_2 = 0.4$. Let `probs_X1` be an array containing the probabilities of the values 0, 1, and 2.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef convolution(n, p):\n    expected = [1]\n    for _ in range(n):\n        expected = np.convolve(expected, p)\n    return expected\n\nprobs_X1 = np.array([0.1, 0.5, 0.4])", "output": "", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
+```py-cell
+{"n": 2, "code": "k = np.arange(3)\nplot_pmf(k, probs_X1)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell2.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 The pgf of $X_1$ is
 
 $$
@@ -137,7 +145,15 @@ $$
 
 The method `np.flipud` reverses the array of probabilities to be consistent with this order of coefficients. The `ud` in the name is for "up down". `NumPy` is thinking of the array as a column.
 
+```py-cell
+{"n": 3, "code": "coeffs_X1 = np.flipud(probs_X1)\ncoeffs_X1", "output": "array([0.4, 0.5, 0.1])", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 The method `np.poly1d` takes the array of coefficients as its argument and constructs the polynomial. The `1d` in the name stands for "one dimensional".
+
+```py-cell
+{"n": 4, "code": "pgf_X1 = np.poly1d(coeffs_X1)\nprint(pgf_X1)", "output": "     2\n0.4 x + 0.5 x + 0.1", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
 
 The call to `print` displays the polynomial in retro typewriter style, using $x$ where we have been using $s$. Keep in mind that the final term is the coefficient of $x^0$.
 
@@ -145,36 +161,88 @@ The call to `print` displays the polynomial in retro typewriter style, using $x$
 
 Now suppose $S_3$ is the sum of three i.i.d. copies of $X_1$. The pgf of $S_3$ is the cube of the pgf of $X_1$ and can be calculated just as you would hope.
 
+```py-cell
+{"n": 5, "code": "pgf_S3 = pgf_X1 ** 3\nprint(pgf_S3)", "output": "       6        5         4         3         2\n0.064 x + 0.24 x + 0.348 x + 0.245 x + 0.087 x + 0.015 x + 0.001", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 The possible values of $S_3$ are 0 through 6 because $S_3$ is the sum of three copies of a variable that takes values 0 through 2. The coefficients are the probabilities in the distribution of $S_3$.
 
 You can extract an array of the coefficients by using a polynomial attribute called `c` for "coefficients".
 
+```py-cell
+{"n": 6, "code": "coeffs_S3 = pgf_S3.c\ncoeffs_S3", "output": "array([0.064, 0.24 , 0.348, 0.245, 0.087, 0.015, 0.001])", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 These are the probabilities of the values 6 down to 0. In probability theory it is more natural to think of the probabilities of values in the sequence 0 through 6, so use `np.flipud` again:
 
+```py-cell
+{"n": 7, "code": "probs_S3 = np.flipud(coeffs_S3)\nprobs_S3", "output": "array([0.001, 0.015, 0.087, 0.245, 0.348, 0.24 , 0.064])", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 You now have the inputs you need for drawing the probability histogram of $S_3$.
+
+```py-cell
+{"n": 8, "code": "k = np.arange(7)\nplot_pmf(k, probs_S3)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell8.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
 
 ### A Function to Calculate the Distribution of $S_n$
 We can combine the steps above to create a function `dist_sum` that takes as its arguments the number of terms $n$ and the probabilities in the distribution of $X_1$, and returns the distribution of the sum of $n$ i.i.d. copies of $X_1$.
 
 Remember that $X_1$ must have a finite number of non-negative integer values.
 
+```py-cell
+{"n": 9, "code": "def dist_sum(n, probabilities):\n    polynomial = np.polynomial.Polynomial(probabilities)\n    return (polynomial**n).coef", "output": "", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 ### The Sum of the Numbers on $n$ Rolls of a Die
 In [Chapter 3](https://data140.org/textbook/content/chapter-03/distributions/#probability-histogram) we found the exact distribution of the sum of five rolls of a die by listing all $6^5$ possible outcomes and computing the sum for each of them. That method gets intractable with larger numbers of rolls. Let's see if our new method can find the distribution of the total number of spots on 10 rolls of a die.
 
 We have to start with the distribution of the number of spots on a single roll, for which it is important to remember to include 0 as the probability of 0 spots. Otherwise the pgf will be wrong because `NumPy` won't know that it is not supposed to include a term of degree 0.
+
+```py-cell
+{"n": 10, "code": "die = np.append(0, (1/6)*np.ones(6))\ndie", "output": "array([0.       , 0.1666667, 0.1666667, 0.1666667, 0.1666667, 0.1666667,\n       0.1666667])", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
+```py-cell
+{"n": 11, "code": "probabilities = dist_sum(1, die)\nk = np.arange(len(probabilities))\nplot_pmf(k, probabilities)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell11.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
+```py-cell
+{"n": 12, "code": "probabilities = dist_sum(10, die)\nk = np.arange(len(probabilities))\nplot_pmf(k, probabilities)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell12.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
 
 ### Making Waves
 The distribution of the sum of 10 rolls of a die looks beautifully normal. Do all random sample sums have roughly normal distributions?
 
 To explore this question, let $X_1$ have the distribution given by $p_1 = p_2 = p_9 = 1/3$.
 
+```py-cell
+{"n": 13, "code": "probs_X1 = np.array([0, 1/3, 1/3, 0, 0, 0, 0, 0, 0, 1/3])", "output": "", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 Here is the distribution of $X_1$.
+
+```py-cell
+{"n": 14, "code": "probabilities = dist_sum(1, probs_X1)\nk = np.arange(len(probabilities))\nplot_pmf(k, probabilities)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell14.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
 
 The probability histogram of $S_{10}$ shows that sums don't always have smooth distributions.
 
+```py-cell
+{"n": 15, "code": "probabilities = dist_sum(10, probs_X1)\nk = np.arange(len(probabilities))\nplot_pmf(k, probabilities)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell15.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 The distribution of $S_{30}$ looks like a stegosaurus having a bad hair day.
 
+```py-cell
+{"n": 16, "code": "probabilities = dist_sum(30, probs_X1)\nk = np.arange(len(probabilities))\nplot_pmf(k, probabilities)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell16.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
+
 And the distribution of $S_{100}$ is ...
+
+```py-cell
+{"n": 17, "code": "probabilities = dist_sum(100, probs_X1)\nk = np.arange(len(probabilities))\nplot_pmf(k, probabilities)", "output": "", "figure": "/source-figures/d140-ch14-s02-cell17.png", "page": "d140-ch14-the-central-limit-theorem/14.2"}
+```
 
 ... beautifully normal.
 
@@ -209,7 +277,7 @@ $$
 \phi(z) = \frac{1}{\sqrt{2\pi}}e^{-\frac{1}{2}z^2}, ~~~ -\infty < z < \infty
 $$
 
-![](/source-figures/d140-ch14-s03-fig1.png)
+![Standard Normal Curve](/source-figures/d140-ch14-s03-fig1.png)
 
 The curve is symmetric about $0$. Its points of inflection are at $z=-1$ and $z=1$. You observed this in Data 8 and can prove it by calculus.
 
@@ -235,7 +303,7 @@ $$
 f(x) ~ = ~ \frac{1}{\sqrt{2\pi}\sigma} e^{-\frac{1}{2}(\frac{x-\mu}{\sigma})^2}, ~~~ -\infty < x < \infty
 $$
 
-![](/source-figures/d140-ch14-s03-fig2.png)
+![Normal Curve, mean μ, SD σ](/source-figures/d140-ch14-s03-fig2.png)
 
 The shape looks exactly the same as the standard normal curve. The only difference is in the scales of measurement on the axes. The center is now $\mu$ instead of $0$, and the points of inflection are at a distance of $\sigma$ away from the center instead of $1$.
 
@@ -270,7 +338,7 @@ Exactly how large $n$ has to be for the approximation to be good does depend on 
 
 A complete proof of this theorem is beyond the scope of this course. A calculation in a later chapter will bring you closer to a proof. For now, just accept it. You have seen plenty of evidence for it in the simulations done in Data 8 and in the exact distributions of sums computed in the previous section.
 
-![](/source-figures/d140-ch14-s03-fig3.png)
+![Large n: Approximate Distribution of S_n](/source-figures/d140-ch14-s03-fig3.png)
 
 > [!quiz] Quick Check
 > True or false: The CLT says that the distribution of a large i.i.d. sample is approximately normal.
@@ -300,7 +368,7 @@ $$
 
 Note that at this stage of the course, the term *standard normal cdf* is being used only by analogy with the concept of a discrete cdf. In the next chapter we will show that the standard normal cdf is the cdf of a random variable that has values on the entire real line.
 
-![](/source-figures/d140-ch14-s03-fig4.png)
+![Gold Area = Φ(1) = ∫_{-∞}^1 φ(z)dz](/source-figures/d140-ch14-s03-fig4.png)
 
 For each $x$, the integral that defines $\Phi(x)$ is finite. But it does not have a closed form formula that can be written in terms of arithmetic operations, powers, trigonometric functions, exponential and logarithmic functions, composition, and other mathematical operations. It has to be approximated by numerical integration. That is why every statistical system has a built-in function that provides excellent approximations. In the next section we will use the function provided in `SciPy`.
 
@@ -322,6 +390,14 @@ So which is it: normal or Poisson?
 
 Here are two binomial histograms, both of which have large $n$ but rather different shapes.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef binomial_mass(values, n, p):\n    return [comb(n, j) * p**j * (1-p)**(n-j) if 0 <= j <= n else 0 for j in values]\n\n\ndef hypergeom_mass(values, population, good, draws):\n    bad = population - good\n    return [comb(good, j) * comb(bad, draws-j) / comb(population, draws)\n            if 0 <= j <= good and 0 <= draws-j <= bad else 0 for j in values]\n\ndef plot_normal(interval, mean=0, sd=1, *, left=None, right=None):\n    x = np.linspace(*interval, 501)\n    density = stats.norm.pdf(x, loc=mean, scale=sd)\n    plt.plot(x, density)\n    if left is not None or right is not None:\n        selected = (x >= (-np.inf if left is None else left)) & (x <= (np.inf if right is None else right))\n        plt.fill_between(x, density, where=selected, alpha=0.35)\n    plt.ylabel(\"Density\")\n\nk1 = np.arange(25,76)\np1 = stats.binom.pmf(k1,100,0.5)\nplot_pmf(k1,p1)\n_ = plt.title(\"Binomial (100, 0.5)\")", "output": "", "figure": "/source-figures/d140-ch14-s03-cell1.png", "page": "d140-ch14-the-central-limit-theorem/14.3"}
+```
+
+```py-cell
+{"n": 2, "code": "k2 = np.arange(11)\np2 = stats.binom.pmf(k2,100,0.01)\nplot_pmf(k2,p2)\n_ = plt.title(\"Binomial (100, 0.01)\")", "output": "", "figure": "/source-figures/d140-ch14-s03-cell2.png", "page": "d140-ch14-the-central-limit-theorem/14.3"}
+```
+
 The difference arises due to the spread of the distributions. The Poisson approximation applies when $p$ is small and the binomial distribution is scrunched up near $0$. When the spread is larger so that there are a substantial number of possible values on either side of the mean, then the normal approximation is the one to try.
 
 To quantify this, many texts give a *rough threshold* depending on $n$ and $p$ so that if $n$ larger than the threshold then the binomial $(n, p)$ distribution is roughly normal. If $n$ is large and the binomial distribution resembles a Poisson, that means $n$ hasn't yet crossed the threshold for the normal approximation to be good.
@@ -331,6 +407,10 @@ The threshold is variously stated as "the SD $\sqrt{npq}$ is greater than 3" or 
 You can see what you think of these guidelines, by comparing the total variation distance between the binomial and the corresponding Poisson and the total variation distance between the binomial and the corresponding normal. However, in this course the choice of the normal versus the Poisson approximation to the binomial is rarely going to be a problem, because when the values of $n$ and $p$ are such that you have a doubt about which to use, then you are just going to use the exact binomial probabilities.
 
 Here is the binomial $(100, 0.5)$ distribution and the approximating normal curve. The parameters of the curve are $np = 50$ and $\sqrt{npq} = 5$.
+
+```py-cell
+{"n": 3, "code": "plot_pmf(k1,p1)\nplot_normal((25,75),50,5)\nplt.xticks(np.arange(25,76,5))\n_ = plt.title(\"Binomial (100, 0.5) and its Normal Approximation\")", "output": "", "figure": "/source-figures/d140-ch14-s03-cell3.png", "page": "d140-ch14-the-central-limit-theorem/14.3"}
+```
 
 Notice how the points $\text{mean } \pm \text{ SD}$ $= 50 \pm 5$ are the points of inflection of the curve.
 
@@ -352,17 +432,27 @@ Notice how the points $\text{mean } \pm \text{ SD}$ $= 50 \pm 5$ are the points 
 
 ### Plotting Normal Curves
 
-The `prob140` function `Plot_norm` takes three arguments and displays the corresponding normal curve. The arguments are:
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\ndef plot_normal(interval, mean=0, sd=1, *, left=None, right=None):\n    x = np.linspace(*interval, 501)\n    density = stats.norm.pdf(x, loc=mean, scale=sd)\n    plt.plot(x, density)\n    if left is not None or right is not None:\n        selected = (x >= (-np.inf if left is None else left)) & (x <= (np.inf if right is None else right))\n        plt.fill_between(x, density, where=selected, alpha=0.35)\n    plt.ylabel(\"Density\")\n\nplot_normal((-4,4))", "output": "", "figure": "/source-figures/d140-ch14-s04-cell1.png", "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
-- the interval over which to draw the curve, as a list or array with the two endpoints
-- the mean
-- the SD
+You can shade all the area to the left of a point $x$.
 
-You can shade all the area to the left of a point $x$, by providing the point $x$ as the `right_end` of the interval $(-\infty, x]$.
+```py-cell
+{"n": 2, "code": "plot_normal((-4,4), right=1.5)", "output": "", "figure": "/source-figures/d140-ch14-s04-cell2.png", "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
 All the area to the right of a point:
 
+```py-cell
+{"n": 3, "code": "plot_normal((-4,4), left=1.5)", "output": "", "figure": "/source-figures/d140-ch14-s04-cell3.png", "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
+
 The area between two points:
+
+```py-cell
+{"n": 4, "code": "plot_normal((-4,4), right=-1)\nplot_normal((-4,4), left=1.5)\nplt.gca().lines[-1].remove()", "output": "", "figure": "/source-figures/d140-ch14-s04-cell4.png", "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
 ### $\Phi$ and $\Phi^{-1}$
 
@@ -378,7 +468,7 @@ where $\phi$ is the standard normal curve.
 
 For each $x$, the value of $\Phi(x)$ is an area under the standard normal curve. The function $\Phi$ takes a real number $x$ as its argument and returns a proportion $p$ which is all the area to the left of $x$ under the standard normal curve.
 
-![](/source-figures/d140-ch14-s04-fig1.png)
+![Normal CDF: area under the standard normal curve to the left of x](/source-figures/d140-ch14-s04-fig1.png)
 
 It will also be helpful to go the other way, and identify the $x$ such that $\Phi(x)$ is a specified value $p$. In other words, we will need $\Phi^{-1}$, the inverse of $\Phi$, which is determined by
 
@@ -388,7 +478,7 @@ $$
 
 For each $p$ in the interval $(0, 1)$, the value of $\Phi^{-1}(p)$ is a point on the horizontal axis of the graph of the standard normal curve.
 
-![](/source-figures/d140-ch14-s04-fig2.png)
+![Normal quantile: x cuts off an area p to its left](/source-figures/d140-ch14-s04-fig2.png)
 
 ### $\Phi$ and $\Phi^{-1}$ in `SciPy`
 
@@ -398,26 +488,58 @@ In `SciPy` the approximations are in the familiar `stats` module. For the standa
 
 The area to the left of $1$ under the standard normal curve:
 
+```py-cell
+{"n": 5, "code": "stats.norm.cdf(1)", "output": "0.8413447460685429", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
+
 The area between $-1$ and $1$ under the standard normal curve can be found by using the cdf and subtraction in a familiar way:
+
+```py-cell
+{"n": 6, "code": "stats.norm.cdf(1) - stats.norm.cdf(-1)", "output": "0.6826894921370859", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
 In both examples above, we started with a point or points on the horizontal axis and used the cdf $\Phi$ to find a related area. We can also go backwards, by specfiying an area and using $\Phi^{-1}$ to find a related point on the horizontal axis.
 
 For example, if you want $x$ such that $\Phi(x) = 0.9$, you can use the *percent point function* `stats.norm.ppf`. The name comes from the expression "90% point" of the distribution, or equivalently, the 90th percentile.
 
-![](/source-figures/d140-ch14-s04-fig3.png)
+```py-cell
+{"n": 7, "code": "stats.norm.ppf(0.9)", "output": "1.2815515655446004", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
+
+![The 90th percentile cuts off a left-tail area of 90 percent](/source-figures/d140-ch14-s04-fig3.png)
 
 By the definition of an inverse, we should have $\Phi(\Phi^{-1}(0.9)) = 0.9$. Let's check that.
+
+```py-cell
+{"n": 8, "code": "stats.norm.cdf(stats.norm.ppf(0.9))", "output": "0.8999999999999999", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
 ### Example
 Suppose the weights of a sample of 100 people are i.i.d. with a mean of 150 pounds and an SD of 20 pounds. Then the total weight of the sampled people is roughly normal with mean $100 \times 150 = 15,000$ pounds and SD $\sqrt{100} \times 20 = 200$ pounds.
 
 Who cares about the total weight of a random group of people? Ask those who construct stadiums, elevators, and airplanes.
 
+```py-cell
+{"n": 9, "code": "n, mu, sigma = 100, 150, 20\nmean = n*mu\nsd = np.sqrt(n)*sigma\nplot_interval = (mean-4*sd, mean+4*sd)\nplot_normal(plot_interval, mean, sd)", "output": "", "figure": "/source-figures/d140-ch14-s04-cell9.png", "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
+
 The chance that the total weight of the sampled people is less than 15,100 pounds is approximately the gold area below. The CLT allows us to use the normal curve as an approximation to the unknown exact distribution of the total weight.
+
+```py-cell
+{"n": 10, "code": "plot_normal(plot_interval, mean, sd, right=15100)", "output": "", "figure": "/source-figures/d140-ch14-s04-cell10.png", "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
 The function `stats.norm.cdf` takes the mean and SD as optional arguments. Remember that the names `mean` and `sd` were assigned in an earlier cell. Also remember that the answer below is not exact but an approximation based on the CLT.
 
+```py-cell
+{"n": 11, "code": "stats.norm.cdf(15100, mean, sd)", "output": "0.6914624612740131", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
+
 To find the approximate 90th percentile of the distribution of weights, you can use `stats.norm.ppf` with the mean and SD as arguments.
+
+```py-cell
+{"n": 12, "code": "stats.norm.ppf(0.9, mean, sd)", "output": "15256.31031310892", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
 The conclusion is $P(S \le 15256) \approx 0.9$ where $S$ denotes the total weight.
 
@@ -437,9 +559,21 @@ $$
 
 The calculation gives the same answer as before.
 
+```py-cell
+{"n": 13, "code": "z = (15100 - mean)/sd\n\nstats.norm.cdf(z)", "output": "0.6914624612740131", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
+
 To find 90th percentile of the approximate distribution of the $S$, first find the 90th percentile of the standard normal curve. This value is the 90th percentile of any normal curve, measured in standard units.
 
+```py-cell
+{"n": 14, "code": "z = stats.norm.ppf(0.9)\nz", "output": "1.2815515655446004", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
+
 Now convert the standard units back to pounds. The 90th percentile of the distribution of $S$ is approximately $\Phi^{-1}(0.9)\cdot200 + 15000$. The numerical answer is the same as before.
+
+```py-cell
+{"n": 15, "code": "x = z*sd + mean\nx", "output": "15256.31031310892", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.4"}
+```
 
 *Source: Adhikari & Pitman, Data 140 Textbook, §14.4 SciPy and Normal Curves, rev 251e102.*
 
@@ -462,6 +596,10 @@ $$
 These results imply that as the sample size increases, the distribution of the sample sum moves to the right and becomes more spread out.
 
 You can see this in the graph below. The graph shows the distributions of the sum of 5 rolls and the sum of 20 rolls of a die. The distributions are exact, calculated using the function `dist_sum` defined using pgf methods earlier in this chapter.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef compare_pmfs(x, first, label1, z, second, label2):\n    plt.bar(x, first, width=0.85, alpha=0.65, label=label1)\n    plt.bar(z, second, width=0.85, alpha=0.55, label=label2)\n    plt.legend()\n    plt.ylabel(\"Probability\")\n\n\ndef dist_sum(n, probabilities):\n    polynomial = np.polynomial.Polynomial(probabilities)\n    return (polynomial**n).coef\n\n\ndef convolution(n, p):\n    expected = [1]\n    for _ in range(n):\n        expected = np.convolve(expected, p)\n    return expected\n\ndie = np.r_[0, np.full(6, 1/6)]\nsum5 = dist_sum(5, die)\nsum20 = dist_sum(20, die)\ncompare_pmfs(np.arange(len(sum5)), sum5, \"Sum of 5 dice\",\n             np.arange(len(sum20)), sum20, \"Sum of 20 dice\")", "output": "", "figure": "/source-figures/d140-ch14-s05-cell1.png", "page": "d140-ch14-the-central-limit-theorem/14.5"}
+```
 
 You can see the normal distribution appearing already for the sum of 5 and 20 dice.
 
@@ -500,7 +638,7 @@ The variability of the sample mean decreases as the sample size increases. So, a
 
 The graph below shows the distributions of the means of 5 rolls of a die and of 20 rolls. Both are centered at 3.5 but the distribution of the mean of the larger sample is narrower. You saw this frequently in Data 8: as the sample size increases, the distribution of the sample mean gets more concentrated around the population mean.
 
-![](/source-figures/d140-ch14-s05-fig1.png)
+![Exact distributions of the sample mean on 5 and 20 die rolls](/source-figures/d140-ch14-s05-fig1.png)
 
 ### Square Root Law
 Accuracy doesn't come cheap. The SD of the i.i.d. sample mean decreases according to the square root of the sample size. Therefore if you want to decrease the SD of the sample mean by a factor of 3, you have to increase the sample size by a factor of $3^2 = 9$.
@@ -552,7 +690,7 @@ $$
 P(\bar{X}_n \le x) ~ \approx ~ \Phi \big( \frac{x - \mu}{\sigma/\sqrt{n}} \big) ~~~~ \text{for all } x
 $$
 
-![](/source-figures/d140-ch14-s05-fig2.png)
+![Approximate Distribution of Sample Mean](/source-figures/d140-ch14-s05-fig2.png)
 
 The expectation stays the same no matter what $n$ is. But as $n$ gets large, the SD of the sample mean gets smaller. So the curve above starts looking like a spike at $\mu$.
 
@@ -570,7 +708,7 @@ where $\mu = E(X_1)$ and $\sigma = SD(X_1)$ are fixed but possibly unknown param
 
 [🎥 95% Confidence Interval for Population Mean](https://www.youtube.com/watch?v=-t8E1SW0wsg)
 
-![](/source-figures/d140-ch14-s06-fig1.png)
+![Gold Area: Approximately 95%](/source-figures/d140-ch14-s06-fig1.png)
 
 This can be expressed in a different way:
 
@@ -597,13 +735,21 @@ The interval $\bar{X}_n \pm ~ 2 \sigma/\sqrt{n}$ is called *an approximate 95% c
 ### Changing the Confidence Level
 You could choose a different confidence level, say 80%. With that choice you would expect the interval to be narrower. To find out exactly how many SDs you have to go on either side of the center to pick up a central area of about 80%, you have to find the corresponding $z$ on the standard normal curve, as shown below.
 
-![](/source-figures/d140-ch14-s06-fig2.png)
+![Gold Area: Approximately 80%](/source-figures/d140-ch14-s06-fig2.png)
 
 As you know from Data 8 and can see in the figure, the interval runs from the 10th percentile to the 90th percentile of the distribution. So $z$ is the 90th percentile of the standard normal curve.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\nstats.norm.ppf(.9)", "output": "1.2815515655446004", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
 
 Therefore an approximate 80% confidence interval for the population mean $\mu$ is given by "sample mean $\pm ~ 1.28\sigma/\sqrt{n}$".
 
 Let's double check that $2$ is a good choice of $z$ for a 95% interval. The $z$ that we need is the 97.5 percent point:
+
+```py-cell
+{"n": 2, "code": "stats.norm.ppf(.975)", "output": "1.959963984540054", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
 
 That's $z = 1.96$, which we have been calling $2$. It's good enough, but $z = 1.96$ is also commonly used for constructing 95% confidence intervals.
 
@@ -634,9 +780,25 @@ The only difference between confidence intervals of different levels is the choi
 ### A Data 8 Example Revisited
 Let's return to an example very familiar from Data 8: a random sample of 1,174 pairs of mothers and their newborns.
 
+```py-cell
+{"n": 3, "code": "# The exact baby.csv from the pinned Data 140 source, packed to fit the cell.\nimport base64\nimport csv\nfrom io import StringIO\nimport zlib\n\npacked = \"\"\"\nc${rrxejHyas2}QgD~+6NEX-7hG9D~V88|(4~&K+SeAg%IMCmlwO8>?FhSpWeHXHpQ>RX`fBMHi{qpM{fB#=U{\n`7}G{`%ABr+@kJw_kt$^-q8O%g=xQ{XhNu_rKjs|Mv5*KYqbK|HB`C#6SM4{vEsW@4x)`!(V>>%YXmf?`Qw-Km\nPZx|MTOQpMF<c`Lx|XZGC3@)KWhG{PUmx_TzW8!oA);0H4`E6^34K`~LRa|3}yB`26QD|93B!O+Rn<=j&6OUWR\n!u-~R^Q{ea#C?yq~No8O17ZP)J|`k=dvPwn<H^pZzzgLjwf{l4TmA1I$WKlm_y>ivr_Dt*)b;9u6CcmAeE@7}u\npyz(dAr@{w6kS|w!X#L!~&ic7ek*l~?K##mX9^KaKzV;rU`(=0?^qJ>=(HQjRBdiPl`rZ{6poGi#f^zx3`0~xb\n1>c|hx%i#E>7w7e+#j{}88fUd-hA<v-o0417wg_+(W~H1d`Isqu1Q~XA9~kEH{&kL>AD%st{0$}#M|HNRbQs#R\n^OMIpK)(fro9b*)BS&ier|7bU!xt~ixIb!*0+;=;g;&%=_Tpz_tE&_vb^_QuK7Tx%iSId_|vV1(I775VgoDTHf\n-(pn>xRZEj-|x0Io1DrR{1hi%q7}Zr721zr~bJeEGR_#Y)x7_XdYe>Aw8*-7fS|VvlRt^~!6o==b+i_&V-szu(\nGtzju@U0J8#oMZJv1cy|@o{jSW&4{c-}<#S3hjzQ~=Mq}@SUV18B2YMH`>%0AUxux~mw2s%L$g$PMO5>=p`HM>\nQ>l-%k=jf=mt!QI+A#ueP8Hc`Q=eKOMt^QcLPOo#<4c}Ro2H$d#o24*wjTU_yU+4b3>SM`ZI25M0BqIPaf*T-a\nd??xg+f3bYDbYb7hk{Zq=0VuL#w*r1p7^gNgiUrnxqQ$BCYb=lO+}YS8@RtdAN-Tt1UQCOHZZdo2?Sd&2WP_Qy\nVxb|`VBhh!fFE^#eq`_2O4{I4C44QorAbVNU`cpi{90en!I|YU;CmDHVt`b(NAiX-~Ht9%MV@Z1!hU-u(eCp16\n={}NRHOkxAfT7U3)AR^x^Od3<{m_1~K4lXy%S-Z!e8X9)a<?_#{5ooQxu{ZELqEcAp1@%pJ}8%xE%{J;q75=@b\nmnlo|!>_?8^VOZciiEd124HZa&%Ie8jTpo}uqg-h}94%fSZ7kGN|K-as^Jq#;W+NY!M(lkU;yzYuZT5`R+A?gM\nz{#-p0gO0p9(9MAj*!`W}o8!Pt>nm}9_ru+(A=ChR$sTi-y4m61_q0zO-eQhJi@%S)FH2EOw(ksHfu_bGpR~!a\nWx=Z5n?TFfcQ5KTXfhZ!2Hv}QVnY9z7WUor3VI%p-;59n=r-FH((~tL*XDEpc6~JZJ&Y$$;$!dcF+X3E9PS{C-\nL>*{&qBjqztVMCgvMUXq0@o^q7z9698n~^v2z2*AKwl{myJ!8y)wScR&?nfi;-E7%L*A3U*>Rl>oL4Zz~(sSKw\n1Iw&<rYfS(GU?#U;eCc;!#R-HTVAZK+29bbr`5u@;52nzk7e%(UJ2Pq^JJM9=$H6!!#-LG;RV6us62q}Ngq+*b\n5%gk6m@Wvl|whS^r#3eY!ZQxxU?bQcitP0#0sCx?s(((t1?McZznW^zg-#MpwjP7ZH}f4-xQ;R+vm$>!G&uW(W\n1srSK5xoL^-PK}m)fde83e-AbU$uz3UWsDC+A<Dg3tV#IpXk>Psz#b6fM<lgFOu;n+_CN<}7@p6xErDoHo5M<4\n<2vp7An+M5DKFYdz!`BW<Gn?|+2h2qf~`T!#=JC*f>Q_wxFwt~>ysA+eFro>QzjbGESHykwq|7Y<Wu+IXlK6k)\n6%Zv8vGv2>Lb5=l~~rEViUv1DdzVjzUAgMXk@LSrtqMp#lR7(<cwAmYQ$d?fN6erTKK6rC_}r!K?_o{2Tt}3N<\nEe>s<`ic?_WClYkZkW5pkSg!d=#J<g%K!W2h-vG$43<6p>j~jY#!y<uKxAFbdTA*+O|S_qdnmj!uT5qvhy{KG}\n+14qv~>e5D?&X{*uX7#=zT=n^M+PtE6#xHi4yv4=`A$VlCB6y}><zs+<MHjJh(;~-@-Y~CTq0b3(HV1Zs8ed*|\nec`)pgzKG*PfXzj7nJ@3XJd3=da~aFZuO9tw$Y#|1DrDq_Y9VDf3}H*FtdI@vk7Y9;C3%EPEf=h4qWDyXsgR(H\ngnf9R;pXgoUw-@D7yq2E_Y?%Wt~$*4b3rbHsFm=N0-9&a5`_V*kVPe!H7+H)X$edeeJcN2FJscarG{WPw_XCq?\nbDl<AAu?<wADRi+rxPY5yVXE#b61fpd2BxBPJ9N%V~0k4+>R4*JSHC8*%Y5{wqNOXqHconQ1p{HA2qDFWtt77=\n{|MTnr-})-%?X#dX)9S6>QhTdK5?p%Pb0n0Yt-rg>5n=wCPlk<TPxLG@Jhylo5S?%t1?K#DyT-*9Vnkno~Jyq;\n)+!MA6)0rrxW0fb~R-#;jpeiC~*3G*nAW<HGBmtjH=m1*<+Xd%4|Nhh1?6d*dmY=&t|e0OJ39s6*7+sjio;ksj\nWa2~{^2u)ZzqdS{L$d!V4F+iS*6)O9t<ts-a9B3rH1#m3XBbO6~UWGI4%;yaC$_oSu5uLY41cQ+y1c=U@OFfUb\nUiXDtsP>{b%xx9$$wfcby?8l=(4tKeDnwKDrKwC%2+?kU3p3U+o3Rp~$fcsZd7m*ev0=~1#-SA)(DdQxVQVRm=\nzZI=6aNglFk=P(pzF+Xl!()*dKT{0ymGS@2n^E|fXTIaQM8|Uq5GxyGQ)n|*l9+_14pXlsWqHiz@aJ@SGUA`h~\naQ5nJlX)2yf=J4{YpG$eS+_Wv(5PnD!;T^;~7v%5ac5;9@RAosjmGvI(=DVg>t%d$)(?6mM5-Vn*9hs?WMRL^y\nS&`~x<*c2qfKYp%tQM;?kxof_fOX<Co18JBAsm`{++t8!~I6ejebYQM@&_XczrneDF2$i)>*6fe(ZA=!NNSgF2\n}kB&rWLRv&H$H-+4vl|I0b+NjxxH<$Lta(8pi#~UAO~=0vH9@m{2<f_%@rP^7$cOA^{6=(Zw7mU%Emc=w6kYLz\nLQ5$OYfI6$d~q{MGHZUb09GtT<TXCL1}%de3a6uojzSJq!pJ71z#Xv@Q-NY4P6cDdZ>ri)=sgEniG%h`U>}2$8\n(&o@=JCK>>dwut-q8W$>PJG+jl8C}9Fu|Zmez|AZ=M+nAX^roQjfkr^z5cq#<EGi8O#`y*Cd+nzIxq?De_(`b7\n?Ce1ao`n@yad1&Ixt6e+bjkpSpuyXDV%A37Dv_YR$IhQ3kpijD8Z;A^kg=(CSWI#!#b7N-~m`y}t$0&i#r?%i?\nLO0oySOzXcwZ5NcPxEdZ#=yE-34L^0B=y+sa6OUzWg+z)}ueBL4k+mX_uiY$e_&~OZe*YOg&MrKMog4_-BysV7\n?j;RJXHC`8mkbz>DN&~bEw%Ei<;ID~~K6-O!QMELBTPICIo`hNt8<Wermo^cyP^idcV(TcqrDO%Ij5Y7g;oCCG\nF5B2)wv-9M9wDBh=qNiNKyb|TGSgcWi(6rUI)@4dLM$u~D+_wSiJdR&CMC+Xd-%0?nf&VK^~h=*XX5+SQ%Bxx3\nLLW<B<kUtpqO3z@1Z5vUhy@@Hi{q#K9Kp7#BD^zwh$a!i(D~GU3rJaNU;fqJh8@tW?r1gxhfci86M{vfSC{3!j\n}4i>lg<C>HbD&nze4>Vb)VNq22sOw_CXeHrB|ADSt9!N*pnkhq8293pAy9r&Th^!=;^ue%}#kNE^5BFEh=d0-0\nW7D<HJ9kXEVE?r#2;^m}Xq@JhCrxX>Zk861pEg9SDE6mhy>^h_)RBxd!%t&z-taMXxkQkp6vlnGVuHYrPr2UTE\n1f2g8i!Fk5M1cncAbeNcWDYIIP!-Rx~ZeUej3>d;ol^hxeV6L2S2bGRnX^WPk*)EFtdt8L=fn~*DR<(_hm0Q;i\ndU^WtwZ~#GQ2vE)|CY&ABu=AxtZ~JNS^!L7dRV39G1MdXbOD&(eHd%Hh!J2c!D5#F<d(xdY4J0^H&W7ImYTr2v\n%{8&2rq#(WKYQ4n`wd(zO!&+TR~&g&&;Kw9m)R3HBQwlM=GVJl{^rQ_hK;#VP-{TaXBrekVmj-%t4QMNwfb-1h\nbmxc-C7ww7qJFHt^A8L_{Q4hjfEW+Y%%%yk)}MLQLeR1}6&KvU3mi>&f=8(yuA)Zw<%l{s?5cHEwbtVm-|6DL^\nzf#=<)KmmQ1bthS>1(~6S3CauTpB}aYMHACa0%A-gH5^AqzQ;B91G(VDlrx-X*t;E``^v=6EtQ^fEjjBOfM2<1\n(Pt6U+;Gm-n-i#h3BbY@{eO0xj3pGbKAYR-HwX%m`&RTJl%xg##s%)P%rcA_Clr2sqo<vsAQ?<X1zgmeNJIn(y\nJ!W0(Aq`()#2v9>rdV3kd;Fj>-OBMDiNL+Jbyt$8$03jP5UR)37M81Uw@|ipMA`&FiA85mEkY!ujc(JdH#O<Hw\nK@~Ptu6{l(k^f{AU-?3V=r1k1oh5lHf6tB!x{<n8Z(qLVOel0p<(*^k}hgd-a2nG-pzV3N#MBH$6`4{m~88cRf\nwB+RM-`eod=V&GL>(G$fJY`qDhDOi#uLM67SUN5q6|JLYFoy2PDi#Y0(tJP6LQzUyHrAXTnF);#RFLbLtuj5L>\n?aG?IV5(Z^)R;ae4^IH^p0Xi)^Gim&7H+#Z{w&E$Hi7HyqxLg4fG<->0{-vX_xC1tW*L}`t8sYHw-L|E=#9d@!\n8>JYZ5WE?B0Wd@VeyuMC1Lsa6Hq>0_bvRF^I86+%8%`sqgjY#TDD~fV-X5ld>8?ixmG5+nW=m*GRab{meCZKHd\nECanGK2<arUp->PjT{YUOz*>_?L8_V7e6(E0it;aIq?p~ZUbw|W{i0(efGd^bq-eo?3~!ByaF>vR6^_476J&Dh\ncW1(9%7k~R-7%^H4#TbNSM7-VQel5sqhx{*?9SmW4-nk5RT}pW4ljPf3F0gdV(*JCM?2A5!-qUZY+}uWr7o^(<\nN{t@Xez6ldiYBHgor2m8hZHxm6qXr5u!Qc#910WUJ0p`R3YsWGxvz4-CrqvUe*GvaV!vnJX>BRDU41vp9W(cOR\nC5tmq+e1}G*h#tJaP70rr^rAllfv>9w&#5s{WEr;E=D@z(ugxn?RaM7=~%ac+IL@@Ct#w3snAaqizvHEwZdyhd\nw<mmM!_ZCmuoS;Rk!WG!M1cqW5m$aibo@RKUB|9?I5)@YgqJf|4jD~z_f5dA=;0*2c31uHCi*^nJgndk4UQ<;q\n^AurxiYk^Z#X>7dS#<M}=qcT0$m}Rm;jE1@;_MnQRsHNSmK+kE1*@1$&KJ?h(bRN1Pr~vdWd`$wuKr%roX|4mn\nqlt6bVlVipmS-|!R(*jv%r-rIxhcWGX|6Gn1X*@ZsK@0O|wz|<JdHTZr<>QTn!A(kh1kWuOfOxsQ_vePpqSQf>\n0Q+5}<C4?ZJMxO5?L?<r;#hB!X7DQPcooTr|cI+$y2Ab|zOu3=plFG+oU)4t5tWqtcikcBqQYg5*BO>Kep-lu3\njlE9>!_&@lBGlTsnh%Gae=0Fc`ju#E?uA*D7~uQ8P!0R5=uV#Y-<0{N<5mCb)@o$4R~0<b)++`7f+vKSy}6HNc\n-sYirpsU1Kmd08P6iB|;MJC~?rMDW{zB*=`Dnqqi+F}2Ny67wOhS0l5cNq6y=m91rWtFB7`%GKu_GHou&gy|{Y\nAQ>XqX)5b*m!zI2>QtVfl%{q~53N2Jkp|gN39ui9M3thbKboatfFf!Ej;rNbcy(Pa8EYxQ=}t8TQsQZj^~AEs9\n~=AQQAjY1)mNDz9PO!$t_h5>#ufDxj&2x<Ch5yMlt%x-Qge2iie&afqiajHTU4m+O1a8({Fj`BBnF%^Qdx{%G<\nY+5jCCMB@Ir8f!*A*lm8ML?g+`9_t!Ad=(J`83w!ndlQVg`9H7apio##MH>Nd&jih55mCK@t!29n88N*<BCSSE\n|~2}IW0fyk1q*}wR6x`Mb+%Pp&NoxvmNc{MjpLEu;=lL>%%6bXcCiwPWHVdU{`^4dKi1Ywh;?cAb8_NK4tS_Oz\n~lBFby3|(JlBn7*R5?ZE*jKk~s`qDt){S=+bT6u_cOSWdhHVja3$b*t0JI@^pS5+c$c(&#q$NkOc)lN{(&t-kW\n)aGnG_GEm03s=8BlrMo`XmbDqXJ~d0LpMpFN3$Y^z*?e-LCdxntx-#$6@)F!a>BC4`S2{G474)XR8O9<9>#;j1\nP7vMe582Xk~f&2^TBG8$=p<FWO!&F9AY42I+Ui;M_5Tu*)7E%VSckixx71!wC?o@S~PF)VLP;FFoek1N;_~zrM\nVVMB^BeRS_V$8*QF6AsKN)bWzMIl$SZ((5iO-Jf<@}_`lin!_j$&bqz@}mFGLQX%u6a}*q<<_Yhz7EnBw&WPv)\nwC`}Ypz+Kg3d>Z!?q7%hAaPlXBwL$j2{<esi^$Ls{wEQkYs+p>13nYZQPM61?AZzB=K!O|q5*US9|d;%dO1Yt^\nU!w&8`5UJ?SiqUEqf`;TZ+qwmQMnI1>aGE(;TV2w*zy?O4N9sie?b!63Vkx%Ospis#GZ%W(Za%pE^Q9zcp5w<m\nD=H(7Jr0NqIW6?*iQxqFsZYbX*tA3spJd^^rAeO?3`3n`*=9tsjZAt8%CQ3bu<NN3+yL6KzQu?hi8r5A7sjHV0\nsT<YB#Av$lbg!L-i=pZK_Y_&BPU`&s0*4{z~+QyL1_-#yv%*e=-tkR0q2zRO3PUDZIyIb$YOh)2DQ6Z25C|qe>\nrU-UB$k6*z1c>1Y?6^Baug@mkf%A>ok&9Oq%bAK=fQP|C{wUHZ2=a5wO)zU*Kr)q3CF*d1(I<Kd1SCb(rbF!yv\nSjOcTvR`$c}_%COonlDl~8u3!UV1m7-8f5puzA*|_ZmNKV-9h#=p>9IT9g^!Rau*4>XreW-+PE+@{SiTYQAZkQ\n6NI`!Onq$5_+D3e=q03Mn@-$g}EpJ&MNaZvQOuK4dH)MJ`Ok?)7g|aae9#rrx?OXVX8-t66kpXj^M*F4HXxg;W\nE_G{bbTUXk-#+}|-*n7xdi++YVx@O;+!Btpl&>Z1*m#;tG0}+3r?gAbX%k~u&tWEkcZ<*}_dK_sJd>2XGIcSNQ\ncPr0^4uB?1UtDkt1pX8@z)%%?)|D)RFGzg9A3_po+aO=mdWg&pjYbYK4&RM`v`wc_cP+x(!57|lPgbBE9OXo8%\nt2SC#RSOH)mW{G*qr)jOpG!5ts(nz|wyV2wQOa&LFCBaBgplyLseK^XPO|M%9MQ_U+p|qRay?L5#xehqOWRnJF\nGu{98vgBaT6SGuJIeWledjYwxLMcxCcgpBrMw6ftv)h#xE2`gC%2U{)COc<{=w^9@Gqafd3urVj72qgMj$)?y>\nXql&O`ThBdUVyLkpG41Bc^5)9i*bdhACVS<8xG>8~e|QWpjU69BXp6@xBXFVFg;$^fJ3<Sizfk^x@l){645@P3\nv~Y<a^+o|1mk$1WK0)i{1Ql^^JhJ#T>%9Cdq_0s%ftOK9<ocQ*nc{Y>6g(vnF5A7v>(5~YOpU|zta9fh*W3xFA\nd#WTGW2(?`D7m@2t^g6BL;F%Hr^LlxTyJXRH{W3M5CMC4R*#(Gj84?K$Dq_D)abEN7_7tW}vB<Bl7M#P!=e9kq\nc%jlI0U$%6C?V!Fr}2$QlW65OL6g?b<N~-eqO<tCx*x64=(CgC`o_rSq$#LNd^NC6E4Aql?p24?bfnhLVkA|A(\n#;gpl8-xpYmrL_*_<sZbL0d}V{pvPmK%>70}v=19T<Pd#kSvx#WzW}c~}r93viZ%`Mw7u@Sp)^*o6#8Z<%wD9#\nA_o0JstoHQsg`$QHF4r_S=3_%i!aa*>XtGLqnG*bAL;80IOXdf69%YqNtl&K}l4Yq9!W;pYL3EQ+FkvKE4-Og8\n#kwTsub!OL2klY3fl<}uH-6Ykv4XlryhV~XGY?l9vS)Y501ERR4z1bw0QynfJk|p{qMlB4{JEYST71yQ#=-M_)\nb^ePtkVYZP?cjSFOHWKVL+GGBof39f9ac-!;xK~@qMK1=a~~1=d#*M`n4?sJUht4>J*VQG3;^nvz{cHd*vL`RD\n&0`>dA6()O{RnO+T}^Hdq=2KrRsE9PCA$rm^yt{mTv(Q4-=vsdnDE3OOW<*LOr=5VWqCc&0P2xUaqwCocuVBiy\ncR17P)qAwN<8LDms9W)R^C{K7hmEM}+tF2k}b6dfQ^GTx4AjF8MU&j-lq1Zl}5&`ofnNXvCMNa4Q?5!;?Jmj!R\n<R}a-Nk%L!tgJw3LlLUlTn#z>PLkFprVLtUSyM_b}TbJWPpQu|Wu*Ek?C%>R?bOI0gV42SOP&@xoLPGR!(UW!b\n`ruqHLLv($42R&=M$s9CR;l)^&YfROhR%MvRX<DCGmCiGg`qrJvRMqaN8p0q4(m6D$%hqEvFUzXkrmHz1ql#Ub\n9{)_+wt$)(ABB#IO{yO^?6eff9AKmk(2>Tp-79&oeYzG4*)O4Xf;i$vkB+H%K1^zV?N+Rutj@jFQl7Lo|)-pRA\n)@Lg}VTCtE44D)b&kVffMzSg*nwqptm%XBLdR8kC9aBmVr`VQ3usGAHyOkIG(+!M^s1fbGlW`amujoSaN8-USR\nBcR%0>gqg<)j1=(mbO=3bU#@q*`9uGNbIyq_ki<S_f9lBH6ct+9sc!X3s)WF&e+h%NU^2|{@n^4dCe2;MLA}`@\n>4naU>sQY{NoQc9ylUpZf6;e1_7UhCyYF!-Ta5)V$%kYf=qM-L-4oA^nD#(w?xqE`Ba_mrIHeeY|7R7yf=s|l)\nb|psTtmH5^rtDls#wnGRtocz+I-S6`3|OVU^-*(o&l_^+n}DAh&1N|5<)11&jQR}O!$?(gI)XwPx2e%xicutqQ\nP-pV-qV6t{{+F#^sPEZ>#lf+xgJ(7L<vNT<vFA%T0~5XryMd!4F{R!iIt@M*-V6oZl1)*XCjUpg-0`Mi|ODrr7\n>EX0$7pc3qj9C@L3KxH0(cTl2eex{2w}kLfU<ue^QNtNKl6|>(aM}tN<=LR`X1~S8e~5+~6^GwMI<7r~sqJoyT\n(7kuSW!Q+-0Y1v{2%<xAiqY>u7IDi}+Kf_UWe?YHPaXX@LmssSe)rpX=S&S-kX^Gf&9!QG%gD3pn0Fe5lavnB+\n@<XV`G>3RB<m00xic$&cxT(F<Hvl7ob40(Zjy7DeHj`^Sszr)^KPJFp{?FI{Ka93PjAV`BJW@?VY1+U)Ci!;HJ\na>5yy#1vb<<~eiFCLV04y@Q!unweMe@=4xAI<aXKqTQTMce7Gh!^0BNhQvBHTenysBr&4~UQN^(HDEt{joG!4V\ni^l#c(XX-GnCS`-$MPyPq(9#)(R2-{MM*ovpTBA;Dr%GX5v#D1>@8>q4ya=zK^<^3qdn3bG^mRw15P$>nEp+CT\nioiVd&;los`Y%;ZrBcsqzs;fElTV$Qz7&+F8pxWidIcBH}g{)k%e^Ro!k8KzZX(1pW0<XCjj~Yyi0CB)%mfos{\non8hJ$yZpUdmUBtaVai{}A_Ud-dgNyYV<6c3KHAEFZu(9R|<!bX1sp2}?BQ|oLAei;wLtjNm=<<*$7{`tso*k@\n3B=<G<TTlj8nl{jFE99)N_bhsme{)}YA2%%ots)5Zbj%%GNu*97>p$!uXYTIkU3RFB39kK6lOC9k(u^`n-GCBB\nP9xBI045__amB|_LfpGBLYK6spa)LSz$(4GZ^h0yPU2+v#)0}T&79wW!o87gRsW*R^VW6enx$LrAF-{}<-Cgb#\n7lh_NTSBYGnRTPI|Pp))pq`OiO#VW93F<BTA#;YjztPumH9oNgvp?C#Emg@Gq|en`N3EpSN-))WvozCN#fr>@k\nrp*?6=W>pEe)dgau7}Il=8`OjGp1C;uxgSo8L7pKoc12Z0&1ZL=&6D;k<--23C%(3OHM62?JJ0*bl6Pw^MtHCO\n$T5=xG&O?s^_PfgX=vO}JA@BSYa$8}i\n\"\"\"\ncsv_text = zlib.decompress(base64.b85decode(\"\".join(packed.splitlines()))).decode()\n\nreader = csv.reader(StringIO(csv_text, newline=\"\"))\ncolumns = next(reader)\nbaby = [tuple(value if value in (\"True\", \"False\") else int(value) for value in row) for row in reader]", "output": "", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
+
+```py-cell
+{"n": 4, "code": "print(\", \".join(columns))\nbaby[:10]", "output": "Birth Weight, Gestational Days, Maternal Age, Maternal Height, Maternal Pregnancy Weight, Maternal Smoker\n[(120, 284, 27, 62, 100, 'False'), (113, 282, 33, 64, 135, 'False'), (128, 279, 28, 64, 115, 'True'), (108, 282, 23, 67, 125, 'True'), (136, 286, 25, 62, 93, 'False'), (138, 244, 33, 62, 178, 'False'), (132, 245, 23, 65, 140, 'False'), (120, 289, 25, 62, 125, 'False'), (143, 299, 30, 66, 136, 'True'), (140, 351, 27, 68, 120, 'False')]", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
+
 The third column consists of the ages of the mothers. Let's construct an approximate 95% confidence interval for the mean age of mothers in the population. We did this in Data 8 using the bootstrap, so we will be able to compare results.
 
 We can apply the methods of this section because our data come from a large random sample.
+
+```py-cell
+{"n": 5, "code": "ages = np.array([row[columns.index(\"Maternal Age\")] for row in baby])\nsamp_mean = ages.mean()\nsamp_mean", "output": "27.228279386712096", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
+
+```py-cell
+{"n": 6, "code": "n = len(ages)\nn", "output": "1174", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
 
 The observed value of $\bar{X}_n$ in the sample is 27.23 years. We know that $n = 1174$, so all we need is the population SD $\sigma$ and then we can complete our calculation.
 
@@ -648,7 +810,15 @@ That means we can use "sample SD divided by $\sqrt{n}$" as an estimate of $\sigm
 
 The sample SD, our estimate of $\sigma$, is about 5.82 years.
 
+```py-cell
+{"n": 7, "code": "sigma_estimate = np.std(ages)\nsigma_estimate", "output": "5.815360404190897", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
+
 An approximate 95% confidence interval for the mean weight of mothers in the population is $(26.89, 27.57)$ years.
+
+```py-cell
+{"n": 8, "code": "sd_sample_mean = sigma_estimate / np.sqrt(n)\nci_95_pop_mean = samp_mean + 1.96*np.array([-1,1])*sd_sample_mean\nci_95_pop_mean", "output": "array([26.8956209, 27.5609379])", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
 
 No bootstrapping required!
 
@@ -656,11 +826,23 @@ No bootstrapping required!
 
 Now let's compare our interval to the interval we got in Data 8 by using the bootstrap percentile method. Here is the function `bootstrap_mean` from Data 8.
 
+```py-cell
+{"n": 9, "code": "def bootstrap_mean(values, repetitions, rng):\n    draws = rng.choice(values, size=(repetitions, len(values)), replace=True)\n    means = draws.mean(axis=1)\n    return means, np.percentile(means, [2.5, 97.5])", "output": "", "figure": null, "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
+
 Let's construct a bootstrap 95% confidence interval for the population mean. We will use 5000 bootstrap samples as we did in Data 8.
+
+```py-cell
+{"n": 10, "code": "rng = np.random.default_rng(140)\nbootstrap, interval = bootstrap_mean(ages, 5000, rng)\nplt.hist(bootstrap, bins=20, density=True)\nplt.axvspan(*interval, alpha=0.25, color=\"gold\")\nprint(f\"Approximate 95% confidence interval for population mean: {interval[0]:.2f} to {interval[1]:.2f}\")", "output": "Approximate 95% confidence interval for population mean: 26.89 to 27.56", "figure": "/source-figures/d140-ch14-s06-cell10.png", "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
 
 The bootstrap confidence interval is essentially identical to the interval (26.89, 27.57) that we got by using the normal approximation.
 
 As we did in Data 8, let's observe that the distribution of maternal ages in the sample is far from normal:
+
+```py-cell
+{"n": 11, "code": "plt.hist(ages, bins=10, density=True)\n_ = plt.xlabel(\"Maternal Age\")", "output": "", "figure": "/source-figures/d140-ch14-s06-cell11.png", "page": "d140-ch14-the-central-limit-theorem/14.6"}
+```
 
 But the empirical distribution of the sample mean, displayed as the output of the previous cell, is roughly bell shaped. That is because the probability distribution of the mean of the large sample *is* approximately normal by the Central Limit Theorem, even though the distribution of the population is skewed.
 

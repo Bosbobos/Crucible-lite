@@ -62,9 +62,9 @@ At each toss we will keep track of the gambler's net gain. So he will start out 
 
 It's a good idea to start visualizing the random trajectory of the gambler's net gain as a *path*. Here are two graphs that assume $a = 3$ and $b = 7$. The first graph shows a path that leads to the gambler reaching a net gain of $b$. The second shows a path to ruin.
 
-![](/source-figures/d140-ch09-s01-fig1.png)
+![a = 3, b = 7: A Path to Fortune](/source-figures/d140-ch09-s01-fig1.png)
 
-![](/source-figures/d140-ch09-s01-fig2.png)
+![a = 3, b = 7: A Path to Ruin](/source-figures/d140-ch09-s01-fig2.png)
 
 **Question.** What is the probability that the gambler is ruined?
 
@@ -97,7 +97,7 @@ The successive differences are equal, which means that $p_k$ is a linear functio
 
 Here is the line assuming $a= 3$ and $b = 7$ as before. The red lines show that $p_0 = 0.7$.
 
-![](/source-figures/d140-ch09-s01-fig3.png)
+![a=3, b=7, p=0.5: Chance of Ruin Starting With  k](/source-figures/d140-ch09-s01-fig3.png)
 
 For general $a$ and $b$, the line starts at $(-a, 1)$ and has slope $-1/(a+b)$. So
 the chance of ruin is
@@ -149,7 +149,7 @@ Note that if $p < 1/2$ then $r > 1$ and both the numerator and denominator are n
 
 Here is a graph of the ruin probabilities, for $a = 3$ and $b = 10$ as before, but now with a coin that is biased towards heads with $p = 0.6$. Not surprisingly, as the initial fortune increases the probability of ruin falls more sharply for this coin than for the fair coin. Even when the gambler starts with only $\\$3$, his chance of ruin is less than 30%.
 
-![](/source-figures/d140-ch09-s01-fig4.png)
+![Chance of ruin with starting capital k, a = 3, b = 10 and p = 0.6](/source-figures/d140-ch09-s01-fig4.png)
 
 *Source: Adhikari & Pitman, Data 140 Textbook, §9.1 Probability by Conditioning, rev 251e102.*
 
@@ -163,15 +163,31 @@ We will start with a simple example to illustrate the ideas.
 
 Let the joint distribution of $T$ and $S$ be as in the table below.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\n\ndef given_rows(joint):\n    normalized = joint / joint.sum(axis=1, keepdims=True)\n    with_marginal = np.vstack([normalized, joint.sum(axis=0)])\n    return np.column_stack([with_marginal, with_marginal.sum(axis=1)])\n\n\ndef given_columns(joint):\n    normalized = joint / joint.sum(axis=0, keepdims=True)\n    with_marginal = np.column_stack([normalized, joint.sum(axis=1)])\n    return np.vstack([with_marginal, with_marginal.sum(axis=0)])\n\nt = np.array([3, 4])\ns = np.array([7, 6, 5])\njoint = np.array([[0.3, 0.1], [0.2, 0.2], [0.1, 0.1]])\nprint(\"Rows: S = 7, 6, 5; columns: T = 3, 4\")\njoint", "output": "Rows: S = 7, 6, 5; columns: T = 3, 4\narray([[0.3, 0.1],\n       [0.2, 0.2],\n       [0.1, 0.1]])", "figure": null, "page": "d140-ch09-conditioning-revisited/9.2"}
+```
+
 How can $S$ be involved in the calculation of $E(T)$?
 
 Notice that to find $E(T)$, you could use the joint distribution table and the definition of expectation as follows:
+
+```py-cell
+{"n": 2, "code": "3*(0.3 + 0.2 + 0.1) + 4*(0.1 + 0.2 + 0.1)", "output": "3.4", "figure": null, "page": "d140-ch09-conditioning-revisited/9.2"}
+```
 
 This is equivalent to going to each cell of the table, weighting the value of $T$ in that cell with the probability in the cell, and then adding. Here's another way of looking at this.
 
 Let's condition on $S$:
 
+```py-cell
+{"n": 3, "code": "conditional = given_rows(joint)\nconditional", "output": "array([[0.75, 0.25, 1.  ],\n       [0.5 , 0.5 , 1.  ],\n       [0.5 , 0.5 , 1.  ],\n       [0.6 , 0.4 , 1.  ]])", "figure": null, "page": "d140-ch09-conditioning-revisited/9.2"}
+```
+
 Each of the three conditional distributions is a distribution in its own right. Therefore its histogram has a balance point, just as the marginal distribution of $T$ does.
+
+```py-cell
+{"n": 4, "code": "expectations = conditional[:, :2] @ t\nwith_expectations = np.column_stack([conditional, expectations])\nwith_expectations", "output": "array([[0.75, 0.25, 1.  , 3.25],\n       [0.5 , 0.5 , 1.  , 3.5 ],\n       [0.5 , 0.5 , 1.  , 3.5 ],\n       [0.6 , 0.4 , 1.  , 3.4 ]])", "figure": null, "page": "d140-ch09-conditioning-revisited/9.2"}
+```
 
 You can see $E(T) = 3.4$ in the row corresponding to the distribution of $T$. And you can also see the *conditional expectation of $T$* given each possible value of $S$:
 - $~E(T \mid S=5) = 3.5$
@@ -180,9 +196,17 @@ You can see $E(T) = 3.4$ in the row corresponding to the distribution of $T$. An
 
 This defines a *function of $S$*: for each value $s$ of $S$, the function returns $E(T \mid S=s)$.
 
+```py-cell
+{"n": 5, "code": "values = np.column_stack([s, expectations[:-1], joint.sum(axis=1)])[::-1]\nprint(\"s, E(T | S = s), P(S = s)\")\nvalues", "output": "s, E(T | S = s), P(S = s)\narray([[5.  , 3.5 , 0.2 ],\n       [6.  , 3.5 , 0.4 ],\n       [7.  , 3.25, 0.4 ]])", "figure": null, "page": "d140-ch09-conditioning-revisited/9.2"}
+```
+
 This function of $S$ is called the *conditional expectation of $T$ given $S$* and is denoted $E(T \mid S)$. Unlike expectation which is a number, conditional expectation is a random variable.
 
 As it's a random variable, it has an expectation, which we can calculate using the non-linear function rule. The answer is a quantity that you will recognize.
+
+```py-cell
+{"n": 6, "code": "values[:, 1] @ values[:, 2]", "output": "3.4", "figure": null, "page": "d140-ch09-conditioning-revisited/9.2"}
+```
 
 That's right: it's the expectation of $T$.
 

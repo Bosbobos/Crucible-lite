@@ -752,7 +752,7 @@ The Allied statisticians thus had two unbiased estimators of $N$ from which to c
 
 We will quantify this later in the course. For now, here is a simulation of distributions of the two estimators in the case $N = 300$ and $n=30$. The simulation is based on $5000$ repetitions of drawing a simple random sample of size $30$ from the integers $1$ through $300$.
 
-![](/source-figures/d140-ch08-s04-fig5.png)
+![Simulated distributions of the two tank-number estimators for N = 300 and n = 30](/source-figures/d140-ch08-s04-fig5.png)
 
 You can see why $T_2$ is a better estimator than $T_1$.
 

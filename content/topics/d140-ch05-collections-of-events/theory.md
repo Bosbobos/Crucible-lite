@@ -15,7 +15,7 @@ In this chapter we will study powerful examples of all these techniques.
 
 Before we get to larger collections of events, let's consider the union of two events that are not mutually exclusive. The diagram below shows two such events. The union is the entire colored region: the blue, the gold, as well as the intersection.
 
-![](/source-figures/d140-ch05-s01-fig1.png)
+![The union of two overlapping events, with their intersection highlighted](/source-figures/d140-ch05-s01-fig1.png)
 
 An exercise in an early chapter asks you to use additivity to show that
 
@@ -448,6 +448,14 @@ $$
 This shows that dealing 5 cards one by one at random without replacement is probabilistically equivalent to shuffling the cards and pulling out five cards.
 
 The `special` module in `scipy` allows you to compute these combinatorial terms.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\n\nfrom scipy import special", "output": "", "figure": null, "page": "d140-ch05-collections-of-events/5.4"}
+```
+
+```py-cell
+{"n": 2, "code": "special.comb(52, 5)", "output": "2598960.0", "figure": null, "page": "d140-ch05-collections-of-events/5.4"}
+```
 
 ### The Number of Simple Random Samples
 

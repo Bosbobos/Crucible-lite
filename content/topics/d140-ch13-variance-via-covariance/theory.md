@@ -338,6 +338,10 @@ $$
 
 Here is the distribution of $X$. You can see that there is almost no probability outside the range $E(X) \pm 3SD(X)$.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\nfrom math import comb\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\n\ndef binomial_mass(values, n, p):\n    return [comb(n, j) * p**j * (1-p)**(n-j) if 0 <= j <= n else 0 for j in values]\n\n\ndef hypergeom_mass(values, population, good, draws):\n    bad = population - good\n    return [comb(good, j) * comb(bad, draws-j) / comb(population, draws)\n            if 0 <= j <= good and 0 <= draws-j <= bad else 0 for j in values]\n\nk = np.arange(25,75)\nprobabilities = stats.binom.pmf(k,100,0.5)\nplot_pmf(k, probabilities)\nplt.axvline(50, label=\"Mean\")\nplt.axvspan(45, 55, color=\"gold\", alpha=0.2, label=\"±1 standard deviation\")\n_ = plt.legend()", "output": "", "figure": "/source-figures/d140-ch13-s03-cell1.png", "page": "d140-ch13-variance-via-covariance/13.3"}
+```
+
 > [!quiz] Quick Check
 > A die is rolled $45$ times. Find the expectation and standard deviation of the number of times the face with six spots appears.
 >
@@ -586,7 +590,19 @@ So whether you are sampling with replacement or without, the variance of the sam
 
 The table below gives the fpc for a variety of population and sample sizes.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\n\npop = np.array([1000, 10000, 50000, 100000, 500000, 1000000])\n\ndef fpc(pct):\n    sample_size = np.round(pop*pct/100)\n    return np.sqrt((pop-sample_size)/(pop-1))", "output": "", "figure": null, "page": "d140-ch13-variance-via-covariance/13.5"}
+```
+
+```py-cell
+{"n": 2, "code": "factors = np.column_stack([pop, fpc(1), fpc(5), fpc(10), fpc(20)])\nprint(\"Population Size, 1% Sample, 5% Sample, 10% Sample, 20% Sample\")\nfactors", "output": "Population Size, 1% Sample, 5% Sample, 10% Sample, 20% Sample\narray([[1.0000000e+03, 9.9548530e-01, 9.7516714e-01, 9.4915800e-01,\n        8.9487474e-01],\n       [1.0000000e+04, 9.9503719e-01, 9.7472817e-01, 9.4873074e-01,\n        8.9447192e-01],\n       [5.0000000e+04, 9.9499739e-01, 9.7468918e-01, 9.4869279e-01,\n        8.9443614e-01],\n       [1.0000000e+05, 9.9499241e-01, 9.7468431e-01, 9.4868804e-01,\n        8.9443166e-01],\n       [5.0000000e+05, 9.9498843e-01, 9.7468041e-01, 9.4868425e-01,\n        8.9442809e-01],\n       [1.0000000e+06, 9.9498793e-01, 9.7467992e-01, 9.4868377e-01,\n        8.9442764e-01]])", "figure": null, "page": "d140-ch13-variance-via-covariance/13.5"}
+```
+
 The values in each column are essentially constant, because each is essentially the square root of the fraction *not* sampled:
+
+```py-cell
+{"n": 3, "code": "sample_pct = np.array([1, 5, 10, 20])\nnp.sqrt(1 - sample_pct/100)", "output": "array([0.9949874, 0.9746794, 0.9486833, 0.8944272])", "figure": null, "page": "d140-ch13-variance-via-covariance/13.5"}
+```
 
 All of these fpc values are fairly close to 1, especially in the 1% column where they are all essentially 0.995. That is why the fpc is often dropped from variance calculations.
 

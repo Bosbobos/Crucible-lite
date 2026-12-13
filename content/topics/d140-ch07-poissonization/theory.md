@@ -236,6 +236,10 @@ $$
 
 This is just over 5%.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nfrom scipy import stats\n\n(1 - stats.poisson.cdf(4, 18))*(1 - stats.poisson.cdf(4, 2))", "output": "0.052648585218160585", "figure": null, "page": "d140-ch07-poissonization/7.2"}
+```
+
 > [!quiz] Quick Check
 > Each time I throw a dart, I have chance $1/4$ of hitting the bullseye, independently of all other times. Suppose I pick a random number $N$ from a Poisson $(24)$ distribution, and then throw the dart $N$ times. What is the chance that I hit the bullseye 5 times and miss 10 times?
 >
@@ -277,6 +281,10 @@ Now suppose you draw $N$ independent times where $N$ has the Poisson $(20)$ dist
 Note that the Poisson parameters of the three Class counts must add up to the original Poisson parameter of the distribution of $N$. The independence makes it easy to find the chance of any specified configuration of the three classes in the sample: just multiply the three individual Poisson probabilities.
 
 For example, the chance that you will get at least 3 individuals in Class A, at least 5 in Class B, and at least 8 in Class C is about 42.5%.
+
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nfrom scipy import stats\n\n(1 - stats.poisson.cdf(2, 4))*(1-stats.poisson.cdf(4, 6))*(1-stats.poisson.cdf(7, 10))", "output": "0.4247560204252803", "figure": null, "page": "d140-ch07-poissonization/7.3"}
+```
 
 The number of factors in the answer is equal to the number of classes, unlike the inclusion-exclusion formula in which the amount of work increases much more with each additional class, as you have seen in exercises.
 

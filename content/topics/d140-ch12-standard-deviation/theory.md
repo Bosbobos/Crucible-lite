@@ -46,11 +46,29 @@ Almost invariably, we will calculate standard deviations by first finding the va
 
 Let's try out the definition of the SD on a random variable $X$ that has the distribution defined below.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef compare_pmfs(x, first, label1, z, second, label2):\n    plt.bar(x, first, width=0.85, alpha=0.65, label=label1)\n    plt.bar(z, second, width=0.85, alpha=0.55, label=label2)\n    plt.legend()\n    plt.ylabel(\"Probability\")\n\nx = np.array([3, 4, 5])\np = np.array([0.2, 0.5, 0.3])\ndistribution = np.column_stack([x, p])\nprint(\"Value, Probability\")\ndistribution", "output": "Value, Probability\narray([[3. , 0.2],\n       [4. , 0.5],\n       [5. , 0.3]])", "figure": null, "page": "d140-ch12-standard-deviation/12.1"}
+```
+
+```py-cell
+{"n": 2, "code": "mean = x @ p\nmean", "output": "4.1", "figure": null, "page": "d140-ch12-standard-deviation/12.1"}
+```
+
 Here are the squared deviations from the expectation $E(X) = 4.1$.
+
+```py-cell
+{"n": 3, "code": "squared_deviations = (x - mean)**2\nvariance_table = np.column_stack([x, squared_deviations, p])\nprint(\"x, (x - 4.1)**2, P(X = x)\")\nvariance_table", "output": "x, (x - 4.1)**2, P(X = x)\narray([[3.  , 1.21, 0.2 ],\n       [4.  , 0.01, 0.5 ],\n       [5.  , 0.81, 0.3 ]])", "figure": null, "page": "d140-ch12-standard-deviation/12.1"}
+```
 
 The standard deviation of $X$ is the square root of the mean squared deviation. The calculation below shows that its numerical value is $SD(X) = 0.7$.
 
-The `prob140` method `sd` applied to a distribution object returns the standard deviation, saving you the calculation above.
+```py-cell
+{"n": 4, "code": "sd = np.sqrt(squared_deviations @ p)\nsd", "output": "0.7", "figure": null, "page": "d140-ch12-standard-deviation/12.1"}
+```
+
+```py-cell
+{"n": 5, "code": "np.sqrt((x*x) @ p - mean**2)", "output": "0.7000000000000014", "figure": null, "page": "d140-ch12-standard-deviation/12.1"}
+```
 
 > [!quiz] Quick Check
 > The random variable $X$ has distribution given by $P(X = -2) = 0.3$, $P(X = 2) = 0.5$, and $P(X = 3) = 0.2$.
@@ -71,9 +89,21 @@ First, the SD of a constant should be 0. You should check that this is indeed wh
 ### Shifting and Scaling
 The SD is a measure of spread. It's natural to want measures of spread to remain unchanged if we just shift a probability histogram to the left or right. Such a shift occurs when we add a constant to a random variable. The figure below shows the distribution of the same $X$ as above, along with the distribution of $X+5$. It is clear that $X+5$ should have the same SD as $X$.
 
+```py-cell
+{"n": 6, "code": "compare_pmfs(x, p, \"X\", x+5, p, \"X + 5\")", "output": "", "figure": "/source-figures/d140-ch12-s01-cell6.png", "page": "d140-ch12-standard-deviation/12.1"}
+```
+
 On the other hand, multiplying $X$ by a constant results in a distribution that should have a different spread. Here is the distribution of $X$ along with the distribution of $4X$. The spread of the distribution of $4X$ appears to be four times as large as that of $X$.
 
+```py-cell
+{"n": 7, "code": "compare_pmfs(x, p, \"X\", 4*x, p, \"4X\")\n_ = plt.xlim(0, 40)", "output": "", "figure": "/source-figures/d140-ch12-s01-cell7.png", "page": "d140-ch12-standard-deviation/12.1"}
+```
+
 Multiplying by $-4$ should have the same effect on the spread as multiplying by 4, as the figure below shows. One histogram is just the mirror image of the other about the vertical axis at 0. There is no change in spread.
+
+```py-cell
+{"n": 8, "code": "compare_pmfs(-4*x, p, \"-4X\", 4*x, p, \"4X\")", "output": "", "figure": "/source-figures/d140-ch12-s01-cell8.png", "page": "d140-ch12-standard-deviation/12.1"}
+```
 
 [🎥 SD: Linear Functions](https://www.youtube.com/watch?v=zF-_2JwObjQ)
 
@@ -270,9 +300,21 @@ We came up with two unbiased estimators of $N$:
 
 Here are simulated distributions of $T_1$ and $T_2$ in the case $N = 300$ and $n = 30$, based on 5000 repetitions.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(140)\nN, n, repetitions = 300, 30, 5000\nsamples = np.array([rng.choice(np.arange(1, N+1), n, replace=False)\n                    for _ in range(repetitions)])\nt1 = 2*samples.mean(axis=1)-1\nt2 = samples.max(axis=1)*(n+1)/n-1\nbins = np.arange(N/2, 3*N/2)\nplt.hist(t1, bins=bins, density=True, alpha=0.55, label=\"T₁ = 2 × mean − 1\")\nplt.hist(t2, bins=bins, density=True, alpha=0.55, label=\"T₂ = augmented maximum\")\n_ = plt.legend()", "output": "", "figure": "/source-figures/d140-ch12-s02-cell1.png", "page": "d140-ch12-standard-deviation/12.2"}
+```
+
 We know that both estimators are unbiased: $E(T_1) = N = E(T_2)$. But is clear from the simulation that $SD(T_1) > SD(T_2)$ and hence $T_2$ is a better estimator than $T_1$.
 
 The empirical values of the two means and standard deviations based on this simulation are calculated below.
+
+```py-cell
+{"n": 2, "code": "t1.mean(), t1.std()", "output": "(np.float64(300.2977333333333), np.float64(29.66493421488296))", "figure": null, "page": "d140-ch12-standard-deviation/12.2"}
+```
+
+```py-cell
+{"n": 3, "code": "t2.mean(), t2.std()", "output": "(np.float64(299.99946), np.float64(8.958244094908082))", "figure": null, "page": "d140-ch12-standard-deviation/12.2"}
+```
 
 These standard deviations are calculated based on empirical data given a specified value of the parameter $N = 300$ and a specified sample size $n = 30$. In the next chapter we will develop properties of the SD that will allow us to obtain algebraic expressions for $SD(T_1)$ and $SD(T_2)$ for all $N$ and $n$.
 
@@ -284,7 +326,7 @@ If you know $E(X)$ and $SD(X)$ you can get some idea of how much probability the
 
 In this section we are going to get upper bounds on probabilities such as the gold area in the graph below. That's $P(X \ge 20)$ for the random variable $X$ whose distribution is displayed in the histogram.
 
-![](/source-figures/d140-ch12-s03-fig1.png)
+![Probability distribution on 1 to 25 with the upper tail from 20 highlighted](/source-figures/d140-ch12-s03-fig1.png)
 
 ### Monotonicity
 To do this, we will start with an observation about expectations of functions of $X$.
@@ -300,7 +342,7 @@ $$
 
 Now suppose $X$ is a non-negative random variable, and let $c$ be a positive number. Consider the two functions $g$ and $h$ graphed below.
 
-![](/source-figures/d140-ch12-s03-fig2.png)
+![g(x) = x/c,  h(x) = I(x ≥ c)](/source-figures/d140-ch12-s03-fig2.png)
 
 [🎥 Markov's Inequality](https://www.youtube.com/watch?v=WIokPScne_8)
 
@@ -337,7 +379,7 @@ $$
 
 You can see that the bound is pretty crude. The gold area is clearly quite a bit less than 0.325.
 
-![](/source-figures/d140-ch12-s03-fig3.png)
+![Upper tail from 20 in the probability histogram used for Markov's inequality](/source-figures/d140-ch12-s03-fig3.png)
 
 > [!quiz] Quick Check
 > Students in a dorm have 4 packets of Oreos, on average. Let $R$ be the number of packets of Oreos that a randomly picked student has. Find or provide lower and upper bounds on $P(R > 12)$.
@@ -362,7 +404,7 @@ That is, $P(X \ge 2\mu_X) \le 1/2$, $P(X \ge 5\mu_X) \le 1/5$, and so on. The ch
 ### Chebyshev's Inequality
 Markov's bound only uses $E(X)$, not $SD(X)$. To get bounds on tails it seems better to use $SD(X)$ if we can. *Chebyshev's Inequality* does just that. It provides a bound on the two tails outside an interval that is symmetric about $E(X)$ as in the following graph.
 
-![](/source-figures/d140-ch12-s03-fig4.png)
+![Poisson distribution with mean 9 and both tails highlighted for Chebyshev's inequality](/source-figures/d140-ch12-s03-fig4.png)
 
 [🎥 Chebyshev's Inequality](https://www.youtube.com/watch?v=n6DilL4PzAQ)
 
@@ -382,7 +424,7 @@ The graph of the quadratic function $g(x) = (x - \mu_X)^2/c^2$ is always at or a
 
 Chebyshev's Inequality is just a restatement of the fact that $E(g(X)) ~ \ge ~ E(h(X)) ~ = ~ P(\vert X - \mu_X \vert \ge c)$.
 
-![](/source-figures/d140-ch12-s03-fig5.png)
+![g(x) = (x - μ_X)²/c²,  h(x) = I(|x - μ_X| ≥ c)](/source-figures/d140-ch12-s03-fig5.png)
 
 ### Bound on One Tail
 It is important to remember that Chebyshev's Inequality just provides an upper bound on the total of two tail probabilities. It is not an exact probability or an approximation. The same upper bound applies for a single tail:
@@ -477,17 +519,37 @@ So if you have converted a random variable to standard units, the overwhelming m
 
 This short section shows an example of how expectations and SDs, though very useful in many situations, aren't quite adequate when distributions have long, fat tails. Here is one such distribution. You can see that the tail stretches out quite far.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ndef plot_pmf(values, probabilities, event=None):\n    plt.bar(values, probabilities, width=0.92, edgecolor=\"white\", label=\"Distribution\")\n    if event is not None:\n        selected = np.isin(values, event)\n        plt.bar(np.asarray(values)[selected], probabilities[selected], width=0.92,\n                edgecolor=\"white\", label=\"Event\")\n    plt.xlabel(\"Value\")\n    plt.ylabel(\"Probability\")\n\nN = 1000\nn = np.arange(1, N+1)\np = 1/n\np /= p.sum()\nplot_pmf(n, p)\n_ = plt.xlim(0, N/10)", "output": "", "figure": "/source-figures/d140-ch12-s04-cell1.png", "page": "d140-ch12-standard-deviation/12.4"}
+```
+
 If we sample independently from this population, how does the sample average behave? Averages are affected by values out in the tails.
 
 Let's simulate the distribution of the average of a random sample of size 500 from this distribution. We'll do 10,000 repetitions to try to get the empirical distribution to settle down.
 
+```py-cell
+{"n": 2, "code": "rng = np.random.default_rng(140)\nmeans = rng.choice(n, p=p, size=(10000, 500)).mean(axis=1)\nplt.hist(means, bins=20, density=True)\n_ = plt.xlabel(\"Sample Means\")", "output": "", "figure": "/source-figures/d140-ch12-s04-cell2.png", "page": "d140-ch12-standard-deviation/12.4"}
+```
+
 That's a lovely distribution, but take a look at where it is centered. The center is just above 130, whereas the original distribution looked as though it was petering out at about 100:
 
+```py-cell
+{"n": 3, "code": "plot_pmf(n, p)\n_ = plt.xlim(0, N/10)", "output": "", "figure": "/source-figures/d140-ch12-s04-cell3.png", "page": "d140-ch12-standard-deviation/12.4"}
+```
+
 This is where we have to remember that the original disribution actually goes out to 1000. Even though the tail is hardly visible beyond 100 on the scale of our graph, it is there and it is affecting the expectation. The expected value is about 133.6, which explains the center of the empirical distribution of the sample average.
+
+```py-cell
+{"n": 4, "code": "mean = n @ p\nmean", "output": "<data140-cell>:1: RuntimeWarning: divide by zero encountered in matmul\n<data140-cell>:1: RuntimeWarning: overflow encountered in matmul\n<data140-cell>:1: RuntimeWarning: invalid value encountered in matmul\n133.59213049244016", "figure": null, "page": "d140-ch12-standard-deviation/12.4"}
+```
 
 It is sobering to realize that the balance point of the above histogram isn't even visible on the graph. There is enough mass far out in the tails to pull the balance point away to the right.
 
 How do we reconcile this with Chebyshev's Inequality telling us that the bulk of the probability is within a few SDs of the mean? The only way to find out is to calculate the SD of the distribution.
+
+```py-cell
+{"n": 5, "code": "np.sqrt(((n-mean)**2) @ p)", "output": "221.39558257101052", "figure": null, "page": "d140-ch12-standard-deviation/12.4"}
+```
 
 And there we have it. The SD is huge, even bigger than the mean. The long tail makes the SD very large – so large that even the interval "expected value plus or minus one SD" is extremely wide and contains almost all the data.
 
@@ -501,6 +563,10 @@ You are almost certain to come across distributions like these if you study natu
 According to Wikipedia, "... in the Brown Corpus of American English text, the word "the" is the most frequently occurring word, and by itself accounts for nearly 7% of all word occurrences (69,971 out of slightly over 1 million). True to Zipf's Law, the second-place word "of" accounts for slightly over 3.5% of words (36,411 occurrences), followed by "and" (28,852). Only 135 vocabulary items are needed to account for half the Brown Corpus."
 
 Now take another look at how the underlying distribution in our example was defined:
+
+```py-cell
+{"n": 6, "code": "N = 1000\nn = np.arange(1, N+1, 1)\nprobs = (1/n)*(1/np.sum(1/n))", "output": "", "figure": null, "page": "d140-ch12-standard-deviation/12.4"}
+```
 
 We are pretending that we have a corpus of $N=1000$ words arranged in rank order, with Rank 1 being awarded to the most commonly occurring word. The probabilities are inversely proportional to rank. Notice that `1/np.sum(1/n)` is just the constant of proportionality that makes the probabilities add up to 1. If you call that constant $c$, then the probabilities are:
 

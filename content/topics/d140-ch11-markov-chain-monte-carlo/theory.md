@@ -182,7 +182,7 @@ by a far quicker calculation than the one we did to solve the balance equations.
 
 At this point the calculation is the [same as before](https://data140.org/textbook/content/chapter-10/examples/#a-diffusion-model-by-ehrenfest): the terms have to add up to 1, which leads to $\pi(0) = 2^{-N}$ and therefore the stationary distribution is binomial $(N, 1/2)$.
 
-It is worth remembering that for numerical value of $N$ you can just use `steady_state` to find the stationary distribution, relying on Python to do all the work for you. This has some clear advantages but also some disadvantages:
+
 
 - Python will not be able to handle the computation when $N$ is very large.
 - You will either not see that the distribution is just binomial or will see it and not know why.
@@ -276,6 +276,10 @@ You can read the rest of the table in the same way.
 
 Notice that in each decoded message, a letter appears twice, at indices 1 and 3. That's the letter being used to decode t in atdt. A feature of substitution codes is that each letter *original* is coded by a letter *code*, with the same letter *code* being used every time the letter *original* appears in the text. So the decoder must have the same feature.
 
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: setup and portable Python.\nimport numpy as np\nfrom itertools import permutations\nfrom math import factorial\nfrom scipy import special\n\nletters = \"adt\"\ndecoders = list(permutations(letters))\ndecoded = [tuple(dict(zip(letters, key))[letter] for letter in \"atdt\")\n           for key in decoders]\n\n# Bigram counts credited to Peter Norvig in the source notebook.\ncounts = np.array([\n    [1913489177, 23202347740, 80609883139],\n    [23279747379, 6513992572, 10976756096],\n    [42344542093, 3231292348, 19222971337],\n])\nbigrams = counts/counts.sum(axis=1, keepdims=True)\n\ndef show_letters(sequence):\n    return \"[\" + \" \".join(repr(letter) for letter in sequence) + \"]\"\n\ndecoding = [(show_letters(k), show_letters(text)) for k, text in zip(decoders, decoded)]\nprint(\"Decoder, atdt Decoded\")\ndecoding", "output": "Decoder, atdt Decoded\n[(\"['a' 'd' 't']\", \"['a' 't' 'd' 't']\"), (\"['a' 't' 'd']\", \"['a' 'd' 't' 'd']\"), (\"['d' 'a' 't']\", \"['d' 't' 'a' 't']\"), (\"['d' 't' 'a']\", \"['d' 'a' 't' 'a']\"), (\"['t' 'a' 'd']\", \"['t' 'd' 'a' 'd']\"), (\"['t' 'd' 'a']\", \"['t' 'a' 'd' 'a']\")]", "figure": null, "page": "d140-ch11-markov-chain-monte-carlo/11.2"}
+```
+
 [🎥 Bigrams](https://www.youtube.com/watch?v=OrLjMVjpryY)
 
 Which one of these decoders should we use? To make this decision, we have to know something about the frequency of letter transitions in English. Our goal will be to pick the decoder according to the frequency of the decoded word.
@@ -283,6 +287,10 @@ Which one of these decoders should we use? To make this decision, we have to kno
 We have put together some data on the frequency of the different *bigrams*, or two-letter combinations, in English. Here is a transition matrix called `bigrams` that is a gross simplification of available information about bigrams in English; we used Peter Norvig's bigrams table and restricted it to our three-letter alphabet. The row corresponding to the letter 'a' assumes that about 2% of the bigrams that start with 'a' are 'aa', about 22% are 'ad', and the remaining 76% are 'at'.
 
 It makes sense that the 'aa' transitions are rare; we don't use words like aardvark very often. Even 2% seems large until you remember that it is the proportion of 'aa' transitions only among transitions 'aa', 'ad', and 'at', because we have restricted the alphabet. If you look at its proportion among all $26\times26$ bigrams, that will be much lower.
+
+```py-cell
+{"n": 2, "code": "print(\"Rows and columns: a, d, t\")\nbigrams", "output": "Rows and columns: a, d, t\narray([[0.0180986, 0.2194579, 0.7624435],\n       [0.570995 , 0.1597722, 0.2692328],\n       [0.6534772, 0.0498665, 0.2966563]])", "figure": null, "page": "d140-ch11-markov-chain-monte-carlo/11.2"}
+```
 
 [🎥 Score of a Decoder](https://www.youtube.com/watch?v=pi36R1lN8ww)
 
@@ -294,7 +302,13 @@ To quantify this idea, remember that if the true text is tada, then we can think
 
 In the same way, we can give each decoder a score based on the probability of its decoded text. Higher scores correspond to better decoders.
 
-To automate such calcuations we can use the `prob_of_path` method. Remember that its first argument is the initial state, and the second argument is a list or array consisting of the remaining states in sequence.
+```py-cell
+{"n": 3, "code": "# score of decoder ['t', 'd', 'a']\n0.653477 * 0.219458 * 0.570995", "output": "0.08188682431730866", "figure": null, "page": "d140-ch11-markov-chain-monte-carlo/11.2"}
+```
+
+```py-cell
+{"n": 4, "code": "def path_probability(sequence):\n    ids = np.array([letters.index(letter) for letter in sequence])\n    return bigrams[ids[:-1], ids[1:]].prod()\n\npath_probability(\"tada\")", "output": "0.08188681629194244", "figure": null, "page": "d140-ch11-markov-chain-monte-carlo/11.2"}
+```
 
 [🎥 The Best Decoder](https://www.youtube.com/watch?v=zCAeQUaPf1E)
 
@@ -304,7 +318,15 @@ So we are going to need the probabilities of each of the six "decoded" paths.
 
 Let's define a function `score` that will take a list or array of characters and return the probability of the corresponding path using the `bigrams` transition matrix. In our example, this is the same as returning the score of the corresponding decoder.
 
+```py-cell
+{"n": 5, "code": "scores = [path_probability(text) for text in decoded]", "output": "", "figure": null, "page": "d140-ch11-markov-chain-monte-carlo/11.2"}
+```
+
 Here are the results in decreasing order of score. There is a clear winner: the decoder ['d', 't', 'a'] corresponding to the message 'data' has more than twice the score of any other decoder.
+
+```py-cell
+{"n": 6, "code": "ranking = sorted(zip(decoding,scores), key=lambda row: row[1], reverse=True)\nranked = [(key, text, score) for (key, text), score in ranking]\nranked", "output": "[(\"['d' 't' 'a']\", \"['d' 'a' 't' 'a']\", np.float64(0.28449218871668547)), (\"['d' 'a' 't']\", \"['d' 't' 'a' 't']\", np.float64(0.1341424078156986)), (\"['t' 'd' 'a']\", \"['t' 'a' 'd' 'a']\", np.float64(0.08188681629194244)), (\"['a' 'd' 't']\", \"['a' 't' 'd' 't']\", np.float64(0.010236344862702312)), (\"['t' 'a' 'd']\", \"['t' 'd' 'a' 'd']\", np.float64(0.006248744934001224)), (\"['a' 't' 'd']\", \"['a' 'd' 't' 'd']\", np.float64(0.0029463785809171195))]", "figure": null, "page": "d140-ch11-markov-chain-monte-carlo/11.2"}
+```
 
 [🎥 Larger Alphabet](https://www.youtube.com/watch?v=XLd2MuMIlR4)
 
@@ -312,6 +334,10 @@ Here are the results in decreasing order of score. There is a clear winner: the 
 What we have been able to do with an alphabet of three characters becomes daunting when the alphabet is larger. The 52 lower case and upper case letters, along with a space character and all the punctuations, form an alphabet of around 70 characters. That gives us 70! different decoders to consider. In theory, we have to find the likelihood of each of these 70! candidates and sort them.
 
 Here is the number 70!. That's a lot of decoders. Our computing system can't handle that many, and other systems will have the same problem.
+
+```py-cell
+{"n": 7, "code": "# The book uses a floating-point approximation. Python can compute 70! exactly.\nprint(\"Exact 70!:\", factorial(70))\nint(special.factorial(70))", "output": "Exact 70!: 11978571669969891796072783721689098736458938142546425857555362864628009582789845319680000000000000000\n11978571669969890269925854460558840225267029209529303278944419871214396524861374498691473966836482048", "figure": null, "page": "d140-ch11-markov-chain-monte-carlo/11.2"}
+```
 
 One potential solution is to sample at random from these 70! possible decoders and just pick from among the sampled permutations. But how should we draw from 70! items?
 

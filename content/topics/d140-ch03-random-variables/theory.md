@@ -466,10 +466,6 @@ When a distribution is defined by a formula like this, you can define a function
 {"n": 3, "code": "def prob1(i):\n    return i / 10", "output": "", "figure": null, "page": "d140-ch03-random-variables/3.3"}
 ```
 
-You can create a probability distribution object for $X_1$ using `values` as before but now with the `probability_function` method.
-
-The argument to `probability_function` is the name of the function that takes $i$ as its argument and returns $P(X_1 = i)$.
-
 ```py-cell
 {"n": 4, "code": "possible_i = np.arange(1, 5)\ndist_X1 = np.column_stack((possible_i, prob1(possible_i)))\ndist_X1", "output": "array([[1. , 0.1],\n       [2. , 0.2],\n       [3. , 0.3],\n       [4. , 0.4]])", "figure": null, "page": "d140-ch03-random-variables/3.3"}
 ```

@@ -268,17 +268,7 @@
   .asd-plot-axes text, .af-svg .af-axis-text {font-size: 15px}
 }
 
-/* Прототип: ячейка ноутбука (Data 140) — лёгкая, без рамки виджета: их на странице десятки. */
-.nb-cell {margin: 14px 0; border: 1px solid var(--atlas-line); border-left: 3px solid var(--atlas-pr); border-radius: var(--atlas-r-item); background: var(--atlas-white)}
-.nb-cell-bar {display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 8px; border-bottom: 1px solid var(--atlas-line); font: 500 12px/1.3 var(--atlas-ui); color: var(--atlas-muted)}
-.nb-cell-status {margin-left: auto}
-.nb-cell-run {min-height: 30px; padding: 2px 12px; border: 1px solid var(--atlas-control-line); border-radius: var(--atlas-r-control); background: var(--atlas-paper); color: var(--atlas-ink); font: 600 12px/1 var(--atlas-ui); cursor: pointer}
-.nb-cell-run:disabled {opacity: .5; cursor: default}
-.nb-cell-out {padding: 8px 12px; border-top: 1px dashed var(--atlas-line)}
-.nb-cell-out pre {margin: 0 0 6px; font: 13px/1.45 var(--atlas-mono); white-space: pre-wrap}
-.nb-cell-out img {display: block; max-width: 100%; height: auto}
-.nb-cell-err {color: var(--atlas-error)}
-.nb-cell-restart {margin: 0 12px 8px; padding: 0; border: 0; background: none; color: var(--atlas-muted); font: 12px var(--atlas-ui); text-decoration: underline; cursor: pointer}
-.nb-cell .math-editor, .nb-cell .math-editor .cm-editor {min-height: 0; height: auto}
-.nb-cell .math-editor .cm-content {padding: 8px 10px; min-height: 0}
-.nb-cell .math-editor .cm-editor {font-size: 14px}
+/* Ячейка py-cell: оформление asd-code, здесь только то, чего у него нет. */
+.nb-cell {margin: 18px 0}
+.nb-cell .asd-code-editor-wrap .code-editor-host .cm-editor {min-height: 0}
+.nb-cell-figure {display: block; max-width: 100%; height: auto; margin-top: 8px; border: 1px solid var(--atlas-code-out-line); border-radius: 4px; background: var(--atlas-white)}

@@ -1,6 +1,7 @@
-// Прототип: Python (Pyodide) в браузере для ячеек ноутбуков в теории. Одна страница — одно ядро.
-// TODO: раздавать Pyodide с нашего origin (CSP прода: script-src/connect-src 'self' + 'wasm-unsafe-eval').
-const PYODIDE_BASE = 'https://cdn.jsdelivr.net/pyodide/v0.28.0/full/';
+// Python (Pyodide) в браузере для ячеек py-cell в теории. Одна страница — одно ядро.
+// Pyodide раздаётся с нашего origin: scripts/fetch-pyodide.mjs кладёт его в public/pyodide/.
+// CSP прода разрешает только 'self' и 'wasm-unsafe-eval' для компиляции WebAssembly.
+const PYODIDE_BASE = new URL('/pyodide/0.28.0/', self.location.origin).href;
 
 const HELPER = String.raw`
 import ast, io, json, base64, traceback, contextlib, warnings

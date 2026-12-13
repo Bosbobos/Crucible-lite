@@ -60,8 +60,8 @@
 }
 
 .sq-status-badge-active {
-  border-color: #b7d5c6;
-  background: #eef6f1;
+  border-color: var(--atlas-sq-done-line);
+  background: var(--atlas-sq-done);
   color: var(--atlas-ok);
 }
 
@@ -298,8 +298,8 @@
 
 .sq-step-pill-ready {
   color: var(--atlas-ok);
-  border-color: #b7d5c6;
-  background: #eef6f1;
+  border-color: var(--atlas-sq-done-line);
+  background: var(--atlas-sq-done);
 }
 
 .sq-step h2 {

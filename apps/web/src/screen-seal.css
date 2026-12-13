@@ -1,12 +1,12 @@
 /* Печать экрана (ScreenSeal.tsx). Цвет экрана — тинктура «Геральдики»: тёмный тон (a) для эмблемы и номера, светлый (b) для тона и кромки. */
-.screen-seal{--seal-a:#76551D;--seal-b:#B8892E;position:relative;display:block;flex:none;width:62px;height:62px}
-.screen-seal[data-screen="contest"]{--seal-a:#8A3A2E;--seal-b:#B5604E}
-.screen-seal[data-screen="library"]{--seal-a:#76551D;--seal-b:#B8892E}
-.screen-seal[data-screen="bank"]{--seal-a:#7A4A22;--seal-b:#A8683A}
-.screen-seal[data-screen="notes"]{--seal-a:#5E3F6E;--seal-b:#8A669A}
-.screen-seal[data-screen="review"]{--seal-a:#4E5F6E;--seal-b:#8597A6}
-.screen-seal[data-screen="sidequests"]{--seal-a:#3F6448;--seal-b:#6E9474}
-.screen-seal[data-screen="settings"]{--seal-a:#33393F;--seal-b:#6B7279}
+.screen-seal{--seal-a:var(--atlas-seal-library-a);--seal-b:var(--atlas-seal-library-b);position:relative;display:block;flex:none;width:62px;height:62px}
+.screen-seal[data-screen="contest"]{--seal-a:var(--atlas-seal-contest-a);--seal-b:var(--atlas-seal-contest-b)}
+.screen-seal[data-screen="library"]{--seal-a:var(--atlas-seal-library-a);--seal-b:var(--atlas-seal-library-b)}
+.screen-seal[data-screen="bank"]{--seal-a:var(--atlas-seal-bank-a);--seal-b:var(--atlas-seal-bank-b)}
+.screen-seal[data-screen="notes"]{--seal-a:var(--atlas-seal-notes-a);--seal-b:var(--atlas-seal-notes-b)}
+.screen-seal[data-screen="review"]{--seal-a:var(--atlas-seal-review-a);--seal-b:var(--atlas-seal-review-b)}
+.screen-seal[data-screen="sidequests"]{--seal-a:var(--atlas-seal-sidequests-a);--seal-b:var(--atlas-seal-sidequests-b)}
+.screen-seal[data-screen="settings"]{--seal-a:var(--atlas-seal-settings-a);--seal-b:var(--atlas-seal-settings-b)}
 .screen-seal-d{position:absolute;inset:9px;transform:rotate(45deg);border:1.5px solid var(--v8-gold);
   background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--seal-b) 22%,var(--v8-paper)),color-mix(in srgb,var(--seal-b) 6%,var(--v8-paper)) 75%);
   box-shadow:0 0 0 3px var(--v8-paper),0 0 0 4px rgba(184,137,46,.45)}
@@ -24,12 +24,12 @@
    дальше она переходит в золото и гаснет вправо, как обычная полоса. */
 :is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal){
   --screen-stripe:linear-gradient(90deg,var(--seal-a),var(--seal-b) 22%,color-mix(in srgb,var(--seal-b) 45%,var(--v8-gold)) 42%,rgba(184,137,46,.5) 62%,rgba(184,137,46,0))}
-:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="contest"]){--seal-a:#8A3A2E;--seal-b:#B5604E}
-:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="library"]){--seal-a:#76551D;--seal-b:#B8892E}
-:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="bank"]){--seal-a:#7A4A22;--seal-b:#A8683A}
-:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="notes"]){--seal-a:#5E3F6E;--seal-b:#8A669A}
-:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="review"]){--seal-a:#4E5F6E;--seal-b:#8597A6}
-:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="sidequests"]){--seal-a:#3F6448;--seal-b:#6E9474}
-:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="settings"]){--seal-a:#33393F;--seal-b:#6B7279}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="contest"]){--seal-a:var(--atlas-seal-contest-a);--seal-b:var(--atlas-seal-contest-b)}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="library"]){--seal-a:var(--atlas-seal-library-a);--seal-b:var(--atlas-seal-library-b)}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="bank"]){--seal-a:var(--atlas-seal-bank-a);--seal-b:var(--atlas-seal-bank-b)}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="notes"]){--seal-a:var(--atlas-seal-notes-a);--seal-b:var(--atlas-seal-notes-b)}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="review"]){--seal-a:var(--atlas-seal-review-a);--seal-b:var(--atlas-seal-review-b)}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="sidequests"]){--seal-a:var(--atlas-seal-sidequests-a);--seal-b:var(--atlas-seal-sidequests-b)}
+:is(.sheet,.atlas-sheet,.rv-head,.contest-builder):has(.screen-seal[data-screen="settings"]){--seal-a:var(--atlas-seal-settings-a);--seal-b:var(--atlas-seal-settings-b)}
 :is(.sheet,.atlas-sheet,.rv-head):has(.screen-seal)::before{background:var(--screen-stripe)}
 .contest-builder.card:has(.screen-seal){background-image:var(--screen-stripe)}

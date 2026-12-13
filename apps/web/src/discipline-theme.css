@@ -18,12 +18,12 @@
 }
 
 /* Палитра типов «Пигменты»: не пересекается с цветами дисциплин. Ловушка остаётся оранжевой. */
-.theory-view .theory-text .source-callout.definition{--callout-accent:#5A6E1F;--callout-tint:#E8EBE0;--callout-border:#CED4BC;--callout-title:#4A5A19}
-.theory-view .theory-text .source-callout.theorem{--callout-accent:#7A4E2A;--callout-tint:#ECE6E1;--callout-border:#D7CABF;--callout-title:#644022}
-.theory-view .theory-text .source-callout.formula{--callout-accent:#83566E;--callout-tint:#EEE7EB;--callout-border:#DACCD4;--callout-title:#6B475A}
-.theory-view .theory-text .source-callout.steps, .theory-view .theory-text .source-callout.tip{--callout-accent:#4F7A66;--callout-tint:#E6ECEA;--callout-border:#CAD7D1;--callout-title:#416454}
-.theory-view .theory-text .source-callout.example{--callout-accent:#76551D;--callout-tint:#ECE7DF;--callout-border:#D6CCBB;--callout-title:#614618}
-.theory-view .theory-text .source-callout.summary{--callout-accent:#3A3F44;--callout-tint:#E3E4E5;--callout-border:#C4C5C7;--callout-title:#303438}
+.theory-view .theory-text .source-callout.definition{--callout-accent:var(--atlas-pigment-definition-accent);--callout-tint:var(--atlas-pigment-definition-tint);--callout-border:var(--atlas-pigment-definition-border);--callout-title:var(--atlas-pigment-definition-title)}
+.theory-view .theory-text .source-callout.theorem{--callout-accent:var(--atlas-pigment-theorem-accent);--callout-tint:var(--atlas-pigment-theorem-tint);--callout-border:var(--atlas-pigment-theorem-border);--callout-title:var(--atlas-pigment-theorem-title)}
+.theory-view .theory-text .source-callout.formula{--callout-accent:var(--atlas-pigment-formula-accent);--callout-tint:var(--atlas-pigment-formula-tint);--callout-border:var(--atlas-pigment-formula-border);--callout-title:var(--atlas-pigment-formula-title)}
+.theory-view .theory-text .source-callout.steps, .theory-view .theory-text .source-callout.tip{--callout-accent:var(--atlas-pigment-steps-accent);--callout-tint:var(--atlas-pigment-steps-tint);--callout-border:var(--atlas-pigment-steps-border);--callout-title:var(--atlas-pigment-steps-title)}
+.theory-view .theory-text .source-callout.example{--callout-accent:var(--atlas-pigment-example-accent);--callout-tint:var(--atlas-pigment-example-tint);--callout-border:var(--atlas-pigment-example-border);--callout-title:var(--atlas-pigment-example-title)}
+.theory-view .theory-text .source-callout.summary{--callout-accent:var(--atlas-pigment-summary-accent);--callout-tint:var(--atlas-pigment-summary-tint);--callout-border:var(--atlas-pigment-summary-border);--callout-title:var(--atlas-pigment-summary-title)}
 
 /* Ступень 2 в блоках: глиф типа и уголки — тоном дисциплины. Знак ловушки ▲ не перекрашивается. */
 .theory-view[data-discipline] .theory-text .source-callout:is(.definition,.formula,.theorem,.steps,.tip,.pros,.cons,.example,.summary)>strong::before{color:var(--d-soft-a)}
@@ -51,7 +51,7 @@
 .reading-heading{position:relative}
 .reading-heading>:not(.discipline-mark){position:relative}
 .discipline-mark{position:absolute;pointer-events:none;color:var(--d-soft-a,var(--atlas-gold));opacity:.2;
-  -webkit-mask-image:linear-gradient(to left,#000 60%,transparent 100%);mask-image:linear-gradient(to left,#000 60%,transparent 100%)}
+  -webkit-mask-image:linear-gradient(to left,black 60%,transparent 100%);mask-image:linear-gradient(to left,black 60%,transparent 100%)}
 .discipline-mark svg{display:block;width:100%;height:100%}
 .reading-heading .discipline-mark{right:0;top:-18px;width:168px;height:168px}
 @media(max-width:767px){.reading-heading .discipline-mark{width:120px;height:120px;opacity:.14}}

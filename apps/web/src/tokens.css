@@ -117,6 +117,27 @@
   /* Мотив «Солнце и луна» (PRINCIPLES.md): солнце — сильная сторона, луна — слабая. */
   --sun-1: #FCF6E8; --sun-2: #FAF1DF; --sun-3: #F7EEDB; --sun-line: #D6BA80; --sun-ink: #7E6127; --sun-glyph: #D4AD62; --sun-ray: #D9B66E; --sun-wash: #FAF3E3; --sun-gem: #C29A4E; --sun-disc: #F6E6C2; --sun-halo: #E2C27F;
   --moon-1: #F1F3FA; --moon-2: #E9ECF6; --moon-3: #E4E8F3; --moon-line: #8390BC; --moon-ink: #3F4A7C; --moon-glyph: #7A88B8; --moon-seam: #A9B2D2; --moon-wash: #ECEEF7;
+  /* Палитры, перенесённые из стилей экранов без изменения значений (2026-12-13). */
+  /* Печать экрана (screen-seal.css): тёмный (a) и светлый (b) тон. */
+  --atlas-seal-library-a: #76551D; --atlas-seal-library-b: #B8892E; --atlas-seal-contest-a: #8A3A2E; --atlas-seal-contest-b: #B5604E; --atlas-seal-bank-a: #7A4A22; --atlas-seal-bank-b: #A8683A; --atlas-seal-notes-a: #5E3F6E; --atlas-seal-notes-b: #8A669A; --atlas-seal-review-a: #4E5F6E; --atlas-seal-review-b: #8597A6; --atlas-seal-sidequests-a: #3F6448; --atlas-seal-sidequests-b: #6E9474; --atlas-seal-settings-a: #33393F; --atlas-seal-settings-b: #6B7279;
+  /* Пигменты типов выносок (discipline-theme.css). */
+  --atlas-pigment-definition-accent: #5A6E1F; --atlas-pigment-definition-tint: #E8EBE0; --atlas-pigment-definition-border: #CED4BC; --atlas-pigment-definition-title: #4A5A19; --atlas-pigment-theorem-accent: #7A4E2A; --atlas-pigment-theorem-tint: #ECE6E1; --atlas-pigment-theorem-border: #D7CABF; --atlas-pigment-theorem-title: #644022; --atlas-pigment-formula-accent: #83566E; --atlas-pigment-formula-tint: #EEE7EB; --atlas-pigment-formula-border: #DACCD4; --atlas-pigment-formula-title: #6B475A; --atlas-pigment-steps-accent: #4F7A66; --atlas-pigment-steps-tint: #E6ECEA; --atlas-pigment-steps-border: #CAD7D1; --atlas-pigment-steps-title: #416454; --atlas-pigment-example-accent: #76551D; --atlas-pigment-example-tint: #ECE7DF; --atlas-pigment-example-border: #D6CCBB; --atlas-pigment-example-title: #614618; --atlas-pigment-summary-accent: #3A3F44; --atlas-pigment-summary-tint: #E3E4E5; --atlas-pigment-summary-border: #C4C5C7; --atlas-pigment-summary-title: #303438;
+  /* Вывод кода АСД (asd-widgets.css). */
+  --atlas-code-out-bg: #F4F0E6; --atlas-code-out-line: #E3DCCB;
+  /* Архитектурные схемы (asd-widgets.css). */
+  --atlas-arch-zone: #F7F5EF; --atlas-arch-public: #FBF6EA; --atlas-arch-public-line: #DCCBA6; --atlas-arch-internal: #F2F4F0; --atlas-arch-internal-line: #C9D0C6; --atlas-arch-data: #EFF1F5; --atlas-arch-data-line: #C5CBD8; --atlas-arch-danger: #FAF0EE; --atlas-arch-danger-line: #DDB9B3; --atlas-arch-shape-line: #B9AE98; --atlas-arch-actor: #FBF7EE; --atlas-arch-store: #F6F3EC; --atlas-arch-edge: #8C8576; --atlas-arch-auth: #8E97A8; --atlas-arch-life: #CFC6B4; --atlas-arch-code: #8E4A3E; --atlas-arch-threat: #B86A5C; --atlas-arch-vlan10: #EEF2FA; --atlas-arch-vlan10-line: #AEBBDA; --atlas-arch-vlan20: #EFF6EE; --atlas-arch-vlan20-line: #AFCBAA;
+  /* Выноски теории (crucible-ui-v4.css). */
+  --atlas-callout-definition-line: #D2DCEE; --atlas-callout-theorem-tint: #F2EDF9; --atlas-callout-theorem-line: #D8CBE9; --atlas-callout-trap-accent: #A85D16; --atlas-callout-trap-line: #E4CCAE; --atlas-callout-trap-title: #7C4108; --atlas-callout-steps-line: #C5DCE6; --atlas-callout-pros-title: #194D36; --atlas-callout-cons-line: #E3C6C5; --atlas-callout-example-line: #E2D5B7;
+  /* Тепловая карта активности. */
+  --atlas-heat-1: #CBE3D0; --atlas-heat-2: #89C39B; --atlas-heat-3: #459968; --atlas-heat-4: #1F6E44;
+  /* Форма последних попыток. */
+  --atlas-form-win-line: #A4D5B5; --atlas-form-solid-ink: #3D6B2C; --atlas-form-solid-line: #C1DAAF; --atlas-form-partial-line: #E6C67E; --atlas-form-loss-line: #E2AAAA;
+  /* Лента матчей. */
+  --atlas-match-win-line: #9FD4B1; --atlas-match-solid-line: #BDD8AA; --atlas-match-solid: #5D8A3C;
+  /* Сайд-квесты. */
+  --atlas-sq-done-line: #B7D5C6; --atlas-sq-done: #EEF6F1;
+  /* Мягкие чернила шапки читалки. */
+  --atlas-ink-soft: #3C474C;
 }
 @media (max-width: 1023px) {
   :root { --atlas-nav: 88px; --atlas-page-padding: 24px; }
@@ -127,5 +148,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --atlas-hover-time: 0ms; --atlas-panel-time: 0ms; --atlas-frame-time: 0ms; --atlas-reward-time: 0ms; }
 }
+/* Лист теории (reader-sheet.css): основной цвет текста — чернила листа. */
+.theory-sheet .reading-paper,.theory-sheet-compact .reading-paper{--atlas-ink:var(--sheet-ink)}
 /* Упрощённая тема без декоративных шрифтов и фактуры (VITE_CRUCIBLE_UI=0). */
 html[data-ui=plain]{--atlas-stone:#f4f4f4;--atlas-paper:#fff;--atlas-gold:#999;--atlas-gold-ink:#34444c;--atlas-ui:system-ui,sans-serif;--atlas-display:system-ui,sans-serif}

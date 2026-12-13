@@ -525,12 +525,8 @@ P(D \mid + ) = \frac{P(D \text{ and } +)}{P(+)}
 = 44.3\%
 $$
 
-```python
-(0.004*0.99)/(0.004*0.99 + 0.996*0.005)
-```
-
-```text
-0.44295302013422816
+```py-cell
+{"n": 1, "code": "# Composed for Crucible, not from the source: the book uses datascience.\nimport numpy as np\n\n(0.004 * 0.99) / (0.004 * 0.99 + 0.996 * 0.005)", "output": "0.44295302013422816", "figure": null, "page": "d140-ch02-calculating-chances/2.5"}
 ```
 
 ### Bayes' Rule
@@ -566,21 +562,9 @@ For such a person, we have to rethink our assumptions about randomness. If a per
 - We will leave the test accuracy rates unchanged.
 - We will observe the changes in the "posterior probability" of disease given that the person tested positive, for different values of the prior.
 
-```python
-prior = make_array(0.004, 0.01, 0.05, 0.1, 0.5)
-Table().with_columns(
-   'Prior P(D)', prior,
-    'Posterior P(D|+)', (prior*0.99)/(prior*0.99 + (1-prior)*0.005)
-)
+```py-cell
+{"n": 2, "code": "prior = np.array([0.004, 0.01, 0.05, 0.1, 0.5])\nposterior = (prior * 0.99) / (prior * 0.99 + (1 - prior) * 0.005)\nprint(\"Prior P(D)  Posterior P(D|+)\")\nfor p, q in zip(prior, posterior):\n    print(f\"{p:<12g}{q:.9f}\")", "output": "Prior P(D)  Posterior P(D|+)\n0.004       0.442953020\n0.01        0.666666667\n0.05        0.912442396\n0.1         0.956521739\n0.5         0.994974874", "figure": null, "page": "d140-ch02-calculating-chances/2.5"}
 ```
-
-| Prior P(D) | Posterior P(D\|+) |
-| --- | --- |
-| 0.004 | 0.442953 |
-| 0.01 | 0.666667 |
-| 0.05 | 0.912442 |
-| 0.1 | 0.956522 |
-| 0.5 | 0.994975 |
 
 The table shows that the posterior chance that the person has the disease, given that they tested positive, depends heavily on the prior. For example, if the person thinks they even have a 10% chance of the disease, then, given that they test positive, their probability of having the disease gets updated to over 95%.
 

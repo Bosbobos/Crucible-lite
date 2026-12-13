@@ -16,7 +16,8 @@ provenance:
   content_language: en
   source_url: https://data140.org/textbook/
   license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
-  adaptation: Verbatim conversion of Jupyter Book content and saved outputs.
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
   sections:
   - anchor: calculating-chances
     title: Calculating Chances

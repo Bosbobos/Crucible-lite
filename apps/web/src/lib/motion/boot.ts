@@ -53,7 +53,7 @@ export function rememberContracts() {
 }
 
 /* ---------- Чертёж ---------- */
-type Blueprint = {owner: object; wrap: HTMLElement; svg: SVGSVGElement; drawn: Map<string, Drawn>; pulse: Animation | null; timers: number[]; stopInput: () => void};
+type Blueprint = {owner: object; mode: 'boot' | 'nav'; wrap: HTMLElement; svg: SVGSVGElement; drawn: Map<string, Drawn>; pulse: Animation | null; timers: number[]; stopInput: () => void};
 
 /** Дольше чертёж не держит экран: показываем обычные заглушки. */
 const ABORT_MS = 5000;
@@ -222,12 +222,14 @@ export function startBlueprint(owner: object, key: string, mode: 'boot' | 'nav',
   const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
   INPUT.forEach(ev => document.addEventListener(ev, onInput, {capture: true, passive: true}));
   const stopInput = () => INPUT.forEach(ev => document.removeEventListener(ev, onInput, {capture: true}));
-  bp = {owner, wrap, svg, drawn, pulse: null, timers, stopInput};
+  bp = {owner, mode, wrap, svg, drawn, pulse: null, timers, stopInput};
   return true;
 }
 
 /** Идёт ли чертёж; с owner — именно этого экрана (его сцена должна сыграть полностью и подхватить чертёж). */
 export const blueprintActive = (owner?: object) => !!bp && (owner === undefined || bp.owner === owner);
+/** Режим идущего чертежа: при открытии сайта ('boot') проба «Каждая загрузка» играет полную сцену, при переходе ('nav') — уровень по правилу частоты. */
+export const blueprintMode = () => bp?.mode ?? null;
 
 function release(b: Blueprint) {
   b.timers.forEach(clearTimeout);

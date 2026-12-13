@@ -54,6 +54,13 @@ export function fullWouldPlay(seenKey: string, policy: FullPolicy): boolean {
   return fullDue(policy, seenKey, seen);
 }
 
+/** Переход, после которого сцене не положено ничего: «Назад»/«Вперёд», а для правил кроме 'entry' — и быстрая навигация. Чертёж при нём не нужен. */
+export function navQuiet(policy: FullPolicy): boolean {
+  const now = performance.now();
+  if (reducedMotion() || now - lastPopAt < 400) return true;
+  return policy.kind !== 'entry' && lastScreenAt > 0 && now - lastScreenAt < FAST_NAV_MS;
+}
+
 function markFull(policy: Exclude<FullPolicy, {kind: 'entry'}>) {
   if (policy.kind === 'daily') localSet(policy.storageKey, localDay());
   else if (policy.kind === 'once') {

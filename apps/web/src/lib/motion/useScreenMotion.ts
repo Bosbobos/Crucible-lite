@@ -1,10 +1,10 @@
 // React-обвязка системы «Тление»: запуск сцены экрана при входе и общий интерактив кнопок и карточек.
 import {useEffect, useLayoutEffect, useRef, useSyncExternalStore} from 'react';
 import {buttonClick, buttonHover, buttonPress, cardHover, cardLeave, finishAll, hasRunning, reducedMotion} from './engine';
-import {decideLevel, fullWouldPlay, type FullPolicy} from './levels';
+import {decideLevel, fullWouldPlay, navQuiet, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
 import {afterSwap, screenSwapping} from './transition';
-import {abortBlueprint, blueprintActive, consumeBoot, playOverBlueprint, rememberFrame, startBlueprint, whenAssetsReady} from './boot';
+import {abortBlueprint, blueprintActive, blueprintMode, consumeBoot, playOverBlueprint, rememberFrame, startBlueprint, whenAssetsReady} from './boot';
 import {afterSheetSwap} from './switch';
 
 /** Любое действие пользователя мгновенно завершает анимацию: ввод не ждёт движение. */
@@ -67,7 +67,7 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     if (done.current !== key) {
       const boot = consumeBoot();
       if ((!ready || !sceneReady(scene)) && !blueprintActive(done)) {
-        const mode = boot ? 'boot' : screenSwapping() ? 'nav' : null;
+        const mode = boot ? 'boot' : screenSwapping() && !navQuiet(policy) ? 'nav' : null;
         if (mode) startBlueprint(done, key, mode, fullWouldPlay(key, policy));
       }
     }
@@ -80,9 +80,12 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     window.setTimeout(() => {if (done.current === key) rememberFrame(key);}, 3200);
     const entering = visit !== undefined && visit !== decidedVisit.current;
     decidedVisit.current = visit;
-    // под чертежом сцена играет полностью и подхватывает уже выжженные контуры
-    const boot = blueprintActive(done);
-    const level = boot ? (decideLevel(key, policy, entering), 'full') : decideLevel(key, policy, entering);
+    // под чертежом полная сцена подхватывает уже выжженные контуры; при переходе уровень — по правилу частоты
+    // (смена главы, уже открывавшийся лист — лёгкое): если полное не положено, чертёж гаснет, экран показывается как обычно
+    const underBlueprint = blueprintActive(done), decided = decideLevel(key, policy, entering);
+    const boot = underBlueprint && (decided === 'full' || blueprintMode() === 'boot');
+    if (underBlueprint && !boot) abortBlueprint(done);
+    const level = boot ? 'full' : decided;
     if (level === 'none') return;
     const swapping = screenSwapping();
     const play = () => {try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}};

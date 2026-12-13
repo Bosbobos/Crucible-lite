@@ -48,8 +48,10 @@ function fullDue(policy: Exclude<FullPolicy, {kind: 'entry'}>, seenKey: string, 
 }
 
 /** Положено ли сейчас полное по правилу (без отметки входа): чертёж загрузки решает заранее, до данных. */
-export function fullWouldPlay(policy: {kind: 'daily'; storageKey: string}): boolean {
-  return fullDue(policy, '', new Set());
+export function fullWouldPlay(seenKey: string, policy: FullPolicy): boolean {
+  const seen = readSeen();
+  if (policy.kind === 'entry') return true;
+  return fullDue(policy, seenKey, seen);
 }
 
 function markFull(policy: Exclude<FullPolicy, {kind: 'entry'}>) {

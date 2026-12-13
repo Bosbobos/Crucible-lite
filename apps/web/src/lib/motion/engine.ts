@@ -47,7 +47,7 @@ export function finishAll() {
 export const hasRunning = () => running.size > 0 || timers.size > 0;
 
 /* ---------- Геометрия ---------- */
-type Box = {x: number; y: number; w: number; h: number};
+export type Box = {x: number; y: number; w: number; h: number};
 function box(el: Element, ref: Element): Box {
   const a = el.getBoundingClientRect(), b = ref.getBoundingClientRect();
   return {x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height};
@@ -64,12 +64,54 @@ export function overlay(parent: Element, css = '', temp = true): SVGSVGElement {
 
 /** Слой на весь документ: в нём выжигаются контуры элементов экрана. Обрезан по ширине окна, чтобы свечение у края не давало горизонтальный скролл. */
 export function pageOverlay(): SVGSVGElement {
+  if (takeover && !takeover.claimed) {takeover.claimed = true; return takeover.svg;}
   const d = document.documentElement, wrap = document.createElement('div');
   wrap.className = 'dk-page-wrap dk-svg-temp';
   wrap.setAttribute('aria-hidden', 'true');
   wrap.style.cssText = `position:absolute;left:0;top:0;right:0;height:${d.scrollHeight}px;overflow:hidden;pointer-events:none;z-index:50`;
   document.body.appendChild(wrap);
   return overlay(wrap, 'position:absolute;left:0;top:0;width:100%;height:100%', false);
+}
+
+/* ---------- Подхват чертежа загрузки (boot.ts) ---------- */
+// Пока идёт сцена экрана, на который уже выжжен чертёж: pageOverlay отдаёт слой чертежа, а outline с совпавшей
+// коробкой возвращает готовые линии вместо новых. Остальные линии чертежа гаснут в endTakeover.
+export type Drawn = {box: Box; outline: Outline};
+export type Takeover = {svg: SVGSVGElement; drawn: Map<string, Drawn>};
+let takeover: (Takeover & {claimed: boolean}) | null = null;
+export function boxOf(el: Element): Box {
+  const a = el.getBoundingClientRect(), b = document.documentElement.getBoundingClientRect();
+  return {x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height};
+}
+export const sameBox = (a: Box, b: Box) => Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2 && Math.abs(a.w - b.w) < 2 && Math.abs(a.h - b.h) < 2;
+export const currentTakeover = (): Takeover | null => takeover;
+export function beginTakeover(t: Takeover) {takeover = {...t, claimed: false};}
+/** Линии ключа key: готовые, если коробка совпала с el; иначе гаснут, и сцена рисует свои. */
+export function takeDrawn(key: string, el: Element | null): Outline | null {
+  const d = takeover?.drawn.get(key);
+  if (!d) return null;
+  takeover!.drawn.delete(key);
+  if (el && sameBox(d.box, boxOf(el))) return {end: 0, lines: d.outline.lines};
+  fadeLines(d.outline.lines);
+  return null;
+}
+function fadeLines(lines: SVGPathElement[]) {
+  lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards', easing: 'ease-in'}).addEventListener('finish', () => ln.remove()));
+}
+function takeByBox(el: Element): Outline | null {
+  if (!takeover) return null;
+  const b = boxOf(el);
+  for (const [key, d] of takeover.drawn) if (sameBox(d.box, b)) {takeover.drawn.delete(key); return {end: 0, lines: d.outline.lines};}
+  return null;
+}
+export function endTakeover() {
+  const t = takeover;
+  takeover = null;
+  if (!t) return;
+  t.drawn.forEach(d => fadeLines(d.outline.lines));
+  t.drawn.clear();
+  // сцена не взяла слой себе — уберём его, когда линии погаснут
+  if (!t.claimed) later(400, () => removeOverlay(t.svg));
 }
 
 /** Убирает слой выжигания вместе с его обёрткой. */
@@ -255,6 +297,7 @@ export function outlinePaths(paths: string[], delay: number, svg: SVGSVGElement,
 
 export function outline(el: Element | null | undefined, e: Edge, delay: number, root: Element, svg: SVGSVGElement): Outline {
   if (!el) return {end: delay, lines: []};
+  if (e === 'rect') {const got = takeByBox(el); if (got) return got;}
   return outlinePaths(edgePaths(el, root, e), delay, svg);
 }
 

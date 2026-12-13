@@ -1,10 +1,11 @@
 // React-обвязка системы «Тление»: запуск сцены экрана при входе и общий интерактив кнопок и карточек.
 import {useEffect, useLayoutEffect, useRef, useSyncExternalStore} from 'react';
 import {buttonClick, buttonHover, buttonPress, cardHover, cardLeave, finishAll, hasRunning, reducedMotion} from './engine';
-import {decideLevel, type FullPolicy} from './levels';
+import {decideLevel, fullWouldPlay, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
 import {afterSwap, screenSwapping} from './transition';
-import {abortBlueprint, blueprintActive, whenAssetsReady} from './boot';
+import {abortBlueprint, blueprintActive, consumeBoot, playOverBlueprint, rememberFrame, startBlueprint, whenAssetsReady} from './boot';
+import {afterSheetSwap} from './switch';
 
 /** Любое действие пользователя мгновенно завершает анимацию: ввод не ждёт движение. */
 function useInterrupt() {
@@ -60,16 +61,27 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
   const done = useRef<string | null>(null), decidedVisit = useRef<number | undefined>(undefined);
   useInterrupt();
   useLayoutEffect(() => {
-    if (!key) {done.current = null; if (currentOwner === done) setCurrentScene(null, null); return;}
+    if (!key) {done.current = null; abortBlueprint(done); if (currentOwner === done) setCurrentScene(null, null); return;}
+    // Экран открыт, но ещё грузится (данные, модуль): при первом входе на сайт или во время перехода
+    // на пустом листе выжигается его чертёж (boot.ts) — ожидание становится началом полной сцены.
+    if (done.current !== key) {
+      const boot = consumeBoot();
+      if ((!ready || !sceneReady(scene)) && !blueprintActive(done)) {
+        const mode = boot ? 'boot' : screenSwapping() ? 'nav' : null;
+        if (mode) startBlueprint(done, key, mode, fullWouldPlay(key, policy));
+      }
+    }
     if (!ready) return;
     setCurrentScene(scene, done);
     if (done.current === key) return;
     done.current = key;
     finishAll();
+    // экран готов: запоминаем раскладку его листов для чертежа следующей загрузки (когда сцена и картинки улеглись)
+    window.setTimeout(() => {if (done.current === key) rememberFrame(key);}, 3200);
     const entering = visit !== undefined && visit !== decidedVisit.current;
     decidedVisit.current = visit;
-    // первый вход под чертежом загрузки (boot.ts): сцена играет полностью и подхватывает уже выжженные контуры
-    const boot = blueprintActive(key);
+    // под чертежом сцена играет полностью и подхватывает уже выжженные контуры
+    const boot = blueprintActive(done);
     const level = boot ? (decideLevel(key, policy, entering), 'full') : decideLevel(key, policy, entering);
     if (level === 'none') return;
     const swapping = screenSwapping();
@@ -82,6 +94,11 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
       if (level === 'full') afterSwap(play);
       else if (!swapping) play();
     };
+    // чертёж: сцена начинается, когда старый лист растаял (если переход ещё идёт), поверх уже выжженных контуров
+    const startOverBlueprint = () => afterSheetSwap(() => {
+      if (done.current !== key) {abortBlueprint(done); return;}
+      if (blueprintActive(done)) playOverBlueprint(done, play);
+    });
     // ленивый модуль экрана или его данные ещё в пути: сцена ждёт свой лист, а не рисует заглушку
     cancelWait.current?.();
     cancelWait.current = whenSceneReady(scene, () => {
@@ -89,11 +106,11 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
       if (done.current !== key) return;
       if (!boot) {start(); return;}
       // под чертежом лист ещё скрыт: ждём шрифты и картинки, чтобы текст не перескочил под контурами
-      cancelWait.current = whenAssetsReady(() => {cancelWait.current = null; if (done.current === key && blueprintActive(key)) start(); if (blueprintActive(key)) abortBlueprint();});
-    });
+      cancelWait.current = whenAssetsReady(() => {cancelWait.current = null; startOverBlueprint();});
+    }, () => abortBlueprint(done));
   });
   const cancelWait = useRef<(() => void) | null>(null);
-  useEffect(() => () => {cancelWait.current?.(); finishAll(); if (currentOwner === done) setCurrentScene(null, null);}, []);
+  useEffect(() => () => {cancelWait.current?.(); abortBlueprint(done); finishAll(); if (currentOwner === done) setCurrentScene(null, null);}, []);
 }
 
 /** Сколько сцена ждёт свой лист: дольше — экран показывается без анимации. */
@@ -107,7 +124,7 @@ function sceneReady(scene: Scene) {
 }
 
 /** Запускает fn, когда лист сцены готов (сразу, если уже готов); возвращает отмену. Ввод отменяет ожидание: экран уже нужен готовым. */
-function whenSceneReady(scene: Scene, fn: () => void): () => void {
+function whenSceneReady(scene: Scene, fn: () => void, onGiveUp?: () => void): () => void {
   if (sceneReady(scene)) {fn(); return () => {};}
   let live = true;
   const stop = () => {
@@ -118,7 +135,8 @@ function whenSceneReady(scene: Scene, fn: () => void): () => void {
   };
   const observer = new MutationObserver(() => {if (live && sceneReady(scene)) {stop(); fn();}});
   observer.observe(document.querySelector('main.main') || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy']});
-  const timer = window.setTimeout(stop, SCENE_WAIT_MS);
+  // под чертежом экран может грузиться дольше: ждём до его собственного предела (boot.ts), затем снимаем чертёж
+  const timer = window.setTimeout(() => {stop(); onGiveUp?.();}, blueprintActive() ? 5000 : SCENE_WAIT_MS);
   INPUT.forEach(ev => document.addEventListener(ev, stop, true));
   return stop;
 }

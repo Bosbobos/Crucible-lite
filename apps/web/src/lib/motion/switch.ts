@@ -160,6 +160,12 @@ const chrome = () => [...document.querySelectorAll<HTMLElement>('header.topbar >
 let swapping = false;
 let abort: (() => void) | null = null;
 export const sheetSwapping = () => swapping;
+/** Что запустить, когда старый лист растаял: сцена поверх чертежа (boot.ts) не должна резать уход старого экрана. */
+let afterDone: (() => void)[] = [];
+export function afterSheetSwap(fn: () => void) {
+  if (swapping) afterDone.push(fn);
+  else fn();
+}
 const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
 /** Неподвижная копия узла: без id, имён полей (иначе радиокнопки клона снимут выбор у оригинала), скелетов и
@@ -300,6 +306,9 @@ export function sheetTransition(apply: () => void, settle: () => Promise<void>, 
     paperLayer?.remove();
     swapping = false;
     if (abort === finish) abort = null;
+    const queued = afterDone;
+    afterDone = [];
+    queued.forEach(fn => fn());
   };
   abort = finish;
   INPUT.forEach(ev => document.addEventListener(ev, finish, opts));

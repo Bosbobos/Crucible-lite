@@ -6,6 +6,7 @@
 import {flushSync} from 'react-dom';
 import {reducedMotion} from './engine';
 import {sheetSwapping, sheetTransition} from './switch';
+import {blueprintActive} from './boot';
 
 type ViewTransitionLike = {finished: Promise<void>; ready: Promise<void>; skipTransition: () => void};
 
@@ -50,6 +51,8 @@ export function afterSwap(fn: () => void) {
 function settle(): Promise<void> {
   // таймеры, а не кадры: в фоновой вкладке кадров нет, и ожидание не должно зависнуть
   return new Promise(resolve => {
+    // новый экран ещё грузится, но на нём уже выжигается чертёж (boot.ts): старый лист тает сразу, ждать нечего
+    if (blueprintActive()) {resolve(); return;}
     const loadingModule = document.querySelector('main.main .lazy-fallback[aria-busy="true"]');
     const stop = window.setTimeout(done, loadingModule ? MODULE_WAIT_MS : READY_WAIT_MS);
     let poll = 0;

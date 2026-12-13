@@ -76,7 +76,7 @@ import {displayReason, sections, skillLabels} from './studyLabels';
 import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
-import {abortBlueprint, blueprintActive, dismissBootSplash, startTodayBlueprint} from './lib/motion/boot';
+import {dismissBootSplash} from './lib/motion/boot';
 // Проба чертежа загрузки: ?boot-delay=мс задерживает первые данные, чтобы увидеть чертёж на быстрой сети.
 const BOOT_DELAY_MS=Math.min(10000,Number(new URLSearchParams(window.location.search).get('boot-delay'))||0);
 let bootDelayUsed=false;
@@ -780,15 +780,16 @@ function App(){
  const deskVisit=useVisit(onDesk);
  const deskTreatise=onDesk&&practiceReading&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
  const deskTask=onDesk&&!practiceReading&&!routePending&&attempt&&!attemptUnavailable?String(attempt.id):null;
- const deskKey=deskTreatise?`desk:theory:${deskTreatise}:${route.chapter??0}`:deskTask?`desk:task:${deskTask}`:null;
- useScreenMotion({key:deskKey,ready:!loading&&(!practiceReading||!materialLoading),visit:deskVisit,
+ // пока попытка или материал в пути — ключ «в ожидании»: на пустом листе выжигается чертёж Стола (lib/motion/boot.ts)
+ const deskKey=deskTreatise?`desk:theory:${deskTreatise}:${route.chapter??0}`:deskTask?`desk:task:${deskTask}`:onDesk&&(routePending||practiceReading&&materialLoading)?'desk:pending':null;
+ useScreenMotion({key:deskKey,ready:!loading&&!routePending&&(!practiceReading||!materialLoading),visit:deskVisit,
   policy:{kind:'entry',id:deskTreatise?'theory:'+deskTreatise:'task:'+deskTask},scene:deskTreatise?treatiseScene:deskScene});
  useScreenMotion({key:logged&&page==='library'&&!route.material&&!route.notes?'library:'+(route.atlasDiscipline||'overview'):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:libraryScene});
  // Читалка Библиотеки и Сайд-квестов — по тому же правилу, что Стол.
  const inReader=logged&&readingTheory&&page!=='practice';
  const readerVisit=useVisit(inReader);
  const treatiseId=inReader&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
- useScreenMotion({key:treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):null,ready:!loading&&!materialLoading,visit:readerVisit,policy:{kind:'entry',id:'theory:'+treatiseId},scene:treatiseScene});
+ useScreenMotion({key:treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):inReader&&materialLoading?'reader:pending':null,ready:!loading&&!materialLoading,visit:readerVisit,policy:{kind:'entry',id:'theory:'+treatiseId},scene:treatiseScene});
  // Контест и пробник: идущий контест и его итоги — раз на контест (старт и финиш — события), конструктор — раз за сессию.
  const contestKey=viewedContest?`${viewedContest.id}:${viewedContest.state==='running'?'run':'result'}`:null;
  useScreenMotion({key:logged&&page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!loading&&!dataLoading,policy:contestKey?{kind:'once',storageKey:'crucible-motion-contest',id:contestKey}:{kind:'session'},scene:contestKey?contestRunScene:contestScene});
@@ -801,7 +802,6 @@ function App(){
  useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:bankScene});
  // загрузка под чертежом (проба, lib/motion/boot.ts): заставка index.html гаснет, лист «Сегодня» выжигается, пока идут данные
  useLayoutEffect(()=>{if(!loading)dismissBootSplash();},[loading]);
- useLayoutEffect(()=>{const onToday=logged&&page==='today';if(onToday&&!loading&&dataLoading)startTodayBlueprint();else if(!onToday&&blueprintActive('today'))abortBlueprint();});
  useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:notesScene});
  const screenHasMotion=useScreenHasMotion();
  if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><CrucibleSigil/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;

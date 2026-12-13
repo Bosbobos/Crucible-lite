@@ -1,17 +1,18 @@
-// Проба: загрузка под чертежом. Пока идут данные первого входа, на пустом листе «Сегодня» выжигаются
-// контуры каркаса (баннер, правая колонка). Когда данные, шрифты и картинки на месте, сцена «Сегодня»
-// подхватывает уже нарисованные контуры, дорисовывает то, что зависит от данных, и экран проступает.
-// До JS ту же роль играет заставка с выжиганием сигила в index.html (#boot-splash).
-import {outlinePaths, edgePaths, reducedMotion, type Outline} from './engine';
-import {fullWouldPlay} from './levels';
+// Загрузка под чертежом. Пока экран ждёт данные или модуль — при первом входе на сайт или при переходе —
+// его лист пуст, а на нём выжигаются контуры каркаса: у «Сегодня» — баннер, контракты прошлого визита и правая
+// колонка, у остальных экранов — листы, которые уже стоят на месте. Когда всё пришло, полная сцена экрана
+// подхватывает совпавшие контуры (engine.ts, takeover), дорисовывает остальное, и экран проступает.
+// Так ожидание выглядит началом анимации, а не застывшим экраном. До JS ту же роль играет заставка с сигилом
+// в index.html (#boot-splash).
+import {beginTakeover, boxOf, edgePaths, endTakeover, outlinePaths, reducedMotion, type Box, type Drawn, type Takeover} from './engine';
 
 /* ---------- Настройка пробы ---------- */
 export type BootProbe = 'every' | 'rule' | 'off';
 const PROBE_KEY = 'crucible-boot-probe';
 export const BOOT_PROBES: {value: BootProbe; label: string; note: string}[] = [
-  {value: 'every', label: 'Каждая загрузка', note: 'Проба: чертёж «Сегодня» рисуется при каждом открытии сайта, пока идут данные.'},
-  {value: 'rule', label: 'Первый вход за день', note: 'Как полная сцена «Сегодня»: чертёж только при первом за день входе, дальше — обычная загрузка.'},
-  {value: 'off', label: 'Без чертежа', note: 'Прежняя загрузка: экран с сигилом, затем «Сегодня» с заглушками.'},
+  {value: 'every', label: 'Каждая загрузка', note: 'Проба: пока экран грузится — при открытии сайта или при переходе, — на пустом листе выжигается его чертёж, затем экран проступает полной сценой.'},
+  {value: 'rule', label: 'По правилу частоты', note: 'При открытии сайта чертёж — только если экрану положена полная сцена (у «Сегодня» — первый вход за день). При переходах — как в «Каждая загрузка».'},
+  {value: 'off', label: 'Без чертежа', note: 'Прежняя загрузка: заставка с сигилом, затем экран с заглушками; переход ждёт новый экран.'},
 ];
 const probeListeners = new Set<() => void>();
 export function bootProbe(): BootProbe {
@@ -52,51 +53,119 @@ export function rememberContracts() {
 }
 
 /* ---------- Чертёж ---------- */
-type Box = {x: number; y: number; w: number; h: number};
-export type Drawn = {box: Box; outline: Outline};
-type Blueprint = {key: string; wrap: HTMLElement; svg: SVGSVGElement; drawn: Map<string, Drawn>; pulse: Animation | null; timers: number[]; stopInput: () => void};
+type Blueprint = {owner: object; wrap: HTMLElement; svg: SVGSVGElement; drawn: Map<string, Drawn>; pulse: Animation | null; timers: number[]; stopInput: () => void};
 
-const TODAY_POLICY = {kind: 'daily', storageKey: 'crucible-motion-today'} as const;
 /** Дольше чертёж не держит экран: показываем обычные заглушки. */
 const ABORT_MS = 5000;
 /** Сколько сцена ждёт шрифты и картинки после данных. */
 const ASSETS_MS = 1200;
 
-let tried = false;
+let booted = false;
 let bp: Blueprint | null = null;
 const html = () => document.documentElement;
+const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).offsetParent !== null;
 
-export function boxOf(el: Element): Box {
-  const a = el.getBoundingClientRect(), b = html().getBoundingClientRect();
-  return {x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height};
+/** Первый экран после загрузки страницы: true ровно один раз. */
+export function consumeBoot(): boolean {
+  if (booted) return false;
+  booted = true;
+  return true;
 }
-export const sameBox = (a: Box, b: Box) => Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2 && Math.abs(a.w - b.w) < 2 && Math.abs(a.h - b.h) < 2;
 
 /** Косой разделитель баннера «Сегодня» — та же линия, что в сцене. */
 export function bannerCut(banner: Element): string {
   const b = boxOf(banner);
   return `M${b.x + b.w * .6} ${b.y + .75}L${b.x + b.w * .54} ${b.y + b.h - .75}`;
 }
-const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).offsetParent !== null;
+
+const opaque = (c: string) => !(c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c));
+/** Листы экрана, которые уже стоят на месте: непрозрачная бумага заметного размера в пределах окна (и крупные листы в ней). */
+function framePapers(main: Element, fallback = true): HTMLElement[] {
+  const vh = window.innerHeight, out: HTMLElement[] = [];
+  const walk = (el: Element, under: string, depth: number, level: number) => {
+    if (level > 8 || out.length >= 12) return;
+    for (const c of el.children) {
+      if (!(c instanceof HTMLElement) || c.matches('svg,dialog,.sr-only,.character-dock,.hero-dock-host,.boot-ghosts')) continue;
+      const cs = getComputedStyle(c);
+      if (cs.display === 'none' || cs.position === 'fixed') continue;
+      const r = c.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= vh * 1.15) continue;
+      const bg = cs.backgroundColor;
+      if (opaque(bg) && bg !== under && r.width >= 120 && r.height >= 80 && r.width * r.height >= 20000) {
+        out.push(c);
+        if (depth < 1) walk(c, bg, depth + 1, level + 1);
+      } else walk(c, opaque(bg) ? bg : under, depth, level + 1);
+    }
+  };
+  walk(main, getComputedStyle(document.body).backgroundColor, 0, 0);
+  if (!out.length && fallback) {
+    // листов нет (заглушка ленивого модуля и т. п.) — обводим сам блок содержимого
+    const first = [...main.children].find((c): c is HTMLElement => c instanceof HTMLElement && c.getBoundingClientRect().height >= 80);
+    if (first) out.push(first);
+  }
+  return out;
+}
+
+/* ---------- Раскладка прошлого визита ---------- */
+// Каждый экран запоминает, где стояли его листы, когда был готов; чертёж рисует эту раскладку, пока экран грузится.
+// Экраны одного вида (любая статья в читалке, любой раздел Библиотеки) делят одну запись.
+const FRAMES_KEY = 'crucible-boot-frames';
+type Frame = {w: number; boxes: Box[]};
+export function familyOf(key: string): string {
+  const [a, b] = key.split(':');
+  if (a === 'library') return b === 'overview' || b === 'notes' ? key : 'library:discipline';
+  if (a === 'contest') return b === 'builder' ? 'contest:builder' : 'contest:run';
+  if (a === 'side-quests') return b === 'index' ? key : 'side-quests:quest';
+  return a;
+}
+function readFrames(): Record<string, Frame> {
+  try {return JSON.parse(localStorage.getItem(FRAMES_KEY) || '{}') || {};} catch {return {};}
+}
+/** Запоминает листы готового экрана (относительно main.main). */
+export function rememberFrame(key: string) {
+  const main = document.querySelector('main.main');
+  if (!main || document.documentElement.classList.contains('boot-blueprint')) return;
+  const m = main.getBoundingClientRect();
+  const boxes = framePapers(main, false).map(el => {
+    const r = el.getBoundingClientRect();
+    return {x: Math.round(r.left - m.left), y: Math.round(r.top - m.top), w: Math.round(r.width), h: Math.round(r.height)};
+  });
+  if (!boxes.length) return;
+  const all = readFrames();
+  all[familyOf(key)] = {w: Math.round(m.width), boxes};
+  try {localStorage.setItem(FRAMES_KEY, JSON.stringify(all));} catch { /* не критично */ }
+}
+/** Запомненные листы экрана в координатах документа, если ширина листа та же. */
+function rememberedBoxes(key: string, main: Element): Box[] | null {
+  const f = readFrames()[familyOf(key)];
+  const m = boxOf(main);
+  if (!f || Math.abs(f.w - m.w) > 4 || !f.boxes?.length) return null;
+  return f.boxes.map(b => ({x: m.x + b.x, y: m.y + b.y, w: b.w, h: b.h}));
+}
+const rectPaths = (b: Box) => {
+  const x = b.x + .75, y = b.y + .75, w = b.w - 1.5, h = b.h - 1.5;
+  return [`M${x} ${y}H${x + w}V${y + h}`, `M${x} ${y}V${y + h}H${x + w}`];
+};
 
 /**
- * Первый вход в приложение на «Сегодня», данные ещё в пути: прячет содержимое листа и выжигает каркас.
- * Срабатывает один раз за загрузку страницы.
+ * Экран owner ещё грузится (данные, модуль): прячет содержимое листа и выжигает каркас.
+ * mode: 'boot' — первый экран после загрузки страницы, 'nav' — переход между экранами.
+ * fullDue — положена ли экрану полная сцена по правилу частоты (для режима «По правилу частоты» при загрузке).
  */
-export function startTodayBlueprint(): boolean {
-  if (tried) return false;
-  tried = true;
+export function startBlueprint(owner: object, key: string, mode: 'boot' | 'nav', fullDue: boolean): boolean {
+  if (bp) return bp.owner === owner;
   const probe = bootProbe();
   if (probe === 'off' || reducedMotion()) return false;
-  if (probe === 'rule' && !fullWouldPlay(TODAY_POLICY)) return false;
-  const banner = document.querySelector('.today-banner');
-  if (!banner) return false;
+  if (mode === 'boot' && probe === 'rule' && !fullDue) return false;
+  const main = document.querySelector('main.main');
+  if (!main) return false;
 
   html().classList.add('boot-blueprint');
   const wrap = document.createElement('div');
   wrap.className = 'dk-page-wrap';
   wrap.setAttribute('aria-hidden', 'true');
-  wrap.style.cssText = `position:absolute;left:0;top:0;right:0;height:${html().scrollHeight}px;overflow:hidden;pointer-events:none;z-index:50`;
+  // при переходе копия старого экрана (z 25) тает поверх чертежа
+  wrap.style.cssText = `position:absolute;left:0;top:0;right:0;height:${html().scrollHeight}px;overflow:hidden;pointer-events:none;z-index:${mode === 'nav' ? 20 : 50}`;
   document.body.appendChild(wrap);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'dk-svg');
@@ -106,26 +175,43 @@ export function startTodayBlueprint(): boolean {
   const drawn = new Map<string, Drawn>();
   const root = html();
   let end = 0;
-  const draw = (key: string, el: Element | null, paths: (el: Element) => string[], delay: number, durFix = 0) => {
+  const draw = (key: string, el: Element | null, delay: number) => {
     if (!visible(el)) return;
-    const o = outlinePaths(paths(el), delay, svg, durFix, 'dk-scorch-hold');
+    const o = outlinePaths(edgePaths(el, root, 'rect'), delay, svg, 0, 'dk-scorch-hold');
     drawn.set(key, {box: boxOf(el), outline: o});
     end = Math.max(end, o.end);
   };
-  draw('banner', banner, el => edgePaths(el, root, 'rect'), 120);
-  const cut = document.querySelector('.today-banner-cut');
-  if (visible(cut)) {
-    const o = outlinePaths([bannerCut(banner)], 340, svg, 280, 'dk-scorch-hold');
-    drawn.get('banner')?.outline.lines.push(...o.lines);
-    end = Math.max(end, o.end);
+  const banner = key === 'today' ? document.querySelector('.today-banner') : null;
+  if (banner) {
+    draw('banner', banner, 120);
+    const cut = document.querySelector('.today-banner-cut');
+    if (visible(cut)) {
+      const o = outlinePaths([bannerCut(banner)], 340, svg, 280, 'dk-scorch-hold');
+      drawn.get('banner')?.outline.lines.push(...o.lines);
+      end = Math.max(end, o.end);
+    }
+    // рамки контрактов — по числу и высоте с прошлого визита (TodayPlan рисует пустые заготовки .boot-ghost)
+    document.querySelectorAll('.boot-ghost').forEach((el, i) => draw('contract-' + i, el, 260 + i * 85));
+    draw('rhythm', document.querySelector('.today-rhythm'), 240);
+    draw('recent', document.querySelector('.recent-attempts-card'), 340);
+  } else {
+    // листы — сверху вниз, как в сценах: каждый следующий чуть позже. Раскладка прошлого визита точнее заглушек загрузки.
+    const m = boxOf(main), base = mode === 'nav' ? 60 : 120;
+    const boxes = rememberedBoxes(key, main) ?? framePapers(main).map(el => boxOf(el));
+    boxes.forEach((b, i) => {
+      const o = outlinePaths(rectPaths(b), base + Math.round(Math.max(0, b.y - m.y) * .25) + i * 40, svg, 0, 'dk-scorch-hold');
+      drawn.set('paper-' + i, {box: b, outline: o});
+      end = Math.max(end, o.end);
+    });
   }
-  // рамки контрактов — по числу и высоте с прошлого визита (TodayPlan рисует пустые заготовки .boot-ghost)
-  document.querySelectorAll('.boot-ghost').forEach((el, i) => draw('contract-' + i, el, e => edgePaths(e, root, 'rect'), 260 + i * 85));
-  draw('rhythm', document.querySelector('.today-rhythm'), el => edgePaths(el, root, 'rect'), 240);
-  draw('recent', document.querySelector('.recent-attempts-card'), el => edgePaths(el, root, 'rect'), 340);
+  if (!drawn.size) {
+    html().classList.remove('boot-blueprint');
+    wrap.remove();
+    return false;
+  }
 
   const timers: number[] = [];
-  // чертёж готов, данных нет — контуры тлеют, медленно и тихо
+  // чертёж готов, а экран ещё нет — контуры тлеют, медленно и тихо
   timers.push(window.setTimeout(() => {
     if (bp?.svg !== svg) return;
     bp.pulse = svg.animate([{opacity: 1}, {opacity: .5}, {opacity: 1}], {duration: 2400, iterations: Infinity, easing: 'ease-in-out'});
@@ -136,12 +222,12 @@ export function startTodayBlueprint(): boolean {
   const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
   INPUT.forEach(ev => document.addEventListener(ev, onInput, {capture: true, passive: true}));
   const stopInput = () => INPUT.forEach(ev => document.removeEventListener(ev, onInput, {capture: true}));
-  bp = {key: 'today', wrap, svg, drawn, pulse: null, timers, stopInput};
+  bp = {owner, wrap, svg, drawn, pulse: null, timers, stopInput};
   return true;
 }
 
-/** Идёт ли чертёж экрана key: сцена этого экрана должна сыграть полностью и подхватить его. */
-export const blueprintActive = (key: string | null) => !!bp && bp.key === key;
+/** Идёт ли чертёж; с owner — именно этого экрана (его сцена должна сыграть полностью и подхватить чертёж). */
+export const blueprintActive = (owner?: object) => !!bp && (owner === undefined || bp.owner === owner);
 
 function release(b: Blueprint) {
   b.timers.forEach(clearTimeout);
@@ -149,10 +235,10 @@ function release(b: Blueprint) {
   bp = null;
 }
 
-/** Чертёж не дождался сцены (ушли с экрана, ввод, долгие данные): содержимое — сразу, контуры гаснут. */
-export function abortBlueprint() {
+/** Чертёж не дождался сцены (ушли с экрана, ввод, долгие данные): содержимое — сразу, контуры гаснут. owner — снять только свой. */
+export function abortBlueprint(owner?: object) {
   const b = bp;
-  if (!b) return;
+  if (!b || (owner !== undefined && b.owner !== owner)) return;
   release(b);
   html().classList.remove('boot-blueprint');
   b.pulse?.cancel();
@@ -161,12 +247,12 @@ export function abortBlueprint() {
 }
 
 /**
- * Сцена «Сегодня» забирает чертёж: слой с контурами и их коробки на момент рисования.
- * Содержимое листа возвращается в этом же кадре — сцена уже спрятала его своими анимациями.
+ * Сцена экрана забирает чертёж: слой с контурами и их коробки на момент рисования.
+ * Содержимое листа возвращается в этом же кадре — сцена сразу прячет его своими анимациями.
  */
-export function takeBlueprint(key: string): {svg: SVGSVGElement; drawn: Map<string, Drawn>} | null {
+function takeBlueprint(owner: object): Takeover | null {
   const b = bp;
-  if (!b || b.key !== key) return null;
+  if (!b || b.owner !== owner) return null;
   release(b);
   html().classList.remove('boot-blueprint');
   if (b.pulse) {
@@ -176,9 +262,17 @@ export function takeBlueprint(key: string): {svg: SVGSVGElement; drawn: Map<stri
   }
   // дальше слоем владеет сцена; finishAll уберёт его вместе с остальными временными линиями
   b.wrap.classList.add('dk-svg-temp');
+  b.wrap.style.zIndex = '50';
   b.wrap.style.height = html().scrollHeight + 'px';
   b.drawn.forEach(d => d.outline.lines.forEach(ln => ln.setAttribute('class', 'dk-scorch')));
   return {svg: b.svg, drawn: b.drawn};
+}
+
+/** Играет сцену поверх чертежа owner: совпавшие контуры берутся готовыми, лишние гаснут. */
+export function playOverBlueprint(owner: object, run: () => void) {
+  const t = takeBlueprint(owner);
+  if (t) beginTakeover(t);
+  try {run();} finally {endTakeover();}
 }
 
 /** Ждёт шрифты и картинки листа (не дольше ASSETS_MS): иначе текст перескочит под уже выжженными контурами. */

@@ -7,4 +7,4 @@ export {
 } from './scenes';
 export {useScreenMotion, useMotionInteractions, replayScreenMotion, useScreenHasMotion, useVisit} from './useScreenMotion';
 export {screenTransition, afterScreenUpdate, afterSwap, screenSwapping} from './transition';
-export {startTodayBlueprint, abortBlueprint, blueprintActive, dismissBootSplash, BOOT_PROBES, bootProbe, setBootProbe, subscribeBootProbe, type BootProbe} from './boot';
+export {startBlueprint, abortBlueprint, blueprintActive, dismissBootSplash, BOOT_PROBES, bootProbe, setBootProbe, subscribeBootProbe, type BootProbe} from './boot';

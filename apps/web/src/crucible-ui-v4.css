@@ -1603,6 +1603,17 @@ html[data-ui=plain] .width-control.is-custom {
 .slip-recheck p { margin: 0 0 8px; }
 .slip-recheck-row { display: flex; gap: 8px; align-items: center; }
 .slip-recheck-row input { max-width: 220px; }
+/* Числовой ответ по пунктам: подпись пункта, поле, подсказка точности. */
+.numeric-parts { display: flex; flex-direction: column; gap: 18px; }
+.numeric-part { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; }
+.numeric-part input { width: min(100%, 240px); }
+.interactive-answer-box > .numeric-parts, .interactive-answer-box > .numeric-parts-note { padding-inline: 28px; margin: 0; }
+@media (max-width: 767px) { .interactive-answer-box > .numeric-parts, .interactive-answer-box > .numeric-parts-note { padding-inline: 16px; } }
+.slip-recheck .numeric-parts { margin-bottom: 8px; }
+.numeric-part-results { margin: 6px 0 0; padding: 0; list-style: none; }
+.numeric-part-results li { margin: 2px 0; }
+.numeric-part-results .is-pass span { color: var(--atlas-ok); }
+.numeric-part-results .is-fail span { color: var(--atlas-ds); }
 .code-verdict-head,
 .auto-grade-head {
   display: flex;

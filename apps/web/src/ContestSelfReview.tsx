@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {MathText} from './MarkdownView';
 import {AutoGradeBanner, PartVerdicts, ReflectionField, SolutionComparison} from './Workspace';
+import {formatPartAnswers, NumericPartAnswers} from './NumericParts';
 
 type Obj = Record<string, any>;
 type SelfReview = {verdicts: Record<string, string>; reflection: string};
@@ -36,10 +37,14 @@ export function ContestSelfReview({problem, answer, result, loadSolution, onSave
 
   const selectedOption = problem.choice_options?.find((option: Obj) => option.id === answer.selected_option_id);
   const text = problem.answer_format === 'single_choice' ? selectedOption?.text
-    : problem.answer_format === 'numeric' ? answer.numeric_answer
+    : problem.answer_format === 'numeric' ? (problem.numeric_parts_meta
+      ? formatPartAnswers(answer.numeric_answer || '', problem.numeric_parts_meta, problem.parts || [])
+      : answer.numeric_answer)
     : problem.answer_format === 'code' ? answer.code
     : answer.draft;
-  const mine = text?.trim() ? (['numeric', 'code'].includes(problem.answer_format)
+  const mine = text?.trim() ? (problem.numeric_parts_meta
+    ? <NumericPartAnswers raw={answer.numeric_answer || ''} meta={problem.numeric_parts_meta} parts={problem.parts || []}/>
+    : ['numeric', 'code'].includes(problem.answer_format)
     ? <pre>{text}</pre> : <MathText text={text} spaciousMath/>) : null;
   const parts: Obj[] = problem.parts || [];
   const dirty = !saved || reflection !== saved.reflection || parts.some(part => verdicts[part.id] !== saved.verdicts[part.id]);
@@ -54,7 +59,7 @@ export function ContestSelfReview({problem, answer, result, loadSolution, onSave
       <summary>Условие задачи</summary>
       <MathText text={problem.statement}/>
     </details>
-    <AutoGradeBanner grade={result.grade}/>
+    <AutoGradeBanner grade={result.grade} parts={problem.parts || []}/>
     <SolutionComparison mine={mine} emptyLabel="Ответ не отправлен." solutionText={solution}
       solutionError={solutionError} busy={loading} onLoadSolution={() => retrySolution(n => n + 1)}/>
     <fieldset disabled={saving} className="contest-review-fields">

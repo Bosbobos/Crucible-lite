@@ -4,6 +4,7 @@ import {ChoiceButtons} from './Choice';
 import {CodeEditor} from './CodeEditor';
 import {MathText} from './MarkdownView';
 import {DraftEditor} from './Workspace';
+import {NumericPartsFields} from './NumericParts';
 import {ContestSelfReview} from './ContestSelfReview';
 import {Emblem} from './Emblem';
 import {isProblemInTrack} from './LibraryAtlasModel';
@@ -315,6 +316,11 @@ export function ContestWorkspace({
               {fmt === 'numeric' && (
                 <div className="contest-answer-fields">
                   <h2>Числовой ответ</h2>
+                  {currentProblem.numeric_parts_meta ? (
+                    <NumericPartsFields meta={currentProblem.numeric_parts_meta} parts={currentProblem.parts || []}
+                      value={currentAns.numeric_answer || ''} disabled={locked}
+                      onChange={next => updateLocalAnswer(currentProblem.id, 'numeric_answer', next)}/>
+                  ) : <>
                   {currentProblem.numeric_meta?.unit_hint && <p className="muted">{currentProblem.numeric_meta.unit_hint}</p>}
                   <label>
                     Значение
@@ -324,9 +330,10 @@ export function ContestWorkspace({
                       readOnly={locked}
                       value={currentAns.numeric_answer || ''}
                       onChange={e => updateLocalAnswer(currentProblem.id, 'numeric_answer', e.target.value)}
-                      placeholder="Например: 50 или 50.15"
+                      placeholder="Например: 50, 50.15 или 11/36"
                     />
                   </label>
+                  </>}
                 </div>
               )}
 

@@ -319,7 +319,7 @@ function App(){
   const key=materialRouteKey(next);rememberOpenedMaterial(key,material);if(routeHref(routeRef.current)!==origin)return;setPanel({...material,locationKey:key});go(next,false,!!atlasLeaf);
  });}
  async function submitAttempt(mode:'submit'|'give_up'){await run(async()=>{if(!await enqueue(()=>persist()))throw new Error('Сохранение не подтверждено. Разрешите конфликт или повторите прежнюю команду.');const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/submit','POST',{expected_revision:a.revision,mode});cacheSolution(a.id,res.solution?.text||'');receive(res.attempt,true);setSaveState('saved');});}
- async function recheckAttempt(numericAnswer:string){await run(async()=>{await enqueue(async()=>{const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/recheck','POST',{expected_revision:a.revision,numeric_answer:numericAnswer});receive(res.attempt);if(res.recheck?.passed){setVerdicts(Object.fromEntries(a.problem.parts.map((p:Obj)=>[p.id,'computation_slip'])));setErrorTag(t=>t||'careless');}});});}
+ async function recheckAttempt(numericAnswer:string){await run(async()=>{await enqueue(async()=>{const a=aRef.current!;const res=await send('practice/attempts/'+a.id+'/recheck','POST',{expected_revision:a.revision,numeric_answer:numericAnswer});receive(res.attempt);if(res.recheck?.passed){const failed=a.auto_grade?.part_results;setVerdicts(v=>Object.fromEntries(a.problem.parts.map((p:Obj)=>[p.id,!failed||failed[p.id]?.passed===false?'computation_slip':v[p.id]])));setErrorTag(t=>t||'careless');}});});}
  async function checkAttempt(payload:{scope:'sample'|'submit';numeric_answer?:string;selected_option_id?:string;code?:string}){
   await run(async()=>{
    await enqueue(async()=>{

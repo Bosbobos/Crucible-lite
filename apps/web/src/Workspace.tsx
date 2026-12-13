@@ -18,6 +18,8 @@ import {AttemptSummaryCard} from './AttemptSummaryCard';
 import {CodeEditor} from './CodeEditor';
 import {expectVerdict, hintReveal, useAwaitSpark, useVerdictMotion} from './lib/motion';
 import {PRACTICE_WIDTH, useLayoutWidth} from './WidthControl';
+import {allPartsFilled, formatPartAnswers, NumericPartAnswers, NumericPartResults, NumericPartsFields} from './NumericParts';
+import type {NumericPartMeta} from './NumericParts';
 
 type Obj = Record<string, any>;
 
@@ -202,19 +204,20 @@ export function deriveObservedSupport(help: Obj[] = []): string {
 
 const AUTO_STATUS: Record<string, string> = {AC: 'все тесты пройдены', WA: 'неверный ответ', TLE: 'превышено время', MLE: 'превышена память', RE: 'ошибка выполнения', CE: 'ошибка компиляции', correct: 'верно', incorrect: 'неверно', partial: 'частично'};
 
-export function AutoGradeBanner({grade}: {grade?: Obj | null}) {
+export function AutoGradeBanner({grade, parts = []}: {grade?: Obj | null; parts?: Obj[]}) {
   const ref = useRef<HTMLElement>(null);
   // вердикт, пришедший в ответ на «Проверить ответ», проступает «Надписью»; открытая заново попытка — без анимации
   useVerdictMotion(ref, '.auto-grade-head strong', grade ? !!grade.passed : null);
   return grade ? (
     <section ref={ref} className={'auto-grade-banner ' + (grade.passed ? 'is-pass' : 'is-fail')} role="status">
       <div className="auto-grade-head">
-        <strong title={grade.overall_status || undefined}>{grade.passed ? '✓' : '✕'} Автопроверка: {AUTO_STATUS[grade.overall_status] || (grade.passed ? 'верно' : 'неверно')}</strong>
+        <strong title={grade.overall_status || undefined}>{grade.passed ? '✓' : '✕'} Автопроверка: {AUTO_STATUS[grade.overall_status] || (grade.passed ? 'верно' : 'неверно')}{grade.part_results && ` · пунктов верно: ${grade.passed_count} из ${grade.total_count}`}</strong>
         <span>Вердикт: {VERDICT_LABELS[grade.verdict] || grade.verdict}</span>
       </div>
       {grade.format === 'numeric' && grade.parsed_value != null && (
         <p>Введённое значение: <code>{String(grade.parsed_value)}</code></p>
       )}
+      {grade.format === 'numeric' && grade.part_results && <NumericPartResults grade={grade} parts={parts}/>}
       {grade.format === 'code' && grade.total_count != null && (
         <p>
           Тесты: {grade.passed_count} / {grade.total_count}
@@ -233,22 +236,30 @@ const SLIP_RULE_IDEAS = [
 ];
 
 function SlipRecheck({attempt, busy, onRecheck}: {attempt: Obj; busy: boolean; onRecheck: (answer: string) => void}) {
-  const [answer, setAnswer] = useState('');
+  const meta: NumericPartMeta[] | undefined = attempt.problem.numeric_parts_meta;
+  const failed = meta ? Object.entries(attempt.auto_grade?.part_results || {}).filter(([, r]) => !(r as Obj).passed).map(([pid]) => pid) : [];
+  // По пунктам: исправляются только неверные, верные уходят на перепроверку как были.
+  const [answer, setAnswer] = useState(() => meta ? attempt.draft || '' : '');
   const last = attempt.slip_recheck;
+  const shown = (raw: string) => meta ? formatPartAnswers(raw, meta, attempt.problem.parts).replace(/\n/g, '; ') : raw;
+  const ready = meta ? allPartsFilled(answer, meta) && answer !== attempt.draft : !!answer.trim();
   if (last?.passed) return (
     <section className="slip-recheck is-pass" role="status">
-      <strong>✓ Исправленный ответ {last.answer} прошёл перепроверку — засчитано как ошибка в вычислении.</strong>
+      <strong>✓ Исправленный ответ {shown(last.answer)} прошёл перепроверку — засчитано как ошибка в вычислении.</strong>
       <p className="muted">Метод засчитан частично: серия не растёт, повтор через 3 дня; печати точности нет. Запишите ниже проверку, которая поймала бы ошибку, например: {SLIP_RULE_IDEAS.join('; ')}.</p>
     </section>
   );
   return (
     <section className="slip-recheck" aria-label="Ошибка в вычислении">
       <p><strong>Метод верный, ошиблись в счёте?</strong> Найдите ошибку по эталону и введите исправленный ответ — он будет перепроверен.</p>
-      <div className="slip-recheck-row">
+      {meta ? <>
+        <NumericPartsFields meta={meta} parts={attempt.problem.parts} value={answer} onChange={setAnswer} only={failed}/>
+        <div className="slip-recheck-row"><button type="button" disabled={busy || !ready} onClick={() => onRecheck(answer)}>Перепроверить</button></div>
+      </> : <div className="slip-recheck-row">
         <input type="text" inputMode="decimal" value={answer} onChange={event => setAnswer(event.target.value)} placeholder="Исправленный ответ" aria-label="Исправленный ответ"/>
         <button type="button" disabled={busy || !answer.trim()} onClick={() => onRecheck(answer.trim())}>Перепроверить</button>
-      </div>
-      {last && !last.passed && <p className="muted" role="status">✕ {last.answer} — снова неверно. Это не ошибка в вычислении: проверьте метод.</p>}
+      </div>}
+      {last && !last.passed && <p className="muted" role="status">✕ {shown(last.answer)} — снова неверно. Это не ошибка в вычислении: проверьте метод.</p>}
     </section>
   );
 }
@@ -342,6 +353,11 @@ export function Workspace({
   const theoryKind = useUpdatedTheory ? updatedTheory.kind : reference?.kind || (materials.core ? 'core' : materials.theory ? 'theory' : undefined);
   const hintCount = attempt.problem.hint_count ?? 3;
   const answerFormat: 'proof' | 'numeric' | 'single_choice' | 'code' = attempt.problem.answer_format || 'proof';
+  const numericParts: NumericPartMeta[] | undefined = answerFormat === 'numeric' ? attempt.problem.numeric_parts_meta : undefined;
+  // Пункты без поля ответа (вывод, доказательство) оцениваются самопроверкой даже после автопроверки.
+  const selfCheckedParts: Obj[] = numericParts ? attempt.problem.parts.filter((p: Obj) => !numericParts.some(m => m.part_id === p.id)) : [];
+  const answerReady = numericParts ? allPartsFilled(draft, numericParts) : !!draft.trim();
+  const mineText = numericParts ? formatPartAnswers(draft, numericParts, attempt.problem.parts) : draft;
   const [scratchNotes, setScratchNotes] = useState('');
   // Общий словарь разделов (studyLabels.ts) плюс короткие подписи Стола; отдельная копия теряла разделы («DISCRETE» на листе).
   const sectionNames: Record<string, string> = {...sections, calculus: 'Матанализ', algorithms: 'АСД и Python'};
@@ -441,6 +457,10 @@ export function Workspace({
         <h2>Числовой ответ</h2>
         <span className={'save-state ' + saveState} role="status">{saveState === 'saved' ? '✓ ' : ''}{saveLabels[saveState]}</span>
       </div>
+      {numericParts ? <>
+        <NumericPartsFields meta={numericParts} parts={attempt.problem.parts} value={draft} onChange={onDraft} disabled={!active}/>
+        {selfCheckedParts.length > 0 && <p className="muted numeric-parts-note">Остальные пункты проверите сами по эталону после проверки ответа.</p>}
+      </> : <>
       {attempt.problem.numeric_meta && (
         <p className="muted">
           {attempt.problem.numeric_meta.rounding_digits !== null && attempt.problem.numeric_meta.rounding_digits !== undefined
@@ -457,9 +477,10 @@ export function Workspace({
           disabled={!active}
           value={draft}
           onChange={event => onDraft(event.target.value)}
-          placeholder="Например: 50 или 50.15"
+          placeholder="Например: 50, 50.15 или 11/36"
         />
       </label>
+      </>}
       <details className="interactive-scratchpad">
         <summary>Черновик выкладок (локально)</summary>
         <MathEditor value={scratchNotes} onChange={setScratchNotes} readOnly={!active} />
@@ -504,7 +525,7 @@ export function Workspace({
   const hasErrorVerdict = attempt.problem.parts.some((p: Obj) => ['minor_gap', 'computation_slip', 'partial', 'incorrect', 'reviewed'].includes(verdicts[p.id] || 'correct'));
   const hasCleanVerdict = attempt.problem.parts.some((p: Obj) => ['correct', 'minor_gap'].includes(verdicts[p.id] || 'correct'));
   // Быстрый путь: вердикт уже вынесла автопроверка (число, выбор, код) — эталон и правка вердикта свёрнуты.
-  const autoChecked = !!attempt.auto_grade && answerFormat !== 'proof' && !correcting;
+  const autoChecked = !!attempt.auto_grade && answerFormat !== 'proof' && !correcting && !selfCheckedParts.length;
   const verificationBlocked = busy
     || (overrideChanged && !overrideReason.trim())
     || (needsAdmin && !adminPassword)
@@ -578,7 +599,7 @@ export function Workspace({
         <button
           ref={checkSpark.ref}
           className="primary"
-          disabled={busy || !draft.trim()}
+          disabled={busy || !answerReady}
           onClick={() => {
             if (!onCheck) return;
             checkSpark.arm();
@@ -597,16 +618,16 @@ export function Workspace({
         {correcting && <button className="text-button" onClick={() => setCorrecting(false)}>Вернуться к карточке</button>}
       </div>
 
-      <AutoGradeBanner grade={attempt.auto_grade}/>
-      {autoChecked && onRecheck && attempt.auto_grade?.format === 'numeric' && !attempt.auto_grade?.passed && !attempt.assessment_context
+      <AutoGradeBanner grade={attempt.auto_grade} parts={attempt.problem.parts}/>
+      {!!attempt.auto_grade && !correcting && answerFormat === 'numeric' && onRecheck && attempt.auto_grade?.format === 'numeric' && !attempt.auto_grade?.passed && !attempt.assessment_context
         && <SlipRecheck attempt={attempt} busy={busy} onRecheck={onRecheck}/>}
       {/* Автопроверка уже вынесла вердикт: эталон и ручная правка доступны, но не обязательны. */}
       {autoChecked ? <details className="verify-optional">
         <summary>Сравнить с эталоном</summary>
-        <SolutionComparison mine={draft.trim() ? <MathText text={draft} spaciousMath/> : null}
+        <SolutionComparison mine={mineText.trim() ? (numericParts ? <NumericPartAnswers raw={draft} meta={numericParts} parts={attempt.problem.parts}/> : <MathText text={mineText} spaciousMath/>) : null}
           emptyLabel="Ответ не сохранён в черновике."
           solutionText={solutionText} busy={busy} onLoadSolution={onLoadSolution}/>
-      </details> : <SolutionComparison mine={draft.trim() ? <MathText text={draft} spaciousMath/> : null}
+      </details> : <SolutionComparison mine={mineText.trim() ? (numericParts ? <NumericPartAnswers raw={draft} meta={numericParts} parts={attempt.problem.parts}/> : <MathText text={mineText} spaciousMath/>) : null}
         emptyLabel="Черновик пуст — сверка с решением на бумаге."
         solutionText={solutionText} busy={busy} onLoadSolution={onLoadSolution}/>}
 

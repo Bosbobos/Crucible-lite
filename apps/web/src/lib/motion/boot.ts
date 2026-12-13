@@ -33,6 +33,24 @@ export function dismissBootSplash() {
   window.setTimeout(() => el.remove(), 320);
 }
 
+/* ---------- Контракты прошлого визита ---------- */
+// Сколько контрактов было на «Сегодня» и какой они высоты: чертёж выжигает их рамки до данных.
+const CONTRACTS_KEY = 'crucible-boot-contracts';
+export function lastContracts(): {n: number; h: number} {
+  try {
+    const v = JSON.parse(localStorage.getItem(CONTRACTS_KEY) || 'null');
+    if (v && v.n >= 1 && v.n <= 8 && v.h >= 80 && v.h <= 600) return v;
+  } catch { /* по умолчанию */ }
+  return {n: 3, h: 220};
+}
+/** Запоминает число и высоту контрактов «Сегодня», когда план на экране. */
+export function rememberContracts() {
+  const cards = [...document.querySelectorAll<HTMLElement>('.v8-contract-grid > .v8-contract:not(.boot-ghost)')];
+  if (!cards.length) return;
+  const h = Math.round(Math.max(...cards.map(c => c.getBoundingClientRect().height)));
+  try {localStorage.setItem(CONTRACTS_KEY, JSON.stringify({n: cards.length, h}));} catch { /* не критично */ }
+}
+
 /* ---------- Чертёж ---------- */
 type Box = {x: number; y: number; w: number; h: number};
 export type Drawn = {box: Box; outline: Outline};
@@ -101,6 +119,8 @@ export function startTodayBlueprint(): boolean {
     drawn.get('banner')?.outline.lines.push(...o.lines);
     end = Math.max(end, o.end);
   }
+  // рамки контрактов — по числу и высоте с прошлого визита (TodayPlan рисует пустые заготовки .boot-ghost)
+  document.querySelectorAll('.boot-ghost').forEach((el, i) => draw('contract-' + i, el, e => edgePaths(e, root, 'rect'), 260 + i * 85));
   draw('rhythm', document.querySelector('.today-rhythm'), el => edgePaths(el, root, 'rect'), 240);
   draw('recent', document.querySelector('.recent-attempts-card'), el => edgePaths(el, root, 'rect'), 340);
 

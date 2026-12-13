@@ -12,6 +12,10 @@
 .dk-scorch-hold{fill:none!important;stroke:#5b2a10!important;stroke-width:1.3;stroke-linecap:round;stroke-opacity:.9!important}
 /* чертёж загрузки (boot.ts): лист пуст, пока выжигаются контуры и идут данные; рамка приложения на месте */
 html.boot-blueprint main.main>*{visibility:hidden}
+/* заготовки контрактов для чертежа: занимают место только под чертежом, вместо заглушки плана */
+.boot-ghosts{display:none!important}
+html.boot-blueprint .boot-ghosts{display:grid!important}
+html.boot-blueprint .v8-contracts>.sheet-skeleton{display:none}
 .btn-ember{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--x) var(--y),rgba(255,214,140,.75),rgba(255,140,40,.45) var(--r),transparent calc(var(--r) + 26px))}
 @media (prefers-reduced-motion: reduce){.dk-svg,.btn-ember{display:none}}
 /* Смена экрана (transition.ts): новый лист проступает мягкой волной сверху вниз поверх старого, ~0.26 с, без огня.

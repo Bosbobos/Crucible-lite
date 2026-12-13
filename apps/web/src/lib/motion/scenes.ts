@@ -62,7 +62,7 @@ export const todayScene: Scene = level => {
   const plo = add(outline(pl, 'rect', 160, root, svg)), plSig = add(outline(plSigEl, 'dia', 220, root, svg));
   const plan = cards.map((card, i) => {
     const sig = q('.v8-sigil', card), d = 80 + i * 85;
-    return {card, sig, co: add(outline(card, 'rect', d, root, svg)), so: add(outline(sig, 'dia', d + 90, root, svg)), i};
+    return {card, sig, co: reuse('contract-' + i, card) ?? add(outline(card, 'rect', d, root, svg)), so: add(outline(sig, 'dia', d + 90, root, svg)), i};
   });
   const deckSigEl = deckCard ? q('.v8-sigil', deckCard) : null;
   const dko = add(outline(deckCard, 'rect', 260, root, svg)), dkSig = add(outline(deckSigEl, 'dia', 330, root, svg));

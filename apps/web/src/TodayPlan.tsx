@@ -3,6 +3,7 @@ import {MathText} from './MarkdownView';
 import {ErrorNotice, SheetSkeleton} from './Feedback';
 import {DailyWorksheetPanels, useDailyWorksheet, type HandwrittenTransport} from './Handwritten';
 import {discipline} from './disciplines';
+import {lastContracts, rememberContracts} from './lib/motion/boot';
 
 type Obj = Record<string, any>;
 
@@ -168,6 +169,7 @@ export function TodayPlan({
           </p>
         )}
 
+        {!plan && dataLoading && <BootGhosts/>}
         {!plan && (dataLoading
           ? <SheetSkeleton label="Загрузка плана" heading={false} lines={3}/>
           : catalogAvailable
@@ -179,7 +181,7 @@ export function TodayPlan({
         )}
 
         {plan && planTotal > 0 && (
-          <div className="v8-contract-grid">
+          <div className="v8-contract-grid" ref={rememberContractsRef}>
             {[...activeItems, ...reviewItems, ...newItems].map((p: Obj, i: number) => renderContract(p, i))}
           </div>
         )}
@@ -254,4 +256,17 @@ export function TodayPlan({
       {plan && <DailyWorksheetPanels state={ws} plan={plan} transport={handwriting}/>}
     </div>
   );
+}
+
+/** Пустые рамки контрактов прошлого визита: видны только чертежу загрузки (lib/motion/boot.ts), иначе display: none. */
+function BootGhosts() {
+  const {n, h} = lastContracts();
+  return <div className="v8-contract-grid boot-ghosts" aria-hidden="true">
+    {Array.from({length: n}, (_, i) => <article key={i} className="v8-contract boot-ghost" style={{height: h}}/>)}
+  </div>;
+}
+
+/** После отрисовки плана запоминаем число и высоту контрактов для следующего чертежа. */
+function rememberContractsRef(el: HTMLDivElement | null) {
+  if (el) requestAnimationFrame(rememberContracts);
 }

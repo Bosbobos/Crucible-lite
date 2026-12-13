@@ -11,12 +11,12 @@ level_reason: Пуассоновская парадигма для «совпа�
 pool: extension
 status: published
 section: probability
-topic_id: bh-random-variables
+topic_id: d140-ch07-poissonization
 estimated_minutes:
 - 10
 - 18
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -82,5 +82,5 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-random-variables/theory#4-7-poisson
-- bh-probability-counting/theory#1-4-birthday-problem
+- d140-ch07-poissonization/theory#7-1-poisson-distribution
+- d140-ch01-fundamentals/theory#1-4-the-birthday-problem

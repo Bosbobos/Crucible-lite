@@ -11,12 +11,12 @@ level_reason: Три индикаторные суммы и проверка, ч
 pool: train
 status: published
 section: probability
-topic_id: bh-expectation
+topic_id: d140-ch08-expectation
 estimated_minutes:
 - 8
 - 15
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -75,4 +75,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- d140-ch08-expectation/theory#8-5-method-of-indicators

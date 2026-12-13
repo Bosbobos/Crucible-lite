@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: bh-conditional-expectation
+topic_id: d140-ch09-conditioning-revisited
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -43,7 +43,7 @@ hints:
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-conditional-expectation/theory#9-2-conditional-expectation-given-a-random-variable
+- d140-ch09-conditioning-revisited/theory#9-2-expectation-by-conditioning
 - bh-conditional-expectation/theory#9-5-conditional-variance-and-eve-s-law
 answer_format: numeric
 numeric_check:

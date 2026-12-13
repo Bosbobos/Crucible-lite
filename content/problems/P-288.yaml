@@ -11,12 +11,12 @@ level_reason: Включения-исключения по четырём мас
 pool: train
 status: published
 section: probability
-topic_id: bh-probability-counting
+topic_id: d140-ch05-collections-of-events
 estimated_minutes:
 - 6
 - 12
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -80,4 +80,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-probability-counting/theory#1-6-inclusion-exclusion
+- d140-ch05-collections-of-events/theory#5-2-inclusion-exclusion

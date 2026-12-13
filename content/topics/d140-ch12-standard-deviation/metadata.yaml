@@ -1,0 +1,66 @@
+id: d140-ch12-standard-deviation
+title: 'Chapter 12: Standard Deviation'
+widget: null
+role: canonical
+skill_ids:
+- PR-06
+- v2.PR.07
+- v2.PR.08
+prerequisites:
+- d140-ch11-markov-chain-monte-carlo
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: standard-deviation
+    title: Standard Deviation
+    reference: Adhikari & Pitman, Data 140 Textbook, Standard Deviation, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-12/standard-deviation/
+    source_file: content/Chapter_12/00_Standard_Deviation.ipynb
+    source_sha256: e0f27e59cda8720028d6e21a0b58fbae398572fe18aa90218594d728ba194971
+  - anchor: 12-1-definition
+    title: 12.1 Definition
+    reference: Adhikari & Pitman, Data 140 Textbook, §12.1 Definition, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-12/definition/
+    source_file: content/Chapter_12/01_Definition.ipynb
+    source_sha256: f26d94818f56be67376d9df708703ebb505813e72b13f0863953cffeaa429615
+  - anchor: 12-2-prediction-and-estimation
+    title: 12.2 Prediction and Estimation
+    reference: Adhikari & Pitman, Data 140 Textbook, §12.2 Prediction and Estimation,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-12/prediction-and-estimation/
+    source_file: content/Chapter_12/02_Prediction_and_Estimation.ipynb
+    source_sha256: 759cab88faece92c2dbd5f95ef89c1f3a989b02adfd6241a516b041afa51e164
+  - anchor: 12-3-tail-bounds
+    title: 12.3 Tail Bounds
+    reference: Adhikari & Pitman, Data 140 Textbook, §12.3 Tail Bounds, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-12/bounds/
+    source_file: content/Chapter_12/03_Bounds.ipynb
+    source_sha256: 871a1d816d436ac0754ec10268d6388eb18e9617676b953b6068f73afcf2e45d
+  - anchor: 12-4-heavy-tails
+    title: 12.4 Heavy Tails
+    reference: Adhikari & Pitman, Data 140 Textbook, §12.4 Heavy Tails, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-12/heavy-tails/
+    source_file: content/Chapter_12/04_Heavy_Tails.ipynb
+    source_sha256: cfcf430e6f2b844ca8772e25b911241e1039cde2071e3052322abbaa0f45026f
+  - anchor: 12-5-exercises
+    title: 12.5 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §12.5 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-12/exercises/
+    source_file: content/Chapter_12/05_Exercises.ipynb
+    source_sha256: fa49325c7c0ef6b0882be1de87aa00af95be50c2dddb36acefa4d3f2e44cbb88
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

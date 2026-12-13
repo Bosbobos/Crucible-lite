@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-expectation
+topic_id: d140-ch08-expectation
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -39,15 +39,15 @@ remember: '**Coupon collector:** cut a waiting process into stages with constant
 hints:
 - 'Split the waiting time into stages: the time to get a new face when $k$ distinct faces are already seen.'
 - When $k$ faces have been seen, each roll gives a new face with probability $\frac{6-k}6$, so the stage length is geometric with mean $\frac6{6-k}$.
-- '📘 Ядро темы: [линейность](study-material:vault-expectation#^lin). Геометрическое распределение (среднее время ожидания успеха с вероятностью $p$ равно $1/p$) — Blitzstein–Hwang, 4.3–4.4.
+- '📘 Ядро темы: [линейность](study-material:d140-ch08-expectation/theory#8-4-additivity). Геометрическое распределение (среднее время ожидания успеха с вероятностью $p$ равно $1/p$) — Blitzstein–Hwang, 4.3–4.4.
 
 
-  [Матожидание, дисперсия и индикаторы](study-material:vault-expectation#^lin)'
+  [Матожидание, дисперсия и индикаторы](study-material:d140-ch08-expectation/theory#8-4-additivity)'
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-expectation/core
-- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- d140-ch08-expectation/theory#8-1-definition
+- d140-ch08-expectation/theory#8-5-method-of-indicators
 answer_format: numeric
 numeric_check:
   expected: 14.7

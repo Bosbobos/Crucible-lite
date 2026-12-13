@@ -11,12 +11,12 @@ level_reason: Сдвиг на первого ребёнка сводит к ге
 pool: train
 status: published
 section: probability
-topic_id: bh-random-variables
+topic_id: d140-ch09-conditioning-revisited
 estimated_minutes:
 - 4
 - 8
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -72,4 +72,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-random-variables/theory#4-3-geometric-and-first-success
+- d140-ch09-conditioning-revisited/theory#9-3-expected-waiting-times

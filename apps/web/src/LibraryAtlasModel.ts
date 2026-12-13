@@ -116,6 +116,7 @@ function skillGroupRank(skillId: string): number {
 }
 
 function materialGroupRank(m: AtlasMaterial): number {
+  if (m.id.startsWith('d140-')) return SECTION_RANK.probability;
   if (/^X-C\d+$/.test(m.id)) return 7;
   const skills = m.skill_ids || [];
   if (skills.length) {
@@ -125,11 +126,36 @@ function materialGroupRank(m: AtlasMaterial): number {
   if (/^(LA-C|linalg-)/.test(m.id)) return 0;
   if (/^(CA-C|calculus-)/.test(m.id)) return 1;
   if (/^(MV-C|multivariable-)/.test(m.id)) return 2;
-  if (/^(PR-C|bh-|probability-|vault-bayes|vault-expectation)/.test(m.id)) return 3;
+  if (/^(d140-|PR-C|bh-|probability-|vault-bayes|vault-expectation)/.test(m.id)) return 3;
   if (/^(ST-C|stat-)/.test(m.id)) return 4;
   if (/^(DS-C|discrete-|asd-)/.test(m.id)) return 5;
   if (/^(OD-C|ode-|vault-first-order)/.test(m.id)) return 6;
   return 7;
+}
+
+const data140 = [
+  'd140-ch01-fundamentals', 'd140-ch02-calculating-chances', 'd140-ch03-random-variables',
+  'd140-ch04-relations-between-variables', 'd140-ch05-collections-of-events', 'd140-ch06-random-counts',
+  'd140-ch07-poissonization', 'd140-ch08-expectation', 'd140-ch09-conditioning-revisited',
+  'd140-ch10-markov-chains', 'd140-ch11-markov-chain-monte-carlo', 'd140-ch12-standard-deviation',
+  'd140-ch13-variance-via-covariance', 'd140-ch14-the-central-limit-theorem', 'd140-ch15-continuous-distributions',
+  'd140-ch16-transformations', 'd140-ch17-joint-densities', 'd140-ch18-the-normal-and-gamma-families',
+  'd140-ch19-distributions-of-sums', 'd140-ch20-approaches-to-estimation', 'd140-ch21-the-beta-and-the-binomial',
+];
+
+const legacyProbability = [
+  'PR-C01', 'PR-C02', 'PR-C03',
+  'PR-C04', 'PR-C05', 'bh-conditional-expectation',
+  'bh-conditional-probability', 'bh-continuous-distributions', 'bh-expectation',
+  'bh-gamma-gaussian-integrals', 'bh-joint-distributions', 'bh-limit-theorems',
+  'bh-probability-counting', 'bh-random-variables', 'bh-transformations',
+  'probability-clt-bit-errors', 'probability-conditional-density-moments', 'probability-conditional-independence',
+  'probability-first-step-recurrences', 'probability-tail-expectation', 'vault-bayes',
+  'vault-expectation',
+];
+
+function data140Chapters(...numbers: number[]): string[] {
+  return numbers.map(number => data140[number - 1]);
 }
 
 export const atlasDisciplines: AtlasDiscipline[] = [
@@ -144,16 +170,19 @@ export const atlasDisciplines: AtlasDiscipline[] = [
     {id:'limits', title:'Пределы, масштабы и Тейлор', description:'Вещественные числа и функции. Пределы, последовательности и формула Тейлора.', skills:['v2.CA.01','v2.CA.02','v2.CA.03','CA-01','CA-02','CA-06','CA-09'], materials:['calculus-foundations','calculus-functions','calculus-taylor']},
     {id:'derivatives', title:'Непрерывность и производная', description:'Непрерывность, логарифмическое и неявное дифференцирование.', skills:['v2.CA.04','v2.CA.05','CA-03','CA-08'], materials:['calculus-exponential']},
     {id:'extrema', title:'Экстремумы и неравенства', description:'Монотонность, экстремумы и доказательство неравенств.', skills:['v2.CA.06','CA-07','CA-11'], materials:[]},
-    {id:'integrals', title:'Интегралы и ряды', description:'Вычисление, сходимость и параметр. Числовые и степенные ряды.', skills:['v2.CA.07','v2.CA.08','v2.CA.09','v2.CA.10','v2.CA.11','v2.CA.12','CA-04','CA-05','CA-10'], materials:['bh-gamma-gaussian-integrals','X-C02']},
+    {id:'integrals', title:'Интегралы и ряды', description:'Вычисление, сходимость и параметр. Числовые и степенные ряды.', skills:['v2.CA.07','v2.CA.08','v2.CA.09','v2.CA.10','v2.CA.11','v2.CA.12','CA-04','CA-05','CA-10'], materials:['X-C02']},
     {id:'multivariable', title:'Многомерный анализ и оптимизация', description:'Локальная геометрия, градиентный спуск, оптимизация, замена координат и многомерное интегрирование.', skills:['v2.MV.01','v2.MV.02','v2.MV.03','v2.MV.04','v2.OPT.01','v2.OPT.02','MV-01','MV-02','MV-03'], materials:['optimization-gradient-descent']},
   ]},
   {id:'probability', title:'Вероятности', hall:'Зал Возможностей', color:'#7450A4', sections:['probability','statistics','ml_interview'], topics:[
-    {id:'outcomes', title:'Условие и пространство исходов', description:'Условная вероятность, независимость, формула полной вероятности и Байеса.', skills:['v2.PR.01','v2.PR.02','v2.PR.03','PR-01','PR-02','PR-10'], materials:['bh-probability-counting','bh-conditional-probability','vault-bayes']},
-    {id:'distributions', title:'Случайные величины и распределения', description:'Дискретные и непрерывные распределения. Преобразования случайных величин.', skills:['v2.PR.04','v2.PR.05','v2.PR.06','PR-06','PR-07','PR-08'], materials:['bh-random-variables','bh-continuous-distributions','bh-transformations']},
-    {id:'expectation', title:'Матожидание и индикаторы', description:'Матожидание, индикаторы и линейность. Дисперсия и ковариация.', skills:['v2.PR.07','v2.PR.08','PR-03'], materials:['bh-expectation','vault-expectation','probability-tail-expectation']},
-    {id:'conditional', title:'Совместность и условное ожидание', description:'Совместные распределения, условное ожидание и отсутствие памяти.', skills:['v2.PR.09','v2.PR.10','PR-04','PR-09'], materials:['bh-joint-distributions','bh-conditional-expectation']},
-    {id:'limits-statistics', title:'Предельные оценки и статистика', description:'Вероятностные оценки, ЗБЧ и ЦПТ. Оценки параметров, интервалы и гипотезы.', skills:['v2.PR.11','v2.PR.12','v2.ST.01','v2.ST.02','v2.ST.03','v2.ST.04','v2.ST.05','PR-05','PR-11','PR-12','ST-01'], materials:['bh-limit-theorems','stat-sampling']},
+    {id:'outcomes', title:'Условие и пространство исходов', description:'Условная вероятность, независимость, формула полной вероятности и Байеса.', skills:['v2.PR.01','v2.PR.02','v2.PR.03','PR-01','PR-02','PR-10'], materials:data140Chapters(1,2,5)},
+    {id:'distributions', title:'Случайные величины и распределения', description:'Дискретные и непрерывные распределения. Преобразования случайных величин.', skills:['v2.PR.04','v2.PR.05','v2.PR.06','PR-06','PR-07','PR-08'], materials:data140Chapters(3,4,6,7,15,16,17,18)},
+    {id:'expectation', title:'Матожидание и индикаторы', description:'Матожидание, индикаторы и линейность. Дисперсия и ковариация.', skills:['v2.PR.07','v2.PR.08','PR-03'], materials:data140Chapters(8,12,13)},
+    {id:'conditional', title:'Совместность и условное ожидание', description:'Совместные распределения, условное ожидание и отсутствие памяти.', skills:['v2.PR.09','v2.PR.10','PR-04','PR-09'], materials:data140Chapters(9,10,11)},
+    {id:'limits-statistics', title:'Предельные оценки и статистика', description:'Вероятностные оценки, ЗБЧ и ЦПТ. Оценки параметров, интервалы и гипотезы.', skills:['v2.PR.11','v2.PR.12','v2.ST.01','v2.ST.02','v2.ST.03','v2.ST.04','v2.ST.05','PR-05','PR-11','PR-12','ST-01'], materials:[...data140Chapters(14,19,20,21),'stat-sampling']},
     {id:'ml-interview', title:'База ML к собеседованию', description:'Метрики качества, линейные модели, деревья и регуляризация.', skills:['v2.ML.01','v2.ML.02'], materials:[]},
+  ]},
+  {id:'probability-legacy', title:'Теория вероятностей · Legacy', hall:'Архив вероятностей', color:'#7450A4', sections:[], topics:[
+    {id:'probability-archive', title:'Прежний курс', description:'Трактаты Blitzstein–Hwang, конспекты и сводные модули.', skills:[], materials:legacyProbability},
   ]},
   {id:'discrete', title:'Дискретная математика', hall:'Зал Связей', color:'#A64744', sections:['discrete','combinatorics'], topics:[
     {id:'counting', title:'Логика, индукция и подсчёт', description:'Высказывания, кванторы, индукция, биномиальные тождества и включения-исключения.', skills:['BR01','v2.DS.01','CO-01'], materials:['discrete-foundations','discrete-induction']},
@@ -304,6 +333,13 @@ const TOPIC_ORDER: Record<string, number> = {
   'sq-af-06-resume-defense': 2250, 'sq-af-07-mock-interview': 2260, 'sq-af-08-solution-blueprint': 2270,
 };
 
+function topicOrder(id: string): number | undefined {
+  const chapter = data140.indexOf(id);
+  if (chapter >= 0) return 600 + chapter * 10;
+  const rank = TOPIC_ORDER[id];
+  return legacyProbability.includes(id) && rank !== undefined ? 1000 + rank : rank;
+}
+
 export function sortMaterials<T extends AtlasMaterial>(items: T[], universe: AtlasMaterial[] = items): T[] {
   const byId = new Map(universe.map(m => [m.id, m]));
   const memo = new Map<string, number>();
@@ -328,9 +364,9 @@ export function sortMaterials<T extends AtlasMaterial>(items: T[], universe: Atl
     m.skill_ids?.length ? Math.min(...m.skill_ids.map(skillRank)) : 999;
 
   return [...items].sort((a, b) => {
-    const aKnown = a.id in TOPIC_ORDER, bKnown = b.id in TOPIC_ORDER;
-    if (aKnown && bKnown) return TOPIC_ORDER[a.id] - TOPIC_ORDER[b.id];
-    if (aKnown !== bKnown) return aKnown ? -1 : 1;
+    const aRank = topicOrder(a.id), bRank = topicOrder(b.id);
+    if (aRank !== undefined && bRank !== undefined) return aRank - bRank || a.id.localeCompare(b.id);
+    if (aRank !== undefined || bRank !== undefined) return aRank !== undefined ? -1 : 1;
     return materialGroupRank(a) - materialGroupRank(b)
       || effectiveDepth(a) - effectiveDepth(b)
       || minSkill(a) - minSkill(b)
@@ -362,13 +398,9 @@ export const disciplineSeries: Record<string, string[]> = {
     'multivariable-fields', 'multivariable-chain', 'multivariable-extrema', 'multivariable-integration',
     'optimization-gradient-descent',
   ],
-  // Blitzstein–Hwang, затем статистика по MIT 18.05
-  probability: [
-    'bh-probability-counting', 'bh-conditional-probability', 'probability-conditional-independence', 'bh-random-variables',
-    'bh-expectation', 'probability-tail-expectation', 'bh-continuous-distributions', 'bh-joint-distributions',
-    'bh-transformations', 'bh-conditional-expectation', 'bh-limit-theorems', 'probability-first-step-recurrences',
-    'stat-sampling', 'stat-likelihood', 'stat-testing', 'stat-confidence',
-  ],
+  // Berkeley Data 140, затем статистика по MIT 18.05
+  probability: [...data140, 'stat-sampling', 'stat-likelihood', 'stat-testing', 'stat-confidence'],
+  'probability-legacy': legacyProbability,
   // Lehman–Leighton–Meyer, Mathematics for Computer Science, и конспекты того же MIT 6.042J
   discrete: ['discrete-foundations', 'discrete-induction', 'discrete-double-counting', 'discrete-correctness', 'discrete-complexity', 'discrete-graphs', 'discrete-probabilistic-method'],
   // Генкин–Итенберг–Фомин, олимпиадная логика (Lehman–Leighton–Meyer), подсчёт (Levin), выжимка ЦУ
@@ -405,7 +437,7 @@ export function columnRows<M extends AtlasMaterial>(
     const material = byId.get(id);
     if (!material || !(material.materials.core || material.materials.theory)) continue;
     if (material.role === 'digest' && !(track && material.track_ids?.includes(track.id))) continue;
-    const bound = problems.filter(p => p.topic_id === id && (!p.pool || p.pool === 'train'));
+    const bound = legacyProbability.includes(id) ? [] : problems.filter(p => p.topic_id === id && (!p.pool || p.pool === 'train'));
     const scoped = allowed ? bound.filter(p => allowed.has(p.primary_skill_id)) : bound;
     if (allowed && !scoped.length && !(material.skill_ids || []).some(s => allowed.has(s))) continue;
     rows.push({material, problems: sortProblems(bound)});
@@ -467,8 +499,9 @@ export function nextOrderedMaterial(
   currentKind?: 'core' | 'theory',
 ): {material: AtlasMaterial; kind: 'core' | 'theory'} | undefined {
   const isSideQuest = isSideQuestId(currentId);
+  const series = data140.includes(currentId) ? data140 : legacyProbability.includes(currentId) ? legacyProbability : null;
   const published = sortMaterials(
-    materials.filter(m => (isSideQuestId(m.id) === isSideQuest) && (m.materials?.core || m.materials?.theory)),
+    materials.filter(m => (series ? series.includes(m.id) : isSideQuestId(m.id) === isSideQuest) && (m.materials?.core || m.materials?.theory)),
     materials,
   );
   const idx = published.findIndex(m => m.id === currentId);
@@ -486,14 +519,14 @@ export function materialProblems(
   problems: AtlasProblem[],
   allMaterials: AtlasMaterial[] = [],
 ): AtlasProblem[] {
-  if (!material) return [];
+  if (!material || legacyProbability.includes(material.id)) return [];
   const train = problems.filter(p => !p.pool || p.pool === 'train');
   const direct = train.filter(p =>
     p.topic_id === material.id
-    || Boolean(material.skill_ids?.includes(p.primary_skill_id))
+    || (!data140.includes(material.id) && Boolean(material.skill_ids?.includes(p.primary_skill_id)))
     || Boolean(p.theory_sections?.some(ref => ref.startsWith(material.id + '/'))),
   );
-  if (direct.length > 0) return sortProblems(direct);
+  if (direct.length > 0 || data140.includes(material.id)) return sortProblems(direct);
   const location = findAtlasLocation(material.id, allMaterials.length ? allMaterials : [material], train);
   if (location) return topicProblems(location.topic, train);
   return [];

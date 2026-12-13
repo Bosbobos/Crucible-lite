@@ -11,12 +11,12 @@ level_reason: Условная независимость при данном у
 pool: extension
 status: published
 section: probability
-topic_id: bh-conditional-probability
+topic_id: d140-ch02-calculating-chances
 estimated_minutes:
 - 8
 - 15
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -98,5 +98,5 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
-- bh-conditional-probability/theory#2-5-independence-of-events
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
+- d140-ch02-calculating-chances/theory#2-3-multiplication

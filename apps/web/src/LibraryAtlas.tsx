@@ -44,15 +44,15 @@ type Props = {
 const roman=['I','II','III','IV','V','VI','VII'];
 // Полка архива: дисциплины группами. Новая дисциплина без группы попадает в «Другие залы».
 const archiveLayout=[
-  {title:'Математика',ids:['calculus','linalg','ode','probability','discrete','logic']},
+  {title:'Математика',ids:['calculus','linalg','ode','probability','probability-legacy','discrete','logic']},
   {title:'Информатика',ids:['algorithms']},
   {title:'Машинное обучение',ids:['ml']},
 ];
-const disciplineCode:Record<string,string>={calculus:'МА',linalg:'ЛА',ode:'ДУ',probability:'ТВ',discrete:'ДМ',logic:'ЛГ',algorithms:'АЛ',ml:'МО'};
+const disciplineCode:Record<string,string>={calculus:'МА',linalg:'ЛА',ode:'ДУ',probability:'ТВ','probability-legacy':'ТВ',discrete:'ДМ',logic:'ЛГ',algorithms:'АЛ',ml:'МО'};
 // Палитра дисциплин — токены --disc-* из tokens.css (общие с «Сегодня»); второе значение — запасное.
 const disciplinePalette:Record<string,[string,string,string]>={
   calculus:['ca','#0F5A75','#1E86A8'],ode:['od','#0C6359','#1B9886'],linalg:['la','#2A4597','#4A6BD0'],
-  probability:['pr','#553A85','#7A5BB8'],discrete:['ds','#8A3533','#B55A55'],logic:['ds','#8A3533','#B55A55'],algorithms:['al','#3B4F63','#5A7690'],ml:['ml','#7A3560','#A8578A'],
+  probability:['pr','#553A85','#7A5BB8'],'probability-legacy':['pr','#553A85','#7A5BB8'],discrete:['ds','#8A3533','#B55A55'],logic:['ds','#8A3533','#B55A55'],algorithms:['al','#3B4F63','#5A7690'],ml:['ml','#7A3560','#A8578A'],
 };
 const disciplineColors=(d:AtlasDiscipline):CSSProperties=>{
   const [key,a,b]=disciplinePalette[d.id]||['',d.color,d.color];

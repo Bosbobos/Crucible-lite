@@ -1,0 +1,79 @@
+id: d140-ch06-random-counts
+title: 'Chapter 6: Random Counts'
+widget: null
+role: canonical
+skill_ids:
+- v2.PR.04
+prerequisites:
+- d140-ch05-collections-of-events
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: random-counts
+    title: Random Counts
+    reference: Adhikari & Pitman, Data 140 Textbook, Random Counts, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/random-counts/
+    source_file: content/Chapter_06/00_Random_Counts.ipynb
+    source_sha256: 24cc9231661a4cfccd3a10f7c221c2fcf9981fac4f976c9be4cb63aeb1f07291
+  - anchor: 6-1-the-binomial-distribution
+    title: 6.1 The Binomial Distribution
+    reference: Adhikari & Pitman, Data 140 Textbook, §6.1 The Binomial Distribution,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/binomial-distribution/
+    source_file: content/Chapter_06/01_Binomial_Distribution.ipynb
+    source_sha256: a3696101041c976bdb0c54b01fde4080687514ea8fc1ca86bbceae6246e85a3a
+  - anchor: 6-2-examples
+    title: 6.2 Examples
+    reference: Adhikari & Pitman, Data 140 Textbook, §6.2 Examples, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/examples/
+    source_file: content/Chapter_06/02_Examples.ipynb
+    source_sha256: be23d5e254381c64a357b2acf669ba07eb2faa9bffa6e681f5e57c3c14751b55
+  - anchor: 6-3-multinomial-distribution
+    title: 6.3 Multinomial Distribution
+    reference: Adhikari & Pitman, Data 140 Textbook, §6.3 Multinomial Distribution,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/multinomial-distribution/
+    source_file: content/Chapter_06/03_Multinomial_Distribution.ipynb
+    source_sha256: c4e312ff20411aceacc4a0fbfcb0604deb31460ff8780d83875653c1573ce252
+  - anchor: 6-4-the-hypergeometric-revisited
+    title: 6.4 The Hypergeometric, Revisited
+    reference: Adhikari & Pitman, Data 140 Textbook, §6.4 The Hypergeometric, Revisited,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/the-hypergeometric-revisited/
+    source_file: content/Chapter_06/04_The_Hypergeometric_Revisited.ipynb
+    source_sha256: 39645e4532e121e6017385e29639880fed71e15c974a68ab5858ca202f23afc4
+  - anchor: 6-5-odds-ratios
+    title: 6.5 Odds Ratios
+    reference: Adhikari & Pitman, Data 140 Textbook, §6.5 Odds Ratios, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/odds-ratios/
+    source_file: content/Chapter_06/05_Odds_Ratios.ipynb
+    source_sha256: b2d133ba85ea038aac39d3529e7d95157cd6290ba4214f53c27a5c6a39b6788c
+  - anchor: 6-6-the-law-of-small-numbers
+    title: 6.6 The Law of Small Numbers
+    reference: Adhikari & Pitman, Data 140 Textbook, §6.6 The Law of Small Numbers,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/law-of-small-numbers/
+    source_file: content/Chapter_06/06_Law_of_Small_Numbers.ipynb
+    source_sha256: d47f013592b8f32c58ea7539f014555d714800e3ad184731c075e7df0699abf6
+  - anchor: 6-7-exercises
+    title: 6.7 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §6.7 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-06/exercises/
+    source_file: content/Chapter_06/07_Exercises.ipynb
+    source_sha256: 6d8bbc32988280f38c31297fb6d4cc09e08e9458fb5cd3d3293a9a80f1e128c9
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

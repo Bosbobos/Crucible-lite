@@ -11,10 +11,10 @@ level_reason: Предварительный уровень кандидата S
 pool: train
 status: published
 section: probability
-topic_id: bh-random-variables
+topic_id: d140-ch07-poissonization
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: result
@@ -73,7 +73,7 @@ hints: []
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-random-variables/theory#4-7-poisson
+- d140-ch07-poissonization/theory#7-1-poisson-distribution
 answer_format: numeric
 numeric_check:
   expected: 0.006738

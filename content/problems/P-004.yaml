@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-expectation
+topic_id: d140-ch08-expectation
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
@@ -43,15 +43,15 @@ remember: «Expected number of …» → **sum of indicators**; linearity works 
 hints:
 - Write $X$ as a sum of indicators.
 - $X=\sum I_k$, $I_k=1$ if person $k$ gets their own hat. $E I_k=\frac1n$; for $j\ne k$, $E[I_jI_k]=\frac1{n(n-1)}$.
-- '📘 Ядро темы: [индикаторы](study-material:vault-expectation#^ind) и [дисперсия суммы](study-material:vault-expectation#^var). Глубже — Blitzstein–Hwang, 4.4, 7.3.
+- '📘 Ядро темы: [индикаторы](study-material:d140-ch08-expectation/theory#8-5-method-of-indicators) и [дисперсия суммы](study-material:d140-ch12-standard-deviation/theory#12-1-definition). Глубже — Blitzstein–Hwang, 4.4, 7.3.
 
 
-  [Матожидание, дисперсия и индикаторы](study-material:vault-expectation#^ind)
+  [Матожидание, дисперсия и индикаторы](study-material:d140-ch08-expectation/theory#8-5-method-of-indicators)
 
 
-  [Матожидание, дисперсия и индикаторы](study-material:vault-expectation#^var)'
+  [Матожидание, дисперсия и индикаторы](study-material:d140-ch12-standard-deviation/theory#12-1-definition)'
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-expectation/core
-- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- d140-ch08-expectation/theory#8-1-definition
+- d140-ch08-expectation/theory#8-5-method-of-indicators

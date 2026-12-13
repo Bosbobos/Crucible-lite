@@ -1,0 +1,68 @@
+id: d140-ch09-conditioning-revisited
+title: 'Chapter 9: Conditioning, Revisited'
+widget: null
+role: canonical
+skill_ids:
+- PR-04
+- PR-05
+- PR-09
+- v2.PR.02
+- v2.PR.04
+- v2.PR.09
+- v2.PR.10
+- v2.PR.12
+prerequisites:
+- d140-ch08-expectation
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: conditioning-revisited
+    title: Conditioning, Revisited
+    reference: Adhikari & Pitman, Data 140 Textbook, Conditioning, Revisited, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-09/conditioning-revisited/
+    source_file: content/Chapter_09/00_Conditioning_Revisited.ipynb
+    source_sha256: 16a1c4adbc19f965d7772d15806fbcd5248eccb7f1d6d1b7d55be20fad0094e0
+  - anchor: 9-1-probability-by-conditioning
+    title: 9.1 Probability by Conditioning
+    reference: Adhikari & Pitman, Data 140 Textbook, §9.1 Probability by Conditioning,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-09/probability-by-conditioning/
+    source_file: content/Chapter_09/01_Probability_by_Conditioning.ipynb
+    source_sha256: f320da5f5f5fcb5263bf2f0ece0d3142c693ca349c4586776c35544074e361f1
+  - anchor: 9-2-expectation-by-conditioning
+    title: 9.2 Expectation by Conditioning
+    reference: Adhikari & Pitman, Data 140 Textbook, §9.2 Expectation by Conditioning,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-09/expectation-by-conditioning/
+    source_file: content/Chapter_09/02_Expectation_by_Conditioning.ipynb
+    source_sha256: b63b4815f1bb9c2ee04d13cf282539368369c7bcc5d57f0ecd38a016f30cf031
+  - anchor: 9-3-expected-waiting-times
+    title: 9.3 Expected Waiting Times
+    reference: Adhikari & Pitman, Data 140 Textbook, §9.3 Expected Waiting Times,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-09/expected-waiting-times/
+    source_file: content/Chapter_09/03_Expected_Waiting_Times.ipynb
+    source_sha256: 5b0ad8316a1d8cfdfc5d08f7521344567c7024c5b239a98eb0ba8a80febfa3e7
+  - anchor: 9-4-exercises
+    title: 9.4 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §9.4 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-09/exercises/
+    source_file: content/Chapter_09/04_Exercises.ipynb
+    source_sha256: 729ac327785b520356dab6aa0d937ebb49393d1feaa64fe7e3cbaa48552ae2cf
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

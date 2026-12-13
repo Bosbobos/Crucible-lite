@@ -11,12 +11,12 @@ level_reason: Нужно понять, что ошибки не видны ро�
 pool: train
 status: published
 section: probability
-topic_id: bh-random-variables
+topic_id: d140-ch06-random-counts
 estimated_minutes:
 - 6
 - 12
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -80,4 +80,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-random-variables/theory#3-3-bernoulli-and-binomial
+- d140-ch06-random-counts/theory#6-1-the-binomial-distribution

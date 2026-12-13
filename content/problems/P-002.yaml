@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-bayes
+topic_id: d140-ch02-calculating-chances
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -42,12 +42,12 @@ remember: The natural guess $\frac12$ treats the two candidate cards as equally 
 hints:
 - 'Count sides, not cards: the observation is «a red side is visible».'
 - There are 3 red sides, equally likely to be the visible one. On how many of them is the other side red?
-- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:vault-bayes). Conditional probability, Bayes' formula — Blitzstein–Hwang, 2.3.
+- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:d140-ch02-calculating-chances/theory#2-5-updating-probabilities). Conditional probability, Bayes' formula — Blitzstein–Hwang, 2.3.
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-bayes/core
-- bh-conditional-probability/theory#2-2-definition-and-intuition
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
+- d140-ch02-calculating-chances/theory#2-3-multiplication
 answer_format: numeric
 numeric_check:
   expected: 0.666667

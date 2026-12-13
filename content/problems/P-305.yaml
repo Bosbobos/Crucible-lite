@@ -11,12 +11,12 @@ level_reason: Симметрия между местом 1 и местом 100 �
 pool: extension
 status: published
 section: probability
-topic_id: bh-probability-counting
+topic_id: d140-ch01-fundamentals
 estimated_minutes:
 - 8
 - 15
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -70,4 +70,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-probability-counting/theory#1-3-naive-definition-of-probability
+- d140-ch01-fundamentals/theory#1-2-equally-likely-outcomes

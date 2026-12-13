@@ -1,0 +1,58 @@
+id: d140-ch10-markov-chains
+title: 'Chapter 10: Markov Chains'
+widget: null
+role: canonical
+skill_ids: []
+prerequisites:
+- d140-ch09-conditioning-revisited
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: markov-chains
+    title: Markov Chains
+    reference: Adhikari & Pitman, Data 140 Textbook, Markov Chains, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-10/markov-chains/
+    source_file: content/Chapter_10/00_Markov_Chains.ipynb
+    source_sha256: 535bc4ad7007cf5bb54737164f14274daf4c2019e161f7aa5159c0b209d24357
+  - anchor: 10-1-transitions
+    title: 10.1 Transitions
+    reference: Adhikari & Pitman, Data 140 Textbook, §10.1 Transitions, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-10/transitions/
+    source_file: content/Chapter_10/01_Transitions.ipynb
+    source_sha256: 001fb94c05dd29e7dc2d06f855f9bdd9872331bb13052c3c1b2cd4debca224e5
+  - anchor: 10-2-deconstructing-chains
+    title: 10.2 Deconstructing Chains
+    reference: Adhikari & Pitman, Data 140 Textbook, §10.2 Deconstructing Chains,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-10/deconstructing-chains/
+    source_file: content/Chapter_10/02_Deconstructing_Chains.ipynb
+    source_sha256: 586aaab4b63e13d7a018fe4fc2a78821ffa617853d2db964402d19856cb46fc3
+  - anchor: 10-3-long-run-behavior
+    title: 10.3 Long Run Behavior
+    reference: Adhikari & Pitman, Data 140 Textbook, §10.3 Long Run Behavior, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-10/long-run-behavior/
+    source_file: content/Chapter_10/03_Long_Run_Behavior.ipynb
+    source_sha256: 0dae5d2929f83e4528ad1795e2d02d6237c84119037a4302a3e43a85e5b621cd
+  - anchor: 10-4-examples
+    title: 10.4 Examples
+    reference: Adhikari & Pitman, Data 140 Textbook, §10.4 Examples, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-10/examples/
+    source_file: content/Chapter_10/04_Examples.ipynb
+    source_sha256: 9459efb064626304a9083953179393655e5601ee6c91f26b146dcc01b506d447
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

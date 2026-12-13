@@ -1,0 +1,74 @@
+id: d140-ch15-continuous-distributions
+title: 'Chapter 15: Continuous Distributions'
+widget: null
+role: canonical
+skill_ids:
+- v2.PR.04
+- v2.PR.09
+prerequisites:
+- d140-ch14-the-central-limit-theorem
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: continuous-distributions
+    title: Continuous Distributions
+    reference: Adhikari & Pitman, Data 140 Textbook, Continuous Distributions, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-15/continuous-distributions/
+    source_file: content/Chapter_15/00_Continuous_Distributions.ipynb
+    source_sha256: e7c7d6eb4aabf57e4376a446013227fb81d6ca49c4e6dc2b742b68d9dc90628c
+  - anchor: 15-1-density-and-cdf
+    title: 15.1 Density and CDF
+    reference: Adhikari & Pitman, Data 140 Textbook, §15.1 Density and CDF, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-15/density-and-cdf/
+    source_file: content/Chapter_15/01_Density_and_CDF.ipynb
+    source_sha256: aa6ceb09806b0cf82100517a90c936f870756d1869213db1f7d7e7a4f427341d
+  - anchor: 15-2-the-meaning-of-density
+    title: 15.2 The Meaning of Density
+    reference: Adhikari & Pitman, Data 140 Textbook, §15.2 The Meaning of Density,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-15/the-meaning-of-density/
+    source_file: content/Chapter_15/02_The_Meaning_of_Density.ipynb
+    source_sha256: a3e4d136d2dbcefa7b26521b8c75a096f5ed51f8e0e2fd186ec74074a5b47318
+  - anchor: 15-3-expectation
+    title: 15.3 Expectation
+    reference: Adhikari & Pitman, Data 140 Textbook, §15.3 Expectation, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-15/expectation/
+    source_file: content/Chapter_15/03_Expectation.ipynb
+    source_sha256: f81a9e9e75e7f95a2c30d853a38d814f6c9be4ce682c05d4197257163a4a30d4
+  - anchor: 15-4-exponential-distribution
+    title: 15.4 Exponential Distribution
+    reference: Adhikari & Pitman, Data 140 Textbook, §15.4 Exponential Distribution,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-15/exponential-distribution/
+    source_file: content/Chapter_15/04_Exponential_Distribution.ipynb
+    source_sha256: a27adbaaff44fb6768dddcc3a3104c9b07145cefd81b944141cffc91f24af17d
+  - anchor: 15-5-calculus-in-sympy
+    title: 15.5 Calculus in SymPy
+    reference: Adhikari & Pitman, Data 140 Textbook, §15.5 Calculus in SymPy, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-15/calculus-in-sympy/
+    source_file: content/Chapter_15/05_Calculus_in_SymPy.ipynb
+    source_sha256: c5fd920527f55367dd5e904b8cd2d2954c33f5245b9a3099f38f3d83bf6f646a
+  - anchor: 15-6-exercises
+    title: 15.6 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §15.6 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-15/exercises/
+    source_file: content/Chapter_15/06_Exercises.ipynb
+    source_sha256: da4e7f2c0765f4d7443bfd8ca856e30d29b88124ed9c4f027dd10a69cbeb1ed8
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

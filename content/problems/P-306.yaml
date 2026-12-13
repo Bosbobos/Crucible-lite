@@ -11,12 +11,12 @@ level_reason: Распределение максимума из $U$ и $1-U$ ч
 pool: train
 status: published
 section: probability
-topic_id: bh-continuous-distributions
+topic_id: d140-ch15-continuous-distributions
 estimated_minutes:
 - 5
 - 10
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -76,4 +76,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-continuous-distributions/theory#5-2-uniform
+- d140-ch15-continuous-distributions/theory#15-3-expectation

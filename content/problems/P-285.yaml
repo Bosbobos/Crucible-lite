@@ -11,12 +11,12 @@ level_reason: Прямое применение формулы Байеса с �
 pool: train
 status: published
 section: probability
-topic_id: bh-conditional-probability
+topic_id: d140-ch02-calculating-chances
 estimated_minutes:
 - 3
 - 6
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -74,4 +74,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities

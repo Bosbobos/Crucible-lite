@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: calculus
-topic_id: bh-gamma-gaussian-integrals
+topic_id: calculus-improper
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -53,5 +53,6 @@ hints:
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-gamma-gaussian-integrals/theory#8-4-gamma-function
+- calculus-improper/theory#limits-at-improper-endpoints
+- d140-ch18-the-normal-and-gamma-families/theory#18-3-the-gamma-family
 - bh-gamma-gaussian-integrals/theory#5-4-standard-normal-integrals

@@ -11,12 +11,12 @@ level_reason: Байес в форме шансов, обновление по �
 pool: train
 status: published
 section: probability
-topic_id: bh-conditional-probability
+topic_id: d140-ch02-calculating-chances
 estimated_minutes:
 - 6
 - 12
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -90,4 +90,5 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
+- d140-ch02-calculating-chances/theory#2-3-multiplication
 - bh-conditional-probability/theory#2-3-odds-and-updating

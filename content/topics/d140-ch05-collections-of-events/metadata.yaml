@@ -1,0 +1,67 @@
+id: d140-ch05-collections-of-events
+title: 'Chapter 5: Collections of Events'
+widget: null
+role: canonical
+skill_ids:
+- v2.PR.01
+prerequisites:
+- d140-ch04-relations-between-variables
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: collections-of-events
+    title: Collections of Events
+    reference: Adhikari & Pitman, Data 140 Textbook, Collections of Events, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-05/collections-of-events/
+    source_file: content/Chapter_05/00_Collections_of_Events.ipynb
+    source_sha256: 436d36a8f651d2ab4df8983d50a8bfa844696193303238b91bd6b994b186ee48
+  - anchor: 5-1-bounding-the-chance-of-a-union
+    title: 5.1 Bounding the Chance of a Union
+    reference: Adhikari & Pitman, Data 140 Textbook, §5.1 Bounding the Chance of a
+      Union, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-05/bounding-the-chance-of-a-union/
+    source_file: content/Chapter_05/01_Bounding_the_Chance_of_a_Union.ipynb
+    source_sha256: 476efaa3f6ff5e4c483614947e83f6eada637b8b0b81be2baa20dff715db79c2
+  - anchor: 5-2-inclusion-exclusion
+    title: 5.2 Inclusion-Exclusion
+    reference: Adhikari & Pitman, Data 140 Textbook, §5.2 Inclusion-Exclusion, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-05/inclusion-exclusion/
+    source_file: content/Chapter_05/02_Inclusion_Exclusion.ipynb
+    source_sha256: 01ebf541cdcd109b6f39c0b7e00f4d51c3b218700291c18ff230cf4072139526
+  - anchor: 5-3-the-matching-problem
+    title: 5.3 The Matching Problem
+    reference: Adhikari & Pitman, Data 140 Textbook, §5.3 The Matching Problem, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-05/the-matching-problem/
+    source_file: content/Chapter_05/03_The_Matching_Problem.ipynb
+    source_sha256: 4f5bc9b2791c4ec390200c323b928ef02f74949991fa37d8d6706d513a87fca6
+  - anchor: 5-4-sampling-without-replacement
+    title: 5.4 Sampling Without Replacement
+    reference: Adhikari & Pitman, Data 140 Textbook, §5.4 Sampling Without Replacement,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-05/sampling-without-replacement/
+    source_file: content/Chapter_05/04_Sampling_Without_Replacement.ipynb
+    source_sha256: 2e78be76beed446086481d57b22107ba1a36649c8ec9e931c691f0bc1deac64c
+  - anchor: 5-5-exercises
+    title: 5.5 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §5.5 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-05/exercises/
+    source_file: content/Chapter_05/05_Exercises.ipynb
+    source_sha256: e5ee418120849498f1b96d399e822f05e68dfbdb017efa5450f137ca8da40a3d
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

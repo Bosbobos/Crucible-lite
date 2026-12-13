@@ -2,8 +2,16 @@ id: d140-ch02-calculating-chances
 title: 'Chapter 2: Calculating Chances'
 widget: null
 role: canonical
-skill_ids: []
-prerequisites: []
+skill_ids:
+- PR-01
+- PR-02
+- PR-10
+- v2.PR.01
+- v2.PR.02
+- v2.PR.03
+- v2.PR.07
+prerequisites:
+- d140-ch01-fundamentals
 provenance:
   kind: open_textbook
   source_id: data140-adhikari-pitman

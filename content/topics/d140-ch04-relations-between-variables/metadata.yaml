@@ -1,0 +1,73 @@
+id: d140-ch04-relations-between-variables
+title: 'Chapter 4: Relations Between Variables'
+widget: null
+role: canonical
+skill_ids: []
+prerequisites:
+- d140-ch03-random-variables
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: relations-between-variables
+    title: Relations Between Variables
+    reference: Adhikari & Pitman, Data 140 Textbook, Relations Between Variables,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-04/relations-between-variables/
+    source_file: content/Chapter_04/00_Relations_Between_Variables.ipynb
+    source_sha256: dc821ef8d9e17178a6bbb369e833bd8fe19d0a9a931d1c3bc4dd2a471f67139d
+  - anchor: 4-1-joint-distributions
+    title: 4.1 Joint Distributions
+    reference: Adhikari & Pitman, Data 140 Textbook, §4.1 Joint Distributions, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-04/joint-distributions/
+    source_file: content/Chapter_04/01_Joint_Distributions.ipynb
+    source_sha256: c84a218c9a595773a0dcdcf5d7a23f5470b66d96d7b086ff5265be561a62d87e
+  - anchor: 4-2-examples
+    title: 4.2 Examples
+    reference: Adhikari & Pitman, Data 140 Textbook, §4.2 Examples, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-04/examples/
+    source_file: content/Chapter_04/02_Examples.ipynb
+    source_sha256: 1d86c6e94920f65ff3c5a196abfec8d582e46fa6d7ee48124d34c3f3e1269d57
+  - anchor: 4-3-marginal-distributions
+    title: 4.3 Marginal Distributions
+    reference: Adhikari & Pitman, Data 140 Textbook, §4.3 Marginal Distributions,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-04/marginal-distributions/
+    source_file: content/Chapter_04/03_Marginal_Distributions.ipynb
+    source_sha256: dc6f0db9defe9e88a2f0d6fc406edbd57180d43d7eb3d544d6bbc861330d8977
+  - anchor: 4-4-conditional-distributions
+    title: 4.4 Conditional Distributions
+    reference: Adhikari & Pitman, Data 140 Textbook, §4.4 Conditional Distributions,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-04/conditional-distributions/
+    source_file: content/Chapter_04/04_Conditional_Distributions.ipynb
+    source_sha256: 574e96ba103eada6f07e0039f15d7c678bdd034d6e7c0988dacb04a95335ad9b
+  - anchor: 4-5-dependence-and-independence
+    title: 4.5 Dependence and Independence
+    reference: Adhikari & Pitman, Data 140 Textbook, §4.5 Dependence and Independence,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-04/dependence-and-independence/
+    source_file: content/Chapter_04/05_Dependence_and_Independence.ipynb
+    source_sha256: 31553a5d3238810e14f51d27eaa96937b3706aab290e0108f6fa5edbf9488b82
+  - anchor: 4-6-exercises
+    title: 4.6 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §4.6 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-04/exercises/
+    source_file: content/Chapter_04/06_Exercises.ipynb
+    source_sha256: 7e3e6d9c22665b91d163b45845c8eebc454b892f48ddb110b8c60ed6cab1690e
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

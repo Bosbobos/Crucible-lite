@@ -12,10 +12,10 @@ level_reason: Предварительный уровень кандидата S
 pool: train
 status: published
 section: probability
-topic_id: bh-probability-counting
+topic_id: d140-ch01-fundamentals
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -80,4 +80,4 @@ hints: []
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-probability-counting/theory#1-4-adjusting-for-overcounting
+- d140-ch01-fundamentals/theory#1-2-equally-likely-outcomes

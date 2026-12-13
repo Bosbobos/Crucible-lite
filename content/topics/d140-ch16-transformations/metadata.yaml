@@ -1,0 +1,68 @@
+id: d140-ch16-transformations
+title: 'Chapter 16: Transformations'
+widget: null
+role: canonical
+skill_ids:
+- PR-07
+- v2.PR.06
+prerequisites:
+- d140-ch15-continuous-distributions
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: transformations
+    title: Transformations
+    reference: Adhikari & Pitman, Data 140 Textbook, Transformations, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-16/transformations/
+    source_file: content/Chapter_16/00_Transformations.ipynb
+    source_sha256: 26db49f6846fa1e855ccb1f8bf0015bf8f4982566cd8577e49c4f46dbea60bff
+  - anchor: 16-1-linear-transformations
+    title: 16.1 Linear Transformations
+    reference: Adhikari & Pitman, Data 140 Textbook, §16.1 Linear Transformations,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-16/linear-transformations/
+    source_file: content/Chapter_16/01_Linear_Transformations.ipynb
+    source_sha256: 181881baae1746088f1476aee8d8be7d1eff029500aedcd5a34bc25dddc865ca
+  - anchor: 16-2-monotone-functions
+    title: 16.2 Monotone Functions
+    reference: Adhikari & Pitman, Data 140 Textbook, §16.2 Monotone Functions, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-16/monotone-functions/
+    source_file: content/Chapter_16/02_Monotone_Functions.ipynb
+    source_sha256: a8012cb1f3f386c7b9ca69ee670f60668cc5d64cd4baab2b86405845951d98da
+  - anchor: 16-3-simulation-via-the-cdf
+    title: 16.3 Simulation via the CDF
+    reference: Adhikari & Pitman, Data 140 Textbook, §16.3 Simulation via the CDF,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-16/simulation-via-the-cdf/
+    source_file: content/Chapter_16/03_Simulation_via_the_CDF.ipynb
+    source_sha256: ba0b098187855de2b24c7e9030409bb329d0cd3fcd98866fabc2d41b3361437b
+  - anchor: 16-4-two-to-one-functions
+    title: 16.4 Two-to-One Functions
+    reference: Adhikari & Pitman, Data 140 Textbook, §16.4 Two-to-One Functions, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-16/two-to-one-functions/
+    source_file: content/Chapter_16/04_Two_to_One_Functions.ipynb
+    source_sha256: 7852c419aba37dfcc5d60ba85c8cc446fdab091e39525bd8e4afb6d5222759d4
+  - anchor: 16-5-exercises
+    title: 16.5 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §16.5 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-16/exercises/
+    source_file: content/Chapter_16/05_Exercises.ipynb
+    source_sha256: f618ba99a99ed2ef248c91d665d23bca8495996ed77b62f509da819e4142b668
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

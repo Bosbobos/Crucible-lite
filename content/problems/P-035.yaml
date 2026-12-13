@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: bh-continuous-distributions
+topic_id: d140-ch18-the-normal-and-gamma-families
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
@@ -51,6 +51,6 @@ hints:
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-continuous-distributions/theory#5-4-location-scale-and-standardization
+- d140-ch18-the-normal-and-gamma-families/theory#18-1-standard-normal-the-basics
 - bh-joint-distributions/theory#7-5-multivariate-normal
 - bh-transformations/theory#8-1-box-muller

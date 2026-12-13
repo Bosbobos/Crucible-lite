@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: bh-joint-distributions
+topic_id: d140-ch17-joint-densities
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -43,6 +43,7 @@ hints:
 completion_criteria: ''
 typical_errors: []
 theory_sections:
+- d140-ch17-joint-densities/theory#17-2-independence
 - bh-joint-distributions/theory#7-1-independence-and-the-support
 answer_format: numeric
 numeric_check:

@@ -1,0 +1,74 @@
+id: d140-ch01-fundamentals
+title: 'Chapter 1: Fundamentals'
+widget: null
+role: canonical
+skill_ids:
+- v2.PR.01
+- v2.PR.04
+prerequisites: []
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: fundamentals
+    title: Fundamentals
+    reference: Adhikari & Pitman, Data 140 Textbook, Fundamentals, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-01/fundamentals/
+    source_file: content/Chapter_01/00_Fundamentals.ipynb
+    source_sha256: eddb10d13061e5752dbc76ffd4e23d9cf4a565db606c1dfb55b4b43265cecbe0
+  - anchor: 1-1-outcome-space-and-events
+    title: 1.1 Outcome Space and Events
+    reference: Adhikari & Pitman, Data 140 Textbook, §1.1 Outcome Space and Events,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-01/outcome-space-and-events/
+    source_file: content/Chapter_01/01_Outcome_Space_and_Events.ipynb
+    source_sha256: 362a266b654b6a73195e8a450be70d13050862a423ebb8b42cfe78bfdfbc90a4
+  - anchor: 1-2-equally-likely-outcomes
+    title: 1.2 Equally Likely Outcomes
+    reference: Adhikari & Pitman, Data 140 Textbook, §1.2 Equally Likely Outcomes,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-01/equally-likely-outcomes/
+    source_file: content/Chapter_01/02_Equally_Likely_Outcomes.ipynb
+    source_sha256: 42aee259a7da0616341f6e65dceef5dd04581e4ade75c290746737f556a71f21
+  - anchor: 1-3-collisions-in-hashing
+    title: 1.3 Collisions in Hashing
+    reference: Adhikari & Pitman, Data 140 Textbook, §1.3 Collisions in Hashing, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-01/collisions-in-hashing/
+    source_file: content/Chapter_01/03_Collisions_in_Hashing.ipynb
+    source_sha256: 1245ffcd52381f6eda33b37dbd74ecf2f799062b6b83ff63a026818d87fb2870
+  - anchor: 1-4-the-birthday-problem
+    title: 1.4 The Birthday Problem
+    reference: Adhikari & Pitman, Data 140 Textbook, §1.4 The Birthday Problem, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-01/birthday-problem/
+    source_file: content/Chapter_01/04_Birthday_Problem.ipynb
+    source_sha256: 61a1ca08dbe2e11b8ec8e2a450d8dd0cd47c1e7b1bfc08f83066187a1aee0cd0
+  - anchor: 1-5-an-exponential-approximation
+    title: 1.5 An Exponential Approximation
+    reference: Adhikari & Pitman, Data 140 Textbook, §1.5 An Exponential Approximation,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-01/an-exponential-approximation/
+    source_file: content/Chapter_01/05_An_Exponential_Approximation.ipynb
+    source_sha256: 1e0175f55cc480e60717510cd7688e97209eb721170b8cdb2643da4ff2e63d65
+  - anchor: 1-6-exercises
+    title: 1.6 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §1.6 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-01/exercises/
+    source_file: content/Chapter_01/06_Exercises.ipynb
+    source_sha256: b63b3d0b1c08b7174d58c794983f61c92b95d2afd145d97e5e40a0c53f0ac455
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

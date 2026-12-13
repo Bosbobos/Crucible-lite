@@ -1,0 +1,80 @@
+id: d140-ch14-the-central-limit-theorem
+title: 'Chapter 14: The Central Limit Theorem'
+widget: null
+role: canonical
+skill_ids:
+- v2.PR.11
+prerequisites:
+- d140-ch13-variance-via-covariance
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: the-central-limit-theorem
+    title: The Central Limit Theorem
+    reference: Adhikari & Pitman, Data 140 Textbook, The Central Limit Theorem, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/the-central-limit-theorem/
+    source_file: content/Chapter_14/00_The_Central_Limit_Theorem.ipynb
+    source_sha256: abfef89b2b7ae8324708a8af52ea55bb3ed6a29cb0fa74044df331b86e28c561
+  - anchor: 14-1-exact-distribution-of-a-sum
+    title: 14.1 Exact Distribution of a Sum
+    reference: Adhikari & Pitman, Data 140 Textbook, §14.1 Exact Distribution of a
+      Sum, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/exact-distribution-of-a-sum/
+    source_file: content/Chapter_14/01_Exact_Distribution_of_a_Sum.ipynb
+    source_sha256: 6d2c7c4a9b5a5558e7e619184c1cde3e4060e1a7307117db7fc1e69e1fafda1f
+  - anchor: 14-2-pgfs-in-numpy
+    title: 14.2 PGFs in NumPy
+    reference: Adhikari & Pitman, Data 140 Textbook, §14.2 PGFs in NumPy, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/pgfs-in-numpy/
+    source_file: content/Chapter_14/02_PGFs_in_NumPy.ipynb
+    source_sha256: 65c499ff61ad936140a90495b7c1af23929a945bf3355b932ab25111a71872b8
+  - anchor: 14-3-central-limit-theorem
+    title: 14.3 Central Limit Theorem
+    reference: Adhikari & Pitman, Data 140 Textbook, §14.3 Central Limit Theorem,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/central-limit-theorem/
+    source_file: content/Chapter_14/03_Central_Limit_Theorem.ipynb
+    source_sha256: d174b572ab5426c54e9a224d822eb1b7a7ff3f80c071eb08d049a2f0e25a4308
+  - anchor: 14-4-scipy-and-normal-curves
+    title: 14.4 SciPy and Normal Curves
+    reference: Adhikari & Pitman, Data 140 Textbook, §14.4 SciPy and Normal Curves,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/scipy-and-normal-curves/
+    source_file: content/Chapter_14/04_SciPy_and_Normal_Curves.ipynb
+    source_sha256: b11d7ad6979c8d6f10f0dd959431bd926862cec89ddf168da4536603e2e496ca
+  - anchor: 14-5-the-sample-mean
+    title: 14.5 The Sample Mean
+    reference: Adhikari & Pitman, Data 140 Textbook, §14.5 The Sample Mean, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/the-sample-mean/
+    source_file: content/Chapter_14/05_The_Sample_Mean.ipynb
+    source_sha256: f9cc0a59439994e73a742d238f75a30fe18c6b81d96b625938b51d729e43eeac
+  - anchor: 14-6-confidence-intervals
+    title: 14.6 Confidence Intervals
+    reference: Adhikari & Pitman, Data 140 Textbook, §14.6 Confidence Intervals, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/confidence-intervals/
+    source_file: content/Chapter_14/06_Confidence_Intervals.ipynb
+    source_sha256: 171bf71d9323a9e78f80304fbaa27d6c209fcf2968d8ee690d0b371a7f351911
+  - anchor: 14-7-exercises
+    title: 14.7 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §14.7 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-14/exercises/
+    source_file: content/Chapter_14/07_Exercises.ipynb
+    source_sha256: 439e4aebe0f991881620ddd15922a10e5c397ad699106d02155032d6329f2369
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

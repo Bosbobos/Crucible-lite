@@ -1,0 +1,60 @@
+id: d140-ch20-approaches-to-estimation
+title: 'Chapter 20: Approaches to Estimation'
+widget: null
+role: canonical
+skill_ids: []
+prerequisites:
+- d140-ch19-distributions-of-sums
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: approaches-to-estimation
+    title: Approaches to Estimation
+    reference: Adhikari & Pitman, Data 140 Textbook, Approaches to Estimation, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-20/approaches-to-estimation/
+    source_file: content/Chapter_20/00_Approaches_to_Estimation.ipynb
+    source_sha256: 1e80a85655ca4826159ca511b2a309a4ba2fc1ca226fd48ca8cfe68eace86902
+  - anchor: 20-1-maximum-likelihood
+    title: 20.1 Maximum Likelihood
+    reference: Adhikari & Pitman, Data 140 Textbook, §20.1 Maximum Likelihood, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-20/maximum-likelihood/
+    source_file: content/Chapter_20/01_Maximum_Likelihood.ipynb
+    source_sha256: 9520c07d45cf1f31a8a822d6a73e2739d850d6fe07cdf831b62698fe52cec18d
+  - anchor: 20-2-independence-revisited
+    title: 20.2 Independence, Revisited
+    reference: Adhikari & Pitman, Data 140 Textbook, §20.2 Independence, Revisited,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-20/independence-revisited/
+    source_file: content/Chapter_20/02_Independence_Revisited.ipynb
+    source_sha256: 25fb95412aa462f316c5ebf7e2803c271c3a4d39c337385e883dfb8883f464e6
+  - anchor: 20-3-prior-and-posterior
+    title: 20.3 Prior and Posterior
+    reference: Adhikari & Pitman, Data 140 Textbook, §20.3 Prior and Posterior, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-20/prior-and-posterior/
+    source_file: content/Chapter_20/03_Prior_and_Posterior.ipynb
+    source_sha256: 8f95a237d59252c56242262432ae180223afa697018fe1b1ab5b9dc45546c67a
+  - anchor: 20-4-exercises
+    title: 20.4 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §20.4 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-20/exercises/
+    source_file: content/Chapter_20/04_Exercises.ipynb
+    source_sha256: d257e2fe5a0b125b05396057d245fb88c9808cdeecb81910c8ce77b0ce8cd2e8
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

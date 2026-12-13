@@ -11,10 +11,10 @@ level_reason: Предварительный уровень кандидата S
 pool: train
 status: published
 section: probability
-topic_id: bh-limit-theorems
+topic_id: d140-ch14-the-central-limit-theorem
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -76,4 +76,4 @@ hints: []
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-limit-theorems/theory#10-3-central-limit-theorem
+- d140-ch14-the-central-limit-theorem/theory#14-3-central-limit-theorem

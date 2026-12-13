@@ -1,0 +1,75 @@
+id: d140-ch08-expectation
+title: 'Chapter 8: Expectation'
+widget: null
+role: canonical
+skill_ids:
+- PR-03
+- PR-10
+- v2.PR.07
+- v2.PR.08
+prerequisites:
+- d140-ch07-poissonization
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: expectation
+    title: Expectation
+    reference: Adhikari & Pitman, Data 140 Textbook, Expectation, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-08/expectation/
+    source_file: content/Chapter_08/00_Expectation.ipynb
+    source_sha256: 36bfd26a0f2546259a5cb47b4b1b81f41b256547763210de0e06f436b91f3742
+  - anchor: 8-1-definition
+    title: 8.1 Definition
+    reference: Adhikari & Pitman, Data 140 Textbook, §8.1 Definition, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-08/definition/
+    source_file: content/Chapter_08/01_Definition.ipynb
+    source_sha256: 94a677d89bf30066bafffaa9574983151d5c415a72b2970735d2ed82ced685d8
+  - anchor: 8-2-applying-the-definition
+    title: 8.2 Applying the Definition
+    reference: Adhikari & Pitman, Data 140 Textbook, §8.2 Applying the Definition,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-08/applying-the-definition/
+    source_file: content/Chapter_08/02_Applying_the_Definition.ipynb
+    source_sha256: 8901836222436d52743edea50661ae507cfe89789795efd76478c11f4ba16dd9
+  - anchor: 8-3-expectations-of-functions
+    title: 8.3 Expectations of Functions
+    reference: Adhikari & Pitman, Data 140 Textbook, §8.3 Expectations of Functions,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-08/expectations-of-functions/
+    source_file: content/Chapter_08/03_Expectations_of_Functions.ipynb
+    source_sha256: e2b94505c153fd1fa259871e51ed3e8eee957019286ee1bcfc2031127a258680
+  - anchor: 8-4-additivity
+    title: 8.4 Additivity
+    reference: Adhikari & Pitman, Data 140 Textbook, §8.4 Additivity, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-08/additivity/
+    source_file: content/Chapter_08/04_Additivity.ipynb
+    source_sha256: 5d20bf4be10c8c1a9d8d5c5e369b41c28af805cfeb42e0c9a45b3eda424a364e
+  - anchor: 8-5-method-of-indicators
+    title: 8.5 Method of Indicators
+    reference: Adhikari & Pitman, Data 140 Textbook, §8.5 Method of Indicators, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-08/method-of-indicators/
+    source_file: content/Chapter_08/05_Method_of_Indicators.ipynb
+    source_sha256: 412bb1fd588bf52ae07ca5bb1d42cb6e012c16c14584b1c7c84ce87423c34921
+  - anchor: 8-6-exercises
+    title: 8.6 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §8.6 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-08/exercises/
+    source_file: content/Chapter_08/06_Exercises.ipynb
+    source_sha256: f867a8fe9816750f2a4fae685f7a32e836962702f88b1edb78ec548d916a72f7
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

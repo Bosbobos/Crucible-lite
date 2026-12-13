@@ -11,12 +11,12 @@ level_reason: Сдвиг и масштаб среднего и дисперси�
 pool: train
 status: published
 section: probability
-topic_id: bh-expectation
+topic_id: d140-ch12-standard-deviation
 estimated_minutes:
 - 6
 - 12
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -88,4 +88,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-expectation/theory#4-6-variance
+- d140-ch12-standard-deviation/theory#12-1-definition

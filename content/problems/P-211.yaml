@@ -12,12 +12,12 @@ level_reason: Продвинутый перенос метода
 pool: extension
 status: published
 section: probability
-topic_id: bh-limit-theorems
+topic_id: d140-ch14-the-central-limit-theorem
 estimated_minutes:
 - 20
 - 40
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: a
@@ -69,5 +69,6 @@ remember: For a normal right tail at $x>0$, the derivative of the density gives 
 completion_criteria: Derive both bounds for all positive x and justify the sign of each comparison.
 typical_errors: []
 theory_sections:
+- d140-ch14-the-central-limit-theorem/theory#14-3-central-limit-theorem
 - bh-limit-theorems/theory#10-1-markov-chebyshev-and-chernoff
 - PR-C05/core

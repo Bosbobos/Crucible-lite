@@ -11,12 +11,12 @@ level_reason: Самоподобие после пары неудачных от
 pool: train
 status: published
 section: probability
-topic_id: bh-conditional-probability
+topic_id: d140-ch09-conditioning-revisited
 estimated_minutes:
 - 5
 - 10
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -71,4 +71,4 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step
+- d140-ch09-conditioning-revisited/theory#9-1-probability-by-conditioning

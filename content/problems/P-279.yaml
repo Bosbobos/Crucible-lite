@@ -11,12 +11,12 @@ level_reason: Переход к дополнению и упорядоченна
 pool: train
 status: published
 section: probability
-topic_id: bh-probability-counting
+topic_id: d140-ch02-calculating-chances
 estimated_minutes:
 - 3
 - 6
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -70,5 +70,5 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-probability-counting/theory#1-4-multiplication-rule-and-sampling
-- bh-probability-counting/theory#1-4-birthday-problem
+- d140-ch02-calculating-chances/theory#2-3-multiplication
+- d140-ch01-fundamentals/theory#1-4-the-birthday-problem

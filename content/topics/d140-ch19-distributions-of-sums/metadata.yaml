@@ -1,0 +1,67 @@
+id: d140-ch19-distributions-of-sums
+title: 'Chapter 19: Distributions of Sums'
+widget: null
+role: canonical
+skill_ids:
+- CA-05
+- v2.PR.06
+prerequisites:
+- d140-ch18-the-normal-and-gamma-families
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: distributions-of-sums
+    title: Distributions of Sums
+    reference: Adhikari & Pitman, Data 140 Textbook, Distributions of Sums, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-19/distributions-of-sums/
+    source_file: content/Chapter_19/00_Distributions_of_Sums.ipynb
+    source_sha256: ce8a0491785e87c9da91501e86314d0de39ee2421b992f1240fd50a1d4529dfa
+  - anchor: 19-1-the-convolution-formula
+    title: 19.1 The Convolution Formula
+    reference: Adhikari & Pitman, Data 140 Textbook, §19.1 The Convolution Formula,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-19/convolution-formula/
+    source_file: content/Chapter_19/01_Convolution_Formula.ipynb
+    source_sha256: dc8a79bb2c9383c48f3faedf63aa8ae9341f28fcc3fcc20211dc7c3480cd0402
+  - anchor: 19-2-moment-generating-functions
+    title: 19.2 Moment Generating Functions
+    reference: Adhikari & Pitman, Data 140 Textbook, §19.2 Moment Generating Functions,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-19/moment-generating-functions/
+    source_file: content/Chapter_19/02_Moment_Generating_Functions.ipynb
+    source_sha256: 7c1f5cefe2b99530ccc2dff274122c3b51d3b7c1c4404f82847a0fd814626192
+  - anchor: 19-3-mgfs-the-normal-and-the-clt
+    title: 19.3 MGFs, the Normal, and the CLT
+    reference: Adhikari & Pitman, Data 140 Textbook, §19.3 MGFs, the Normal, and the
+      CLT, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-19/mgfs-normal-and-the-clt/
+    source_file: content/Chapter_19/03_MGFs_Normal_and_the_CLT.ipynb
+    source_sha256: 6811eeec7452722f52abf745a556cfd4718ecd0c27f79956bfd22763006971b4
+  - anchor: 19-4-chernoff-bound
+    title: 19.4 Chernoff Bound
+    reference: Adhikari & Pitman, Data 140 Textbook, §19.4 Chernoff Bound, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-19/chernoff-bound/
+    source_file: content/Chapter_19/04_Chernoff_Bound.ipynb
+    source_sha256: cf8a2282f6f536ae99386ae906fe35836971916d8ca1dfcf39f27432450c0b32
+  - anchor: 19-5-exercises
+    title: 19.5 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §19.5 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-19/exercises/
+    source_file: content/Chapter_19/05_Exercises.ipynb
+    source_sha256: 4cfab551f7b4955203ca9e920736e5d74a3f8eedd64570f7f2094454624a400d
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

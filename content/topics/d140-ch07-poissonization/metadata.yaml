@@ -1,0 +1,60 @@
+id: d140-ch07-poissonization
+title: 'Chapter 7: Poissonization'
+widget: null
+role: canonical
+skill_ids:
+- v2.PR.04
+prerequisites:
+- d140-ch06-random-counts
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: poissonization
+    title: Poissonization
+    reference: Adhikari & Pitman, Data 140 Textbook, Poissonization, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-07/poissonization/
+    source_file: content/Chapter_07/00_Poissonization.ipynb
+    source_sha256: 4cb6c5f347296424398425def7cc8e027cd5638bb59bf67664512a0b7cbab1f1
+  - anchor: 7-1-poisson-distribution
+    title: 7.1 Poisson Distribution
+    reference: Adhikari & Pitman, Data 140 Textbook, §7.1 Poisson Distribution, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-07/poisson-distribution/
+    source_file: content/Chapter_07/01_Poisson_Distribution.ipynb
+    source_sha256: a66146223418f0d00dd1fc58fd3f3d6807e90361d5b553b455260e6e2e605f89
+  - anchor: 7-2-poissonizing-the-binomial
+    title: 7.2 Poissonizing the Binomial
+    reference: Adhikari & Pitman, Data 140 Textbook, §7.2 Poissonizing the Binomial,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-07/poissonizing-the-binomial/
+    source_file: content/Chapter_07/02_Poissonizing_the_Binomial.ipynb
+    source_sha256: cbe9da8f61a79b29ff55fee4c114bd5533dbc968defd1f40ed7829399e8358d7
+  - anchor: 7-3-poissonizing-the-multinomial
+    title: 7.3 Poissonizing the Multinomial
+    reference: Adhikari & Pitman, Data 140 Textbook, §7.3 Poissonizing the Multinomial,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-07/poissonizing-the-multinomial/
+    source_file: content/Chapter_07/03_Poissonizing_the_Multinomial.ipynb
+    source_sha256: e8f5427b8ff77ba4a4dfc8a46a70342c776883181c0c6d4f62575c91d8aa99ce
+  - anchor: 7-4-exercises
+    title: 7.4 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §7.4 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-07/exercises/
+    source_file: content/Chapter_07/04_Exercises.ipynb
+    source_sha256: 61874dcb54a92609f6d5028e56de401e696f8c80b34b2d5e780246a52bb088d2
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-expectation
+topic_id: d140-ch08-expectation
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -39,15 +39,15 @@ remember: '**«Expected number of distinct …»** → indicator per possible va
 hints:
 - 'Indicator for each face: does it appear at least once?'
 - $P(\text{face }j\text{ never appears})=\left(\frac56\right)^{10}$.
-- '📘 Ядро темы: [индикаторы](study-material:vault-expectation#^ind). Глубже — Blitzstein–Hwang, 4.4.
+- '📘 Ядро темы: [индикаторы](study-material:d140-ch08-expectation/theory#8-5-method-of-indicators). Глубже — Blitzstein–Hwang, 4.4.
 
 
-  [Матожидание, дисперсия и индикаторы](study-material:vault-expectation#^ind)'
+  [Матожидание, дисперсия и индикаторы](study-material:d140-ch08-expectation/theory#8-5-method-of-indicators)'
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-expectation/core
-- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- d140-ch08-expectation/theory#8-1-definition
+- d140-ch08-expectation/theory#8-5-method-of-indicators
 answer_format: numeric
 numeric_check:
   expected: 5.030967

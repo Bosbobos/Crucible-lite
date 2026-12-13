@@ -2,6 +2,7 @@ id: calculus-improper
 title: Improper integrals and comparison
 widget: null
 skill_ids:
+- CA-05
 - v2.CA.08
 prerequisites:
 - calculus-integration

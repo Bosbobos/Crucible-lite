@@ -11,10 +11,10 @@ level_reason: Предварительный уровень кандидата S
 pool: train
 status: published
 section: probability
-topic_id: bh-transformations
+topic_id: d140-ch16-transformations
 estimated_minutes: null
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -101,4 +101,5 @@ hints: []
 completion_criteria: ''
 typical_errors: []
 theory_sections:
+- d140-ch16-transformations/theory#16-2-monotone-functions
 - bh-transformations/theory#8-6-order-statistics

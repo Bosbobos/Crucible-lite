@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: bh-random-variables
+topic_id: d140-ch09-conditioning-revisited
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -45,8 +45,7 @@ hints:
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-random-variables/theory#4-3-geometric-and-first-success
-- bh-conditional-expectation/theory#9-1-first-step-analysis-for-waiting-times
+- d140-ch09-conditioning-revisited/theory#9-3-expected-waiting-times
 answer_format: numeric
 numeric_check:
   expected: 0.545455

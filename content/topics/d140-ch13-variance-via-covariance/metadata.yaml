@@ -1,0 +1,74 @@
+id: d140-ch13-variance-via-covariance
+title: 'Chapter 13: Variance Via Covariance'
+widget: null
+role: canonical
+skill_ids:
+- v2.PR.08
+prerequisites:
+- d140-ch12-standard-deviation
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: variance-via-covariance
+    title: Variance Via Covariance
+    reference: Adhikari & Pitman, Data 140 Textbook, Variance Via Covariance, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-13/variance-via-covariance/
+    source_file: content/Chapter_13/00_Variance_Via_Covariance.ipynb
+    source_sha256: 402911348ff308e205abbd7115765bc1d52105ea696d06bc8ff149d1d4ecacc5
+  - anchor: 13-1-covariance
+    title: 13.1 Covariance
+    reference: Adhikari & Pitman, Data 140 Textbook, §13.1 Covariance, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-13/covariance/
+    source_file: content/Chapter_13/01_Covariance.ipynb
+    source_sha256: 1f7ad0a685c7507162b5f527556c1fc992f6018940840a282699abe7cecf8f49
+  - anchor: 13-2-properties-of-covariance
+    title: 13.2 Properties of Covariance
+    reference: Adhikari & Pitman, Data 140 Textbook, §13.2 Properties of Covariance,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-13/properties-of-covariance/
+    source_file: content/Chapter_13/02_Properties_of_Covariance.ipynb
+    source_sha256: 7ee9228f1479a561f821c9c5be925cea8f1dee01cef19911c19abd3efbc32770
+  - anchor: 13-3-sums-of-independent-variables
+    title: 13.3 Sums of Independent Variables
+    reference: Adhikari & Pitman, Data 140 Textbook, §13.3 Sums of Independent Variables,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-13/sums-of-independent-variables/
+    source_file: content/Chapter_13/03_Sums_of_Independent_Variables.ipynb
+    source_sha256: d66b1218164407f68bd6b16728fab89ce65697f42298705c641a03e257b50c27
+  - anchor: 13-4-symmetry-and-indicators
+    title: 13.4 Symmetry and Indicators
+    reference: Adhikari & Pitman, Data 140 Textbook, §13.4 Symmetry and Indicators,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-13/symmetry-and-indicators/
+    source_file: content/Chapter_13/04_Symmetry_and_Indicators.ipynb
+    source_sha256: 556d91cf99f0cf3283e85b52e8b461550afe287b601741ea5303c5cc9e6a41d0
+  - anchor: 13-5-finite-population-correction
+    title: 13.5 Finite Population Correction
+    reference: Adhikari & Pitman, Data 140 Textbook, §13.5 Finite Population Correction,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-13/finite-population-correction/
+    source_file: content/Chapter_13/05_Finite_Population_Correction.ipynb
+    source_sha256: f3356889d95bee43dbd22a4c0360871c4e2927972ca06b3ae3fd2398377d042f
+  - anchor: 13-6-exercises
+    title: 13.6 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §13.6 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-13/exercises/
+    source_file: content/Chapter_13/06_Exercises.ipynb
+    source_sha256: 7fbe6694317c28c88aded4b84623116b6a09227764f07fd3a98d25ddb1ce9d81
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-bayes
+topic_id: d140-ch02-calculating-chances
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -39,12 +39,11 @@ remember: '**Prior × likelihood**, then normalise. Each extra head doubles the 
 hints:
 - Bayes again; the observation is «3 heads in a row».
 - 'Likelihoods: $1$ for the two-headed coin, $\left(\frac12\right)^3$ for a fair one. Priors $\frac1{10}$ and $\frac9{10}$.'
-- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:vault-bayes). Bayes' formula — Blitzstein–Hwang, 2.3.
+- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:d140-ch02-calculating-chances/theory#2-5-updating-probabilities). Bayes' formula — Blitzstein–Hwang, 2.3.
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-bayes/core
-- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
 answer_format: numeric
 numeric_check:
   expected: 0.470588

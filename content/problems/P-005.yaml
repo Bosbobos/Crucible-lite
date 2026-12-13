@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-expectation
+topic_id: d140-ch08-expectation
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
@@ -38,12 +38,12 @@ remember: '**Symmetry:** among $k$ exchangeable values each is the maximum with 
 hints:
 - 'Indicators again: when is position $k$ a record?'
 - Position $k$ is a record iff $a_k$ is the largest of $a_1,\dots,a_k$. By symmetry this has probability $\frac1k$.
-- '📘 Ядро темы: [индикаторы](study-material:vault-expectation#^ind) и [симметрия](study-material:vault-expectation#^sym). Гармонические числа $H_n\sim\ln n$ — сравнение с интегралом. Глубже — Blitzstein–Hwang, 4.4.
+- '📘 Ядро темы: [индикаторы](study-material:d140-ch08-expectation/theory#8-5-method-of-indicators) и [симметрия](study-material:d140-ch13-variance-via-covariance/theory#13-4-symmetry-and-indicators). Гармонические числа $H_n\sim\ln n$ — сравнение с интегралом. Глубже — Blitzstein–Hwang, 4.4.
 
 
-  [Матожидание, дисперсия и индикаторы](study-material:vault-expectation#^sym)'
+  [Матожидание, дисперсия и индикаторы](study-material:d140-ch13-variance-via-covariance/theory#13-4-symmetry-and-indicators)'
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-expectation/core
-- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- d140-ch08-expectation/theory#8-1-definition
+- d140-ch08-expectation/theory#8-5-method-of-indicators

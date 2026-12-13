@@ -40,6 +40,7 @@ const ATLAS_DISCIPLINE: Record<string, {key: DisciplineKey; code: string}> = {
   linalg: {key: 'la', code: 'ЛА'},
   calculus: {key: 'ca', code: 'МА'},
   probability: {key: 'pr', code: 'ТВ'},
+  'probability-legacy': {key: 'pr', code: 'ТВ'},
   discrete: {key: 'ds', code: 'ДМ'},
   logic: {key: 'ds', code: 'ЛГ'},
   algorithms: {key: 'al', code: 'АЛ'},
@@ -59,7 +60,7 @@ export function disciplineByMaterialId(id?: string): MaterialDiscipline | undefi
   const pick = (key: DisciplineKey, code: string) => ({key, code, name: DISCIPLINE_NAMES[key]});
   if (/^(LA-C|linalg-)/.test(id)) return pick('la', 'ЛА');
   if (/^(CA-C|calculus-|MV-C|multivariable-)/.test(id)) return pick('ca', 'МА');
-  if (/^(PR-C|bh-|probability-|vault-bayes|vault-expectation|ST-C|stat-)/.test(id)) return pick('pr', 'ТВ');
+  if (/^(d140-|PR-C|bh-|probability-|vault-bayes|vault-expectation|ST-C|stat-)/.test(id)) return pick('pr', 'ТВ');
   if (/^(DS-C|discrete-)/.test(id)) return pick('ds', 'ДМ');
   if (/^(OD-C|ode-|vault-first-order)/.test(id)) return pick('od', 'ДУ');
   if (/^asd-/.test(id)) return pick('ml', 'МО');

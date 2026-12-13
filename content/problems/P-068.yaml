@@ -12,10 +12,10 @@ level_reason: Предварительный уровень кандидата S
 pool: train
 status: published
 section: probability
-topic_id: vault-bayes
+topic_id: d140-ch02-calculating-chances
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
@@ -78,8 +78,7 @@ hints: []
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-bayes/core
-- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
 answer_format: numeric
 numeric_check:
   expected: 0.666667

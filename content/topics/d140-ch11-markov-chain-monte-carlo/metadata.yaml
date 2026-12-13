@@ -1,0 +1,59 @@
+id: d140-ch11-markov-chain-monte-carlo
+title: 'Chapter 11: Markov Chain Monte Carlo'
+widget: null
+role: canonical
+skill_ids: []
+prerequisites:
+- d140-ch10-markov-chains
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: markov-chain-monte-carlo
+    title: Markov Chain Monte Carlo
+    reference: Adhikari & Pitman, Data 140 Textbook, Markov Chain Monte Carlo, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-11/markov-chain-monte-carlo/
+    source_file: content/Chapter_11/00_Markov_Chain_Monte_Carlo.ipynb
+    source_sha256: 1ae9b50c1958c995fdf97b924d85426e85e70ac8f0e937f0819eb9bc15e0d22a
+  - anchor: 11-1-balance-and-detailed-balance
+    title: 11.1 Balance and Detailed Balance
+    reference: Adhikari & Pitman, Data 140 Textbook, §11.1 Balance and Detailed Balance,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-11/balance-and-detailed-balance/
+    source_file: content/Chapter_11/01_Balance_and_Detailed_Balance.ipynb
+    source_sha256: f8ea498a1a43d6622eb3282e5b072f0a45ec9c188257be1daeb3c161bb90ce39
+  - anchor: 11-2-code-breaking
+    title: 11.2 Code Breaking
+    reference: Adhikari & Pitman, Data 140 Textbook, §11.2 Code Breaking, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-11/code-breaking/
+    source_file: content/Chapter_11/02_Code_Breaking.ipynb
+    source_sha256: 93017032a0668d54250d5c608cf0c78157b61c07d3256248c77df8b59645601c
+  - anchor: 11-3-metropolis-algorithm
+    title: 11.3 Metropolis Algorithm
+    reference: Adhikari & Pitman, Data 140 Textbook, §11.3 Metropolis Algorithm, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-11/metropolis-algorithm/
+    source_file: content/Chapter_11/03_Metropolis_Algorithm.ipynb
+    source_sha256: e1c9032e4215711133731d1b12f7f2c207a3db8804d65f5bc34bcee897d1d63e
+  - anchor: 11-4-exercises
+    title: 11.4 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §11.4 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-11/exercises/
+    source_file: content/Chapter_11/04_Exercises.ipynb
+    source_sha256: 20bb0e9a622849020b51cc83a091502585c211c5c8c42f0c5af692f54a069c6a
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

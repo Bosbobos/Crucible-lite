@@ -11,12 +11,12 @@ level_reason: Первый шаг по гипергеометрическому 
 pool: extension
 status: published
 section: probability
-topic_id: bh-conditional-expectation
+topic_id: d140-ch09-conditioning-revisited
 estimated_minutes:
 - 10
 - 18
 content_language: en
-revision: 1
+revision: 2
 prerequisites: []
 parts:
 - id: result
@@ -75,5 +75,5 @@ remember: ''
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-conditional-expectation/theory#9-1-conditional-expectation-given-an-event
-- bh-conditional-probability/theory#2-7-strategy-condition-on-the-first-step
+- d140-ch09-conditioning-revisited/theory#9-2-expectation-by-conditioning
+- d140-ch09-conditioning-revisited/theory#9-1-probability-by-conditioning

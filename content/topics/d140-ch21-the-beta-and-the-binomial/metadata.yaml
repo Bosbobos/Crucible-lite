@@ -1,0 +1,60 @@
+id: d140-ch21-the-beta-and-the-binomial
+title: 'Chapter 21: The Beta and the Binomial'
+widget: null
+role: canonical
+skill_ids: []
+prerequisites:
+- d140-ch20-approaches-to-estimation
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: the-beta-and-the-binomial
+    title: The Beta and the Binomial
+    reference: Adhikari & Pitman, Data 140 Textbook, The Beta and the Binomial, rev
+      251e102.
+    source_url: https://data140.org/textbook/content/chapter-21/the-beta-and-the-binomial/
+    source_file: content/Chapter_21/00_The_Beta_and_the_Binomial.ipynb
+    source_sha256: 503d9db24136e40b4a8b4a9a5b7f16b1a715a76d5c825128312c5f64fff207c6
+  - anchor: 21-1-updating-and-prediction
+    title: 21.1 Updating and Prediction
+    reference: Adhikari & Pitman, Data 140 Textbook, §21.1 Updating and Prediction,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-21/updating-and-prediction/
+    source_file: content/Chapter_21/01_Updating_and_Prediction.ipynb
+    source_sha256: 4db0843561739a41343056c174db7c2a919a7bfb3e0d3f4d7f20571c7c77df82
+  - anchor: 21-2-the-beta-binomial-distribution
+    title: 21.2 The Beta-Binomial Distribution
+    reference: Adhikari & Pitman, Data 140 Textbook, §21.2 The Beta-Binomial Distribution,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-21/beta-binomial-distribution/
+    source_file: content/Chapter_21/02_Beta_Binomial_Distribution.ipynb
+    source_sha256: ed00570d21da628e74a285d13406e00b625f39bab601de91ed687079fcdbb570
+  - anchor: 21-3-long-run-proportion-of-heads
+    title: 21.3 Long Run Proportion of Heads
+    reference: Adhikari & Pitman, Data 140 Textbook, §21.3 Long Run Proportion of
+      Heads, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-21/long-run-proportion-of-heads/
+    source_file: content/Chapter_21/03_Long_Run_Proportion_of_Heads.ipynb
+    source_sha256: 1b6c625af596f720e046b232843fd0339268950b3a5c4259570ec13c4f6fc1c8
+  - anchor: 21-4-exercises
+    title: 21.4 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §21.4 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-21/exercises/
+    source_file: content/Chapter_21/04_Exercises.ipynb
+    source_sha256: 089d64cbe307eafa998905bf2fae625ce84a51119e26bd66f5d5f494b1a66c0f
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

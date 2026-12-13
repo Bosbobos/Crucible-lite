@@ -1,0 +1,57 @@
+id: d140-ch03-random-variables
+title: 'Chapter 3: Random Variables'
+widget: null
+role: canonical
+skill_ids: []
+prerequisites:
+- d140-ch02-calculating-chances
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: random-variables
+    title: Random Variables
+    reference: Adhikari & Pitman, Data 140 Textbook, Random Variables, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-03/random-variables/
+    source_file: content/Chapter_03/00_Random_Variables.ipynb
+    source_sha256: 87dacdcaeb439dc4484ec0a5174e6955db82a225c211e9734ec23aea8eae8006
+  - anchor: 3-1-functions-on-an-outcome-space
+    title: 3.1 Functions on an Outcome Space
+    reference: Adhikari & Pitman, Data 140 Textbook, §3.1 Functions on an Outcome
+      Space, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-03/functions-on-an-outcome-space/
+    source_file: content/Chapter_03/01_Functions_on_an_Outcome_Space.ipynb
+    source_sha256: 05351f0a27c575d9baf093a923307af640d8cb2856729e84c6b26ab729924ced
+  - anchor: 3-2-distributions
+    title: 3.2 Distributions
+    reference: Adhikari & Pitman, Data 140 Textbook, §3.2 Distributions, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-03/distributions/
+    source_file: content/Chapter_03/02_Distributions.ipynb
+    source_sha256: 66555aeb82d0bc8f0c3cdd1bc4d9ec0e5f00bb52240b5ed2eccebced95103274
+  - anchor: 3-3-equality
+    title: 3.3 Equality
+    reference: Adhikari & Pitman, Data 140 Textbook, §3.3 Equality, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-03/equality/
+    source_file: content/Chapter_03/03_Equality.ipynb
+    source_sha256: 97ec1d55f86e0d11d7b8b616f5d62ea5d8e7fe16882efb6d04b18b7313eee5da
+  - anchor: 3-4-exercises
+    title: 3.4 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §3.4 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-03/exercises/
+    source_file: content/Chapter_03/04_Exercises.ipynb
+    source_sha256: ec65eae90363ac3c8deb51709189bd83a4ce32674a6b07046be2b7478aa04118
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

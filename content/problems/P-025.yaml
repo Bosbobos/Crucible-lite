@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-bayes
+topic_id: d140-ch02-calculating-chances
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -39,12 +39,11 @@ remember: 'Equal priors cancel: the posterior odds equal the **likelihood ratio*
 hints:
 - 'Bayes'' formula: the urn is the «cause», the colour is the observation.'
 - $P(A\mid W)=\dfrac{P(W\mid A)P(A)}{P(W\mid A)P(A)+P(W\mid B)P(B)}$ with $P(W\mid A)=\frac35$, $P(W\mid B)=\frac15$.
-- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:vault-bayes). Bayes' formula, law of total probability — Blitzstein–Hwang, 2.3.
+- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:d140-ch02-calculating-chances/theory#2-5-updating-probabilities). Bayes' formula, law of total probability — Blitzstein–Hwang, 2.3.
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-bayes/core
-- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
 answer_format: numeric
 numeric_check:
   expected: 0.75

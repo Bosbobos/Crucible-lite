@@ -1,0 +1,68 @@
+id: d140-ch18-the-normal-and-gamma-families
+title: 'Chapter 18: The Normal and Gamma Families'
+widget: null
+role: canonical
+skill_ids:
+- CA-05
+- PR-08
+prerequisites:
+- d140-ch17-joint-densities
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Jupyter Book text and source illustrations with separately authored,
+    labeled Python cells.
+  sections:
+  - anchor: the-normal-and-gamma-families
+    title: The Normal and Gamma Families
+    reference: Adhikari & Pitman, Data 140 Textbook, The Normal and Gamma Families,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-18/the-normal-and-gamma-families/
+    source_file: content/Chapter_18/00_The_Normal_and_Gamma_Families.ipynb
+    source_sha256: 481c8746af4a8737447acf53174348b3fb18be9b0cea11620ec51153047fa195
+  - anchor: 18-1-standard-normal-the-basics
+    title: '18.1 Standard Normal: The Basics'
+    reference: 'Adhikari & Pitman, Data 140 Textbook, §18.1 Standard Normal: The Basics,
+      rev 251e102.'
+    source_url: https://data140.org/textbook/content/chapter-18/standard-normal-basics/
+    source_file: content/Chapter_18/01_Standard_Normal_Basics.ipynb
+    source_sha256: 2c0ded92f3ae8efe6a03108805ed9700cc0e43fe792e95fa93a17d1c1a16c6f0
+  - anchor: 18-2-sums-of-independent-normal-variables
+    title: 18.2 Sums of Independent Normal Variables
+    reference: Adhikari & Pitman, Data 140 Textbook, §18.2 Sums of Independent Normal
+      Variables, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-18/sums-of-independent-normal-variables/
+    source_file: content/Chapter_18/02_Sums_of_Independent_Normal_Variables.ipynb
+    source_sha256: 2ac59d2ceb927a071c165ceb7938fdb5684430152dd3efc2a3d56082efc1e9ef
+  - anchor: 18-3-the-gamma-family
+    title: 18.3 The Gamma Family
+    reference: Adhikari & Pitman, Data 140 Textbook, §18.3 The Gamma Family, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-18/the-gamma-family/
+    source_file: content/Chapter_18/03_The_Gamma_Family.ipynb
+    source_sha256: 804d956294080172890696872c324bd9a7d2f270316cc7139885dc5634569699
+  - anchor: 18-4-chi-squared-distributions
+    title: 18.4 Chi-Squared Distributions
+    reference: Adhikari & Pitman, Data 140 Textbook, §18.4 Chi-Squared Distributions,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-18/chi-squared-distributions/
+    source_file: content/Chapter_18/04_Chi_Squared_Distributions.ipynb
+    source_sha256: a9f0161c324ed71a3cdcda1d3f2c0bb49bc0f2a8a2a25fc28619365bb9a3f474
+  - anchor: 18-5-exercises
+    title: 18.5 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §18.5 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-18/exercises/
+    source_file: content/Chapter_18/05_Exercises.ipynb
+    source_sha256: e51ef92824a2ff089ed7cbb0ef4c647fd58e6b45e7161e1c8e094b18bd28be8a
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

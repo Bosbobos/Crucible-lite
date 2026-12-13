@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-bayes
+topic_id: d140-ch02-calculating-chances
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
@@ -47,9 +47,9 @@ remember: '**«At least one»** keeps more outcomes than **«this particular one
 hints:
 - Write down the sample space explicitly; the condition removes some outcomes.
 - 'Equally likely outcomes: BB, BG, GB, GG (elder first). Which of them survive condition (a)? Condition (b)?'
-- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:vault-bayes). Definition of conditional probability, $P(A\mid B)=P(A\cap B)/P(B)$ — Blitzstein–Hwang, 2.2.
+- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:d140-ch02-calculating-chances/theory#2-5-updating-probabilities). Definition of conditional probability, $P(A\mid B)=P(A\cap B)/P(B)$ — Blitzstein–Hwang, 2.2.
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-bayes/core
-- bh-conditional-probability/theory#2-2-definition-and-intuition
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
+- d140-ch02-calculating-chances/theory#2-3-multiplication

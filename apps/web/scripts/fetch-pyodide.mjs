@@ -18,7 +18,7 @@ const CORE = {
   'python_stdlib.zip': '1cc90fccf52e5145bd1bd3ef3540f5e1dd8bf17c5fc66c3e037802ef06ea62af',
 };
 // Корни: всё, что импортирует код ячеек. Зависимости берутся из lock-файла.
-const ROOTS = ['numpy', 'scipy', 'matplotlib'];
+const ROOTS = ['numpy', 'scipy', 'matplotlib', 'sympy'];
 
 const sha256 = buf => createHash('sha256').update(buf).digest('hex');
 

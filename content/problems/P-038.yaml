@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: bh-probability-counting
+topic_id: d140-ch02-calculating-chances
 estimated_minutes: null
 content_language: en
-revision: 3
+revision: 4
 prerequisites: []
 parts:
 - id: a
@@ -43,8 +43,8 @@ hints:
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- bh-probability-counting/theory#1-4-multiplication-rule-and-sampling
-- bh-expectation/theory#4-4-indicator-random-variables-and-the-fundamental-bridge
+- d140-ch02-calculating-chances/theory#2-3-multiplication
+- d140-ch08-expectation/theory#8-5-method-of-indicators
 answer_format: numeric
 numeric_check:
   expected: 0.381944

@@ -11,10 +11,10 @@ level_reason: Уровень из исходной карточки
 pool: train
 status: published
 section: probability
-topic_id: vault-bayes
+topic_id: d140-ch02-calculating-chances
 estimated_minutes: null
 content_language: en
-revision: 2
+revision: 3
 prerequisites: []
 parts:
 - id: a
@@ -49,9 +49,8 @@ remember: 'With a rare condition, most positives are **false positives**: the ba
 hints:
 - Bayes' formula with the total probability of a positive result in the denominator.
 - $P(\text{sick}\mid +)=\dfrac{0.95\cdot0.01}{0.95\cdot0.01+0.05\cdot0.99}$. For (b), two positives have likelihoods $0.95^2$ and $0.05^2$.
-- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:vault-bayes). Bayes' formula and the law of total probability — Blitzstein–Hwang, 2.3.
+- 📘 Сначала — [ядро темы «Условная вероятность и формула Байеса»](study-material:d140-ch02-calculating-chances/theory#2-5-updating-probabilities). Bayes' formula and the law of total probability — Blitzstein–Hwang, 2.3.
 completion_criteria: ''
 typical_errors: []
 theory_sections:
-- vault-bayes/core
-- bh-conditional-probability/theory#2-3-bayes-rule-and-the-law-of-total-probability
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities

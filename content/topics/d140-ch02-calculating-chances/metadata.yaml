@@ -1,0 +1,67 @@
+id: d140-ch02-calculating-chances
+title: 'Chapter 2: Calculating Chances'
+widget: null
+role: canonical
+skill_ids: []
+prerequisites: []
+provenance:
+  kind: open_textbook
+  source_id: data140-adhikari-pitman
+  authors:
+  - Ani Adhikari
+  - Jim Pitman
+  title: Data 140 Textbook
+  license: CC BY-NC-ND 4.0
+  revision: 251e1026e2703c197c4b5a27a8e330900803fb3a
+  content_language: en
+  source_url: https://data140.org/textbook/
+  license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+  adaptation: Verbatim conversion of Jupyter Book content and saved outputs.
+  sections:
+  - anchor: calculating-chances
+    title: Calculating Chances
+    reference: Adhikari & Pitman, Data 140 Textbook, Calculating Chances, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-02/calculating-chances/
+    source_file: content/Chapter_02/00_Calculating_Chances.ipynb
+    source_sha256: 2c135f3f5f7263bb26d508b00d0fe2de0d6a9280a0e925e09d2d2785bbf6acee
+  - anchor: 2-1-addition
+    title: 2.1 Addition
+    reference: Adhikari & Pitman, Data 140 Textbook, §2.1 Addition, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-02/addition/
+    source_file: content/Chapter_02/01_Addition.ipynb
+    source_sha256: e7d48f0b9262e44b4164f7d2ba3c34ca87912db2b8405196d9f8f98c3b77c400
+  - anchor: 2-2-examples
+    title: 2.2 Examples
+    reference: Adhikari & Pitman, Data 140 Textbook, §2.2 Examples, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-02/examples/
+    source_file: content/Chapter_02/02_Examples.ipynb
+    source_sha256: b5e37d7abd5abc7fc0115d42bc653947758e3f194f7e48f1b77fbb86f9149490
+  - anchor: 2-3-multiplication
+    title: 2.3 Multiplication
+    reference: Adhikari & Pitman, Data 140 Textbook, §2.3 Multiplication, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-02/multiplication/
+    source_file: content/Chapter_02/03_Multiplication.ipynb
+    source_sha256: 50fe7c33076129560b94362b0ae0bae0527bcab8cbb8c9453fe1475c30a20a04
+  - anchor: 2-4-more-examples
+    title: 2.4 More Examples
+    reference: Adhikari & Pitman, Data 140 Textbook, §2.4 More Examples, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-02/more-examples/
+    source_file: content/Chapter_02/04_More_Examples.ipynb
+    source_sha256: 1efcf6f40f4f96ca324b572342b4f33b62f5a394add77c9396650a500d783817
+  - anchor: 2-5-updating-probabilities
+    title: 2.5 Updating Probabilities
+    reference: Adhikari & Pitman, Data 140 Textbook, §2.5 Updating Probabilities,
+      rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-02/updating-probabilities/
+    source_file: content/Chapter_02/05_Updating_Probabilities.ipynb
+    source_sha256: 7cb960d7407e0864c83ae6d071bd74e1f692e180b52e5e16353f28b1c4c5fe56
+  - anchor: 2-6-exercises
+    title: 2.6 Exercises
+    reference: Adhikari & Pitman, Data 140 Textbook, §2.6 Exercises, rev 251e102.
+    source_url: https://data140.org/textbook/content/chapter-02/exercises/
+    source_file: content/Chapter_02/06_Exercises.ipynb
+    source_sha256: 8f2c67bfd048b0d0c053b816bba7a89dc24adc7c2cda2908206ffb08d073207d
+  review:
+    status: source_converted
+    mathematical_review: not_expert_reviewed
+    checked_at: '2026-12-13'

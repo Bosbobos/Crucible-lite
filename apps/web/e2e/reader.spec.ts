@@ -559,7 +559,8 @@ test('ссылка на задачу открывает встроенную п�
   // Переход к следующей упорядоченной теме в один клик
   await completion.getByRole('button', {name: /Следующая тема/}).click();
   await expect(page).toHaveURL(/\/practice\?.*topic=linalg-spaces/);
-  await expect(page.locator('.reading-paper h1')).toHaveText(nextTopicMaterial.title);
+  // Пока заголовок «выжигается», в h1 лежит декоративная копия текста (.burnlay, aria-hidden) — сверяем сам заголовок.
+  await expect(page.locator('.reading-paper h1 > .inline-markdown')).toHaveText(nextTopicMaterial.title);
   await expect(panel).toBeHidden();
   expect(startedAttempts).toEqual([]);
 });

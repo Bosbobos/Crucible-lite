@@ -254,7 +254,7 @@ test('теория в задаче: тулбар не обрезается, кн
     '.reader-toolbar .problems-toggle',
     '.reader-toolbar .notes-toggle',
     '.reader-toolbar .outline-toggle',
-    '.reader-toolbar .reader-turner button',
+    '.reader-strip .reader-progress-arrows button',
     '.reader-toolbar .text-size button',
   ];
   for (const selector of expectedButtons) {

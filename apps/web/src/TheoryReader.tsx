@@ -722,6 +722,9 @@ export function TheoryReader({
   })():undefined;
 
   const sheet=contentsInRail;
+  // Оглавление свёрнуто (узкий экран, открыты пометы, задачи или черновик): лист остаётся листом, а поле
+  // сжимается в строку номеров над текстом (theory-sheet.html, вариант A на телефоне).
+  const compactSheet=!contentsInRail;
   const navNode=<div className="reader-toolbar-nav">
     <button className="back-button" onClick={onClose}>← {closeLabel}</button>
     {libraryLink?.({chapter:index,laboratory:lab})}
@@ -748,6 +751,50 @@ export function TheoryReader({
           onClick={toggleNotesPanel}
         ><ToolbarIcon name="bookmark"/>Пометы{treatiseNotes.length>0&&<span className="notes-count-pill">{treatiseNotes.length}</span>}</button>}
   </>;
+  const sheetCorners=<><span className="reader-sheet-corner tl" aria-hidden="true"/><span className="reader-sheet-corner tr" aria-hidden="true"/><span className="reader-sheet-corner bl" aria-hidden="true"/><span className="reader-sheet-corner br" aria-hidden="true"/></>;
+  const stripNode=chapters.length>1||material.widget?<nav className="reader-strip" aria-label="Номера разделов">
+    <div className="reader-strip-numbers">
+    {chapters.map((chapterItem,i)=>{
+      const current=i===index&&!lab;
+      return <button key={i} type="button" aria-label={'Раздел '+(i+1)} className={(current?'current':'')+(readSet.has(i)?' is-read':'')} aria-current={current?'step':undefined} onClick={()=>visit(i)}>
+        <span className="chapter-number">{numbers[i]==null?'·':String(numbers[i]).padStart(2,'0')}</span>
+        {current&&<span className="reader-strip-title"><MathText text={chapterItem.title} inline/></span>}
+      </button>;
+    })}
+    {material.widget&&<button type="button" aria-label="Раздел ◇" className={lab?'current':''} aria-current={lab?'step':undefined} onClick={()=>selectLab(true)}>
+      <span className="chapter-number">◇</span>{lab&&<span className="reader-strip-title">Лаборатория</span>}
+    </button>}
+    </div>
+    {!lab&&chapters.length>1&&<span className="reader-progress-arrows">
+      <button type="button" aria-label="Предыдущий раздел" title="Предыдущий раздел · ←" disabled={index===0} onClick={()=>visit(index-1)}><span aria-hidden="true">←</span></button>
+      <button type="button" aria-label="Следующий раздел" title="Следующий раздел · →" disabled={index===chapters.length-1} onClick={()=>visit(index+1)}><span aria-hidden="true">→</span></button>
+    </span>}
+  </nav>:null;
+  const contentsNode=<aside className="reader-contents" hidden={!contentsInRail&&!contentsOpen}>
+    <div className="reader-margin">
+    {sheet&&navNode}
+    {contentsInRail&&<span className="eyebrow">Содержание трактата</span>}
+    <div id="reader-outline" hidden={!contentsInRail&&!contentsOpen}>
+      <nav aria-label="Разделы теории">
+        {chapters.map((chapterItem,i)=>{
+          const count=notesByChapter.get(i)?.length||0;
+          return <button key={i} aria-label={chapterItem.title} className={i===index&&!lab?'current':''} aria-current={i===index&&!lab?'step':undefined} onClick={()=>visit(i)}>
+            <span className="chapter-number" aria-hidden="true">{numbers[i]==null?'':String(numbers[i]).padStart(2,'0')}</span>
+            <MathText text={chapterItem.title} inline/>
+            {readSet.has(i)&&<span className="outline-read-mark" aria-label="прочитано" title="Раздел прочитан">✓</span>}
+            {count>0&&<span className="outline-note-badge" aria-hidden="true" title={pluralNotes(count)}>{count}</span>}
+          </button>;
+        })}
+        {material.widget&&<button className={'outline-lab'+(lab?' current':'')} aria-current={lab?'step':undefined} onClick={()=>selectLab(true)}>
+          <span className="chapter-number" aria-hidden="true">◇</span>
+          Лаборатория
+        </button>}
+      </nav>
+      {assistance&&<p className="assistance-note">Чтение учтено как помощь в текущей попытке.</p>}
+    </div>
+    {sheet&&<div className="reader-margin-tools">{toolNodes}<div className="reader-margin-info">{infoNode}</div></div>}
+    </div>
+  </aside>;
   const toolbarNode=<header className="reader-toolbar" ref={toolbar}>
       {!sheet&&navNode}
       {!lab&&chapters.length>1&&<nav className="reader-turner reader-progress" aria-label="Перелистывание разделов">
@@ -785,42 +832,20 @@ export function TheoryReader({
       +(notesOpen&&notesEnabled?' theory-with-notes':'')
       +(problemsOpen&&problemsEnabled?' theory-with-problems':'')
       +(!contentsInRail?' theory-compact-contents':' theory-sheet')
+      +(compactSheet?' theory-sheet-compact':'')
     }
     data-discipline={discipline?.key}
     aria-label="Чтение материала"
     style={{'--reading-size':fontSize+'px','--prose-measure':'64ch','--theory-width':theoryWidth.value+'px'} as CSSProperties}
   >
-    {!sheet&&toolbarNode}
+    {!sheet&&!compactSheet&&toolbarNode}
 
     <div className="reader-layout">
-      {sheet&&<><span className="reader-sheet-corner tl" aria-hidden="true"/><span className="reader-sheet-corner tr" aria-hidden="true"/><span className="reader-sheet-corner bl" aria-hidden="true"/><span className="reader-sheet-corner br" aria-hidden="true"/></>}
-      <aside className="reader-contents" hidden={!contentsInRail&&!contentsOpen}>
-        <div className="reader-margin">
-        {sheet&&navNode}
-        {contentsInRail&&<span className="eyebrow">Содержание трактата</span>}
-        <div id="reader-outline" hidden={!contentsInRail&&!contentsOpen}>
-          <nav aria-label="Разделы теории">
-            {chapters.map((chapterItem,i)=>{
-              const count=notesByChapter.get(i)?.length||0;
-              return <button key={i} aria-label={chapterItem.title} className={i===index&&!lab?'current':''} aria-current={i===index&&!lab?'step':undefined} onClick={()=>visit(i)}>
-                <span className="chapter-number" aria-hidden="true">{numbers[i]==null?'':String(numbers[i]).padStart(2,'0')}</span>
-                <MathText text={chapterItem.title} inline/>
-                {readSet.has(i)&&<span className="outline-read-mark" aria-label="прочитано" title="Раздел прочитан">✓</span>}
-                {count>0&&<span className="outline-note-badge" aria-hidden="true" title={pluralNotes(count)}>{count}</span>}
-              </button>;
-            })}
-            {material.widget&&<button className={'outline-lab'+(lab?' current':'')} aria-current={lab?'step':undefined} onClick={()=>selectLab(true)}>
-              <span className="chapter-number" aria-hidden="true">◇</span>
-              Лаборатория
-            </button>}
-          </nav>
-          {assistance&&<p className="assistance-note">Чтение учтено как помощь в текущей попытке.</p>}
-        </div>
-        {sheet&&<div className="reader-margin-tools">{toolNodes}<div className="reader-margin-info">{infoNode}</div></div>}
-        </div>
-      </aside>
+      {(sheet||compactSheet)&&sheetCorners}
+      {!compactSheet&&contentsNode}
 
       <div className="reader-main-column">
+        {compactSheet&&<>{stripNode}{toolbarNode}{contentsNode}</>}
         {sheet&&toolbarNode}
         {problemPeek&&<div className="reader-peek-bar" data-theory-ui="true">
           <div className="reader-peek-head">

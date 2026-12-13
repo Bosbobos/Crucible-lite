@@ -1,6 +1,7 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {CharacterScene} from './CharacterScene';
 import {Emblem} from './Emblem';
+import {levelUpReveal, summaryReveal} from './lib/motion';
 import {SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 
 type Obj = Record<string, any>;
@@ -341,7 +342,18 @@ export function AttemptSummaryCard({
   const heroMessage = useMemo(() => pickLoreQuote(attempt, effectiveSupport, leveledUp || showLevelBanner, hasNote), [attempt.id, attempt.revision, effectiveSupport, leveledUp, showLevelBanner, hasNote]);
   const rankName = afterSummary?.rank?.name || beforeSummary?.rank?.name || 'Рыцарь архива';
 
-  return <section className="card success atlas-reward-breakdown" aria-label="Итоги проверки">
+  // Событие проверки: только что пришедший результат (matchedOp) проступает «Надписью»; открытая заново попытка — без анимации.
+  const cardRef = useRef<HTMLElement>(null), xpRef = useRef<HTMLDivElement>(null);
+  const counted = !parts.some(p => ['incorrect', 'reviewed', 'unfinished', 'skipped'].includes(p.verdict || p.outcome));
+  const revealed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!matchedOp || revealed.current === matchedOp.correlation) return;
+    revealed.current = matchedOp.correlation;
+    summaryReveal(cardRef.current, counted);
+  }, [matchedOp?.correlation]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {if (showLevelBanner && matchedOp) levelUpReveal(xpRef.current);}, [showLevelBanner]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return <section ref={cardRef} className="card success atlas-reward-breakdown" aria-label="Итоги проверки">
     <div className="reward-breakdown-head">
       <div>
         <span className="eyebrow">✦ {attempt.problem?.id} · итоги</span>
@@ -405,7 +417,7 @@ export function AttemptSummaryCard({
           </div>
         </aside>
 
-        <div className={'atlas-xp-panel' + (showLevelBanner ? ' level-up-active' : '')}>
+        <div ref={xpRef} className={'atlas-xp-panel' + (showLevelBanner ? ' level-up-active' : '')}>
           <div className="atlas-xp-header">
             <div>
               <span className="eyebrow">Опыт Белого Атласа</span>

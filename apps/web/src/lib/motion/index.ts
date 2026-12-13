@@ -8,3 +8,4 @@ export {
 export {useScreenMotion, useMotionInteractions, replayScreenMotion, useScreenHasMotion, useVisit} from './useScreenMotion';
 export {screenTransition, afterScreenUpdate, afterSwap, screenSwapping} from './transition';
 export {startBlueprint, abortBlueprint, blueprintActive, dismissBootSplash, BOOT_PROBES, bootProbe, setBootProbe, subscribeBootProbe, type BootProbe} from './boot';
+export {expectVerdict, useVerdictMotion, summaryReveal, levelUpReveal, hintReveal, useAwaitSpark, useTodayMarks, equipGlow} from './events';

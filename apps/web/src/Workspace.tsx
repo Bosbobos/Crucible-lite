@@ -16,6 +16,7 @@ import {copyPlainText} from './latexCopy';
 import {LatexGuidePanel} from './LatexGuidePanel';
 import {AttemptSummaryCard} from './AttemptSummaryCard';
 import {CodeEditor} from './CodeEditor';
+import {expectVerdict, hintReveal, useAwaitSpark, useVerdictMotion} from './lib/motion';
 import {PRACTICE_WIDTH, useLayoutWidth} from './WidthControl';
 
 type Obj = Record<string, any>;
@@ -202,8 +203,11 @@ export function deriveObservedSupport(help: Obj[] = []): string {
 const AUTO_STATUS: Record<string, string> = {AC: 'все тесты пройдены', WA: 'неверный ответ', TLE: 'превышено время', MLE: 'превышена память', RE: 'ошибка выполнения', CE: 'ошибка компиляции', correct: 'верно', incorrect: 'неверно', partial: 'частично'};
 
 export function AutoGradeBanner({grade}: {grade?: Obj | null}) {
+  const ref = useRef<HTMLElement>(null);
+  // вердикт, пришедший в ответ на «Проверить ответ», проступает «Надписью»; открытая заново попытка — без анимации
+  useVerdictMotion(ref, '.auto-grade-head strong', grade ? !!grade.passed : null);
   return grade ? (
-    <section className={'auto-grade-banner ' + (grade.passed ? 'is-pass' : 'is-fail')} role="status">
+    <section ref={ref} className={'auto-grade-banner ' + (grade.passed ? 'is-pass' : 'is-fail')} role="status">
       <div className="auto-grade-head">
         <strong title={grade.overall_status || undefined}>{grade.passed ? '✓' : '✕'} Автопроверка: {AUTO_STATUS[grade.overall_status] || (grade.passed ? 'верно' : 'неверно')}</strong>
         <span>Вердикт: {VERDICT_LABELS[grade.verdict] || grade.verdict}</span>
@@ -343,6 +347,11 @@ export function Workspace({
   const sectionNames: Record<string, string> = {...sections, calculus: 'Матанализ', algorithms: 'АСД и Python'};
   const completion = useRef<HTMLDivElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
+  // ожидание вердикта: тлеющая искра по контуру нажатой кнопки проверки, пока идёт запрос
+  const checkSpark = useAwaitSpark(!!busy), finishSpark = useAwaitSpark(!!busy);
+  const hintTitle = panel && /^Подсказка [123]$/.test(panel.title || '') ? panel.title : null;
+  const hintBlock = useRef<HTMLDivElement>(null);
+  useEffect(() => {if (hintTitle) hintReveal(hintBlock.current?.querySelector('section'));}, [hintTitle]);
   const prevStateRef = useRef<string>(attempt.state);
   const resources = useRef<HTMLElement>(null);
   const discussion = useRef<HTMLDetailsElement>(null);
@@ -545,7 +554,7 @@ export function Workspace({
           <div className="resource-heading"><h2 id="workspace-resources">Подсказки и материалы</h2>{helped && <span className="help-badge">{SUPPORT_LABELS[observedSupport]}</span>}</div>
           {!hintCount && <p className="missing-material">Авторские подсказки для этой задачи отсутствуют.</p>}
           <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].slice(0, hintCount).map(([kind, number]) => <button key={kind} aria-label={'Подсказка ' + number} disabled={busy} onClick={() => openHelp(kind)}>{number === '1' ? 'Подсказка 1' : number}</button>)}</div>
-          <div className="inline-hint">{panel && /^Подсказка [123]$/.test(panel.title || '') && <section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{trackDigest && <button disabled={busy} onClick={() => { returnScroll.current = window.scrollY; onHelp(trackDigest.kind, trackDigest.topicId, undefined, undefined, trackDigest.releaseId); window.scrollTo({top: 0}); }}><span>{activeTrackBadge || 'Выжимка трека'} · {trackDigest.title}</span><span>↗</span></button>}{theoryKind ? <button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget && <small>Есть лаборатория</small>}</span><span>↗</span></button> : (!trackDigest && <p className="missing-material">Теория по теме ещё не добавлена</p>)}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
+          <div ref={hintBlock} className="inline-hint">{panel && /^Подсказка [123]$/.test(panel.title || '') && <section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{trackDigest && <button disabled={busy} onClick={() => { returnScroll.current = window.scrollY; onHelp(trackDigest.kind, trackDigest.topicId, undefined, undefined, trackDigest.releaseId); window.scrollTo({top: 0}); }}><span>{activeTrackBadge || 'Выжимка трека'} · {trackDigest.title}</span><span>↗</span></button>}{theoryKind ? <button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget && <small>Есть лаборатория</small>}</span><span>↗</span></button> : (!trackDigest && <p className="missing-material">Теория по теме ещё не добавлена</p>)}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
           <details className="solution-disclosure"><summary>Готовое решение</summary><p>{verifying || attempt.state === 'completed' ? 'Решение доступно для сверки без влияния на опору.' : 'Открытие готового решения во время попытки фиксируется как просмотр решения.'}</p><button disabled={busy} onClick={() => verifying || attempt.state === 'completed' ? openHelp('solution') : setConfirmSolution(true)}>Открыть решение</button></details>
         </section>
         </div>
@@ -564,15 +573,18 @@ export function Workspace({
       </div>
       <span className="desk-motto">Свет не заменяет доказательства.</span>
       {answerFormat === 'proof' ? (
-        <button className="primary" disabled={busy} onClick={() => onSubmit('submit')}>Сдать на проверку <span aria-hidden="true">→</span></button>
+        <button ref={checkSpark.ref} className="primary" disabled={busy} onClick={() => {checkSpark.arm(); onSubmit('submit');}}>Сдать на проверку <span aria-hidden="true">→</span></button>
       ) : answerFormat !== 'code' && (
         <button
+          ref={checkSpark.ref}
           className="primary"
           disabled={busy || !draft.trim()}
-          onClick={() => onCheck && onCheck(
-            answerFormat === 'numeric' ? {scope: 'submit', numeric_answer: draft}
-              : {scope: 'submit', selected_option_id: draft},
-          )}
+          onClick={() => {
+            if (!onCheck) return;
+            checkSpark.arm();
+            expectVerdict(); // вердикт придёт ответом на это нажатие и проступит «Надписью»
+            onCheck(answerFormat === 'numeric' ? {scope: 'submit', numeric_answer: draft} : {scope: 'submit', selected_option_id: draft});
+          }}
         >
           Проверить ответ <span aria-hidden="true">→</span>
         </button>
@@ -697,7 +709,7 @@ export function Workspace({
 
       <ReflectionField reflection={reflection} onReflection={onReflection}/>
       {correcting && <label>Причина исправления<input value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} required/></label>}
-      <button className="primary" disabled={verificationBlocked} onClick={() => correcting ? onCorrect(correctionReason) : onFinish()}>
+      <button ref={finishSpark.ref} className="primary" disabled={verificationBlocked} onClick={() => {finishSpark.arm(); if (correcting) onCorrect(correctionReason); else onFinish();}}>
         {correcting ? 'Подтвердить исправление' : autoChecked ? 'Подтвердить и получить опыт' : 'Подтвердить проверку'} <span aria-hidden="true">→</span>
       </button>
     </div>}

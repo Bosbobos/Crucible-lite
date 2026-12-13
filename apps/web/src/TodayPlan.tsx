@@ -4,6 +4,8 @@ import {ErrorNotice, SheetSkeleton} from './Feedback';
 import {DailyWorksheetPanels, useDailyWorksheet, type HandwrittenTransport} from './Handwritten';
 import {discipline} from './disciplines';
 import {lastContracts, rememberContracts} from './lib/motion/boot';
+import {useTodayMarks} from './lib/motion/events';
+import {useRef} from 'react';
 
 type Obj = Record<string, any>;
 
@@ -63,6 +65,7 @@ export function TodayPlan({
       <article
         className={`v8-contract disc-${disc.key}${done ? ' is-done' : ''}${current ? ' is-current' : ''}`}
         key={p.id}
+        data-id={p.id}
       >
         <span className="v8-band" aria-hidden="true"/>
         <span className="v8-corner-pair" aria-hidden="true"/>
@@ -105,6 +108,10 @@ export function TodayPlan({
   ].filter(Boolean).join(' · ');
   const showDeck = !!plan && (previewReviews.length > 0 || previewNew.length > 0 || hiddenReviews > 0 || hiddenNew > 0);
 
+  // выполненный контракт — золотой отблеск, новая карта колоды — выжигание контура; один раз на событие
+  const contractsRoot = useRef<HTMLElement>(null);
+  useTodayMarks(contractsRoot, items.filter((p: Obj) => completedIds.has(p.id)).map((p: Obj) => String(p.id)), deckPreview ? String(deckPreview.id) : null);
+
   const historyCount = ws.sheets.filter((s: Obj) => s.id !== ws.issued?.id).length + ws.imports.length;
 
   return (
@@ -117,7 +124,7 @@ export function TodayPlan({
         onChange={ws.onFileInputChange}
       />
 
-      <section className="v8-contracts" aria-label="Контракты дня">
+      <section ref={contractsRoot} className="v8-contracts" aria-label="Контракты дня">
         <header className="v8-section-head">
           <h2>Контракты дня</h2>
           <span className={`v8-count${allDone ? ' is-complete' : ''}`}>
@@ -196,7 +203,7 @@ export function TodayPlan({
             <div className="v8-deck">
               <span className="v8-deck-sheet" aria-hidden="true"/>
               <span className="v8-deck-sheet" aria-hidden="true"/>
-              <article className="v8-deck-card">
+              <article className="v8-deck-card" data-id={deckPreview?.id}>
                 <span className="v8-band is-dashed" aria-hidden="true"/>
                 <span className="v8-corner-pair is-muted" aria-hidden="true"/>
                 <div className="v8-deck-body">

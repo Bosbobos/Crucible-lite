@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react';
 import type {CharacterState} from './Character';
 import {CharacterScene,characterManifest,decoded,slotLabels} from './CharacterScene';
 import {Emblem} from './Emblem';
+import {equipGlow} from './lib/motion';
 
 type Obj=Record<string,any>;
 export const ringSlots=[
@@ -29,10 +30,16 @@ function SlotIcon({slot}:{slot:string}){
 }
 export function EquipmentRing({character,preview,pickerId,onMissing}:{character:CharacterState;preview:Obj|null;pickerId:string;onMissing:(ids:string[])=>void}){
  const {data,controller,slot,setSlot}=character,slots=preview||data.loadout?.slots||{},items:Obj[]=data.catalog?.items||[];
- return <div className="equipment-ring" aria-label="Экипировка персонажа">
+ // предмет надет (не примерка): искра по слоту и мягкий рассвет на фигуре героя
+ const ring=useRef<HTMLDivElement>(null),worn=useRef<Obj|null>(null),own=data.loadout?.slots;
+ useEffect(()=>{const prev=worn.current;worn.current=own||null;if(!prev||!own||preview)return;
+  const put=Object.keys(own).filter(id=>own[id]&&own[id]!==prev[id]);
+  put.forEach((id,i)=>window.setTimeout(()=>equipGlow(ring.current?.querySelector<HTMLElement>(`.slot-button[data-slot="${id}"]`),i?null:ring.current?.querySelector<HTMLElement>('.ring-figure')),i*120));
+ },[own&&JSON.stringify(own)]); // eslint-disable-line react-hooks/exhaustive-deps
+ return <div ref={ring} className="equipment-ring" aria-label="Экипировка персонажа">
   <svg className="ring-guide" viewBox="0 0 540 660" aria-hidden="true"><ellipse cx="270" cy="324" rx="228" ry="280"/></svg>
   <div className="ring-figure">{data.loadout&&<CharacterScene revision={data.loadout.revision} slots={slots} items={items} preview={!!preview} onMissing={onMissing}/>}</div>
-  <div role="group" aria-label="Слот экипировки">{ringSlots.map(([id,x,y])=>{const item=items.find(i=>i.id===slots[id]),pending=controller.confirmed&&controller.desired[id]!==controller.confirmed.slots[id];return <button key={id} className={'slot-button'+(slot===id?' slot-selected':'')+(item?' slot-filled':'')} style={{left:x/540*100+'%',top:y/660*100+'%'} as CSSProperties} aria-label={`${slotLabels[id]}: ${item?.name||'пусто'}`} aria-pressed={slot===id} aria-expanded={slot===id} aria-controls={pickerId} onClick={()=>setSlot(id)}>
+  <div role="group" aria-label="Слот экипировки">{ringSlots.map(([id,x,y])=>{const item=items.find(i=>i.id===slots[id]),pending=controller.confirmed&&controller.desired[id]!==controller.confirmed.slots[id];return <button key={id} data-slot={id} className={'slot-button'+(slot===id?' slot-selected':'')+(item?' slot-filled':'')} style={{left:x/540*100+'%',top:y/660*100+'%'} as CSSProperties} aria-label={`${slotLabels[id]}: ${item?.name||'пусто'}`} aria-pressed={slot===id} aria-expanded={slot===id} aria-controls={pickerId} onClick={()=>setSlot(id)}>
    {item?.icon_path?<img src={item.icon_path} alt=""/>:<SlotIcon slot={id}/>}<span className="slot-tooltip">{slotLabels[id]}{item?' · '+item.name:''}</span>{pending&&<span className="slot-pending" aria-label="Сохраняем"/>}
   </button>;})}</div>
  </div>;

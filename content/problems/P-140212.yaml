@@ -1,0 +1,61 @@
+schema_version: 1
+id: P-140212
+title: Birthday cakes in September
+primary_skill_id: v2.PR.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.03
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.03
+  title: (a)
+- id: b
+  skill_id: v2.PR.03
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 12
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  The Statistics Department used to have a “birthday cake” tradition: once a month, there would be a cake to celebrate the birthdays of all department members whose birthdays were in that month. Suppose this tradition continues and suppose the department has $n$ members. Assume that each member’s birthday is equally likely to be one of the 12 months of the year, independently of all others.
+
+  Consider one calendar year (January through December), starting in January.
+
+  (a) What is the probability that no birthday cake will be needed after September?
+
+  (b) What is the probability that there will be birthday cake in September but not after that?
+hints: []
+solution: |-
+  Answer: (a) $(9/12)^n$. (b) $(9/12)^n-(8/12)^n$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Each birthday must be in January through September. Each has probability $9/12$ of that and the birthdays are independent.
+  >
+  > (b) From the event in (a), remove its subset where all birthdays are already in January through August. The latter event has probability $(8/12)^n$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-3-multiplication

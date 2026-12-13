@@ -1,0 +1,64 @@
+schema_version: 1
+id: P-140207
+title: At least one unsuccessful estimate
+primary_skill_id: v2.PR.03
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.03
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.03
+  title: (a)
+- id: b
+  skill_id: v2.PR.03
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 7
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_7
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A procedure for estimating a parameter is based on random sampling and has a 95% chance of producing a good estimate. Suppose I run this procedure $n$ times such that the results of all the different runs have no effect on each other.
+
+  (a) What is the chance that at least one of the $n$ estimates is not good?
+
+  (b) About how big does $n$ have to be for the chance in Part (a) to be 50%?
+hints: []
+solution: |-
+  Answer: (a) $1-0.95^n$. (b) About $14$ runs.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Independence gives $P(\text{all good})=0.95^n$. Take the complement.
+  >
+  > (b) Solve $0.95^n=1/2$, giving $n=\log(1/2)/\log(0.95)\approx13.51$. The first integer with at least a 50% chance is 14, since the chances at 13 and 14 runs are about $0.487$ and $0.512$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-3-multiplication
+numeric_parts:
+- part_id: b
+  expected: 14
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: number of runs

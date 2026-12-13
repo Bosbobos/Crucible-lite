@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-140203
+title: Correct answer or lucky guess
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 3
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_3
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A True/False test consists of 25 questions. A student knows the answers to 18 of the questions. The remaining 7 answers they guess at random by tossing a fair coin each time. If it lands heads they answer True and if it lands tails they answer False.
+
+  One of the 25 questions is picked at random. Given that the student got the right answer, what is the chance that they knew the answer?
+hints: []
+solution: |-
+  Answer: $36/43 \approx 0.837$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let $K$ mean the student knew the answer, and $C$ mean the answer was correct. Then $P(KC)=18/25$. The other way to be correct is to guess correctly, with probability $(7/25)(1/2)$. Hence $P(K\mid C)=\frac{18}{18+7/2}=\frac{36}{43}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
+numeric_parts:
+- part_id: result
+  expected: 0.837209302326
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

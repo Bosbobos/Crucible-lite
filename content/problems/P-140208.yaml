@@ -1,0 +1,114 @@
+schema_version: 1
+id: P-140208
+title: Two colors from one chosen die
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: (a)
+- id: b
+  skill_id: v2.PR.02
+  title: (b)
+- id: c
+  skill_id: v2.PR.02
+  title: (c)
+- id: d
+  skill_id: v2.PR.02
+  title: (d)
+- id: e
+  skill_id: v2.PR.02
+  title: (e)
+- id: f
+  skill_id: v2.PR.02
+  title: (f)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 8
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_8
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  I have two dice. Die I has 1 red face and 5 blue faces. Die II has 3 red faces and 3 blue faces. I pick one of the dice at random and roll it twice.
+
+  (a) What is the chance that I roll Die II?
+
+  (b) Given that I see both colors, is the chance that I rolled Die II the same as the answer to (a), greater than the answer to (a), or less than the answer to (a)? Without calculation, pick the correct option and explain your choice.
+
+  (c) Now do the calculation. Given that I saw both colors, what is the chance that I rolled Die II? Is your numerical answer consistent with your answer to (b)?
+
+  (d) What is the chance that I see a red face on the first roll?
+
+  (e) What is the chance that I see a blue face on the second roll?
+
+  (f) True or false (explain):
+
+  $$
+  \begin{align*}
+  &P(\text{red on the first roll and blue on the second roll}) \\
+  &= P(\text{red on the first roll}) \times P(\text{blue on the second roll})
+  \end{align*}
+  $$
+hints: []
+solution: |-
+  Answer: (a) $1/2$. (b) Greater. (c) $9/14$. (d) $1/3$. (e) $2/3$. (f) False.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Each die is equally likely to be chosen.
+  >
+  > (b) Die II has balanced colors. Two different colors favor it over Die I, which is much more likely to produce two blue rolls.
+  >
+  > (c) Write $M$ for mixed colors. Its chance on Die I is $2(1/6)(5/6)=5/18$, and on Die II it is $2(1/2)(1/2)=1/2$. Bayes gives $P(\mathrm{II}\mid M)=\frac{1/2}{5/18+1/2}=9/14$, greater than $1/2$.
+  >
+  > (d) Average the two conditional red probabilities: $(1/6+1/2)/2=1/3$.
+  >
+  > (e) Average the conditional blue probabilities: $(5/6+1/2)/2=2/3$.
+  >
+  > (f) The joint probability is $\frac12(1/6)(5/6)+\frac12(1/2)(1/2)=7/36$, while the product of the marginal probabilities is $2/9$. The same chosen die is used for both rolls.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
+numeric_parts:
+- part_id: a
+  expected: 0.5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: c
+  expected: 0.642857142857
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: d
+  expected: 0.333333333333
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: e
+  expected: 0.666666666667
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

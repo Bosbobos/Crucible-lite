@@ -1,0 +1,82 @@
+schema_version: 1
+id: P-140213
+title: Prior and posterior proportions in the birth study
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: (a)
+- id: b
+  skill_id: v2.PR.02
+  title: (b)
+- id: c
+  skill_id: v2.PR.02
+  title: (c)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 13
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_13
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Down's Syndrome is a chromosomal disorder (a type of unusual genetic condition) that is associated with maternal age: older mothers are more likely to have babies with this syndrome than younger mothers are. The authors of an article on this syndrome in the US define "births to older mothers" as births in which the mother's age is at least 35 years, and "births to younger mothers" as births in which the mother is younger than 35. The authors make three statements about births in the population they studied.
+
+  - 1 in 700 babies is born with Down's Syndrome.
+  - Among births to **older** mothers, Down's Syndrome appears more 4 times more frequently than it does among births to younger mothers.
+  - Among births with Down's Syndrome, **younger** mothers appear 4 times more frequently than older mothers.
+
+  (a) Use the results of this chapter to explain why the last two statements don't contradict each other.
+
+  (b) If possible, find the proportion of births to older mothers in this population. If this is not possible, explain why not.
+
+  (c) If possible, find the proportion older mothers among births without Down's Syndrome.
+hints: []
+solution: |-
+  Answer: (a) The two statements condition on different events. (b) $1/17$. (c) $1161/19805$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Let $O$ denote a birth to an older mother and $D$ denote a birth with Down's Syndrome. The frequency comparison in the statement gives $P(D\mid O)=4P(D\mid O^c)$, and the comparison among cases gives $P(O^c\mid D)=4P(O\mid D)$.
+  >
+  > (a) The first comparison is about risk within each age group. The second is about age within the group of cases. A smaller age group can have higher individual risk and still account for fewer cases.
+  >
+  > (b) Since $P(O\mid D)/P(O^c\mid D)=1/4$, Bayes gives $1/4=4P(O)/P(O^c)$. The prior odds are therefore $1/16$, so $P(O)=1/17$.
+  >
+  > (c) $P(O\cap D)=(1/5)(1/700)=1/3500$. Thus $P(O\mid D^c)=\frac{1/17-1/3500}{699/700}=\frac{1161}{19805}$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-5-updating-probabilities
+numeric_parts:
+- part_id: b
+  expected: 0.0588235294118
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: c
+  expected: 0.0586215602121
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

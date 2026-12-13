@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-140211
+title: Eight nonattacking rooks
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 11
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_11
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: Eight rooks are placed at positions sampled randomly without replacement on an $8\times8$ chessboard.
+  Two rooks attack each other if they are in the same row or in the same column. What is the probability
+  that none of them attacks any of the others?
+hints: []
+solution: |-
+  Answer: $8!/\binom{64}{8} \approx 9.10947\times10^{-6}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > A nonattacking placement occupies every row and column exactly once. In row order, the chosen columns are a permutation of the eight columns, yielding $8!$ favorable square sets. The total is $\binom{64}{8}$ because the sampled squares are distinct and their order is irrelevant.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-6-exercises
+- d140-ch01-fundamentals/theory#1-2-equally-likely-outcomes
+numeric_parts:
+- part_id: result
+  expected: 9.10946533799e-06
+  tolerance: 0.0001
+  rounding_digits: 4
+  unit_hint: probability

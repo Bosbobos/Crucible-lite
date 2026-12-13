@@ -1,0 +1,54 @@
+schema_version: 1
+id: P-140210
+title: The multiplication rule by induction
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.02
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 10
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  The multiplication rules says $P(AB) = P(A)P(B \mid A)$. Show by induction that for integers $n \ge 1$,
+
+  $$
+  P(A_1A_2 \cdots A_n) ~ = ~ P(A_1)P(A_2 \mid A_1)P(A_3 \mid A_1A_2) \cdots P(A_n \mid A_1A_2 \cdots A_{n-1})
+  $$
+hints: []
+solution: |-
+  Answer: See proof.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Assume the conditioning events have positive probability. The case $n=1$ is immediate. If the expansion holds for $B=A_1\cdots A_n$, the two-event multiplication rule gives $P(BA_{n+1})=P(B)P(A_{n+1}\mid B)$. Substitute the induction hypothesis for $P(B)$ to obtain the product through $n+1$. If a prefix has zero probability, the full intersection also has zero probability and later conditional factors on that prefix are undefined.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-3-multiplication

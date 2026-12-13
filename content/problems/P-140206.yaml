@@ -1,0 +1,56 @@
+schema_version: 1
+id: P-140206
+title: A suit is absent
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 6
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_6
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: 'A standard deck consists of 13 cards in each of 4 suits: clubs, spades, hearts, diamonds.
+  Four cards are dealt at random without replacement from the 52 cards. Find the chance that at least
+  one of the suits doesn''t appear.'
+hints: []
+solution: |-
+  Answer: $1-13^4/\binom{52}{4} \approx 0.895$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Take the complement: all four suits occur, so there is exactly one card of each suit. Choose one of 13 cards independently for each suit to count $13^4$ such hands. There are $\binom{52}{4}$ equally likely four-card hands. Subtract the resulting fraction from one.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-3-multiplication
+numeric_parts:
+- part_id: result
+  expected: 0.89450180072
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

@@ -1,0 +1,72 @@
+schema_version: 1
+id: P-140204
+title: Counting and repeating poker hands
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.01
+  title: (a)
+- id: b
+  skill_id: v2.PR.01
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 4
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_4
+  answer_sim_exempt:
+    a: Пункт считает конечное число вариантов, а не вероятность.
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  A poker hand is 5 cards dealt at random without replacement from a standard deck of 52 cards.
+
+  (a) How many 5-card poker hands are there?
+
+  (b) I play poker two times. Make the reasonable assumption that the hand I get the second time is unaffected by the first. What is the chance I get the same hand both times?
+hints: []
+solution: |-
+  Answer: (a) $2{,}598{,}960$. (b) $1/2{,}598{,}960 \approx 3.84769\times10^{-7}$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Count ordered draws by $52\cdot51\cdot50\cdot49\cdot48$. Each hand appears in $5!$ orders, giving $\binom{52}{5}=2{,}598{,}960$.
+  >
+  > (b) Given the first hand, there is exactly one matching hand among the equally likely possibilities for the second hand. The conditional probability is $1/\binom{52}{5}$ for every first hand, so it is also the unconditional probability.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-6-exercises
+- d140-ch01-fundamentals/theory#1-2-equally-likely-outcomes
+numeric_parts:
+- part_id: a
+  expected: 2598960
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: number of hands
+- part_id: b
+  expected: 3.84769292332e-07
+  tolerance: 0.0001
+  rounding_digits: 4
+  unit_hint: probability

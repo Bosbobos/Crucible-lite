@@ -1,0 +1,57 @@
+schema_version: 1
+id: P-140214
+title: One extra coin toss
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 14
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_14
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  I toss $n$ coins. You toss $n+1$ coins. What is the chance that you get more heads than I do?
+
+  [Hint: You don't need any "$n$ choose $k$"s for this. [Example 2.2.3](https://data140.org/textbook/content/chapter-02/examples/#example-3-second-random-digit-greater-than-the-first) has a helpful idea.]
+hints: []
+solution: |-
+  Answer: $1/2$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > Compare our first $n$ tosses, before you use your extra toss. If the chance of a tie is $t$, symmetry makes the chance that you are already ahead $(1-t)/2$. An extra head converts a tie to a win, with chance $t/2$ by independence. Being behind cannot be converted into a strict win in one toss. Add the two contributions to get $1/2$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-2-examples
+numeric_parts:
+- part_id: result
+  expected: 0.5
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

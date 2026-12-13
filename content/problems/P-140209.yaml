@@ -1,0 +1,54 @@
+schema_version: 1
+id: P-140209
+title: Additivity by induction
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: result
+  skill_id: v2.PR.01
+  title: Result
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 9
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_sim: none
+  answer_sim_reason: Пункты требуют доказательства или формулы.
+review:
+  status: verified
+  method: Сверены дословное условие и маркировка авторского решения.
+  reviewed_at: '2026-12-13'
+answer_format: proof
+statement: |-
+  Assume the additivity axiom $P(A \cup B) = P(A) + P(B)$ if $A$ and $B$ are mutually exclusive. Show by induction that for integers $n \ge 1$,
+
+  $$
+  P(\cup_{i=1}^n A_i) ~ = ~ \sum_{i=1}^n P(A_i) ~~~ \text{if }  A_1, A_2, \ldots, A_n \text{ are mutually exclusive}
+  $$
+hints: []
+solution: |-
+  Answer: See proof.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > For $n=1$ the identity is immediate. Suppose it holds for $n$. The event $B=\bigcup_{i=1}^n A_i$ is disjoint from $A_{n+1}$ because $B\cap A_{n+1}=\bigcup_{i=1}^n(A_i\cap A_{n+1})=\varnothing$. Apply additivity to $B$ and $A_{n+1}$, then the induction hypothesis to $P(B)$. This gives the sum through $n+1$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-1-addition

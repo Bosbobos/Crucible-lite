@@ -1,0 +1,81 @@
+schema_version: 1
+id: P-140201
+title: At least one six in two rolls
+primary_skill_id: v2.PR.01
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.01
+family_reviewed: false
+level: B
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.01
+  title: (a)
+- id: b
+  skill_id: v2.PR.01
+  title: (b)
+- id: i
+  skill_id: v2.PR.01
+  title: (i)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 1
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_1
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Often, the axioms and rules derived in Sections [2.1](study-material:d140-ch02-calculating-chances/theory#2-1-addition) and [2.3](study-material:d140-ch02-calculating-chances/theory#2-3-multiplication) can be combined in different ways to find the same probability.
+
+  (a) Derive the *inclusion-exclusion formula* for two events:
+
+  For any two events $A$ and $B$, $P(A \cup B) ~ = ~ P(A) + P(B) - P(AB)$.
+
+  The formula's name reflects the fact that you include the chance of each event and then exclude the chance of the intersection.
+
+  (b) A die is rolled twice. Find the chance that at least one of the rolls shows six spots, in each of the three ways below.
+
+  (i) By listing the outcomes and counting how many are in the event in question
+
+  (ii) By using Part (a)
+
+  (iii) By the complement rule
+hints: []
+solution: |-
+  Answer: (a) see below. (b) $11/36 \approx 0.306$ in all three methods.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Partition $A\cup B$ into the disjoint pieces $A\setminus B$, $B\setminus A$, and $AB$. The sum $P(A)+P(B)$ counts $P(AB)$ twice, so subtract it once.
+  >
+  > (b)(i) The outcomes $(6,1),\ldots,(6,6)$ and $(1,6),\ldots,(5,6)$ are disjoint lists with $6+5=11$ outcomes out of $36$.
+  >
+  > (ii) Let $A$ and $B$ be the events that the first and the second roll are six. Then $P(A\cup B)=1/6+1/6-1/36=11/36$.
+  >
+  > (iii) Neither roll is six with probability $(5/6)^2$. Subtracting from one also gives $11/36$.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-1-addition
+numeric_parts:
+- part_id: b
+  expected: 0.305555555556
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

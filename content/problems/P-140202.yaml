@@ -1,0 +1,75 @@
+schema_version: 1
+id: P-140202
+title: Cell phone use and sharing
+primary_skill_id: v2.PR.02
+secondary_skill_ids: []
+problem_family_id: unclassified-v2.PR.02
+family_reviewed: false
+level: A
+level_reason: Упражнение из Berkeley Data 140 на применение главы.
+pool: train
+status: published
+section: probability
+topic_id: d140-ch02-calculating-chances
+estimated_minutes: null
+content_language: en
+revision: 1
+prerequisites: []
+parts:
+- id: a
+  skill_id: v2.PR.02
+  title: (a)
+- id: b
+  skill_id: v2.PR.02
+  title: (b)
+provenance:
+  kind: d140_exercise
+  solution_kind: composed
+  composed_by: OpenAI Codex
+  source_check_status: composed_not_source
+  exercise:
+    topic: d140-ch02-calculating-chances
+    number: 2
+    source_file: content/Chapter_02/06_Exercises.ipynb
+  answer_check: content/imports/d140/answers/ch02.py:ex_2
+review:
+  status: verified
+  method: Числовые ответы пересчитаны scripts/check_d140_answers.py.
+  reviewed_at: '2026-12-13'
+answer_format: numeric
+statement: |-
+  Cell phone use is spreading widely but in many places there is still a divide. For example, among adults in India in 2018,
+
+  - 30% did not own a cell phone
+  - 17% were non-users in that they neither owned nor shared a cell phone
+  - Among the non-users, 31% said they would like to get a cell phone in the future
+
+  Suppose you picked an adult at random in India in 2018.
+
+  (a) What is the chance that the selected person was a non-user who didn't say they would like to get a cell phone in the future?
+
+  (b) Given that the selected person didn't own a cell phone, what is the chance that they shared one?
+hints: []
+solution: |-
+  Answer: (a) $0.1173$. (b) $13/30 \approx 0.433$.
+
+  > [!derived] Решение составлено Codex, не из источника
+  > (a) Among non-users, the fraction who did not say they would like a phone is $1-0.31=0.69$. Multiplication gives $0.17\cdot0.69=0.1173$.
+  >
+  > (b) Of the whole population, $0.30-0.17=0.13$ shared a phone and did not own one. Divide this by $0.30$ to condition on non-ownership.
+remember: ''
+completion_criteria: ''
+typical_errors: []
+theory_sections:
+- d140-ch02-calculating-chances/theory#2-3-multiplication
+numeric_parts:
+- part_id: a
+  expected: 0.1173
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability
+- part_id: b
+  expected: 0.433333333333
+  tolerance: 0.001
+  rounding_digits: 3
+  unit_hint: probability

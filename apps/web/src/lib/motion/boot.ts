@@ -228,8 +228,6 @@ export function startBlueprint(owner: object, key: string, mode: 'boot' | 'nav',
 
 /** Идёт ли чертёж; с owner — именно этого экрана (его сцена должна сыграть полностью и подхватить чертёж). */
 export const blueprintActive = (owner?: object) => !!bp && (owner === undefined || bp.owner === owner);
-/** Режим идущего чертежа: при открытии сайта ('boot') проба «Каждая загрузка» играет полную сцену, при переходе ('nav') — уровень по правилу частоты. */
-export const blueprintMode = () => bp?.mode ?? null;
 
 function release(b: Blueprint) {
   b.timers.forEach(clearTimeout);

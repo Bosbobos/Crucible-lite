@@ -1,26 +1,16 @@
-// Уровни анимации экрана: полное / лёгкое / без анимации; смену листа между экранами делает волна (transition.ts) (PRINCIPLES.md, «Уровни и правило частоты»).
-// Чем чаще действие, тем меньше движения. Хранилище — только удобство: при недоступном storage работаем по памяти вкладки.
+// Уровни анимации экрана (PRINCIPLES.md, «Уровни и правило частоты»), решение владельца 2026-12-13:
+// полное — первый вход на «Сегодня» за день, первое за сессию открытие листа задачи или теории,
+// и любой экран, который ещё грузится (сцена играет поверх чертежа, boot.ts); иначе — короткое:
+// при смене экрана это сама смена листа (switch.ts), внутри экрана — лёгкая сцена.
+// Хранилище — только удобство: при недоступном storage работаем по памяти вкладки.
 import {reducedMotion} from './engine';
 
 export type MotionLevel = 'full' | 'light' | 'none';
 
-const SESSION_SEEN = 'crucible-motion-seen';
-const FAST_NAV_MS = 1000;
-
-let lastScreenAt = 0;
-let lastPopAt = 0;
-const memorySeen = new Set<string>();
 const memoryLocal = new Map<string, string>();
+const SHEETS_SEEN = 'crucible-motion-sheets';
+const memorySheets = new Set<string>();
 
-if (typeof window !== 'undefined') window.addEventListener('popstate', () => {lastPopAt = performance.now();}, true);
-
-function readSeen(): Set<string> {
-  try {return new Set(JSON.parse(sessionStorage.getItem(SESSION_SEEN) || '[]'));} catch {return new Set(memorySeen);}
-}
-function markSeen(key: string) {
-  memorySeen.add(key);
-  try {sessionStorage.setItem(SESSION_SEEN, JSON.stringify([...readSeen(), key].slice(-400)));} catch { /* только память вкладки */ }
-}
 function localGet(key: string) {
   try {return localStorage.getItem(key);} catch {return memoryLocal.get(key) ?? null;}
 }
@@ -28,62 +18,37 @@ function localSet(key: string, value: string) {
   memoryLocal.set(key, value);
   try {localStorage.setItem(key, value);} catch { /* только память вкладки */ }
 }
+/** Листы задач и теории, уже открывавшиеся в этой сессии (вкладке). */
+function sheetsSeen(): Set<string> {
+  try {return new Set([...memorySheets, ...JSON.parse(sessionStorage.getItem(SHEETS_SEEN) || '[]')]);} catch {return new Set(memorySheets);}
+}
+function markSheet(id: string) {
+  memorySheets.add(id);
+  try {sessionStorage.setItem(SHEETS_SEEN, JSON.stringify([...sheetsSeen()].slice(-500)));} catch { /* только память вкладки */ }
+}
 
-/** Правило полного варианта: «раз в день» хранит дату, «раз на объект» — список уже открытых объектов. */
-export type FullPolicy = {kind: 'daily'; storageKey: string} | {kind: 'once'; storageKey: string; id: string} | {kind: 'session'}
-  /** Полное при каждом входе с другого экрана и при первом открытии листа (id) в сессии; переход на уже открывавшийся лист — лёгкое. */
-  | {kind: 'entry'; id: string};
+/** Когда экрану положено полное без загрузки: 'daily' — первый вход за день, 'entry' — лист (id) ещё не открывался в сессии
+ * (возврат на него, чередование задачи и её теории, смена главы — короткое),
+ * 'load' — только пока экран грузится. */
+export type FullPolicy = {kind: 'daily'; storageKey: string} | {kind: 'entry'; id: string} | {kind: 'load'};
 
 function localDay() {
   const d = new Date();
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-function fullDue(policy: Exclude<FullPolicy, {kind: 'entry'}>, seenKey: string, seen: Set<string>): boolean {
+/** Положено ли полное по правилу (без отметки): чертёж решает заранее, до данных. */
+export function fullDue(policy: FullPolicy): boolean {
   if (policy.kind === 'daily') return localGet(policy.storageKey) !== localDay();
-  if (policy.kind === 'once') {
-    try {return !(JSON.parse(localGet(policy.storageKey) || '[]') as string[]).includes(policy.id);} catch {return true;}
-  }
-  return !seen.has(seenKey);
+  if (policy.kind === 'entry') return !sheetsSeen().has(policy.id);
+  return false;
 }
 
-/** Положено ли сейчас полное по правилу (без отметки входа): чертёж загрузки решает заранее, до данных. */
-export function fullWouldPlay(seenKey: string, policy: FullPolicy): boolean {
-  const seen = readSeen();
-  if (policy.kind === 'entry') return true;
-  return fullDue(policy, seenKey, seen);
-}
-
-/** Переход, после которого сцене не положено ничего: «Назад»/«Вперёд», а для правил кроме 'entry' — и быстрая навигация. Чертёж при нём не нужен. */
-export function navQuiet(policy: FullPolicy): boolean {
-  const now = performance.now();
-  if (reducedMotion() || now - lastPopAt < 400) return true;
-  return policy.kind !== 'entry' && lastScreenAt > 0 && now - lastScreenAt < FAST_NAV_MS;
-}
-
-function markFull(policy: Exclude<FullPolicy, {kind: 'entry'}>) {
-  if (policy.kind === 'daily') localSet(policy.storageKey, localDay());
-  else if (policy.kind === 'once') {
-    let ids: string[] = [];
-    try {ids = JSON.parse(localGet(policy.storageKey) || '[]');} catch { /* начнём заново */ }
-    localSet(policy.storageKey, JSON.stringify([...ids.filter(x => x !== policy.id), policy.id].slice(-500)));
-  }
-}
-
-/** Решает уровень для входа на экран и сразу отмечает вход. entering — пришли с другого экрана (для правила 'entry'). */
-export function decideLevel(seenKey: string, policy: FullPolicy, entering = false): MotionLevel {
-  const now = performance.now(), fast = lastScreenAt > 0 && now - lastScreenAt < FAST_NAV_MS, history = now - lastPopAt < 400;
-  lastScreenAt = now;
-  const seen = readSeen();
-  markSeen(seenKey);
-  if (policy.kind === 'entry') {
-    const sheet = 'entry:' + policy.id, first = !seen.has(sheet);
-    markSeen(sheet);
-    if (reducedMotion() || history) return 'none';
-    if (entering || first) return 'full';
-    return fast ? 'none' : 'light';
-  }
-  if (reducedMotion() || history || fast) return 'none';
-  if (fullDue(policy, seenKey, seen)) {markFull(policy); return 'full';}
-  return 'light';
+/** Решает уровень для входа на экран и отмечает его. loading — экран открывается под чертежом загрузки. */
+export function decideLevel(policy: FullPolicy, loading: boolean): MotionLevel {
+  const full = fullDue(policy) || loading;
+  if (policy.kind === 'entry') markSheet(policy.id);
+  if (reducedMotion()) return 'none';
+  if (full && policy.kind === 'daily') localSet(policy.storageKey, localDay());
+  return full ? 'full' : 'light';
 }

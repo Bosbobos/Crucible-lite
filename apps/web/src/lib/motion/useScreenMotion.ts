@@ -1,10 +1,10 @@
 // React-обвязка системы «Тление»: запуск сцены экрана при входе и общий интерактив кнопок и карточек.
 import {useEffect, useLayoutEffect, useRef, useSyncExternalStore} from 'react';
 import {buttonClick, buttonHover, buttonPress, cardHover, cardLeave, finishAll, hasRunning, reducedMotion} from './engine';
-import {decideLevel, fullWouldPlay, navQuiet, type FullPolicy} from './levels';
+import {decideLevel, fullDue, type FullPolicy} from './levels';
 import type {Scene} from './scenes';
-import {afterSwap, screenSwapping} from './transition';
-import {abortBlueprint, blueprintActive, blueprintMode, consumeBoot, playOverBlueprint, rememberFrame, startBlueprint, whenAssetsReady} from './boot';
+import {screenSwapping} from './transition';
+import {abortBlueprint, blueprintActive, consumeBoot, playOverBlueprint, rememberFrame, startBlueprint, whenAssetsReady} from './boot';
 import {afterSheetSwap} from './switch';
 
 /** Любое действие пользователя мгновенно завершает анимацию: ввод не ждёт движение. */
@@ -53,22 +53,20 @@ export function useScreenHasMotion() {
   return useSyncExternalStore(fn => {listeners.add(fn); return () => listeners.delete(fn);}, () => !!currentScene, () => false);
 }
 
-/**
- * visit — номер захода на экран (растёт при каждом входе с другого экрана, см. useVisit):
- * первое решение в новом заходе считается входом для правила 'entry'.
- */
-export function useScreenMotion({key, ready, policy, scene, visit}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene; visit?: number}) {
-  const done = useRef<string | null>(null), decidedVisit = useRef<number | undefined>(undefined);
+export function useScreenMotion({key, ready, policy, scene}: {key: string | null; ready: boolean; policy: FullPolicy; scene: Scene}) {
+  const done = useRef<string | null>(null);
   useInterrupt();
   useLayoutEffect(() => {
     if (!key) {done.current = null; abortBlueprint(done); if (currentOwner === done) setCurrentScene(null, null); return;}
-    // Экран открыт, но ещё грузится (данные, модуль): при первом входе на сайт или во время перехода
-    // на пустом листе выжигается его чертёж (boot.ts) — ожидание становится началом полной сцены.
+    // Чертёж (boot.ts): на пустом листе выжигается каркас, затем играет полная сцена. При открытии сайта — у любого экрана,
+    // кроме «Сегодня» вне первого входа за день. При смене экрана — если положено полное по правилу или, у экранов без
+    // своего правила ('load'), пока экран грузится: уже открывавшийся лист задачи или теории не получает полное из-за загрузки.
     if (done.current !== key) {
       const boot = consumeBoot();
-      if ((!ready || !sceneReady(scene)) && !blueprintActive(done)) {
-        const mode = boot ? 'boot' : screenSwapping() && !navQuiet(policy) ? 'nav' : null;
-        if (mode) startBlueprint(done, key, mode, fullWouldPlay(key, policy));
+      if (!blueprintActive(done)) {
+        const due = fullDue(policy), loading = !ready || !sceneReady(scene);
+        const mode = boot ? 'boot' : screenSwapping() ? 'nav' : null;
+        if (mode && (due || loading && (policy.kind === 'load' || mode === 'boot' && policy.kind !== 'daily'))) startBlueprint(done, key, mode, due);
       }
     }
     if (!ready) return;
@@ -78,25 +76,13 @@ export function useScreenMotion({key, ready, policy, scene, visit}: {key: string
     finishAll();
     // экран готов: запоминаем раскладку его листов для чертежа следующей загрузки (когда сцена и картинки улеглись)
     window.setTimeout(() => {if (done.current === key) rememberFrame(key);}, 3200);
-    const entering = visit !== undefined && visit !== decidedVisit.current;
-    decidedVisit.current = visit;
-    // под чертежом полная сцена подхватывает уже выжженные контуры; при переходе уровень — по правилу частоты
-    // (смена главы, уже открывавшийся лист — лёгкое): если полное не положено, чертёж гаснет, экран показывается как обычно
-    const underBlueprint = blueprintActive(done), decided = decideLevel(key, policy, entering);
-    const boot = underBlueprint && (decided === 'full' || blueprintMode() === 'boot');
-    if (underBlueprint && !boot) abortBlueprint(done);
-    const level = boot ? 'full' : decided;
-    if (level === 'none') return;
+    // под чертежом — всегда полная сцена: она подхватывает уже выжженные контуры
+    const boot = blueprintActive(done), level = decideLevel(policy, boot);
+    if (level === 'none') {abortBlueprint(done); return;}
     const swapping = screenSwapping();
     const play = () => {try {scene(level);} catch (error) {finishAll(); console.warn('motion scene failed', error);}};
-    // при смене экрана лёгкий вариант не нужен — новый лист уже проступил волной;
-    // полному выжиганию волна открывает чистый стол, и сцена рисует экран, когда она прошла
-    const start = () => {
-      // смена экрана (switch.ts) сама проявляет новый экран; полная сцена — по кнопке «Анимация»
-      if (swapping) return;
-      if (level === 'full') afterSwap(play);
-      else if (!swapping) play();
-    };
+    // при смене экрана короткая анимация — сама смена листа (switch.ts); полное при смене экрана идёт под чертежом
+    const start = () => {if (!swapping) play();};
     // чертёж: сцена начинается, когда старый лист растаял (если переход ещё идёт), поверх уже выжженных контуров
     const startOverBlueprint = () => afterSheetSwap(() => {
       if (done.current !== key) {abortBlueprint(done); return;}
@@ -193,12 +179,4 @@ export function useMotionInteractions() {
       document.removeEventListener('click', click);
     };
   }, []);
-}
-
-/** Номер захода на экран: растёт, когда active меняется с false на true (пришли с другого экрана). */
-export function useVisit(active: boolean): number {
-  const r = useRef({n: 0, was: false});
-  if (active && !r.current.was) r.current.n++;
-  r.current.was = active;
-  return r.current.n;
 }

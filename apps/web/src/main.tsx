@@ -80,7 +80,7 @@ import {dismissBootSplash} from './lib/motion/boot';
 // Проба чертежа загрузки: ?boot-delay=мс задерживает первые данные, чтобы увидеть чертёж на быстрой сети.
 const BOOT_DELAY_MS=Math.min(10000,Number(new URLSearchParams(window.location.search).get('boot-delay'))||0);
 let bootDelayUsed=false;
-import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion, useVisit} from './lib/motion';
+import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, replayScreenMotion, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion';
 
 
 
@@ -771,38 +771,36 @@ function App(){
    .then(settings=>setToday((t:Obj|null)=>t?{...t,settings}:t)).catch(()=>{/* Останется норма по умолчанию; её можно выбрать в настройках. */});
  },[today?.settings?.revision]);
  const todayStats=useTodayStats({history,progress,plan,completedTodayCount,summary:character.data.summary,timezone:plan?.timezone||zone||'Europe/Moscow',focusNormHours:focusNormOf(today?.settings)});
- // Движение «Тление»: «Сегодня» — полный вариант раз в день, Стол и читалка — при каждом входе, Библиотека — раз за сессию на экран (PRINCIPLES.md, «Движение», таблица частот).
+ // Движение «Тление» (решение владельца 2026-12-13, lib/motion/levels.ts): полная сцена — первый вход на «Сегодня» за день, открытие листа задачи
+ // или теории, отличного от последнего открытого, и экран, который ещё грузится (поверх чертежа); иначе — короткая: смена листа или лёгкая сцена.
  useMotionInteractions();
  useScreenMotion({key:logged&&page==='today'?'today':null,ready:!loading&&!dataLoading,policy:{kind:'daily',storageKey:'crucible-motion-today'},scene:todayScene});
- // Стол (вкладки «Практика / Теория») и читалка: вход с другого экрана (Библиотека, план, поиск) — всегда полная сцена,
- // первое открытие вкладки в сессии — полная, переход на уже открывавшуюся вкладку и смена главы — лёгкая (решение владельца).
+ // Стол и читалка: лист задачи или теории, впервые открытый в сессии, — полная сцена; уже открывавшийся (возврат, чередование
+ // задачи и теории, смена главы) — короткая, даже если он недолго грузится.
  const onDesk=logged&&page==='practice'&&!inBank;
- const deskVisit=useVisit(onDesk);
  const deskTreatise=onDesk&&practiceReading&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
  const deskTask=onDesk&&!practiceReading&&!routePending&&attempt&&!attemptUnavailable?String(attempt.id):null;
  // пока попытка или материал в пути — ключ «в ожидании»: на пустом листе выжигается чертёж Стола (lib/motion/boot.ts)
+ // теория, которая ещё грузится: тот же id, что после загрузки, — чтобы чертёж знал, положена ли ей полная сцена
+ const pendingTheory=route.topicId&&route.material?`${route.topicId}:${route.material}`:null;
  const deskKey=deskTreatise?`desk:theory:${deskTreatise}:${route.chapter??0}`:deskTask?`desk:task:${deskTask}`:onDesk&&(routePending||practiceReading&&materialLoading)?'desk:pending':null;
- useScreenMotion({key:deskKey,ready:!loading&&!routePending&&(!practiceReading||!materialLoading),visit:deskVisit,
-  policy:{kind:'entry',id:deskTreatise?'theory:'+deskTreatise:'task:'+deskTask},scene:deskTreatise?treatiseScene:deskScene});
- useScreenMotion({key:logged&&page==='library'&&!route.material&&!route.notes?'library:'+(route.atlasDiscipline||'overview'):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:libraryScene});
- // Читалка Библиотеки и Сайд-квестов — по тому же правилу, что Стол.
+ useScreenMotion({key:deskKey,ready:!loading&&!routePending&&(!practiceReading||!materialLoading),
+  policy:{kind:'entry',id:deskTreatise?'theory:'+deskTreatise:practiceReading?'theory:'+pendingTheory:'task:'+(deskTask||route.attemptId)},scene:deskTreatise?treatiseScene:deskScene});
+ useScreenMotion({key:logged&&page==='library'&&!route.material&&!route.notes?'library:'+(route.atlasDiscipline||'overview'):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:libraryScene});
+ // Читалка Библиотеки и Сайд-квестов — по тому же правилу, что Стол (последний лист общий).
  const inReader=logged&&readingTheory&&page!=='practice';
- const readerVisit=useVisit(inReader);
  const treatiseId=inReader&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
- useScreenMotion({key:treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):inReader&&materialLoading?'reader:pending':null,ready:!loading&&!materialLoading,visit:readerVisit,policy:{kind:'entry',id:'theory:'+treatiseId},scene:treatiseScene});
- // Контест и пробник: идущий контест и его итоги — раз на контест (старт и финиш — события), конструктор — раз за сессию.
+ useScreenMotion({key:treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):inReader&&materialLoading?'reader:pending':null,ready:!loading&&!materialLoading,policy:{kind:'entry',id:'theory:'+(treatiseId||pendingTheory)},scene:treatiseScene});
  const contestKey=viewedContest?`${viewedContest.id}:${viewedContest.state==='running'?'run':'result'}`:null;
- useScreenMotion({key:logged&&page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!loading&&!dataLoading,policy:contestKey?{kind:'once',storageKey:'crucible-motion-contest',id:contestKey}:{kind:'session'},scene:contestKey?contestRunScene:contestScene});
- // Разбор — раз за сессию; переключение вкладок внутри листа не анимируется. Журнал ошибок сцена ждёт сама (индикатор загрузки на листе), не по флагу.
- useScreenMotion({key:logged&&page==='review'?'review':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:reviewScene});
- // Сайд-квесты — раз за сессию на флигель и на каждую ветку (открытие новой ветки — полный вариант).
- useScreenMotion({key:logged&&page==='side-quests'&&!route.material?'side-quests:'+(route.sideQuest||'index'):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:sideQuestsScene});
- // Банк задач, Пометы и Настройки — раз за сессию на экран.
- useScreenMotion({key:logged&&page==='settings'?'settings':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:settingsScene});
- useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:bankScene});
+ useScreenMotion({key:logged&&page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:contestKey?contestRunScene:contestScene});
+ // Разбор: переключение вкладок внутри листа не анимируется. Журнал ошибок сцена ждёт сама (индикатор загрузки на листе), не по флагу.
+ useScreenMotion({key:logged&&page==='review'?'review':null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:reviewScene});
+ useScreenMotion({key:logged&&page==='side-quests'&&!route.material?'side-quests:'+(route.sideQuest||'index'):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:sideQuestsScene});
+ useScreenMotion({key:logged&&page==='settings'?'settings':null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:settingsScene});
+ useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:bankScene});
+ useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:notesScene});
  // загрузка под чертежом (проба, lib/motion/boot.ts): заставка index.html гаснет, лист «Сегодня» выжигается, пока идут данные
  useLayoutEffect(()=>{if(!loading)dismissBootSplash();},[loading]);
- useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'session'},scene:notesScene});
  const screenHasMotion=useScreenHasMotion();
  if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><CrucibleSigil/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;
  if(!logged)return <LoginScreen password={password} onPassword={setPassword} onSubmit={login} error={error}/>;

@@ -72,6 +72,7 @@ export function describeNavRoute(
   return {kind:'Задача',label:r.attemptId||'Стол · Задача'};
  }
  if(r.page==='today')return {kind:'План',label:'Сегодня'};
+ if(r.page==='life')return {kind:'Жизнь',label:r.lifeView==='day'?(r.lifeDate||'Лист дня'):r.lifeView==='retro'?'Ретроспектива':'Покои'};
  if(r.page==='contest')return {kind:'Контест',label:r.contestId?`Контест ${r.contestId}`:'Контест'};
  if(r.page==='library'){
   if(r.notes)return {kind:'Пометы',label:'Пометы на полях'};

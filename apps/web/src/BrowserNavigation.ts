@@ -2,12 +2,16 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MouseEvent} from 'react';
 import {afterScreenUpdate, screenTransition} from './lib/motion/transition';
 
-export type Page = 'today' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'settings';
+export type Page = 'today' | 'life' | 'practice' | 'contest' | 'library' | 'side-quests' | 'review' | 'settings';
 export type ReviewTab = 'errors' | 'questions' | 'history';
 
 export type Route = {
   page: Page;
   reviewTab?: ReviewTab;
+  lifeView?: 'sanctuary' | 'day' | 'retro';
+  lifeDate?: string;
+  lifeMode?: 'edit' | 'read';
+  lifePeriod?: 'week' | 'month';
   /** Старые адреса /character и /collection открывают оверлей героя; в URL не сохраняется. */
   heroOpen?: boolean;
   attemptId?: string;
@@ -34,7 +38,7 @@ export type Route = {
   from?: Page;
 };
 
-const PAGES: Page[] = ['today', 'practice', 'contest', 'library', 'side-quests', 'review', 'settings'];
+const PAGES: Page[] = ['today', 'life', 'practice', 'contest', 'library', 'side-quests', 'review', 'settings'];
 function readPage(value: string | null): Page | undefined {
   return PAGES.includes(value as Page) && value !== 'practice' ? value as Page : undefined;
 }
@@ -45,6 +49,7 @@ export function readRoute(): Route {
   try {parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);} catch {return {page: 'today'};}
   const head = parts[0];
   const page: Page = (head === 'materials' || head === 'path') ? 'library'
+    : head === 'life' ? 'life'
     : head === 'side-quests' ? 'side-quests'
     : head === 'contest' ? 'contest'
     : head === 'practice' ? 'practice'
@@ -59,6 +64,12 @@ export function readRoute(): Route {
   return {
     page,
     ...(reviewTab ? {reviewTab} : {}),
+    ...(page === 'life' ? {
+      lifeView: parts[1] === 'day' ? 'day' : parts[1] === 'retrospective' ? 'retro' : 'sanctuary',
+      lifeDate: parts[1] === 'day' ? (parts[2] || undefined) : (params.get('date') || undefined),
+      lifeMode: params.get('mode') === 'read' ? 'read' : params.get('mode') === 'edit' ? 'edit' : undefined,
+      lifePeriod: params.get('period') === 'month' ? 'month' : params.get('period') === 'week' ? 'week' : undefined,
+    } : {}),
     ...(heroOpen ? {heroOpen} : {}),
     ...(page === 'practice' ? {
       attemptId: parts[1] || undefined,
@@ -99,6 +110,7 @@ export function readRoute(): Route {
 
 export function routeHref(route: Route) {
   const path = route.page === 'library' ? '/materials' + (route.topicId ? '/' + encodeURIComponent(route.topicId) : '')
+    : route.page === 'life' ? '/life' + (route.lifeView === 'day' ? '/day' + (route.lifeDate ? '/' + encodeURIComponent(route.lifeDate) : '') : route.lifeView === 'retro' ? '/retrospective' : '')
     : route.page === 'side-quests' ? '/side-quests' + (route.topicId ? '/' + encodeURIComponent(route.topicId) : '')
     : route.page === 'contest' ? '/contest' + (route.contestId ? '/' + encodeURIComponent(route.contestId) : '')
     : route.page === 'practice' ? '/practice' + (route.attemptId ? '/' + encodeURIComponent(route.attemptId) : '')
@@ -131,6 +143,12 @@ export function routeHref(route: Route) {
     if (route.page === 'practice' && route.bank && route.topicId) params.set('topic', route.topicId);
     if (route.query) params.set('q', route.query);
     if (route.section) params.set('section', route.section);
+  } else if (route.page === 'life') {
+    if (route.lifeView === 'day' && route.lifeMode) params.set('mode', route.lifeMode);
+    if (route.lifeView === 'retro') {
+      if (route.lifePeriod) params.set('period', route.lifePeriod);
+      if (route.lifeDate) params.set('date', route.lifeDate);
+    }
   } else if (route.page === 'review') {
     if (route.section) params.set('section', route.section);
     if ((route.reviewTab || 'errors') === 'errors' && route.status && route.status !== 'open') params.set('status', route.status);

@@ -58,6 +58,10 @@ export function buildPageTitle({
   switch (route.page) {
     case 'today':
       return joinTitle('Сегодня', BRAND);
+    case 'life':
+      if (route.lifeView === 'day') return joinTitle(route.lifeDate || 'Лист дня', 'Жизнь', BRAND);
+      if (route.lifeView === 'retro') return joinTitle('Ретроспектива', 'Покои', BRAND);
+      return joinTitle('Покои', BRAND);
     case 'settings':
       return joinTitle('Настройки', BRAND);
     case 'contest':

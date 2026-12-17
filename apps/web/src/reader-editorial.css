@@ -11,13 +11,13 @@
   container: reader-text / inline-size;
 }
 .theory-view .theory-text h2 {
-  font: 600 27px/34px var(--atlas-ui);
+  font: 600 27px/34px var(--reading-font, var(--atlas-ui));
   letter-spacing: -.015em;
   color: var(--v8-ink-strong);
   margin: 4px 0 18px;
 }
 .theory-view .theory-text h3 {
-  font: 600 20px/28px var(--atlas-ui);
+  font: 600 20px/28px var(--reading-font, var(--atlas-ui));
   letter-spacing: -.005em;
   color: var(--v8-ink-strong);
   margin: 38px 0 12px;
@@ -56,7 +56,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 15px/1.5 var(--atlas-ui);
+  font: 15px/1.5 var(--reading-font, var(--atlas-ui));
 }
 .reader-editorial .chapter-opener li { border-bottom: 1px solid #EEE8DB; }
 .reader-editorial .chapter-opener li:last-child { border-bottom: 0; }

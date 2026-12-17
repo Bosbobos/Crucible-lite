@@ -2,7 +2,17 @@ import {ToolbarIcon} from './ToolbarIcon';
 import {DisciplineMotif} from './DisciplineMotif';
 import type {MaterialDiscipline} from './disciplines';
 import {useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {markChapterRead, readChapters, readFontSize, writeFontSize} from './readingProgress';
+import {
+  READER_FONTS,
+  markChapterRead,
+  readChapters,
+  readFontFamily,
+  readFontSize,
+  writeFontFamily,
+  writeFontSize,
+} from './readingProgress';
+import type {ReaderFontId} from './readingProgress';
+import {useDismissableMenu} from './useUiEffects';
 import type {CSSProperties, MouseEvent as ReactMouseEvent, ReactNode} from 'react';
 import {MathText, headingId} from './MarkdownView';
 import {VaultLab} from './VaultLab';
@@ -217,7 +227,8 @@ export function TheoryReader({
   const composerInputRef=useRef<HTMLTextAreaElement>(null);
   const pendingScrollNoteId=useRef<string|null>(null);
   const editorial=!problemPeek;
-  const [fontSize,setFontSizeState]=useState(()=>readFontSize(editorial?18:19)),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
+  const [fontSize,setFontSizeState]=useState(()=>readFontSize(editorial?18:19)),[fontFamily,setFontFamilyState]=useState<ReaderFontId>(readFontFamily),[alongside,setAlongside]=useState(false),[contentsOpen,setContentsOpen]=useState(false),[localLab,setLab]=useState(false);
+  const {open:fontMenuOpen,setOpen:setFontMenuOpen,ref:fontMenuRef}=useDismissableMenu<HTMLDivElement>(`${material.kind||''}:${material.id||''}`);
   const [notesOpen,setNotesOpen]=useState(false),[notesView,setNotesView]=useState<NotesViewMode>('page'),[notesFilter,setNotesFilter]=useState<NotesKindFilter>('all');
   const [problemsOpen,setProblemsOpen]=useState(false),[selectedProblemId,setSelectedProblemId]=useState<string|null>(null);
   const [peekOpen,setPeekOpen]=useState(false);
@@ -231,6 +242,8 @@ export function TheoryReader({
   const [wideScreen,setWideScreen]=useState(()=>window.matchMedia('(min-width: 1120px)').matches);
   const [reading,setReading]=useState({text:material.text,index:0,seen:[0]});
   function setFontSize(value:number){setFontSizeState(value);writeFontSize(value);}
+  function setFontFamily(value:ReaderFontId){setFontFamilyState(value);writeFontFamily(value);}
+  const currentFont=READER_FONTS.find(font=>font.id===fontFamily)??READER_FONTS[0];
   const title=material.text.match(/^# (.+)$/m)?.[1]||material.title||'Материал';
   const body=material.text.replace(/^# .+\n?/,'').trim(),chapters=useMemo(()=>chaptersOf(body),[body]),numbers=useMemo(()=>chapterNumbers(chapters.map(chapter=>chapter.title)),[chapters]);
   const index=Math.max(0,Math.min(chapter??(reading.text===material.text?reading.index:0),chapters.length-1));
@@ -819,6 +832,38 @@ export function TheoryReader({
         {editor&&<button aria-pressed={alongside} className={alongside?'selected-control':''} onClick={toggleAlongside}>{alongside?'Скрыть черновик':'Черновик рядом'}</button>}
         <div className="reader-view" role="group" aria-label="Вид текста">
           <div className="text-size" aria-label="Размер текста"><button aria-label="Уменьшить текст" disabled={fontSize<=17} onClick={()=>setFontSize(fontSize-1)}>A−</button><button aria-label="Увеличить текст" disabled={fontSize>=23} onClick={()=>setFontSize(fontSize+1)}>A+</button></div>
+          <div className="reader-font-picker" ref={fontMenuRef}>
+            <button
+              type="button"
+              className={'reader-font-trigger'+(fontMenuOpen?' is-open':'')}
+              aria-label="Шрифт текста"
+              aria-expanded={fontMenuOpen}
+              aria-haspopup="menu"
+              onClick={()=>setFontMenuOpen(open=>!open)}
+            >
+              <span>{currentFont.label}</span>
+              <span className="reader-font-caret" aria-hidden="true">▾</span>
+            </button>
+            {fontMenuOpen&&<div className="reader-font-menu" role="menu" aria-label="Шрифт текста">
+              <div className="reader-font-header">Шрифт</div>
+              <div className="reader-font-list">
+                {READER_FONTS.map(font=>{
+                  const current=font.id===fontFamily;
+                  return <button
+                    key={font.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={current}
+                    className={'reader-font-item'+(current?' is-current':'')}
+                    onClick={()=>{setFontFamily(font.id);setFontMenuOpen(false);}}
+                  >
+                    <span className="reader-font-name" style={{fontFamily:font.stack}}>{font.label}</span>
+                    {current&&<span className="reader-font-dot" aria-hidden="true">●</span>}
+                  </button>;
+                })}
+              </div>
+            </div>}
+          </div>
           {widthControl}
         </div>
       </div>
@@ -836,7 +881,7 @@ export function TheoryReader({
     }
     data-discipline={discipline?.key}
     aria-label="Чтение материала"
-    style={{'--reading-size':fontSize+'px','--prose-measure':'64ch','--theory-width':theoryWidth.value+'px'} as CSSProperties}
+    style={{'--reading-size':fontSize+'px','--reading-font':currentFont.stack,'--prose-measure':'64ch','--theory-width':theoryWidth.value+'px'} as CSSProperties}
   >
     {!sheet&&!compactSheet&&toolbarNode}
 

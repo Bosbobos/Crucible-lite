@@ -26,6 +26,12 @@ import {
   resolveNoteChapterIndex,
   sortChapterNotes,
 } from '../TheoryNotesModel.ts';
+import {
+  READER_FONTS,
+  readFontFamily,
+  readerFontStack,
+  writeFontFamily,
+} from '../readingProgress.ts';
 
 describe('attemptOutcome', () => {
   it('classifies clean independent attempt as win', () => {
@@ -196,5 +202,33 @@ describe('TheoryNotesModel', () => {
   it('locates side-quest topic in virtual discipline', () => {
     const loc = locateTopicInAtlas('sq-antifraud-01', [], []);
     assert.equal(loc.discipline.id, 'side-quests');
+  });
+});
+
+describe('readingProgress fonts', () => {
+  it('exposes Onest, Montserrat, Inter, Helvetica, and Roboto with persistence', () => {
+    assert.deepEqual(
+      READER_FONTS.map(f => f.id),
+      ['onest', 'montserrat', 'inter', 'helvetica', 'roboto'],
+    );
+    const store = new Map();
+    const prev = globalThis.localStorage;
+    globalThis.localStorage = {
+      getItem: k => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => {store.set(k, String(v));},
+      removeItem: k => {store.delete(k);},
+    };
+    try {
+      assert.equal(readFontFamily(), 'onest');
+      writeFontFamily('montserrat');
+      assert.equal(readFontFamily(), 'montserrat');
+      store.set('crucible-reader-font-family', 'unknown');
+      assert.equal(readFontFamily(), 'onest');
+      assert.match(readerFontStack('inter'), /Inter/);
+      assert.match(readerFontStack('helvetica'), /Helvetica/);
+      assert.match(readerFontStack('roboto'), /Roboto/);
+    } finally {
+      globalThis.localStorage = prev;
+    }
   });
 });

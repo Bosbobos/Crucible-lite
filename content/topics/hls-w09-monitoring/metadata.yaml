@@ -1,0 +1,40 @@
+id: hls-w09-monitoring
+title: Мониторинг ИТ-инфраструктуры
+widget: null
+skill_ids:
+- HLS.09
+prerequisites:
+- hls-w08-overlay-protection
+provenance:
+  kind: library_course
+  course: highload-security-vk-hse
+  week: 9
+  content_language: ru
+  narration: slides
+  narration_note: Текста лекции и семинара нет — текст составлен по слайдам; связки пересказывают слайды, пояснения вне слайдов вынесены в блоки «Пояснение не из слайдов», схемы перерисованы без изменения содержания.
+  sources:
+  - file: Лекция 9. Мониторинг ИТ-инфраструктуры.pdf
+    role: lecture_slides
+    sha256: 0ad87fc44a5f452d5d64b3fbabafc3ed1c09991439f5b2b3a014eed7523ed9fd
+    pages: 59
+  - file: Семинар 9. Настройка мониторинга с использованием Prometheus и Grafana.pdf
+    role: seminar_slides
+    sha256: 0ae64ef6592db033b167c4b67672d812a8a6b2baa518096e21d8bfc6c2d131a4
+    pages: 17
+  sections:
+  - anchor: 1-определение-цели-и-подсистемы-мониторинга
+    title: 1. Определение, цели и подсистемы мониторинга
+    reference: Лекция 9 «Мониторинг ИТ-инфраструктуры», слайды 4–15.
+    source_sha256: 0ad87fc44a5f452d5d64b3fbabafc3ed1c09991439f5b2b3a014eed7523ed9fd
+  - anchor: 2-метрики-нагрузки-и-системные-подсистемы
+    title: 2. Метрики нагрузки и системные подсистемы
+    reference: Лекция 9 «Мониторинг ИТ-инфраструктуры», слайды 16–48.
+    source_sha256: 0ad87fc44a5f452d5d64b3fbabafc3ed1c09991439f5b2b3a014eed7523ed9fd
+  - anchor: 3-инструменты-мониторинга-prometheus-и-grafana
+    title: 3. Инструменты мониторинга, Prometheus и Grafana
+    reference: Лекция 9 «Мониторинг ИТ-инфраструктуры», слайды 49–50, 55–56; Семинар 9 «Настройка мониторинга с использованием Prometheus и Grafana», слайды 5–12.
+    source_sha256: 0ae64ef6592db033b167c4b67672d812a8a6b2baa518096e21d8bfc6c2d131a4
+  - anchor: 4-мониторинг-работоспособности-и-ddos-атак
+    title: 4. Мониторинг работоспособности и DDoS-атак
+    reference: Лекция 9 «Мониторинг ИТ-инфраструктуры», слайды 51–54, 57–58; Семинар 9 «Настройка мониторинга с использованием Prometheus и Grafana», слайды 13–17.
+    source_sha256: 0ae64ef6592db033b167c4b67672d812a8a6b2baa518096e21d8bfc6c2d131a4

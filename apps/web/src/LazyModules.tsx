@@ -34,6 +34,7 @@ export const AntifraudWidget = lazyPreload(() => import('./AntifraudWidgets').th
 export const AsdWidget = lazyPreload(() => import('./AsdWidgets').then(m => m.AsdWidget), <LazyFallback/>);
 export const NotebookCell = lazyPreload(() => import('./NotebookCell').then(m => m.NotebookCell), <LazyFallback/>);
 export const InteractiveCodeBlock = lazyPreload(() => import('./InteractiveCodeBlock').then(m => m.InteractiveCodeBlock), <LazyFallback/>);
+export const MermaidDiagram = lazyPreload(() => import('./MermaidDiagram').then(m => m.MermaidDiagram), <LazyFallback label="Построение схемы…" minHeight={96}/>);
 export const PaperDollLab = lazyPreload(() => import('./PaperDollLab').then(m => m.PaperDollLab), screenFallback);
 export const ContestWorkspace = lazyPreload(() => import('./ContestWorkspace').then(m => m.ContestWorkspace), screenFallback);
 export const SideQuests = lazyPreload(() => import('./SideQuests').then(m => m.SideQuests), screenFallback);

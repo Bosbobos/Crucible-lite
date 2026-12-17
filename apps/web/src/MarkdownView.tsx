@@ -9,7 +9,7 @@ import {Children, cloneElement, isValidElement, useContext, useMemo, useRef} fro
 import type {ReactNode, ReactElement, RefObject} from 'react';
 import {parseTheoryReference, StudyNavigation} from './StudyNavigation';
 import {VaultExercise} from './VaultExercises';
-import {AntifraudWidget, AsdWidget, InteractiveCodeBlock, NotebookCell} from './LazyModules';
+import {AntifraudWidget, AsdWidget, InteractiveCodeBlock, MermaidDiagram, NotebookCell} from './LazyModules';
 import {useMathFit} from './mathLayout';
 
 type ParsedCallout={kind:string;fold:string;title:ReactNode[];body:ReactNode[]};
@@ -112,12 +112,6 @@ function SunMoon({children,layout}:{children:ReactNode;layout:string}){
   </figure>;
 }
 
-function SourceFlow({text}:{text:string}){
-  const nodes=new Map([...text.matchAll(/([A-Za-z]\w*)[\[{]"([^"]+)"[\]}]/g)].map(match=>[match[1],match[2].replace(/<br\s*\/?\s*>/g,'\n')]));
-  const edges=text.split('\n').filter(line=>line.includes('-->')).map(line=>{const [left,right]=line.split('-->');return {from:left.match(/^\s*(\w+)/)?.[1]||'',to:right.replace(/^\s*\|[^|]*\|/,'').match(/^\s*(\w+)/)?.[1]||'',label:right.match(/\|([^|]+)\|/)?.[1]||'→'};});
-  return <div className="source-flow" aria-label="Схема развилок">{[...nodes].filter(([id])=>edges.some(edge=>edge.from===id)).map(([id,label])=><section key={id}><strong>{label}</strong><ul>{edges.filter(edge=>edge.from===id).map((edge,i)=><li key={i}><b>{edge.label}</b> {nodes.get(edge.to)}</li>)}</ul></section>)}</div>;
-}
-
 function plainText(value: ReactNode): string {
   if (typeof value === 'string' || typeof value === 'number') return String(value);
   if (Array.isArray(value)) return value.map(plainText).join('');
@@ -182,7 +176,7 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
         if(language==='language-py-cell'){try{return <NotebookCell key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить ячейку Python.</p>;}}
         if(language==='language-asd-code'){try{return <InteractiveCodeBlock key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить интерактивный кодовый блок.</p>;}}
         if(language==='language-vault-anchor')return <span id={'theory-block-'+raw.trim()} aria-hidden="true"/>;
-        if(language==='language-mermaid')return <SourceFlow text={raw}/>;
+        if(language==='language-mermaid')return <MermaidDiagram key={raw} text={raw}/>;
         return <pre>{children}</pre>;
       },
       ...(anchors ? {

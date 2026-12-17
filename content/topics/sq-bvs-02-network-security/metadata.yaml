@@ -1,0 +1,12 @@
+id: sq-bvs-02-network-security
+title: Безопасность архитектуры и сети (вопросы 11–18)
+widget: null
+skill_ids:
+- SQ.BVS.02
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 2
+  estimated_hours: 1.2
+  content_language: ru

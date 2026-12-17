@@ -1,0 +1,12 @@
+id: sq-bvs-08-tech-monitoring
+title: Технический мониторинг (вопросы 44–51)
+widget: null
+skill_ids:
+- SQ.BVS.08
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 8
+  estimated_hours: 1.2
+  content_language: ru

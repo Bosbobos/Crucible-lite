@@ -1,0 +1,12 @@
+id: sq-bvs-01-architecture
+title: Архитектура высоконагруженных систем (вопросы 1–10)
+widget: null
+skill_ids:
+- SQ.BVS.01
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 1
+  estimated_hours: 1.5
+  content_language: ru

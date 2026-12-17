@@ -1,0 +1,12 @@
+id: sq-bvs-04-db-dr
+title: Надёжность БД, балансировка нагрузки и DR (вопросы 25–32)
+widget: null
+skill_ids:
+- SQ.BVS.04
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 4
+  estimated_hours: 1.2
+  content_language: ru

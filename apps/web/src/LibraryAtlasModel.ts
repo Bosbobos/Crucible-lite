@@ -239,7 +239,6 @@ export const atlasDisciplines: AtlasDiscipline[] = [
   ]},
   // Курс «Безопасность высоконагруженных систем» (VK × ВШЭ): текстов нет, теория составлена по слайдам лекций и семинаров.
   {id:'hls', title:'Безопасность высоконагруженных систем', hall:'Зал Бастионов', color:'#4F5B6B', sections:[], topics:[
-    {id:'hls-exam', title:'Экзамен · 60 вопросов и шпаргалка', description:'Выжимка на 60 устных вопросов по всему курсу (лекции 1–9 и мониторинг ИБ) со ссылками на конспекты, ловушками и доп. вопросами.', skills:['HLS.EXAM'], materials:['hls-exam-digest']},
     {id:'hls-w01', title:'Неделя 1 · Введение в архитектуру ИТ-систем', description:'Лекция и семинар 1 по слайдам: что такое архитектура ИТ-системы, девять доменов, модель C4, компоненты системы и границы доверия.', skills:['HLS.01'], materials:['hls-w01-architecture-intro']},
     {id:'hls-w02', title:'Неделя 2 · Монолиты и микросервисы', description:'Лекция и семинар 2 по слайдам: монолит и микросервисы, плюсы и минусы по пяти аспектам, кейс «Мессенджер M», оценка целесообразности перехода и блокеры, подходы к разбивке, минимальность и защита сервисов, выбор PoC.', skills:['HLS.02'], materials:['hls-w02-monolith-microservices']},
     {id:'hls-w03', title:'Неделя 3 · Переход от монолита к микросервису', description:'Лекция и семинар 3 по слайдам: основы отказоустойчивости, интернет-магазин и API Gateway, база данных, кеш и брокер, кейс сервиса бронирования билетов, согласованность и идемпотентность, наблюдаемость.', skills:['HLS.03'], materials:['hls-w03-monolith-to-microservices']},
@@ -330,11 +329,15 @@ const TOPIC_ORDER: Record<string, number> = {
   'hls-w07-built-in-protection': 2175,
   'hls-w08-overlay-protection': 2180,
   'hls-w09-monitoring': 2185,
-  'hls-exam-digest': 2190,
   // Сайд-квесты · Подготовка к Middle DS (AutoML и Антифрод-правила)
   'sq-af-01-ml-core': 2200, 'sq-af-02-rule-learning': 2210, 'sq-af-03-automl-opt': 2220,
   'sq-af-04-antifraud-domain': 2230, 'sq-af-05-sql-bigdata': 2240,
   'sq-af-06-resume-defense': 2250, 'sq-af-07-mock-interview': 2260, 'sq-af-08-solution-blueprint': 2270,
+  // Сайд-квесты · Экзамен БВС (60 вопросов по 10 трактатам)
+  'sq-bvs-01-architecture': 2300, 'sq-bvs-02-network-security': 2310, 'sq-bvs-03-reliability-itsm': 2320,
+  'sq-bvs-04-db-dr': 2330, 'sq-bvs-05-lb-k8s': 2340, 'sq-bvs-06-built-in-security': 2350,
+  'sq-bvs-07-ddos-waf': 2360, 'sq-bvs-08-tech-monitoring': 2370, 'sq-bvs-09-sec-monitoring': 2380,
+  'sq-bvs-10-cheatsheet': 2390,
 };
 
 function topicOrder(id: string): number | undefined {

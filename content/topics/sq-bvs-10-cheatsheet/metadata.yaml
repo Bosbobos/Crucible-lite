@@ -1,0 +1,12 @@
+id: sq-bvs-10-cheatsheet
+title: Главная шпаргалка — пары понятий и типовые ловушки
+widget: null
+skill_ids:
+- SQ.BVS.10
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 10
+  estimated_hours: 0.5
+  content_language: ru

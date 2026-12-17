@@ -1,0 +1,12 @@
+id: sq-bvs-03-reliability-itsm
+title: Надёжность и управление ИТ-сервисами (вопросы 19–24)
+widget: null
+skill_ids:
+- SQ.BVS.03
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 3
+  estimated_hours: 1.0
+  content_language: ru

@@ -1,0 +1,12 @@
+id: sq-bvs-05-lb-k8s
+title: Балансировка L7, Health Checks и Kubernetes (вопросы 33–37)
+widget: null
+skill_ids:
+- SQ.BVS.05
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 5
+  estimated_hours: 1.0
+  content_language: ru

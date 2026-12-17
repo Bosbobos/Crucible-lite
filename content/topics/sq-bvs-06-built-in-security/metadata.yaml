@@ -1,0 +1,12 @@
+id: sq-bvs-06-built-in-security
+title: Встроенные средства защиты — RBAC, mTLS и Service Mesh (вопросы 38–40)
+widget: null
+skill_ids:
+- SQ.BVS.06
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 6
+  estimated_hours: 0.8
+  content_language: ru

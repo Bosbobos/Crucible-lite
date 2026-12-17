@@ -1,0 +1,12 @@
+id: sq-bvs-09-sec-monitoring
+title: Мониторинг информационной безопасности (вопросы 52–60)
+widget: null
+skill_ids:
+- SQ.BVS.09
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 9
+  estimated_hours: 1.2
+  content_language: ru

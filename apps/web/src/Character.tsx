@@ -3,19 +3,20 @@ import {CharacterScene} from './CharacterScene';
 import {Emblem} from './Emblem';
 import {LoadoutController} from './LoadoutController';
 import {LevelProgress} from './CharacterWorkbench';
-type Obj=Record<string,any>;
-type API=(path:string,method?:string,body?:Obj)=>Promise<any>;
+import type {ApiError} from './api';
+import type {CharacterData, CharacterItem, CharacterOperation, CharacterSummary, JsonRecord} from './domainTypes';
+type API=<T=any>(path:string,method?:string,body?:object)=>Promise<T>;
 const prefix='/api/character/v1/';
 
 export function useCharacter(logged:boolean,api:API){
- const [data,setData]=useState<Obj>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[recentRewards,setRecentRewards]=useState<Obj[]>([]),[lastOperation,setLastOperation]=useState<{correlation:string;status:string;delta:number;items:string[];breakdown?:Obj|null}|null>(null),[dailyCheckinBanner,setDailyCheckinBanner]=useState<{delta:number;streak:number;date:string}|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [data,setData]=useState<CharacterData>({}),[status,setStatus]=useState('loading'),[message,setMessage]=useState(''),[recentRewards,setRecentRewards]=useState<CharacterItem[]>([]),[lastOperation,setLastOperation]=useState<CharacterOperation|null>(null),[dailyCheckinBanner,setDailyCheckinBanner]=useState<{delta:number;streak:number;date:string}|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const writer=useRef<LoadoutController|null>(null);if(!writer.current)writer.current=new LoadoutController(api,localStorage);
  const [slot,setSlot]=useState('chest');
  const controller=writer.current;useSyncExternalStore(controller.subscribe,controller.snapshot);
- const generation=useRef(0),notified=useRef(new Set<string>()),catalogRef=useRef<Obj[]>([]),checkinClaimedRef=useRef<string|null>(null);
+ const generation=useRef(0),notified=useRef(new Set<string>()),catalogRef=useRef<CharacterItem[]>([]),checkinClaimedRef=useRef<string|null>(null);
  catalogRef.current=data.inventory?.items||data.catalog?.items||[];
  async function inventory(){
-  let offset=0,items:Obj[]=[];let total=0;
+  let offset=0,items:CharacterItem[]=[];let total=0;
   do{const page=await api(prefix+'me/inventory?offset='+offset+'&limit=60');items.push(...page.items);total=page.total??items.length;offset=items.length;if(!page.items.length)break;}while(offset<total);
   return {items,total};
  }
@@ -49,17 +50,17 @@ export function useCharacter(logged:boolean,api:API){
   }).catch(()=>{checkinClaimedRef.current=null;});
   return()=>{cancelled=true;};
  },[logged,data.summary?.daily_checkin?.date,data.summary?.daily_checkin?.claimed_today]);
- async function mutate(path:string,method:string,body:Obj){
+ async function mutate(path:string,method:string,body:JsonRecord){
   if(localStorage.getItem('crucible-character-command'))throw new Error('Проверьте неподтверждённую команду образа.');
   const request={path:prefix+path,method,body:{command_id:crypto.randomUUID(),...body}};
   localStorage.setItem('crucible-character-command',JSON.stringify(request));
   try{const result=await api(request.path,method,request.body);localStorage.removeItem('crucible-character-command');return result;}
-  catch(e){const status=(e as any).status;if(status>=400&&status<500)localStorage.removeItem('crucible-character-command');throw e;}
+  catch(e){const status=(e as ApiError).status;if(status!==undefined&&status>=400&&status<500)localStorage.removeItem('crucible-character-command');throw e;}
  }
  async function run(work:()=>Promise<void>){setBusy(true);setError('');try{await work();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function retry(){
   if(controller.inFlight){await controller.retry();return;}
-  await run(async()=>{const saved=localStorage.getItem('crucible-character-command');if(!saved)return;const request=JSON.parse(saved);try{await api(request.path,request.method,request.body);localStorage.removeItem('crucible-character-command');await refresh(true);}catch(e){if((e as any).status>=400&&(e as any).status<500)localStorage.removeItem('crucible-character-command');throw e;}});
+  await run(async()=>{const saved=localStorage.getItem('crucible-character-command');if(!saved)return;const request=JSON.parse(saved);try{await api(request.path,request.method,request.body);localStorage.removeItem('crucible-character-command');await refresh(true);}catch(e){const st=(e as ApiError).status;if(st!==undefined&&st>=400&&st<500)localStorage.removeItem('crucible-character-command');throw e;}});
  }
  async function wait(correlation:string){
   if(!correlation||notified.current.has(correlation))return;
@@ -81,27 +82,28 @@ export function useCharacter(logged:boolean,api:API){
  }
  function dismissRewards(){setRecentRewards([]);setMessage('');}
  function dismissDailyCheckin(){setDailyCheckinBanner(null);}
- return {data:({...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as Obj),status,message,recentRewards,lastOperation,dailyCheckinBanner,dismissDailyCheckin,dismissRewards,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
+ return {data:{...data,loadout:controller.confirmed?{...controller.confirmed,slots:controller.desired}:undefined} as CharacterData,status,message,recentRewards,lastOperation,dailyCheckinBanner,dismissDailyCheckin,dismissRewards,error,busy,refresh,mutate,run,retry,wait,api,controller,slot,setSlot};
 }
 export type CharacterState=ReturnType<typeof useCharacter>;
 
-export function rewardCriteria(reward:Obj,summary:Obj){
+export function rewardCriteria(reward:CharacterItem|null|undefined,summary:CharacterSummary){
  const labels:Record<string,string>={'level':'Уровень','seals.V':'Печати трактатов','seals.E':'Печати испытаний','seals.R':'Печати закалки','seals.K':'Печати дисциплин','seals.M':'Печати пробников'};
  const conditions=reward?.unlock?.all;if(!conditions?.length)return reward?.requirement_text;
- return conditions.map((c:Obj)=>{const name=labels[c.metric];if(!name||c.discipline_id)return reward.requirement_text;const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];return name+': '+(typeof value==='number'?Math.min(value,c.gte)+' из '+c.gte:'нужно '+c.gte);}).join(' · ');
+ return conditions.map(c=>{const name=labels[c.metric];if(!name||c.discipline_id)return reward?.requirement_text;const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];const gte=c.gte??0;return name+': '+(typeof value==='number'?Math.min(value,gte)+' из '+gte:'нужно '+gte);}).join(' · ');
 }
 /** Короткий прогресс до награды для таблички героя: «3/5» по первому числовому условию. */
-export function rewardProgressShort(reward:Obj,summary:Obj):string|null{
+export function rewardProgressShort(reward:CharacterItem|null|undefined,summary:CharacterSummary):string|null{
  const labels:Record<string,string>={'level':'ур.','seals.V':'печ. трактатов','seals.E':'печ. испытаний','seals.R':'печ. закалки','seals.K':'печ. дисциплин','seals.M':'печ. пробников'};
- const c=(reward?.unlock?.all||[]).find((x:Obj)=>labels[x.metric]&&!x.discipline_id);
+ const c=(reward?.unlock?.all||[]).find(x=>labels[x.metric]&&!x.discipline_id);
  if(!c)return null;
  const value=c.metric==='level'?summary.level:summary.metrics?.[c.metric];
- return typeof value==='number'?`${Math.min(value,c.gte)}/${c.gte} ${labels[c.metric]}`:null;
+ const gte=c.gte??0;
+ return typeof value==='number'?`${Math.min(value,gte)}/${gte} ${labels[c.metric]}`:null;
 }
 export function CharacterDashboard({character,onOpen}:{character:CharacterState;onOpen:(opener:HTMLElement)=>void}){
  const {data,status}=character,s=data.summary;
  if(data.preferences?.preferences?.rpg_visible===false||data.preferences?.preferences?.focus_mode)return null;
- const reward=data.catalog?.items.find((i:Obj)=>i.id===s?.next_reward?.id);
+ const reward=data.catalog?.items.find(i=>i.id===s?.next_reward?.id);
  return <section className="card character-dashboard" aria-label="Путь персонажа"><div className="section-heading"><span className="eyebrow">Белый Атлас</span><button className="text-button" onClick={e=>onOpen(e.currentTarget)}>Экипировка ↗</button></div>
   {s?<><h2>{s.rank.name}</h2><LevelProgress summary={s}/>
    {data.loadout&&data.catalog&&<button className="hero-portrait-button" aria-label="Открыть экипировку" onClick={e=>onOpen(e.currentTarget)}><CharacterScene compact revision={data.loadout.revision} slots={data.loadout.slots} items={data.catalog.items}/></button>}

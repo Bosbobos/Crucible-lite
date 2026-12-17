@@ -1,6 +1,6 @@
 // Пометы на полях и сохранённые кодовые блоки теории: состояние, загрузка и команды practice.
 import {useRef, useState} from 'react';
-import {api, send} from './api';
+import {api, send, type ApiError} from './api';
 import type {Practice} from './contracts.gen';
 import type {CreateTheoryNoteInput, TheoryNote, TheoryNotesController, UpdateTheoryNoteInput} from './TheoryNotesModel';
 import type {SavedTheoryCodeBlock, SaveTheoryCodeInput, TheoryCodeController} from './TheoryCodeModel';
@@ -67,7 +67,7 @@ export function useTheoryNotes(onCommandFailed:()=>void):TheoryNotesController{
 
 export function useTheoryCode(onCommandFailed:()=>void):TheoryCodeController{
  const [theoryCodeList,setTheoryCodeList]=useState<SavedTheoryCodeBlock[]>([]),[codeLoading,setCodeLoading]=useState(false),[codeError,setCodeError]=useState('');
- const theoryCodeRef=useRef<SavedTheoryCodeBlock[]>([]),codeQueueRef=useRef<Promise<any>>(Promise.resolve());
+ const theoryCodeRef=useRef<SavedTheoryCodeBlock[]>([]),codeQueueRef=useRef<Promise<unknown>>(Promise.resolve());
  theoryCodeRef.current=theoryCodeList;
  async function refreshTheoryCode(){
   setCodeLoading(true);
@@ -117,7 +117,7 @@ export function useTheoryCode(onCommandFailed:()=>void):TheoryCodeController{
    try{
     return await attemptSave(current?.revision??0);
    }catch(e){
-    if((e as any).status===409){
+    if((e as ApiError).status===409){
      await refreshTheoryCode();
      const refreshed=findCurrent(theoryCodeRef.current);
      return await attemptSave(refreshed?.revision??0);

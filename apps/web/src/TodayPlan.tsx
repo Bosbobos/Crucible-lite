@@ -7,7 +7,7 @@ import {lastContracts, rememberContracts} from './lib/motion/boot';
 import {useTodayMarks} from './lib/motion/events';
 import {useRef} from 'react';
 
-type Obj = Record<string, any>;
+import type {DailyPlan, DailyPlanItem} from './domainTypes';
 
 export function TodayPlan({
   plan,
@@ -26,7 +26,7 @@ export function TodayPlan({
   onTakeExtra,
   handwriting,
 }: {
-  plan?: Obj | null;
+  plan?: DailyPlan | null;
   dataLoading: boolean;
   catalogAvailable?: boolean;
   completedIds: Set<string>;
@@ -34,30 +34,30 @@ export function TodayPlan({
   hasOpenAttempt: boolean;
   currentProblemId?: string | null;
   busy: boolean;
-  sections: Obj;
+  sections: Record<string, string>;
   displayReason: (reason: string) => string;
   onRefreshPlan: () => void;
   onReload: () => void;
-  onStart: (problem: Obj) => void;
+  onStart: (problem: DailyPlanItem) => void;
   onTakeExtra: (kind: 'review' | 'new') => void;
   handwriting: HandwrittenTransport;
 }) {
   const ws = useDailyWorksheet(plan || undefined, handwriting);
-  const items: Obj[] = plan?.items || [];
+  const items: DailyPlanItem[] = plan?.items || [];
   const planTotal = items.length;
   const allDone = planTotal > 0 && completedTodayCount >= planTotal;
 
-  const activeItems = items.filter((p: Obj) => p.slot_kind === 'active');
-  const reviewItems = items.filter((p: Obj) => p.slot_kind === 'review');
-  const newItems = items.filter((p: Obj) => p.slot_kind === 'new' || !p.slot_kind);
-  const previewReviews: Obj[] = (plan?.preview_reviews || []).slice(0, 1);
-  const previewNew: Obj[] = (plan?.preview_new || []).slice(0, 1);
+  const activeItems = items.filter(p => p.slot_kind === 'active');
+  const reviewItems = items.filter(p => p.slot_kind === 'review');
+  const newItems = items.filter(p => p.slot_kind === 'new' || !p.slot_kind);
+  const previewReviews: DailyPlanItem[] = (plan?.preview_reviews || []).slice(0, 1);
+  const previewNew: DailyPlanItem[] = (plan?.preview_new || []).slice(0, 1);
   const hiddenReviews = Math.max(0, (plan?.deferred_reviews || 0) - previewReviews.length);
   const hiddenNew = Math.max(0, plan?.remaining_new_count || 0);
 
-  const slotLabel = (p: Obj) => p.slot_kind === 'review' ? 'повторение' : p.slot_kind === 'active' ? 'в работе' : 'новая задача';
+  const slotLabel = (p: DailyPlanItem) => p.slot_kind === 'review' ? 'повторение' : p.slot_kind === 'active' ? 'в работе' : 'новая задача';
 
-  const renderContract = (p: Obj, index: number) => {
+  const renderContract = (p: DailyPlanItem, index: number) => {
     const done = completedIds.has(p.id);
     const current = !done && p.id === currentProblemId;
     const disc = discipline(p.section);
@@ -78,7 +78,7 @@ export function TodayPlan({
         <div className="v8-contract-body">
           <span className="v8-contract-meta">Испытание {p.id} · уровень {p.level} · {slotLabel(p)}</span>
           <h3><MathText text={p.title} inline/></h3>
-          <p className={current ? 'is-current' : ''}>{current ? '✦ В работе' : displayReason(p.reason)}</p>
+          <p className={current ? 'is-current' : ''}>{current ? '✦ В работе' : displayReason(p.reason || '')}</p>
           <footer>
             <small>{p.estimated_minutes ? `${p.estimated_minutes.join('–')} мин` : ''}</small>
             {done ? (
@@ -101,7 +101,7 @@ export function TodayPlan({
   };
 
   const deckKind: 'review' | 'new' = previewReviews.length > 0 || hiddenReviews > 0 ? 'review' : 'new';
-  const deckPreview: Obj | undefined = (deckKind === 'review' ? previewReviews : previewNew)[0] || previewNew[0];
+  const deckPreview: DailyPlanItem | undefined = (deckKind === 'review' ? previewReviews : previewNew)[0] || previewNew[0];
   const queueNote = [
     (plan?.deferred_reviews || 0) > 0 ? `в очереди повторений ещё ${plan?.deferred_reviews}` : '',
     hiddenNew > 0 ? `в программе ещё ${hiddenNew}` : '',
@@ -110,9 +110,9 @@ export function TodayPlan({
 
   // выполненный контракт — золотой отблеск, новая карта колоды — выжигание контура; один раз на событие
   const contractsRoot = useRef<HTMLElement>(null);
-  useTodayMarks(contractsRoot, items.filter((p: Obj) => completedIds.has(p.id)).map((p: Obj) => String(p.id)), deckPreview ? String(deckPreview.id) : null);
+  useTodayMarks(contractsRoot, items.filter(p => completedIds.has(p.id)).map(p => String(p.id)), deckPreview ? String(deckPreview.id) : null);
 
-  const historyCount = ws.sheets.filter((s: Obj) => s.id !== ws.issued?.id).length + ws.imports.length;
+  const historyCount = ws.sheets.filter(s => s.id !== ws.issued?.id).length + ws.imports.length;
 
   return (
     <div className="today-plan-wrap">
@@ -189,7 +189,7 @@ export function TodayPlan({
 
         {plan && planTotal > 0 && (
           <div className="v8-contract-grid" ref={rememberContractsRef}>
-            {[...activeItems, ...reviewItems, ...newItems].map((p: Obj, i: number) => renderContract(p, i))}
+            {[...activeItems, ...reviewItems, ...newItems].map((p, i) => renderContract(p, i))}
           </div>
         )}
         {plan?.shortfall_reason && <p className="v8-note">{plan.shortfall_reason}</p>}

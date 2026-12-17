@@ -61,16 +61,16 @@ test('колоннада основного курса и адаптивные �
  expect(reads.some(url=>url.includes('/content/problems/')||url.includes('/content/topics/'))).toBe(false);
 });
 
-test('PR02 открывает три опубликованные статьи и восстанавливает ссылку и scroll',async({page,context})=>{
+test('PR02 открывает опубликованные статьи и восстанавливает ссылку и scroll',async({page,context})=>{
  await page.setViewportSize(sizes[3]);
  await uiFixture(page,null);
  await page.goto('/materials?discipline=probability');
- // Ядро главы (PR-C02) живёт отдельной группой; здесь проверяются статьи учебника.
+ // Основной курс вероятностей — Data 140 (решение 2026-12-13); проверяем первые статьи темы.
  const links=chapter(page,'distributions').locator('.atlas-material-group-textbook a');
- await expect(links).toHaveCount(3);
- const expected=['bh-random-variables','bh-continuous-distributions','bh-transformations'];
+ await expect(links).toHaveCount(8);
+ const expected=['d140-ch03-random-variables','d140-ch15-continuous-distributions','d140-ch16-transformations'];
  const paths=await links.evaluateAll(elements=>elements.map(e=>(e as HTMLAnchorElement).pathname.split('/').at(-1)));
- expect([...paths].sort()).toEqual([...expected].sort());
+ expect(paths).toEqual(expect.arrayContaining(expected));
  await shot(page,'pr02-open');
  for(const index of [0,1]){
   const link=links.nth(index);
@@ -86,7 +86,7 @@ test('PR02 открывает три опубликованные статьи �
   else await page.locator('.reader-toolbar-nav .back-button').click();
   await expect(link).toBeFocused();
   await expect.poll(async()=>Math.abs(await page.evaluate(()=>scrollY)-before)).toBeLessThanOrEqual(1);
-  await expect(links).toHaveCount(3);
+  await expect(links).toHaveCount(8);
   await shot(page,'back-'+paths[index]);
  }
  const newTab=context.waitForEvent('page');
@@ -154,7 +154,7 @@ test('из банка запускается выбранная опублико
  await preview.getByRole('button',{name:'Закрыть окно'}).click();
  expect(trace).toEqual([]);
  await page.getByRole('button',{name:'Начать попытку P-055'}).click();
- await expect(page.getByRole('textbox',{name:'Черновик решения'})).toBeVisible();
+ await expect(page.locator('section[aria-label="Числовой ответ"]')).toBeVisible();
  const start=trace.find(t=>t.path==='practice/attempts')!;
  expect(start.body).toMatchObject({problem_id:'P-055',content_release_id:'v5-fixture'});
  expect(start.body.command_id).toBeTruthy();
@@ -192,7 +192,7 @@ test('состояния каталога различаются, поздний
 test('открытие материала своей попытки учитывает помощь',async({page})=>{
  const {trace}=await uiFixture(page,'P-001');
  await page.goto('/materials?discipline=probability');
- const link=chapter(page,'outcomes').locator('a[href*="/vault-bayes?"][href*="part=core"]');
+ const link=chapter(page,'outcomes').locator('a[href*="/d140-ch02-calculating-chances?"][href*="part=theory"]');
  await link.click();
  await expect(page.locator('.reading-paper')).toBeVisible();
  await expect(page).toHaveURL(/return=atlas/);
@@ -206,7 +206,7 @@ test('скрытая RPG-оболочка сохраняет навигацию 
  await page.goto('/materials');
  await expect(overview(page)).toHaveCount(5);
  await overview(page).filter({hasText:'Вероятности'}).press('Enter');
- await expect(chapter(page,'distributions').locator('.atlas-material-group-textbook a')).toHaveCount(3);
+ await expect(chapter(page,'distributions').locator('.atlas-material-group-textbook a')).toHaveCount(8);
 });
 
 test('Свод АСД распределяет материалы по темам и показывает короткие названия',async({page})=>{
@@ -227,7 +227,7 @@ test('Свод АСД распределяет материалы по тема�
   expect(await links.evaluateAll(items=>items.map(item=>(item as HTMLAnchorElement).pathname.split('/').at(-1)))).toEqual(ids);
  }
  const materials=atlas(page).locator('.atlas-chapter-materials a');
- await expect(materials).toHaveCount(10);
+ await expect(materials).toHaveCount(12);
  await expect(materials.filter({hasText:/АСД\s+\d+\s*·\s*Недел/})).toHaveCount(0);
  const search=chapter(page,'asd-search').getByRole('link',{name:'Бинарный поиск и поиск по ответу',exact:true});
  await search.click();
@@ -235,7 +235,7 @@ test('Свод АСД распределяет материалы по тема�
  const deskNav=page.getByRole('navigation',{name:'Навигация стола'});
  await expect(deskNav.getByRole('tab',{name:'Теория',exact:true})).toHaveAttribute('aria-selected','true');
  await expect(deskNav).toContainText('Бинарный поиск и поиск по ответу');
- await expect(page.getByRole('heading',{name:'Бинарный, вещественный и троичный поиск',level:1})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Бинарный поиск и поиск по ответу',level:1})).toBeVisible();
  await page.goBack();
  await expect(search).toBeFocused();
 });
@@ -246,7 +246,7 @@ test('привязки сохраняют реальные материалы и
   materials:topicMaterials(t,topics,problems).map(m=>m.id),tasks:topicProblems(t,problems).map(p=>p.id),
  })));
  expect(new Set(bindings.map(b=>b.discipline+'/'+b.topic)).size).toBe(bindings.length);
- expect(bindings.find(b=>b.topic==='distributions')?.materials).toEqual(expect.arrayContaining(['bh-random-variables','bh-continuous-distributions','bh-transformations']));
+ expect(bindings.find(b=>b.topic==='distributions')?.materials).toEqual(expect.arrayContaining(['d140-ch03-random-variables','d140-ch15-continuous-distributions','d140-ch16-transformations']));
  writeFileSync(evidence+'bindings.json',JSON.stringify(bindings,null,2));
 });
 

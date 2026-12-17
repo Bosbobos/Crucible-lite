@@ -3,13 +3,34 @@ import {MathText} from './MarkdownView';
 import {AutoGradeBanner, PartVerdicts, ReflectionField, SolutionComparison} from './Workspace';
 import {formatPartAnswers, NumericPartAnswers} from './NumericParts';
 
-type Obj = Record<string, any>;
-type SelfReview = {verdicts: Record<string, string>; reflection: string};
+import type {NumericPartDesc, NumericPartMeta} from './NumericParts';
+import type {AttemptAutoGrade} from './domainTypes';
+
+export type SelfReview = {verdicts: Record<string, string>; reflection: string};
+export interface ContestReviewProblem {
+  id?: string;
+  title: string;
+  statement?: string;
+  answer_format?: string;
+  choice_options?: {id: string; text?: string; label?: string}[];
+  numeric_parts_meta?: NumericPartMeta[];
+  parts?: NumericPartDesc[];
+}
+export interface ContestReviewAnswer {
+  selected_option_id?: string | null;
+  numeric_answer?: string;
+  code?: string;
+  draft?: string;
+}
+export interface ContestReviewResult {
+  self_review?: SelfReview;
+  grade?: AttemptAutoGrade;
+}
 
 export function ContestSelfReview({problem, answer, result, loadSolution, onSave}: {
-  problem: Obj;
-  answer: Obj;
-  result: Obj;
+  problem: ContestReviewProblem;
+  answer: ContestReviewAnswer;
+  result: ContestReviewResult;
   loadSolution: (signal?: AbortSignal) => Promise<string>;
   onSave: (review: SelfReview) => Promise<void>;
 }) {
@@ -35,7 +56,7 @@ export function ContestSelfReview({problem, answer, result, loadSolution, onSave
     return () => controller.abort();
   }, [solutionRequest]);
 
-  const selectedOption = problem.choice_options?.find((option: Obj) => option.id === answer.selected_option_id);
+  const selectedOption = problem.choice_options?.find(option => option.id === answer.selected_option_id);
   const text = problem.answer_format === 'single_choice' ? selectedOption?.text
     : problem.answer_format === 'numeric' ? (problem.numeric_parts_meta
       ? formatPartAnswers(answer.numeric_answer || '', problem.numeric_parts_meta, problem.parts || [])
@@ -44,9 +65,9 @@ export function ContestSelfReview({problem, answer, result, loadSolution, onSave
     : answer.draft;
   const mine = text?.trim() ? (problem.numeric_parts_meta
     ? <NumericPartAnswers raw={answer.numeric_answer || ''} meta={problem.numeric_parts_meta} parts={problem.parts || []}/>
-    : ['numeric', 'code'].includes(problem.answer_format)
+    : ['numeric', 'code'].includes(problem.answer_format || '')
     ? <pre>{text}</pre> : <MathText text={text} spaciousMath/>) : null;
-  const parts: Obj[] = problem.parts || [];
+  const parts: NumericPartDesc[] = problem.parts || [];
   const dirty = !saved || reflection !== saved.reflection || parts.some(part => verdicts[part.id] !== saved.verdicts[part.id]);
 
   return <section className="card completion verify-panel contest-review" aria-label="Самопроверка решения">
@@ -57,7 +78,7 @@ export function ContestSelfReview({problem, answer, result, loadSolution, onSave
     <h3><MathText text={problem.title} inline/></h3>
     <details className="contest-review-statement">
       <summary>Условие задачи</summary>
-      <MathText text={problem.statement}/>
+      <MathText text={problem.statement || ''}/>
     </details>
     <AutoGradeBanner grade={result.grade} parts={problem.parts || []}/>
     <SolutionComparison mine={mine} emptyLabel="Ответ не отправлен." solutionText={solution}

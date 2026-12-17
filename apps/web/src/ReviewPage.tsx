@@ -1,6 +1,6 @@
 // Разбор: шапка с HUD, журнал ошибок, вопросы по задачам и летопись завершённых попыток (язык v8).
 import {ScreenSeal} from './ScreenSeal';
-import type {Obj} from './api';
+import type {AttemptHistoryItem, ReviewQuestion} from './domainTypes';
 import type {Route} from './BrowserNavigation';
 import {ErrorLog, SectionFilter, Segments, Sigil, disciplineStyle} from './ErrorLog';
 import type {ErrorNote} from './ErrorLog';
@@ -32,7 +32,7 @@ function dayLabel(iso?:string){
 const DAY=86400000;
 
 export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAttempt,onUpdateErrorNote}:{
-  route:Route;go:(next:Route,replace?:boolean)=>void;history:Obj[];questions:Obj[];
+  route:Route;go:(next:Route,replace?:boolean)=>void;history:AttemptHistoryItem[];questions:ReviewQuestion[];
   errorNotes:ReturnType<typeof useErrorNotes>;busy:boolean;
   onOpenAttempt:(id:string)=>void;onUpdateErrorNote:(note:ErrorNote,patch:ErrorNotePatch)=>Promise<void>;
 }){
@@ -56,7 +56,7 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
   ];
   const tabs:[ReviewTab,string,number][]=[['errors','Журнал ошибок',openNotes.length],['questions','Вопросы',questions.length],['history','История попыток',completed.length]];
 
-  const questionContext=(q:Obj)=>attemptById.get(q.attempt_id);
+  const questionContext=(q:ReviewQuestion)=>attemptById.get(q.attempt_id);
 
   const questionsPreview=questions.length>0&&<section className="rv-sheet rv-panel" aria-labelledby="rv-questions-mini">
     <header className="rv-panel-head">
@@ -122,7 +122,7 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
             <span className="rv-corner" aria-hidden="true"/>
             <header className="rv-card-head">
               <Sigil section={h?.section}/>
-              <span className="rv-brow">{h?[sections[h.section]||h.section,h.problem_id].filter(Boolean).join(' · '):'Попытка'}</span>
+              <span className="rv-brow">{h?[(h.section&&sections[h.section])||h.section,h.problem_id].filter(Boolean).join(' · '):'Попытка'}</span>
               <span className="rv-status">Ждёт разбора</span>
             </header>
             {h?.title&&<h3 className="rv-task"><MathText text={h.title} inline/></h3>}
@@ -166,8 +166,9 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
           {visible.length===0?<p className="rv-empty">Завершённых попыток по этому фильтру пока нет.</p>:<div className="rv-ledger-rows">
             {visible.map(h=>{
               const outcome=classifyAttempt(h);
-              const day=dayLabel(h.completed_at);const showDay=day!==lastDay;lastDay=day;
-              const mins=h.active_seconds>=60?`${Math.round(h.active_seconds/60)} мин`:h.active_seconds>0?`${h.active_seconds} с`:'';
+              const day=dayLabel(h.completed_at||undefined);const showDay=day!==lastDay;lastDay=day;
+              const secs=h.active_seconds||0;
+              const mins=secs>=60?`${Math.round(secs/60)} мин`:secs>0?`${secs} с`:'';
               const verdicts=(h.verdicts||[]).filter(Boolean).map((v:string)=>VERDICT_LABELS[v]||v).join(', ');
               return <div key={h.id} className="rv-ledger-item">
                 {showDay&&<div className="rv-day">{day}</div>}
@@ -176,7 +177,7 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
                   <Sigil section={h.section}/>
                   <span className="rv-row-main">
                     <span className="rv-row-id">{h.problem_id}{h.level?` · уровень ${h.level}`:''}</span>
-                    <span className="rv-row-title"><MathText text={h.title} inline/></span>
+                    <span className="rv-row-title"><MathText text={h.title||h.problem_id} inline/></span>
                   </span>
                   <span className="rv-row-verdict">
                     <span>{verdicts||outcome.label}</span>

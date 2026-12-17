@@ -26,6 +26,7 @@ import {
   resolveDayVisual,
 } from './dayVisual';
 import {LifeDaySheet} from './LifeDaySheet';
+import {runLifeMotion} from './lifeMotion';
 import {LifeRetrospective} from './LifeRetrospective';
 import {LifeSanctuary} from './LifeSanctuary';
 import type {
@@ -100,6 +101,8 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
 
   const dayRef = useRef<LifeDay | null>(null);
   dayRef.current = day;
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const lastMotionKey = useRef<string | null>(null);
   const dirtyRef = useRef(false);
   const autosaveTimer = useRef<number | null>(null);
   const saveChain = useRef<Promise<LifeDay | null>>(Promise.resolve(null));
@@ -300,8 +303,32 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   const baseOpacity = settings?.base_opacity ?? 32;
   const stageStyle = computeStageStyle(stageVis, glassMode, baseOpacity);
 
+  // Анимация входа «Тление» для экранов Жизни (Покои, Лист дня, Ретроспектива)
+  const motionKey = !boot || boot.work_mode || loadingBoot
+    ? null
+    : subview === 'sanctuary' && sanctuary && !loadingSanctuary
+      ? 'sanctuary'
+      : subview === 'day' && day && !loadingDay
+        ? `day:${day.day_date}`
+        : subview === 'retro' && retro && !loadingRetro
+          ? `retro:${retroPeriod}:${retro.start}`
+          : null;
+
+  useEffect(() => {
+    if (!motionKey || lastMotionKey.current === motionKey) return;
+    lastMotionKey.current = motionKey;
+    let cleanup = () => {};
+    const raf = window.requestAnimationFrame(() => {
+      cleanup = runLifeMotion(subview, stageRef.current);
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      cleanup();
+    };
+  }, [motionKey, subview]);
+
   return (
-    <div className={`life-stage ${subview !== 'day' ? 'show-right-arch' : ''}`} style={stageStyle}>
+    <div ref={stageRef} className={`life-stage ${subview !== 'day' ? 'show-right-arch' : ''}`} style={stageStyle}>
       <div className="life-bg-wrap" aria-hidden="true">
         <img className="life-bg-layer" src="/life/garden-01-dew.jpg" alt="" style={{opacity: bgOps.dew, zIndex: 1}} />
         <img className="life-bg-layer" src="/life/garden-02-warm.jpg" alt="" style={{opacity: bgOps.warm, zIndex: 2}} />
@@ -369,6 +396,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
               <LifeSanctuary
                 data={sanctuary}
                 loading={loadingSanctuary}
+                reflectionPrompts={boot?.reflection_prompts || []}
                 onOpenToday={readOnly => onNavigate({page: 'life', lifeView: 'day', lifeDate: boot?.today_date, lifeMode: readOnly ? 'read' : 'edit'})}
                 onOpenDay={(dayDate, readOnly) => onNavigate({page: 'life', lifeView: 'day', lifeDate: dayDate, lifeMode: readOnly ? 'read' : 'edit'})}
                 onOpenRetro={(period, anchor) => onNavigate({page: 'life', lifeView: 'retro', lifePeriod: period, lifeDate: anchor})}

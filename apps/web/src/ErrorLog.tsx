@@ -2,7 +2,7 @@
 import {useEffect, useState} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import {api} from './api';
-import type {Obj} from './api';
+import type {AttemptHistoryItem} from './domainTypes';
 import {ChoiceButtons} from './Choice';
 import {discipline} from './disciplines';
 import {MathText} from './MarkdownView';
@@ -110,7 +110,7 @@ export function ErrorLog({
   section: string;
   status: string;
   sections: Record<string, string>;
-  attempts: Obj[];
+  attempts: AttemptHistoryItem[];
   aside?: ReactNode;
   onSection: (value: string) => void;
   onStatus: (value: string) => void;

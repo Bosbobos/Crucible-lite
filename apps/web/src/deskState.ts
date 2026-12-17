@@ -1,6 +1,6 @@
 // Состояние «стола»: последняя открытая теория и режим (задача/теория) — между вкладками и сессиями,
 // видимость страницы и подписи маршрутов для истории переходов.
-import type {Obj} from './api';
+import type {Attempt, Catalog, MaterialPanel} from './domainTypes';
 import type {Route} from './BrowserNavigation';
 import {atlasDisciplines} from './LibraryAtlasModel';
 import type {TheoryKind} from './StudyNavigation';
@@ -56,11 +56,11 @@ export function writeDeskTheory(value:DeskTheoryState|null){
 
 export function describeNavRoute(
  r:Route,
- ctx:{attempt?:Obj|null;catalog?:Obj|null;panel?:Obj|null;deskTheory?:DeskTheoryState|null},
+ ctx:{attempt?:Attempt|null;catalog?:Catalog|null;panel?:MaterialPanel|null;deskTheory?:DeskTheoryState|null},
 ):{kind:string;label:string}{
  if(r.page==='practice'){
   if(r.material==='core'||r.material==='theory'){
-   const topic=ctx.catalog?.topics?.find((t:Obj)=>t.id===r.topicId);
+   const topic=ctx.catalog?.topics?.find(t=>t.id===r.topicId);
    const title=(ctx.panel?.id===r.topicId&&ctx.panel?.title)||topic?.title||(ctx.deskTheory?.topicId===r.topicId?ctx.deskTheory?.title:undefined)||r.topicId||'Теория';
    const ch=r.chapter&&r.chapter>0?` · гл. ${r.chapter+1}`:'';
    return {kind:'Теория',label:title+ch};

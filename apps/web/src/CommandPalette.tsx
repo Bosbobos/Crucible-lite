@@ -4,7 +4,7 @@ import type {ErrorNote} from './ErrorLog';
 import type {TheoryNote} from './TheoryNotesModel';
 import {isSideQuestTopic} from './SideQuestsModel';
 
-type Obj = Record<string, any>;
+import type {CatalogProblem, CatalogTopic} from './domainTypes';
 
 type PaletteGroup = 'Переход' | 'Недавнее' | 'Задача' | 'Теория' | 'Сайд-квест' | 'Помета' | 'Ошибка';
 
@@ -63,13 +63,13 @@ export function CommandPalette({
 }: {
   open: boolean;
   onClose: () => void;
-  problems: Obj[];
-  topics: Obj[];
+  problems: CatalogProblem[];
+  topics: CatalogTopic[];
   theoryNotes: TheoryNote[];
   errorNotes: ErrorNote[];
   commands?: PaletteCommand[];
-  onOpenProblem: (problem: Obj) => void;
-  onOpenTopic: (topic: Obj) => void;
+  onOpenProblem: (problem: CatalogProblem) => void;
+  onOpenTopic: (topic: CatalogTopic) => void;
   onOpenTheoryNote: (note: TheoryNote) => void;
   onOpenAttempt: (attemptId: string) => void;
 }) {

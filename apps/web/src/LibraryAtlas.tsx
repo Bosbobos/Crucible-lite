@@ -16,8 +16,9 @@ import {
 } from './LibraryAtlasModel';
 import type {AtlasDiscipline,AtlasMaterial,AtlasProblem,AtlasSkill,AtlasTopic,TrackMeta} from './LibraryAtlasModel';
 import {activateRoute,routeHref} from './BrowserNavigation';
-import {atlasTopicBeacon} from './lib/motion';
+import {atlasTopicBeacon} from './lib/motion/scenes';
 import type {Route} from './BrowserNavigation';
+import type {CharacterPathTrial} from './domainTypes';
 import type {CharacterState} from './Character';
 import {DisciplineMotif} from './DisciplineMotif';
 import type {DisciplineKey} from './disciplines';
@@ -39,7 +40,7 @@ type Props = {
   onNavigate:(route:Route)=>void;
   onOpen:(route:Route,link:HTMLAnchorElement)=>void;
   onRetry:()=>void; /** Поиск живёт в верхней полосе (⌘K); проп оставлен для совместимости вызова. */ onSearch?:()=>void; trackButton?:React.ReactNode;
-  /** Клик по пробнику собирает контест с его параметрами. */ onTrial?:(trial:Record<string,any>)=>void;
+  /** Клик по пробнику собирает контест с его параметрами. */ onTrial?:(trial:CharacterPathTrial)=>void;
 };
 const roman=['I','II','III','IV','V','VI','VII'];
 // Полка архива: дисциплины группами. Новая дисциплина без группы попадает в «Другие залы».

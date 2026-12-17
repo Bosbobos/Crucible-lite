@@ -16,12 +16,11 @@ import {copyPlainText} from './latexCopy';
 import {LatexGuidePanel} from './LatexGuidePanel';
 import {AttemptSummaryCard} from './AttemptSummaryCard';
 import {CodeEditor} from './CodeEditor';
-import {expectVerdict, hintReveal, useAwaitSpark, useVerdictMotion} from './lib/motion';
+import {expectVerdict, hintReveal, useAwaitSpark, useVerdictMotion} from './lib/motion/events';
 import {PRACTICE_WIDTH, useLayoutWidth} from './WidthControl';
 import {allPartsFilled, formatPartAnswers, NumericPartAnswers, NumericPartResults, NumericPartsFields} from './NumericParts';
-import type {NumericPartMeta} from './NumericParts';
-
-type Obj = Record<string, any>;
+import type {NumericPartDesc, NumericPartMeta} from './NumericParts';
+import type {Attempt, AttemptAutoGrade, AttemptHelp, CatalogProblem, CharacterItem, CharacterLoadout, CharacterOperation, CharacterSummary, JsonRecord, MaterialPanel, NextHarderResponse, ReviewQuestion, SkillProgress} from './domainTypes';
 
 export const SUPPORT_LABELS: Record<string, string> = {
   closed_book: 'Без опоры',
@@ -182,37 +181,37 @@ export function DraftEditor({draft, onChange, saveState, active, onSave, mode, s
   </section>;
 }
 
-function AttemptClock({attempt, visible}: {attempt: Obj; visible: boolean}) {
+function AttemptClock({attempt, visible}: {attempt: Attempt; visible: boolean}) {
   const [, tick] = useState(0);
   useEffect(() => {
     if (!visible || attempt.state !== 'running') return;
     const timer = window.setInterval(() => tick(value => value + 1), 1000);
     return () => window.clearInterval(timer);
   }, [attempt.state, visible]);
-  const elapsed = attempt.state === 'running' ? Math.min(45, Math.max(0, (Date.now() - Date.parse(attempt.heartbeat_at)) / 1000)) : 0;
-  const seconds = Math.floor(attempt.active_seconds + elapsed);
+  const elapsed = attempt.state === 'running' && attempt.heartbeat_at ? Math.min(45, Math.max(0, (Date.now() - Date.parse(attempt.heartbeat_at)) / 1000)) : 0;
+  const seconds = Math.floor((attempt.active_seconds || 0) + elapsed);
   return <span>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>;
 }
 
-export function deriveObservedSupport(help: Obj[] = []): string {
-  const active = help.filter((h: Obj) => !h.retracted && h.kind !== 'translation');
-  if (active.some((h: Obj) => h.kind === 'solution')) return 'saw_solution';
-  if (active.some((h: Obj) => ['h1', 'h2', 'h3', 'tutoring'].includes(h.kind))) return 'with_hint';
-  if (active.some((h: Obj) => ['core', 'theory'].includes(h.kind))) return 'with_theory';
+export function deriveObservedSupport(help: AttemptHelp[] = []): string {
+  const active = help.filter(h => !h.retracted && h.kind !== 'translation');
+  if (active.some(h => h.kind === 'solution')) return 'saw_solution';
+  if (active.some(h => ['h1', 'h2', 'h3', 'tutoring'].includes(h.kind))) return 'with_hint';
+  if (active.some(h => ['core', 'theory'].includes(h.kind))) return 'with_theory';
   return 'closed_book';
 }
 
 const AUTO_STATUS: Record<string, string> = {AC: 'все тесты пройдены', WA: 'неверный ответ', TLE: 'превышено время', MLE: 'превышена память', RE: 'ошибка выполнения', CE: 'ошибка компиляции', correct: 'верно', incorrect: 'неверно', partial: 'частично'};
 
-export function AutoGradeBanner({grade, parts = []}: {grade?: Obj | null; parts?: Obj[]}) {
+export function AutoGradeBanner({grade, parts = []}: {grade?: AttemptAutoGrade | null; parts?: NumericPartDesc[]}) {
   const ref = useRef<HTMLElement>(null);
   // вердикт, пришедший в ответ на «Проверить ответ», проступает «Надписью»; открытая заново попытка — без анимации
   useVerdictMotion(ref, '.auto-grade-head strong', grade ? !!grade.passed : null);
   return grade ? (
     <section ref={ref} className={'auto-grade-banner ' + (grade.passed ? 'is-pass' : 'is-fail')} role="status">
       <div className="auto-grade-head">
-        <strong title={grade.overall_status || undefined}>{grade.passed ? '✓' : '✕'} Автопроверка: {AUTO_STATUS[grade.overall_status] || (grade.passed ? 'верно' : 'неверно')}{grade.part_results && ` · пунктов верно: ${grade.passed_count} из ${grade.total_count}`}</strong>
-        <span>Вердикт: {VERDICT_LABELS[grade.verdict] || grade.verdict}</span>
+        <strong title={grade.overall_status || undefined}>{grade.passed ? '✓' : '✕'} Автопроверка: {(grade.overall_status && AUTO_STATUS[grade.overall_status]) || (grade.passed ? 'верно' : 'неверно')}{grade.part_results && ` · пунктов верно: ${grade.passed_count} из ${grade.total_count}`}</strong>
+        <span>Вердикт: {(grade.verdict && VERDICT_LABELS[grade.verdict]) || grade.verdict}</span>
       </div>
       {grade.format === 'numeric' && grade.parsed_value != null && (
         <p>Введённое значение: <code>{String(grade.parsed_value)}</code></p>
@@ -221,7 +220,7 @@ export function AutoGradeBanner({grade, parts = []}: {grade?: Obj | null; parts?
       {grade.format === 'code' && grade.total_count != null && (
         <p>
           Тесты: {grade.passed_count} / {grade.total_count}
-          {grade.hidden_summary?.total_count > 0 && ` (скрытых: ${grade.hidden_summary.passed_count}/${grade.hidden_summary.total_count})`}
+          {(grade.hidden_summary?.total_count ?? 0) > 0 && ` (скрытых: ${grade.hidden_summary?.passed_count}/${grade.hidden_summary?.total_count})`}
           {typeof grade.max_elapsed_ms === 'number' && ` · макс. ${grade.max_elapsed_ms} мс`}
         </p>
       )}
@@ -235,9 +234,9 @@ const SLIP_RULE_IDEAS = [
   'проверять частный случай: x = 0, x = 1, единичная матрица',
 ];
 
-function SlipRecheck({attempt, busy, onRecheck}: {attempt: Obj; busy: boolean; onRecheck: (answer: string) => void}) {
+function SlipRecheck({attempt, busy, onRecheck}: {attempt: Attempt; busy: boolean; onRecheck: (answer: string) => void}) {
   const meta: NumericPartMeta[] | undefined = attempt.problem.numeric_parts_meta;
-  const failed = meta ? Object.entries(attempt.auto_grade?.part_results || {}).filter(([, r]) => !(r as Obj).passed).map(([pid]) => pid) : [];
+  const failed = meta ? Object.entries(attempt.auto_grade?.part_results || {}).filter(([, r]) => !(r as {passed?: boolean}).passed).map(([pid]) => pid) : [];
   // По пунктам: исправляются только неверные, верные уходят на перепроверку как были.
   const [answer, setAnswer] = useState(() => meta ? attempt.draft || '' : '');
   const last = attempt.slip_recheck;
@@ -297,7 +296,7 @@ export function SolutionComparison({mine, emptyLabel, solutionText, solutionErro
 }
 
 export function PartVerdicts({parts, verdicts, defaultVerdict, onVerdict}: {
-  parts: Obj[];
+  parts: NumericPartDesc[];
   verdicts: Record<string, string>;
   defaultVerdict?: string;
   onVerdict: (id: string, value: string) => void;
@@ -305,7 +304,7 @@ export function PartVerdicts({parts, verdicts, defaultVerdict, onVerdict}: {
   return parts.map(part => (
     <ChoiceButtons
       key={part.id}
-      label={<MathText text={part.title} inline/>}
+      label={<MathText text={part.title || part.label || part.id} inline/>}
       value={verdicts[part.id] ?? defaultVerdict}
       onChange={value => onVerdict(part.id, value)}
       options={VERDICT_OPTIONS}
@@ -320,6 +319,87 @@ export function ReflectionField({reflection, onReflection}: {
   return <label>Что стоит запомнить?<input value={reflection} onChange={event => onReflection(event.target.value)} placeholder="Метод, первый шаг или причина ошибки"/></label>;
 }
 
+export interface WorkspaceProps {
+  attempt: Attempt;
+  draft: string;
+  saveState: string;
+  active: boolean;
+  verifying: boolean;
+  visible: boolean;
+  busy: boolean;
+  panel: MaterialPanel | null;
+  materialPending: ReactNode;
+  returnLabel?: string;
+  readerLocation?: JsonRecord;
+  pending: boolean;
+  skillState?: SkillProgress | null;
+  verdicts: Record<string, string>;
+  effectiveSupport: string;
+  overrideReason: string;
+  adminPassword: string;
+  errorTag: ErrorTagId | null;
+  errorRule: string;
+  resolvedErrorIds: string[];
+  solutionText: string;
+  nextHarder?: NextHarderResponse | null;
+  beforeSummary?: CharacterSummary | null;
+  afterSummary?: CharacterSummary | null;
+  opResult?: CharacterOperation | null;
+  loadout?: CharacterLoadout | null;
+  catalogItems: CharacterItem[];
+  rpgVisible: boolean;
+  nextDaily?: {problem: CatalogProblem | null; label: string} | null;
+  onStartNext?: () => void;
+  freshness: Record<string, boolean | null>;
+  reflection: string;
+  question: string;
+  restore?: {draft: string; revision?: number} | null;
+  updatedTheory?: {topicId: string; kind: 'core' | 'theory'; anchor?: string; releaseId?: string; prefer?: boolean} | null;
+  trackDigest?: {topicId: string; title: string; kind: 'core' | 'theory'; releaseId?: string} | null;
+  activeTrackBadge?: string;
+  handwriting?: ReactNode;
+  onDraft: (v: string) => void;
+  onSave: () => void;
+  onPause: () => void;
+  onHelp: (kind: string, topicId?: string, anchor?: string, atlasLeaf?: undefined, theoryReleaseId?: string) => void;
+  onCloseMaterial: () => void;
+  onSubmit: (mode: 'submit' | 'give_up') => void;
+  onCheck: (payload: {scope: 'sample' | 'submit'; numeric_answer?: string; selected_option_id?: string; code?: string}) => void;
+  onRecheck: (answer: string) => void;
+  onRunSamples: (code: string) => void;
+  onLoadSolution: () => void;
+  codeJudge?: {
+    path: string;
+    request: <T = any>(path: string, method?: string, body?: object, signal?: AbortSignal) => Promise<T>;
+    mutate: <T = any>(suffix: string, body: JsonRecord) => Promise<T>;
+  };
+  onFinish: () => void;
+  onAbandon: () => void;
+  onToday: () => void;
+  onVerdict: (partId: string, verdict: string) => void;
+  onEffectiveSupport: (v: string) => void;
+  onOverrideReason: (v: string) => void;
+  onAdminPassword: (v: string) => void;
+  onErrorTag: (v: ErrorTagId | null) => void;
+  onErrorRule: (v: string) => void;
+  onToggleResolvedError: (id: string) => void;
+  onSetFreshnessAll: (next: Record<string, boolean | null>) => void;
+  onFreshness: (key: string, value: boolean | null) => void;
+  onReflection: (v: string) => void;
+  onQuestion: (v: string) => void;
+  onAddQuestion: () => void;
+  onResolve: (item: ReviewQuestion) => void;
+  onApprove: (id: string) => void;
+  onRestore: () => void;
+  onKeepServer: () => void;
+  onCorrect: (reason: string) => Promise<void> | void;
+  onStartHarder: (problem: CatalogProblem) => void;
+  onOpenInventory: (slot?: string) => void;
+  dayProgress?: {closed: number; total: number} | null;
+  onAddRule?: (rule: string) => void;
+  embeddedNavigation?: boolean;
+}
+
 export function Workspace({
   attempt, draft, saveState, active, verifying, visible, busy, panel, materialPending,
   returnLabel, readerLocation, pending, skillState, verdicts, effectiveSupport, overrideReason, adminPassword,
@@ -332,7 +412,7 @@ export function Workspace({
   onAddQuestion, onResolve, onApprove, onRestore, onKeepServer, onCorrect, onStartHarder, onOpenInventory,
   dayProgress, onAddRule,
   embeddedNavigation = false,
-}: Obj) {
+}: WorkspaceProps) {
   const [editorMode, setEditorMode] = useState<EditorMode>(() => attempt.state === 'verifying' ? 'preview' : preferredEditorMode());
   const [editingSupport, setEditingSupport] = useState(false);
   const [autoVerdictEdited, setAutoVerdictEdited] = useState(false);
@@ -355,7 +435,7 @@ export function Workspace({
   const answerFormat: 'proof' | 'numeric' | 'single_choice' | 'code' = attempt.problem.answer_format || 'proof';
   const numericParts: NumericPartMeta[] | undefined = answerFormat === 'numeric' ? attempt.problem.numeric_parts_meta : undefined;
   // Пункты без поля ответа (вывод, доказательство) оцениваются самопроверкой даже после автопроверки.
-  const selfCheckedParts: Obj[] = numericParts ? attempt.problem.parts.filter((p: Obj) => !numericParts.some(m => m.part_id === p.id)) : [];
+  const selfCheckedParts: NumericPartDesc[] = numericParts ? attempt.problem.parts.filter(p => !numericParts.some(m => m.part_id === p.id)) : [];
   const answerReady = numericParts ? allPartsFilled(draft, numericParts) : !!draft.trim();
   const mineText = numericParts ? formatPartAnswers(draft, numericParts, attempt.problem.parts) : draft;
   const [scratchNotes, setScratchNotes] = useState('');
@@ -493,7 +573,7 @@ export function Workspace({
         <span className={'save-state ' + saveState} role="status">{saveState === 'saved' ? '✓ ' : ''}{saveLabels[saveState]}</span>
       </div>
       <div className="choice-card-list" role="radiogroup" aria-label="Варианты ответа">
-        {(attempt.problem.choice_options || []).map((opt: Obj) => {
+        {(attempt.problem.choice_options || []).map(opt => {
           const selected = draft.trim() === opt.id;
           return (
             <button
@@ -506,7 +586,7 @@ export function Workspace({
               onClick={() => onDraft(opt.id)}
             >
               <span className="choice-answer-mark" aria-hidden="true">{selected ? '●' : '○'}</span>
-              <span><MathText text={opt.text} inline /></span>
+              <span><MathText text={opt.text || opt.label || opt.id} inline /></span>
             </button>
           );
         })}
@@ -522,8 +602,8 @@ export function Workspace({
 
   const overrideChanged = effectiveSupport !== observedSupport;
   const needsAdmin = overrideChanged && ((observedSupport === 'saw_solution' && effectiveSupport !== 'saw_solution') || !!attempt.assessment_context);
-  const hasErrorVerdict = attempt.problem.parts.some((p: Obj) => ['minor_gap', 'computation_slip', 'partial', 'incorrect', 'reviewed'].includes(verdicts[p.id] || 'correct'));
-  const hasCleanVerdict = attempt.problem.parts.some((p: Obj) => ['correct', 'minor_gap'].includes(verdicts[p.id] || 'correct'));
+  const hasErrorVerdict = attempt.problem.parts.some(p => ['minor_gap', 'computation_slip', 'partial', 'incorrect', 'reviewed'].includes(verdicts[p.id] || 'correct'));
+  const hasCleanVerdict = attempt.problem.parts.some(p => ['correct', 'minor_gap'].includes(verdicts[p.id] || 'correct'));
   // Быстрый путь: вердикт уже вынесла автопроверка (число, выбор, код) — эталон и правка вердикта свёрнуты.
   const autoChecked = !!attempt.auto_grade && answerFormat !== 'proof' && !correcting && !selfCheckedParts.length;
   const verificationBlocked = busy
@@ -547,7 +627,7 @@ export function Workspace({
         <div className="workspace-meta"><Emblem/><span>{sectionNames[attempt.problem.section] || attempt.problem.section} · Испытание {attempt.problem.id}</span></div>
         <h1><MathText text={attempt.problem.title} inline/></h1>
       </div>
-      <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{attempt.unconfirmed_seconds > 1 && <details><summary>Перерыв не учтён</summary><p>{Math.floor(attempt.unconfirmed_seconds / 60)} мин {Math.round(attempt.unconfirmed_seconds % 60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'verifying' ? 'На сверке' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
+      <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{(attempt.unconfirmed_seconds ?? 0) > 1 && <details><summary>Перерыв не учтён</summary><p>{Math.floor((attempt.unconfirmed_seconds ?? 0) / 60)} мин {Math.round((attempt.unconfirmed_seconds ?? 0) % 60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'verifying' ? 'На сверке' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>
     </header>
     <div className="workspace-grid">
       <svg className="desk-joint" viewBox="0 0 104 28" aria-hidden="true">
@@ -556,8 +636,8 @@ export function Workspace({
         <path d="m52 7 2 4 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor" stroke="none"/>
       </svg>
       <div className={'problem-column' + (splitActive && statementCollapsed ? ' is-collapsed' : '')}>
-        <div className="desk-reader" hidden={!reading}>{reading && (materialPending || <TheoryReader
-          material={panel}
+        <div className="desk-reader" hidden={!reading}>{reading && (materialPending || (panel && <TheoryReader
+          material={panel as Parameters<typeof TheoryReader>[0]['material']}
           discipline={disciplineBySection(attempt.problem.section)}
           {...readerLocation}
           onClose={closeMaterial}
@@ -565,17 +645,17 @@ export function Workspace({
           problemPeek={{
             id: attempt.problem.id,
             title: attempt.problem.title,
-            statement: attempt.problem.statement,
+            statement: attempt.problem.statement || '',
             timerNode: <AttemptClock attempt={attempt} visible={visible && reading}/>,
           }}
-        />)}</div>
+        />))}</div>
         <div hidden={reading}>
-        <section className="statement problem-paper"><div className="paper-heading"><h2>Условие</h2><div className="paper-heading-actions"><button type="button" className="copy-latex-button" aria-label="Скопировать условие в LaTeX" title="Скопировать всё условие в формате LaTeX" onClick={() => void copyStatement()}>{copiedStatement ? '✓ Скопировано' : 'Копировать LaTeX'}</button>{splitActive && <button type="button" className="statement-collapse-button" aria-expanded={!statementCollapsed} onClick={() => setStatementCollapsed(value => !value)}>{statementCollapsed ? 'Показать условие' : 'Свернуть условие'}</button>}<MaterialInfo label="О задаче" metadata={{ID: attempt.problem.id, Навык: attempt.problem.primary_skill_id, Уровень: attempt.problem.level, Источник: attempt.problem.provenance, Публикация: attempt.problem.content_release_id}}/></div></div>{!(splitActive && statementCollapsed) && <MathText text={attempt.problem.statement}/>}</section>
+        <section className="statement problem-paper"><div className="paper-heading"><h2>Условие</h2><div className="paper-heading-actions"><button type="button" className="copy-latex-button" aria-label="Скопировать условие в LaTeX" title="Скопировать всё условие в формате LaTeX" onClick={() => void copyStatement()}>{copiedStatement ? '✓ Скопировано' : 'Копировать LaTeX'}</button>{splitActive && <button type="button" className="statement-collapse-button" aria-expanded={!statementCollapsed} onClick={() => setStatementCollapsed(value => !value)}>{statementCollapsed ? 'Показать условие' : 'Свернуть условие'}</button>}<MaterialInfo label="О задаче" metadata={{ID: attempt.problem.id, Навык: attempt.problem.primary_skill_id, Уровень: attempt.problem.level, Источник: attempt.problem.provenance, Публикация: attempt.problem.content_release_id}}/></div></div>{!(splitActive && statementCollapsed) && <MathText text={attempt.problem.statement || ''}/>}</section>
         <section ref={resources} className="study-resources" aria-labelledby="workspace-resources">
           <div className="resource-heading"><h2 id="workspace-resources">Подсказки и материалы</h2>{helped && <span className="help-badge">{SUPPORT_LABELS[observedSupport]}</span>}</div>
           {!hintCount && <p className="missing-material">Авторские подсказки для этой задачи отсутствуют.</p>}
           <div className="hint-buttons">{[['h1', '1'], ['h2', '2'], ['h3', '3']].slice(0, hintCount).map(([kind, number]) => <button key={kind} aria-label={'Подсказка ' + number} disabled={busy} onClick={() => openHelp(kind)}>{number === '1' ? 'Подсказка 1' : number}</button>)}</div>
-          <div ref={hintBlock} className="inline-hint">{panel && /^Подсказка [123]$/.test(panel.title || '') && <section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{trackDigest && <button disabled={busy} onClick={() => { returnScroll.current = window.scrollY; onHelp(trackDigest.kind, trackDigest.topicId, undefined, undefined, trackDigest.releaseId); window.scrollTo({top: 0}); }}><span>{activeTrackBadge || 'Выжимка трека'} · {trackDigest.title}</span><span>↗</span></button>}{theoryKind ? <button disabled={busy} onClick={openTheory}><span>Теория по теме{materials.widget && <small>Есть лаборатория</small>}</span><span>↗</span></button> : (!trackDigest && <p className="missing-material">Теория по теме ещё не добавлена</p>)}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
+          <div ref={hintBlock} className="inline-hint">{panel && /^Подсказка [123]$/.test(panel.title || '') && <section><div className="section-heading"><h3>{panel.title}</h3><button aria-label="Закрыть подсказку" onClick={onCloseMaterial}>×</button></div><MathText text={panel.text}/></section>}</div><div className="resource-links">{trackDigest && <button disabled={busy} onClick={() => { returnScroll.current = window.scrollY; onHelp(trackDigest.kind, trackDigest.topicId, undefined, undefined, trackDigest.releaseId); window.scrollTo({top: 0}); }}><span>{activeTrackBadge || 'Выжимка трека'} · {trackDigest.title}</span><span>↗</span></button>}{theoryKind ? <button disabled={busy} onClick={openTheory}><span>Теория по теме{!!materials.widget && <small>Есть лаборатория</small>}</span><span>↗</span></button> : (!trackDigest && <p className="missing-material">Теория по теме ещё не добавлена</p>)}<button disabled={busy} onClick={() => openHelp('tutoring')}><span>Разбор с агентом</span><span>↗</span></button></div>
           <details className="solution-disclosure"><summary>Готовое решение</summary><p>{verifying || attempt.state === 'completed' ? 'Решение доступно для сверки без влияния на опору.' : 'Открытие готового решения во время попытки фиксируется как просмотр решения.'}</p><button disabled={busy} onClick={() => verifying || attempt.state === 'completed' ? openHelp('solution') : setConfirmSolution(true)}>Открыть решение</button></details>
         </section>
         </div>
@@ -632,7 +712,7 @@ export function Workspace({
         solutionText={solutionText} busy={busy} onLoadSolution={onLoadSolution}/>}
 
       {autoChecked ? <details className="verify-optional" open={autoVerdictEdited || undefined}>
-        <summary>Вердикт: {attempt.problem.parts.map((part: Obj) => VERDICT_LABELS[verdicts[part.id] || 'correct']).join(' · ')} · изменить</summary>
+        <summary>Вердикт: {attempt.problem.parts.map(part => VERDICT_LABELS[verdicts[part.id] || 'correct']).join(' · ')} · изменить</summary>
         <PartVerdicts parts={attempt.problem.parts} verdicts={verdicts} defaultVerdict="correct" onVerdict={(id, value) => {setAutoVerdictEdited(true); onVerdict(id, value);}}/>
       </details> : <PartVerdicts parts={attempt.problem.parts} verdicts={verdicts} defaultVerdict="correct" onVerdict={onVerdict}/>}
 
@@ -689,9 +769,9 @@ export function Workspace({
         </div>}
       </div>
 
-      {attempt.open_skill_errors?.length > 0 && <div className="open-errors-check">
+      {(attempt.open_skill_errors?.length ?? 0) > 0 && <div className="open-errors-check">
         <h3>Открытые ошибки по этому навыку</h3>
-        {attempt.open_skill_errors.map((item: Obj) => (
+        {(attempt.open_skill_errors || []).map(item => (
           <label className="open-error-item" key={item.id}>
             <input
               type="checkbox"
@@ -711,7 +791,7 @@ export function Workspace({
         <ChoiceButtons
           label="Тип ошибки (по желанию)"
           value={errorTag || ''}
-          onChange={value => onErrorTag(value || null)}
+          onChange={value => onErrorTag((value || null) as ErrorTagId | null)}
           options={[
             {value: '', label: 'Без тега'},
             ...Object.entries(ERROR_TAG_LABELS).map(([value, label]) => ({value, label})),
@@ -764,7 +844,7 @@ export function Workspace({
     {active && <details className="abandon"><summary>Прервать попытку</summary><p>Черновик сохранится. Результат не попадёт в оценку навыка.</p><button disabled={busy} onClick={onAbandon}>Прервать без оценки</button></details>}
     <details ref={discussion} className="discussion" open={attempt.state === 'completed' || attempt.state === 'verifying' ? true : undefined}><summary><span>Вопросы и разбор</span><small>{attempt.questions?.length || 0} вопросов · {attempt.reviews?.length || 0} комментариев</small></summary><div className="discussion-body">
       <div className="question-compose"><h2>Вопрос к этой попытке</h2><label>Что осталось непонятно?<textarea aria-label="Вопрос по попытке" value={question} onChange={event => onQuestion(event.target.value)} placeholder="Укажите шаг или утверждение, которое хотите разобрать"/></label><button disabled={busy || !question.trim()} onClick={onAddQuestion}>Сохранить вопрос</button></div>
-      <div className="discussion-history">{attempt.questions?.map((item: Obj) => <div key={item.id} className="question"><MathText text={item.text}/><small>{item.status === 'resolved' ? 'Закрыт' : 'Открыт'}</small>{item.status !== 'resolved' && <button onClick={() => onResolve(item)}>Понял, закрыть вопрос</button>}</div>)}{attempt.reviews?.map((review: Obj) => <article className="review" key={review.id}><small>{review.actor} · редакция {review.attempt_revision}{review.stale ? ' · относится к прошлой редакции' : ''}</small><MathText text={review.text}/></article>)}{attempt.proposals?.filter((proposal: Obj) => proposal.status === 'pending').map((proposal: Obj) => <div className="proposal" key={proposal.id}><strong>Предложение: {VERDICT_LABELS[proposal.outcome] || proposal.outcome}</strong><MathText text={proposal.reason}/><button disabled={busy} onClick={() => onApprove(proposal.id)}>Подтвердить исправление</button></div>)}</div>
+      <div className="discussion-history">{attempt.questions?.map(item => <div key={item.id} className="question"><MathText text={item.text}/><small>{item.status === 'resolved' ? 'Закрыт' : 'Открыт'}</small>{item.status !== 'resolved' && <button onClick={() => onResolve(item)}>Понял, закрыть вопрос</button>}</div>)}{attempt.reviews?.map(review => <article className="review" key={review.id}><small>{review.actor} · редакция {review.attempt_revision}{review.stale ? ' · относится к прошлой редакции' : ''}</small><MathText text={review.text}/></article>)}{attempt.proposals?.filter(proposal => proposal.status === 'pending').map(proposal => <div className="proposal" key={proposal.id}><strong>Предложение: {VERDICT_LABELS[proposal.outcome] || proposal.outcome}</strong><MathText text={proposal.reason}/><button disabled={busy} onClick={() => onApprove(proposal.id)}>Подтвердить исправление</button></div>)}</div>
     </div></details>
     <dialog ref={solutionDialog} aria-labelledby="solution-title" className="confirm-dialog" onCancel={() => setConfirmSolution(false)} onClick={event => { if (event.target === event.currentTarget) setConfirmSolution(false); }}><h2 id="solution-title">Открыть готовое решение?</h2><p>Для активной попытки это будет отмечено как просмотр готового решения. Если вы хотите свериться со своим решением, лучше нажмите «Сдать на проверку».</p><div className="button-row"><button autoFocus onClick={() => setConfirmSolution(false)}>Вернуться к задаче</button><button className="primary" onClick={() => { setConfirmSolution(false); openHelp('solution'); }}>Открыть</button></div></dialog>
     <dialog ref={giveUpDialog} aria-labelledby="give-up-title" className="confirm-dialog" onCancel={() => setConfirmGiveUp(false)} onClick={event => { if (event.target === event.currentTarget) setConfirmGiveUp(false); }}><h2 id="give-up-title">Завершить попытку и открыть разбор?</h2><p>Черновик будет заморожен, а попытка отметится как просмотр готового решения.</p><div className="button-row"><button autoFocus onClick={() => setConfirmGiveUp(false)}>Вернуться к задаче</button><button className="primary" onClick={() => { setConfirmGiveUp(false); onSubmit('give_up'); }}>Открыть разбор</button></div></dialog>

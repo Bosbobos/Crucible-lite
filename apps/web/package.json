@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/fetch-pyodide.mjs && vite --host 127.0.0.1",
     "build": "node scripts/fetch-pyodide.mjs && tsc --noEmit && vite build",
+    "test:unit": "node --import ./src/__tests__/register-ts.mjs --test src/__tests__/*.test.mjs",
     "test:e2e": "playwright test",
     "test:reader": "playwright test --config playwright.reader.config.ts",
     "test:atlas": "playwright test --config playwright.atlas.config.ts",

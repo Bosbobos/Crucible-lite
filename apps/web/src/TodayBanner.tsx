@@ -5,7 +5,7 @@ import type {CharacterState} from './Character';
 import {rewardCriteria, rewardProgressShort} from './Character';
 import {discipline} from './disciplines';
 
-type Obj = Record<string, any>;
+import type {CatalogProblem, CharacterSummary} from './domainTypes';
 
 // Центры пилястр и арки на арте стены (координаты 2000×667, см. public/ui-v8/today-wall.webp).
 const PILASTERS = [77, 330, 583, 834, 1084, 1338];
@@ -27,10 +27,10 @@ export type DayDone = {solved: number; clean: number; minutes: number; streak: n
 export type BannerTask = {
   kind: 'attempt' | 'next';
   state?: string;
-  problem: Obj;
+  problem: CatalogProblem;
 };
 
-function levelXp(s: Obj) {
+function levelXp(s: CharacterSummary) {
   const threshold = 100 * (s.level - 1) + 8 * (s.level - 1) * (s.level - 2);
   const max = s.next_level ? Math.max(1, s.next_level.total_xp - threshold) : 1;
   const value = s.next_level ? Math.max(0, Math.min(max, s.xp - threshold)) : 1;
@@ -42,13 +42,13 @@ function HeroInNiche({character, onOpen}: {character: CharacterState; onOpen: (o
   const ready = !!(data.loadout && data.catalog);
   // Фигура видна сразу: до ответа API — последний сохранённый кадр образа.
   const figure = <><span className="today-hero-shadow" aria-hidden="true"/><button type="button" className="today-hero-figure" aria-label="Открыть экипировку" disabled={!ready} onClick={e => onOpen(e.currentTarget)}>
-    {ready ? <CharacterCanvas revision={data.loadout.revision} slots={data.loadout.slots} items={data.catalog.items}/> : <CharacterCanvas/>}
+    {data.loadout && data.catalog ? <CharacterCanvas revision={data.loadout.revision} slots={data.loadout.slots} items={data.catalog.items}/> : <CharacterCanvas/>}
   </button></>;
   if (!s) return <div className="character-dashboard today-hero">{figure}</div>;
   const xp = levelXp(s);
   const xpText = s.level === 60 ? 'Хроники' : `${xp.value} / ${xp.max} XP`;
   // Живой прогресс до следующей награды: условие из каталога, а не только название.
-  const reward = data.catalog?.items.find((i: Obj) => i.id === s.next_reward?.id) || s.next_reward;
+  const reward = data.catalog?.items.find(i => i.id === s.next_reward?.id) || s.next_reward;
   const goalProgress = reward ? rewardProgressShort(reward, s) : null;
   const goalTitle = reward ? `Следующая награда: ${s.next_reward?.name} — ${rewardCriteria(reward, s) || ''}` : undefined;
   return <div className="character-dashboard today-hero">
@@ -82,7 +82,7 @@ export function TodayBanner({
   actions?: React.ReactNode;
   hud: React.ReactNode;
   task: BannerTask | null;
-  sections: Obj;
+  sections: Record<string, string>;
   busy: boolean;
   onTask: () => void;
   character: CharacterState;

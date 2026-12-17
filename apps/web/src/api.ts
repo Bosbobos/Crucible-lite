@@ -1,7 +1,6 @@
 // HTTP-слой веб-клиента: чтения, команды с command_id и журнал команды с неизвестным исходом.
 import type {CommandBody} from './contracts.gen';
 
-export type Obj=Record<string,any>;
 export type ApiError=Error&{status?:number};
 
 export const uid=()=>crypto.randomUUID();
@@ -31,7 +30,7 @@ export async function authFetch(url:string,init:RequestInit={}):Promise<Response
   return fetch(url,init);
 }
 
-export async function api(path:string,method='GET',body?:Obj,signal?:AbortSignal):Promise<any>{
+export async function api<T=any>(path:string,method='GET',body?:object,signal?:AbortSignal):Promise<T>{
   const url=path.startsWith('/')?path:'/api/v1/'+path;
   const response=await authFetch(url,{method,signal,headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},body:body?JSON.stringify(body):undefined});
   if(!response.ok){
@@ -50,7 +49,7 @@ export const fetchProblemStatement=(path:string,signal?:AbortSignal):Promise<{st
  * Изменяющая команда: новый command_id, журнал в localStorage до ответа и один повтор при сбое сети/5xx.
  * Тип T — модель тела из contracts.gen.ts (без command_id).
  */
-export async function send<T extends object=Obj>(path:string,method:string,body:CommandBody<T>):Promise<any>{
+export async function send<T extends object=Record<string,unknown>,R=any>(path:string,method:string,body:CommandBody<T>):Promise<R>{
   if(localStorage.getItem(PENDING_KEY))throw new Error('Есть команда с неизвестным исходом. Повторите её через уведомление о неподтверждённой команде.');
   const payload={command_id:uid(),...body};
   localStorage.setItem(PENDING_KEY,JSON.stringify({path,method,payload}));
@@ -67,5 +66,6 @@ export async function send<T extends object=Obj>(path:string,method:string,body:
         if(retry===1)throw e;
       }
     }
+    throw new Error('Команда не выполнена');
   }finally{commandInFlight=false;}
 }

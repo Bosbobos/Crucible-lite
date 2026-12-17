@@ -138,6 +138,8 @@
   --atlas-sq-done-line: #B7D5C6; --atlas-sq-done: #EEF6F1;
   /* Мягкие чернила шапки читалки. */
   --atlas-ink-soft: #3C474C;
+  /* Система движения «Тление» (lib/motion/motion.css). */
+  --motion-ember: #e8862e; --motion-scorch: #5b2a10; --motion-spark: #fff6dc; --motion-await-head: #fff1cf; --motion-mask: #000;
 }
 @media (max-width: 1023px) {
   :root { --atlas-nav: 88px; --atlas-page-padding: 24px; }

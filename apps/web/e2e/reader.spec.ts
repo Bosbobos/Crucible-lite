@@ -283,7 +283,7 @@ test('формулы, таблицы, оглавление и лаборатор
   await page.keyboard.press('ArrowRight');
   // Стрелки прокручивают сфокусированную таблицу.
   await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
-  await page.getByRole('tab', {name: 'Лаборатория', exact: true}).click();
+  await page.locator('.reader-strip button[aria-label="Раздел ◇"]').click();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowDown');
   await page.locator('.theory-lab').dispatchEvent('wheel', {deltaX: 300, bubbles: true, cancelable: true});
@@ -335,7 +335,7 @@ test('адрес раздела переживает обновление, а Н
 test('прямые ссылки на раздел и лабораторию открываются после новой загрузки приложения', async ({page}) => {
   await page.goto('/materials/reader-0?part=core&release=synthetic&chapter=3');
   await expect(current(page)).toHaveAttribute('aria-label', 'Пары индикаторов');
-  await page.getByRole('tab', {name: 'Лаборатория', exact: true}).click();
+  await page.locator('.outline-lab').click();
   await expect(page).toHaveURL(/view=lab/);
   await page.reload();
   await expect(page.locator('.theory-lab')).toBeVisible();
@@ -361,9 +361,9 @@ test('список материалов, поиск и экран вопросо
   await expect(page.getByRole('region', {name: 'Вопросы по задачам', exact: true})).toBeVisible();
 });
 
-test('атласа героя нет: шесть пунктов навигации, старые адреса ведут в оверлей и Библиотеку', async ({page}) => {
+test('атласа героя нет: семь пунктов навигации, старые адреса ведут в оверлей и Библиотеку', async ({page}) => {
   const nav = page.getByRole('navigation', {name: 'Основная навигация'});
-  await expect(nav.getByRole('button')).toHaveText(['Сегодня', 'Стол', 'Контест', 'Библиотека', 'Разбор', 'Сайд-квесты']);
+  await expect(nav.getByRole('button')).toHaveText(['Сегодня', 'Жизнь', 'Стол', 'Контест', 'Библиотека', 'Разбор', 'Сайд-квесты']);
   for (const old of ['/character', '/collection']) {
     await page.goto(old);
     await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);

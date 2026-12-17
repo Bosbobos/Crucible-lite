@@ -39,7 +39,7 @@ import './reader-sheet.css';
 
 type TopicLink={id:string;title:string;kind:TheoryKind};
 type ProblemSection=TheoryReference & {title:string};
-type Material={id?:string;kind?:string;title?:string;text:string;widget?:string;anchor?:string;content_release_id?:string;section?:string;provenance?:Record<string,any>;prerequisites?:TopicLink[]};
+type Material={id?:string;kind?:string;title?:string;text:string;widget?:string;anchor?:string;content_release_id?:string;section?:string;provenance?:Record<string,unknown>;prerequisites?:TopicLink[]};
 type Chapter={title:string;text:string;sources:string[]};
 type NotesViewMode='page'|'treatise';
 type NotesKindFilter='all'|'commented'|'highlights';

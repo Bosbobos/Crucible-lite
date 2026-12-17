@@ -2,7 +2,78 @@ import {useEffect, useRef, useState} from 'react';
 import {PythonEditor} from './LazyModules';
 import type {PythonEditorApi} from './PythonEditor';
 
-type Obj = Record<string, any>;
+import type {JsonRecord} from './domainTypes';
+
+export interface CodeSampleTest {
+  name?: string;
+  description?: string;
+  input?: string;
+  args?: unknown;
+  args_json?: string;
+  expected?: unknown;
+  expected_json?: string;
+  expected_output?: string;
+  output?: unknown;
+}
+
+export interface CodeTestCaseResult {
+  name?: string;
+  status: string;
+  passed?: boolean;
+  input?: string;
+  expected?: unknown;
+  actual?: unknown;
+  actual_output?: string;
+  stdout?: string;
+  stderr?: string;
+  error?: string;
+  error_message?: string;
+  truncated?: boolean;
+  time_ms?: number;
+  elapsed_ms?: number;
+  memory_kb?: number;
+}
+
+export interface CodeRunResult {
+  status?: string;
+  overall_status?: string;
+  verdict?: string;
+  passed?: number | boolean;
+  total?: number;
+  passed_count?: number;
+  total_count?: number;
+  time_ms?: number;
+  elapsed_ms?: number;
+  max_elapsed_ms?: number;
+  memory_kb?: number;
+  peak_memory_mb?: number;
+  failed_test_number?: number;
+  failed_test_group?: string;
+  hidden_summary?: {passed?: number; total?: number; passed_count?: number; total_count?: number; overall_status?: string; groups?: Record<string, {passed: number; total: number}>};
+  stdout?: string;
+  stderr?: string;
+  error?: string;
+  error_message?: string;
+  actual_output?: string;
+  truncated?: boolean;
+  compile_error?: string;
+  message?: string;
+  sample_results?: CodeTestCaseResult[];
+  results?: CodeTestCaseResult[];
+  output?: unknown;
+}
+
+export interface CodeMeta {
+  io_mode?: string;
+  entrypoint?: string;
+  language?: string;
+  template?: string;
+  starter_code?: string;
+  time_limit_ms?: number;
+  memory_limit_mb?: number;
+  hidden_test_count?: number;
+  sample_tests?: CodeSampleTest[];
+}
 
 type Submission = {
   id: string;
@@ -11,13 +82,13 @@ type Submission = {
   created_at: string;
   current_test: number;
   total_tests: number;
-  result?: Obj;
+  result?: CodeRunResult;
 };
 
 type Judge = {
   path: string;
-  request: (path: string, method?: string, body?: Obj, signal?: AbortSignal) => Promise<any>;
-  mutate: (suffix: string, body: Obj) => Promise<any>;
+  request: <T = any>(path: string, method?: string, body?: object, signal?: AbortSignal) => Promise<T>;
+  mutate: <T = any>(suffix: string, body: JsonRecord) => Promise<T>;
 };
 
 const isPending = (submission: Submission | null) =>
@@ -50,9 +121,9 @@ export function CodeEditor({
   value: string;
   onChange: (next: string) => void;
   readOnly?: boolean;
-  codeMeta?: Obj | null;
-  sampleRun?: Obj | null;
-  autoGrade?: Obj | null;
+  codeMeta?: CodeMeta | null;
+  sampleRun?: CodeRunResult | null;
+  autoGrade?: CodeRunResult | null;
   busy?: boolean;
   onRunSamples?: () => void;
   onSubmitCode?: () => void;
@@ -60,14 +131,14 @@ export function CodeEditor({
   judge?: Judge;
   submitLabel?: string;
 }) {
-  const sampleTests: Obj[] = codeMeta?.sample_tests || [];
+  const sampleTests: CodeSampleTest[] = codeMeta?.sample_tests || [];
   const [activeSampleIdx, setActiveSampleIdx] = useState(0);
   const [tab, setTab] = useState<'samples' | 'custom' | 'history'>('samples');
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [history, setHistory] = useState<Submission[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [customInput, setCustomInput] = useState(codeMeta?.io_mode === 'function' ? '[]' : '');
-  const [customRun, setCustomRun] = useState<Obj | null>(null);
+  const [customRun, setCustomRun] = useState<CodeRunResult | null>(null);
   const [showSamples, setShowSamples] = useState(false);
   const [working, setWorking] = useState(false);
   const [judgeError, setJudgeError] = useState('');
@@ -201,7 +272,7 @@ export function CodeEditor({
   const activeJob = isPending(submission);
   const disabled = busy || working || activeJob;
   const canFinish = submission?.status === 'finished' && submission.code === value;
-  const resultsList: Obj[] = latestRun?.sample_results || latestRun?.results || [];
+  const resultsList: CodeTestCaseResult[] = latestRun?.sample_results || latestRun?.results || [];
   const activeResult = resultsList[activeSampleIdx];
   const badge = latestRun?.overall_status ? STATUS_BADGES[latestRun.overall_status] : null;
 
@@ -222,7 +293,7 @@ export function CodeEditor({
         {!readOnly && codeMeta?.starter_code && value !== codeMeta.starter_code && (
           confirmReset ? <span className="code-reset-confirm" role="group" aria-label="Подтверждение сброса">
             <span>Заменить код шаблоном?</span>
-            <button type="button" className="text-button" disabled={disabled} onClick={() => {setConfirmReset(false); replaceCode(codeMeta.starter_code);}}>Да, сбросить</button>
+            <button type="button" className="text-button" disabled={disabled} onClick={() => {setConfirmReset(false); replaceCode(codeMeta.starter_code || '');}}>Да, сбросить</button>
             <button type="button" className="text-button" onClick={() => setConfirmReset(false)}>Нет</button>
           </span> : <button
             type="button"
@@ -283,7 +354,7 @@ export function CodeEditor({
             sample: 'пример', edge: 'граничный', stress: 'нагрузочный',
           }[latestRun.failed_test_group as string] || latestRun.failed_test_group}</p>}
           {typeof latestRun.peak_memory_mb === 'number' && <small className="muted">пик памяти {latestRun.peak_memory_mb} МБ</small>}
-          {latestRun.hidden_summary && latestRun.hidden_summary.total_count > 0 && (
+          {latestRun.hidden_summary && (latestRun.hidden_summary.total_count ?? 0) > 0 && (
             <p className="muted">
               Скрытые тесты: {latestRun.hidden_summary.passed_count} / {latestRun.hidden_summary.total_count} (
               {latestRun.hidden_summary.overall_status === 'SKIPPED' ? 'пропущены' : latestRun.hidden_summary.overall_status})
@@ -331,7 +402,7 @@ export function CodeEditor({
       {tab === 'samples' && sampleTests.length > 0 && (
         <div className="sample-tests-panel">
           <div className="segmented sample-tabs" role="tablist" aria-label="Примеры тестов">
-            {sampleTests.map((t: Obj, idx: number) => {
+            {sampleTests.map((t: CodeSampleTest, idx: number) => {
               const res = resultsList[idx];
               return (
                 <button

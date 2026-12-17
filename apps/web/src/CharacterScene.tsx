@@ -1,9 +1,10 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Emblem} from './Emblem';
-type Obj=Record<string,any>;
+import type {CharacterItem, CharacterManifest} from './domainTypes';
+import type {Slots} from './LoadoutController';
 export const slotLabels:Record<string,string>={chest:'Нагрудник',shoulders:'Наплечники',bracers:'Наручи',legs:'Нижняя броня',sword:'Меч',shield:'Щит',cloak:'Мантия',back_ornament:'Орнамент',insignia:'Инсигния'};
 const images=new Map<string,Promise<HTMLImageElement>>();
-let manifest:Promise<Obj>|undefined;
+let manifest:Promise<CharacterManifest>|undefined;
 export function characterManifest(){return manifest??=fetch('/character/manifest.json').then(r=>{if(!r.ok)throw new Error();return r.json();}).catch(e=>{manifest=undefined;throw e;});}
 
 export async function decoded(path:string):Promise<HTMLImageElement>{
@@ -13,20 +14,20 @@ export async function decoded(path:string):Promise<HTMLImageElement>{
 }
 
 const width=1024,height=1536;
-async function composeCharacter(manifest:Obj,slots:Obj,items:Obj[]){
+async function composeCharacter(manifest:CharacterManifest,slots:Slots,items:CharacterItem[]){
  if(manifest.base?.status!=='runtime_ready')throw new Error('База проходит подготовку');
  const base=await decoded(manifest.base.path);
  const candidates=await Promise.all(Object.entries(slots).map(async([slot,id])=>{
   if(!id)return null;
-  const item=items.find(i=>i.id===id),part=manifest.assets[item?.asset_id]?.parts[item?.render_part];
+  const item=items.find(i=>i.id===id),part=item?.asset_id&&item?.render_part?manifest.assets[item.asset_id]?.parts?.[item.render_part]:undefined;
   if(!part||part.status!=='runtime_ready'||part.rig_id!==manifest.rig_id)return {slot,id,missing:true};
   try{
    const image=await decoded(part.path),hide=part.hide_base_path?await decoded(part.hide_base_path):null;
    const regions=await Promise.all((part.allowed_base_regions||[]).map(async(name:string)=>decoded(manifest.base.region_masks[name])));
    if(hide&&!regions.length)throw new Error('Нет допустимых анатомических областей');
-   const dependencies=await Promise.all((part.dependencies||[]).map(async(d:Obj)=>({...d,image:await decoded(d.path)})));
-   const handRegion=dependencies.some((d:Obj)=>d.pass==='hide_neutral_hand')?await decoded(manifest.base.region_masks.hand_right_neutral):null;
-   const leftHandRegion=dependencies.some((d:Obj)=>d.pass==='hide_neutral_left_hand')?await decoded(manifest.base.region_masks.hand_left_neutral):null;
+   const dependencies=await Promise.all((part.dependencies||[]).map(async d=>({...d,image:await decoded(d.path)})));
+   const handRegion=dependencies.some(d=>d.pass==='hide_neutral_hand')?await decoded(manifest.base.region_masks.hand_right_neutral):null;
+   const leftHandRegion=dependencies.some(d=>d.pass==='hide_neutral_left_hand')?await decoded(manifest.base.region_masks.hand_left_neutral):null;
    return {slot,id,part,image,hide,regions,handRegion,leftHandRegion,dependencies,missing:false};
   }catch{return {slot,id,missing:true};}
  }));
@@ -41,7 +42,7 @@ async function composeCharacter(manifest:Obj,slots:Obj,items:Obj[]){
    sc.clearRect(0,0,width,height);sc.drawImage(hide!,0,0,width,height);const data=sc.getImageData(0,0,width,height).data;
    for(let i=0;i<union.length;i++)union[i]=Math.max(union[i],Math.round(data[i*4]*data[i*4+3]*allowed[i]/(255*255)));
   }
-  for(const d of (p.dependencies||[]).filter((d:Obj)=>d.pass==='hide_neutral_hand'||d.pass==='hide_neutral_left_hand')){
+  for(const d of (p.dependencies||[]).filter(d=>d.pass==='hide_neutral_hand'||d.pass==='hide_neutral_left_hand')){
    const region=d.pass==='hide_neutral_left_hand'?p.leftHandRegion!:p.handRegion!;
    sc.clearRect(0,0,width,height);sc.drawImage(region,0,0,width,height);const r=sc.getImageData(0,0,width,height).data;
    sc.clearRect(0,0,width,height);sc.drawImage(d.image,0,0,width,height);const h=sc.getImageData(0,0,width,height).data;
@@ -62,8 +63,8 @@ async function composeCharacter(manifest:Obj,slots:Obj,items:Obj[]){
 }
 
 // The manifest object identifies an immutable set of hashed assets, including lab overrides.
-const frames=new WeakMap<Obj,Map<string,ReturnType<typeof composeCharacter>>>();
-function characterFrame(manifest:Obj,key:string,slots:Obj,items:Obj[]){
+const frames=new WeakMap<CharacterManifest,Map<string,ReturnType<typeof composeCharacter>>>();
+function characterFrame(manifest:CharacterManifest,key:string,slots:Slots,items:CharacterItem[]){
  let cache=frames.get(manifest);
  if(!cache){cache=new Map();frames.set(manifest,cache);}
  const cached=cache.get(key);
@@ -107,7 +108,7 @@ export function forgetHeroFrame(){
  if(typeof caches!=='undefined')void caches.delete(LAST_CACHE).catch(()=>{});
 }
 
-type CanvasProps={slots?:Obj;items?:Obj[];revision?:number;manifestOverride?:Obj};
+type CanvasProps={slots?:Slots;items?:CharacterItem[];revision?:number;manifestOverride?:CharacterManifest};
 function useCharacterFrame({slots,items,revision,manifestOverride}:CanvasProps,onMissing?:(ids:string[])=>void,persist=false){
  const canvas=useRef<HTMLCanvasElement>(null),hasFrame=useRef(false),shownKey=useRef('');
  const missingCallback=useRef(onMissing);missingCallback.current=onMissing;
@@ -126,7 +127,7 @@ function useCharacterFrame({slots,items,revision,manifestOverride}:CanvasProps,o
   return()=>{cancelled=true;};
  },[persist]);
  const signature=slots&&items?Object.keys(slotLabels).map(slot=>{
-  const id=slots[slot],item=id&&items.find(i=>i.id===id);
+  const id=slots[slot],item=id?items.find(i=>i.id===id):undefined;
   return [slot,id||null,item?.asset_id,item?.render_part];
  }):null;
  const key=signature?JSON.stringify([revision,width,height,signature]):'';

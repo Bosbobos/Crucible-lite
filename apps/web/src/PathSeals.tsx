@@ -2,13 +2,13 @@ import type {CharacterState} from './Character';
 import {rewardCriteria} from './Character';
 import './path-seals.css';
 
-type Obj=Record<string,any>;
+import type {CharacterPathSeal, CharacterPathTrial} from './domainTypes';
 
 /** Дисциплины Атласа → дисциплины пути персонажа (character_service/definitions/disciplines.json). */
 const PATH_DISCIPLINE:Record<string,string>={linalg:'LA',calculus:'CA',probability:'PR',discrete:'DS',ode:'OD'};
 const VOLUME_SEALS:[string,string][]=[['V','Трактат'],['E','Испытание'],['R','Закалка']];
 
-function sealState(seal:Obj|undefined){
+function sealState(seal:CharacterPathSeal|undefined){
  if(seal?.current_qualified)return {mark:'✓',text:'Подтверждено',tone:'is-qualified'};
  if(seal?.status==='BLOCKED_CONTENT')return {mark:'—',text:'Испытание ещё не опубликовано',tone:'is-blocked'};
  return {mark:'',text:'Условия ещё не выполнены',tone:'is-pending'};
@@ -23,7 +23,7 @@ function Unavailable({character}:{character:CharacterState}){
  return <p className="path-seals-note" role="status">Печати пути сейчас недоступны. Материалы и задачи работают как обычно.</p>;
 }
 
-function trialLine(trial:Obj){
+function trialLine(trial:CharacterPathTrial){
  return trial.problem_count+' задач · результат ≥ '+trial.min_score+'% · задача C ≥ '+Math.round(trial.min_C_fraction*100)+'%';
 }
 
@@ -32,8 +32,8 @@ export function DisciplineSeals({character,disciplineId}:{character:CharacterSta
  if(!pathId||!pathVisible(character))return null;
  const path=character.data.path;
  if(!path)return <section className="path-seals" aria-labelledby="path-seals-title"><h2 id="path-seals-title" className="path-seals-title">Печати пути</h2><Unavailable character={character}/></section>;
- const volumes:Obj[]=path.volumes.filter((v:Obj)=>v.discipline_id===pathId);
- const trial:Obj|undefined=path.trials?.find((t:Obj)=>t.seal==='K'&&t.discipline_id===pathId);
+ const volumes=path.volumes.filter(v=>v.discipline_id===pathId);
+ const trial=path.trials?.find(t=>t.seal==='K'&&t.discipline_id===pathId);
  const count=(kind:string)=>volumes.filter(v=>path.seals[kind+'-'+v.id]?.current_qualified).length;
  const trialSeal=trial?sealState(path.seals[trial.id]):null;
  return <section className="path-seals" aria-labelledby="path-seals-title">
@@ -51,18 +51,18 @@ export function DisciplineSeals({character,disciplineId}:{character:CharacterSta
    <div className="path-trial-body">
     <span className="path-trial-eyebrow">Печать дисциплины</span>
     <strong>{trialLine(trial)}</strong>
-    {trial.requires_E&&<span className="path-trial-need">Нужно печатей испытаний <span className="num">{Math.min(count('E'),trial.requires_E)} / {trial.requires_E}</span> · закалок <span className="num">{Math.min(count('R'),trial.requires_R)} / {trial.requires_R}</span> · ориентир {trial.suggested_minutes} мин</span>}
+    {trial.requires_E&&<span className="path-trial-need">Нужно печатей испытаний <span className="num">{Math.min(count('E'),trial.requires_E)} / {trial.requires_E}</span> · закалок <span className="num">{Math.min(count('R'),trial.requires_R??0)} / {trial.requires_R??0}</span> · ориентир {trial.suggested_minutes} мин</span>}
    </div>
    <span className="path-trial-status">{trialSeal.text}</span>
   </div>}
  </section>;
 }
 
-export function MockExamSeals({character,onStartTrial}:{character:CharacterState;onStartTrial?:(trial:Obj)=>void}){
+export function MockExamSeals({character,onStartTrial}:{character:CharacterState;onStartTrial?:(trial:CharacterPathTrial)=>void}){
  if(!pathVisible(character))return null;
  const path=character.data.path;
  if(!path)return null;
- const trials:Obj[]=(path.trials||[]).filter((t:Obj)=>t.seal==='M');
+ const trials=(path.trials||[]).filter(t=>t.seal==='M');
  if(!trials.length)return null;
  return <section className="path-seals path-mock" aria-labelledby="path-mock-title">
   <div className="path-seals-head">
@@ -80,8 +80,8 @@ export function MockExamSeals({character,onStartTrial}:{character:CharacterState
 export function HeroPathPanel({character}:{character:CharacterState}){
  const {data}=character,s=data.summary;
  if(!s)return null;
- const entries:Obj[]=data.journal?.entries||[],chapters:Obj[]=data.journal?.chapters||[];
- const items:Obj[]=data.inventory?.items||data.catalog?.items||[];
+ const entries=data.journal?.entries||[],chapters=data.journal?.chapters||[];
+ const items=data.inventory?.items||data.catalog?.items||[];
  return <section className="hero-path" aria-label="Путь героя">
   <div className="hero-path-next">
    <span className="path-trial-eyebrow">Следующий рубеж</span>

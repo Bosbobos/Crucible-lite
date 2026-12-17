@@ -11,7 +11,7 @@ import {isProblemInTrack} from './LibraryAtlasModel';
 import type {AtlasProblem, MockContestMeta, TrackMeta} from './LibraryAtlasModel';
 import './contest.css';
 
-type Obj = Record<string, any>;
+import type {AttemptProblem, Catalog, CatalogProblem, Contest, ContestAnswerEntry, ContestResultItem} from './domainTypes';
 
 function formatRemaining(deadlineIso: string, nowMs: number): string {
   const diffSec = Math.max(0, Math.floor((Date.parse(deadlineIso) - nowMs) / 1000));
@@ -51,12 +51,12 @@ export function ContestWorkspace({
   onLoadSolution,
   onSaveReview,
 }: {
-  catalog: Obj | null;
+  catalog: Catalog | null;
   activeTrack?: TrackMeta | null;
-  contests: Obj[];
-  viewedContest: Obj | null;
+  contests: Contest[];
+  viewedContest: Contest | null;
   busy: boolean;
-  sections: Obj;
+  sections: Record<string, string>;
   onSelectContest: (contestId?: string) => void;
   onStartContest: (payload: {
     track_id: string | null;
@@ -66,13 +66,13 @@ export function ContestWorkspace({
     duration_minutes: number;
     pass_threshold_percent: number | null;
   }) => Promise<void>;
-  onSaveAnswer: (contest: Obj, patch: Obj) => Promise<Obj>;
-  onSampleRun: (contest: Obj, problemId: string, code: string) => Promise<void>;
-  onFinishContest: (contest: Obj, recordToLearning: boolean) => Promise<void>;
-  onAbandonContest: (contest: Obj) => Promise<void>;
+  onSaveAnswer: (contest: Contest, patch: ContestAnswerEntry) => Promise<Contest>;
+  onSampleRun: (contest: Contest, problemId: string, code: string) => Promise<void>;
+  onFinishContest: (contest: Contest, recordToLearning: boolean) => Promise<void>;
+  onAbandonContest: (contest: Contest) => Promise<void>;
   onOpenAttempt: (attemptId: string) => void;
   onLoadSolution: (contestId: string, problemId: string, signal?: AbortSignal) => Promise<string>;
-  onSaveReview: (contest: Obj, problemId: string, review: {verdicts: Record<string, string>; reflection: string}) => Promise<void>;
+  onSaveReview: (contest: Contest, problemId: string, review: {verdicts: Record<string, string>; reflection: string}) => Promise<void>;
 }) {
   // Пробник из Библиотеки передаёт свои параметры один раз через sessionStorage.
   const [preset] = useState<{count?: number; minutes?: number; title?: string} | null>(() => {
@@ -95,11 +95,11 @@ export function ContestWorkspace({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const finishDialogRef = useRef<HTMLDialogElement>(null);
 
-  const [localAnswers, setLocalAnswers] = useState<Record<string, Obj>>({});
+  const [localAnswers, setLocalAnswers] = useState<Record<string, ContestAnswerEntry>>({});
   const [currentProblemId, setCurrentProblemId] = useState<string>('');
   const dirtyTimerRef = useRef<number | null>(null);
-  const pendingAnswers = useRef(new Map<string, Obj>());
-  const answerQueue = useRef<Promise<Obj | null>>(Promise.resolve(null));
+  const pendingAnswers = useRef(new Map<string, ContestAnswerEntry>());
+  const answerQueue = useRef<Promise<Contest | null>>(Promise.resolve(null));
   const latestContest = useRef(viewedContest);
   if (viewedContest && (!latestContest.current || viewedContest.revision >= latestContest.current.revision)) {
     latestContest.current = viewedContest;
@@ -140,7 +140,7 @@ export function ContestWorkspace({
   }, [confirmAbandon]);
 
   const trackProblems = useMemo(() => {
-    const all: Obj[] = (catalog?.problems || []).filter((p: Obj) => !p.pool || p.pool === 'train');
+    const all: CatalogProblem[] = (catalog?.problems || []).filter(p => !p.pool || p.pool === 'train');
     return all.filter(p => isProblemInTrack(p as AtlasProblem, activeTrack));
   }, [catalog?.problems, activeTrack]);
 
@@ -153,7 +153,7 @@ export function ContestWorkspace({
       if (aAuto !== bAuto) return aAuto - bAuto;
       return a.id.localeCompare(b.id);
     });
-    const picked: Obj[] = [];
+    const picked: CatalogProblem[] = [];
     const usedSections = new Set<string>();
     for (const p of pool) {
       if (picked.length >= targetCount) break;
@@ -228,7 +228,7 @@ export function ContestWorkspace({
     void flushAnswers().catch(() => {});
   }
 
-  async function afterSaving(action: (contest: Obj) => Promise<void>) {
+  async function afterSaving(action: (contest: Contest) => Promise<void>) {
     setActionPending(true);
     try {
       const contest = await flushAnswers();
@@ -241,7 +241,7 @@ export function ContestWorkspace({
   }
 
   if (viewedContest?.state === 'running') {
-    const problems: Obj[] = viewedContest.problems || [];
+    const problems: AttemptProblem[] = viewedContest.problems || [];
     const currentProblem = problems.find(p => p.id === currentProblemId) || problems[0];
     const currentAns = (currentProblem && localAnswers[currentProblem.id]) || {};
     const fmt: string = currentProblem?.answer_format || 'proof';
@@ -308,7 +308,7 @@ export function ContestWorkspace({
                   <h2>{currentProblem.id} · <MathText text={currentProblem.title} inline /></h2>
                   <small>{sections[currentProblem.section] || currentProblem.section} · Ур. {currentProblem.level}</small>
                 </div>
-                <MathText text={currentProblem.statement} />
+                <MathText text={currentProblem.statement || ''} />
               </section>
             </div>
 
@@ -341,7 +341,7 @@ export function ContestWorkspace({
                 <div className="contest-answer-fields">
                   <h2>Вариант ответа</h2>
                   <div className="choice-card-list" role="radiogroup" aria-label="Варианты ответа">
-                    {(currentProblem.choice_options || []).map((opt: Obj) => {
+                    {(currentProblem.choice_options || []).map(opt => {
                       const selected = (currentAns.selected_option_id || '') === opt.id;
                       return (
                         <button
@@ -354,7 +354,7 @@ export function ContestWorkspace({
                           onClick={() => updateLocalAnswer(currentProblem.id, 'selected_option_id', opt.id)}
                         >
                           <span className="choice-answer-mark" aria-hidden="true">{selected ? '●' : '○'}</span>
-                          <span><MathText text={opt.text} inline /></span>
+                          <span><MathText text={opt.text || opt.label || opt.id} inline /></span>
                         </button>
                       );
                     })}
@@ -446,10 +446,10 @@ export function ContestWorkspace({
 
   if (viewedContest?.state === 'finished' && viewedContest.results) {
     const res = viewedContest.results;
-    const items: Obj[] = res.items || [];
+    const items: ContestResultItem[] = res.items || [];
     const reviewItem = items.find(item => item.problem_id === reviewProblemId)
       || items.find(item => !item.self_review) || items[0];
-    const reviewProblem = viewedContest.problems.find((problem: Obj) => problem.id === reviewItem?.problem_id);
+    const reviewProblem = viewedContest.problems.find(problem => problem.id === reviewItem?.problem_id);
     const reviewedCount = items.filter(item => item.self_review).length;
     return (
       <section className="contest-workspace study-workspace">
@@ -490,16 +490,16 @@ export function ContestWorkspace({
           {items.map((item, idx) => (
             <article className="card contest-result-row" key={item.problem_id}>
               <div>
-                <small>{idx + 1}. {item.problem_id} · {sections[item.section] || item.section} · {formatLabel(item.answer_format)}</small>
-                <h3><MathText text={item.title} inline /></h3>
+                <small>{idx + 1}. {item.problem_id} · {(item.section && sections[item.section]) || item.section} · {formatLabel(item.answer_format)}</small>
+                <h3><MathText text={item.title || item.problem_id} inline /></h3>
               </div>
               <div className="contest-result-meta">
                 {item.status !== 'manual_review' && <span className={'code-status-pill ' + (item.passed ? 'is-ac' : 'is-wa')} title={item.status}>
-                  {statusLabel(item.status)}
+                  {statusLabel(item.status || '')}
                 </span>}
                 <small className="muted">{Math.round((item.time_spent_seconds || 0) / 60)} мин</small>
                 {item.attempt_id && (
-                  <button type="button" onClick={() => onOpenAttempt(item.attempt_id)}>Открыть попытку →</button>
+                  <button type="button" onClick={() => onOpenAttempt(item.attempt_id!)}>Открыть попытку →</button>
                 )}
               </div>
             </article>
@@ -513,7 +513,7 @@ export function ContestWorkspace({
   const chosenMock = pickMode === 'mock' ? mocks.find(m => m.id === mockId) : undefined;
   const chosenIds = pickMode === 'manual' ? manualIds : pickMode === 'mock' ? (chosenMock?.problem_ids || []) : autoIds;
   const startMinutes = chosenMock?.duration_minutes || durationMinutes;
-  const titleOf = (id: string) => (catalog?.problems || []).find((p: Obj) => p.id === id)?.title;
+  const titleOf = (id: string) => (catalog?.problems || []).find(p => p.id === id)?.title;
 
   return (
     <section className="contest-workspace">
@@ -558,13 +558,13 @@ export function ContestWorkspace({
         )}
         {chosenMock && (
           <ol className="contest-mock-list">
-            {chosenMock.problem_ids.map(id => <li key={id}>{id}{titleOf(id) ? <> · <MathText text={titleOf(id)} inline /></> : null}</li>)}
+            {chosenMock.problem_ids.map(id => {const t = titleOf(id); return <li key={id}>{id}{t ? <> · <MathText text={t} inline /></> : null}</li>;})}
           </ol>
         )}
 
         {pickMode === 'manual' && (
           <div className="contest-manual-list">
-            {trackProblems.slice(0, 60).map((p: Obj) => {
+            {trackProblems.slice(0, 60).map(p => {
               const checked = manualIds.includes(p.id);
               return (
                 <label key={p.id} className="contest-manual-item">
@@ -612,7 +612,7 @@ export function ContestWorkspace({
             {contests.map(c => (
               <article className="card contest-result-row" key={c.id}>
                 <div>
-                  <small>{new Date(c.started_at).toLocaleDateString('ru-RU')} · {c.duration_minutes} мин · {CONTEST_STATE[c.state] || c.state}</small>
+                  <small>{new Date(c.started_at || 0).toLocaleDateString('ru-RU')} · {c.duration_minutes} мин · {CONTEST_STATE[c.state] || c.state}</small>
                   <h3>{c.title}</h3>
                 </div>
                 <div className="contest-result-meta">

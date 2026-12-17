@@ -66,7 +66,7 @@ export function useScreenMotion({key, ready, policy, scene}: {key: string | null
       if (!blueprintActive(done)) {
         const due = fullDue(policy), loading = !ready || !sceneReady(scene);
         const mode = boot ? 'boot' : screenSwapping() ? 'nav' : null;
-        if (mode && (due || loading && (policy.kind === 'load' || mode === 'boot' && policy.kind !== 'daily'))) startBlueprint(done, key, mode, due);
+        if (mode && (due || loading && (policy.kind === 'load' || mode === 'boot' && policy.kind !== 'daily'))) startBlueprint(done, key, mode);
       }
     }
     if (!ready) return;

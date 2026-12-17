@@ -1,8 +1,9 @@
 // Один writer на app instance. React-поверхности только читают этот store.
+import type {ApiError} from './api';
 export type Slots=Record<string,string|null>;
 type Loadout={revision:number;slots:Slots};
 type Request={path:string;method:string;body:{command_id:string;expected_revision:number;slots:Slots}};
-type API=(path:string,method?:string,body?:any)=>Promise<any>;
+type API=<T=any>(path:string,method?:string,body?:object)=>Promise<T>;
 const key='crucible-character-command',path='/api/character/v1/me/loadout';
 const same=(a:Slots,b:Slots)=>[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>a[k]===b[k]);
 export class LoadoutController {
@@ -73,8 +74,8 @@ export class LoadoutController {
    this.publish();void this.pump();
   }catch(error){
    if(epoch!==this.epoch)return;
-   const status=(error as any).status;
-   if(status>=400&&status<500){
+   const status=(error as ApiError).status;
+   if(status!==undefined&&status>=400&&status<500){
     this.storage.removeItem(key);this.inFlight=null;this.unknown=false;
     this.desired={...this.confirmed?.slots};
     this.error=status===409?'Образ изменён в другой вкладке. Показан актуальный вариант. Локальные изменения отменены.':'Смена образа отклонена. Локальные изменения отменены. '+(error as Error).message;

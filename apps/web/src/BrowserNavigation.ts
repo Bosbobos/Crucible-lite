@@ -1,3 +1,4 @@
+import type {MaterialPanel} from './domainTypes';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {MouseEvent} from 'react';
 import {afterScreenUpdate, screenTransition} from './lib/motion/transition';
@@ -348,16 +349,16 @@ export function rememberAtlasReturn(link?: HTMLAnchorElement) {
 }
 
 // Уже раскрытые подсказки переживают обновление вкладки без повторной команды помощи.
-const openedMaterials = new Map<string, Record<string, any>>();
-export function rememberOpenedMaterial(key: string, material: Record<string, any>) {
+const openedMaterials = new Map<string, MaterialPanel>();
+export function rememberOpenedMaterial(key: string, material: MaterialPanel) {
   openedMaterials.set(key, material);
   try {sessionStorage.setItem('crucible-open-material:' + key, JSON.stringify(material));} catch { /* Кэш не влияет на сохранение попытки. */ }
 }
 
-export function openedMaterial(key: string): Record<string, any> | null {
+export function openedMaterial(key: string): MaterialPanel | null {
   if (openedMaterials.has(key)) return openedMaterials.get(key)!;
   try {
     const value = JSON.parse(sessionStorage.getItem('crucible-open-material:' + key) || 'null');
-    return value && typeof value.text === 'string' ? value : null;
+    return value && typeof value.text === 'string' ? value as MaterialPanel : null;
   } catch {return null;}
 }

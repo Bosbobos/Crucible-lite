@@ -1,10 +1,10 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {CharacterScene} from './CharacterScene';
 import {Emblem} from './Emblem';
-import {levelUpReveal, summaryReveal} from './lib/motion';
+import {levelUpReveal, summaryReveal} from './lib/motion/events';
 import {SUPPORT_LABELS, VERDICT_LABELS, deriveObservedSupport} from './Workspace';
 
-type Obj = Record<string, any>;
+import type {Attempt, AttemptPartOutcome, CatalogProblem, CharacterItem, CharacterLoadout, CharacterOperation, CharacterSummary, NextHarderResponse, SkillProgress} from './domainTypes';
 
 const BASE_STEP: Record<string, number> = {A: 5, B: 8, C: 12};
 const SUPPORT_MULT: Record<string, number> = {closed_book: 2, with_theory: 1.7, with_hint: 1.4, saw_solution: 1};
@@ -14,7 +14,7 @@ function levelThreshold(level: number): number {
   return 100 * (level - 1) + 8 * (level - 1) * (level - 2);
 }
 
-function levelMetrics(summary: Obj | null | undefined): {level: number; value: number; max: number; pct: number} {
+function levelMetrics(summary: CharacterSummary | null | undefined): {level: number; value: number; max: number; pct: number} {
   if (!summary) return {level: 1, value: 0, max: 100, pct: 0};
   const level = Number(summary.level || 1);
   const threshold = levelThreshold(level);
@@ -40,11 +40,11 @@ function formatMult(value: number): string {
   return `×${Number.isInteger(rounded) ? String(rounded) : String(rounded)}`;
 }
 
-function estimateLocalBreakdown(attempt: Obj, effectiveSupport: string, hasNote: boolean) {
+function estimateLocalBreakdown(attempt: Attempt, effectiveSupport: string, hasNote: boolean) {
   const difficulty = attempt.problem?.level || 'B';
   const baseXp = BASE_STEP[difficulty] ?? 8;
-  const parts: Obj[] = attempt.part_outcomes || [];
-  const noteOnly = parts.length > 0 && parts.every(p => ['incorrect', 'reviewed'].includes(p.verdict || p.outcome));
+  const parts: AttemptPartOutcome[] = attempt.part_outcomes || [];
+  const noteOnly = parts.length > 0 && parts.every(p => ['incorrect', 'reviewed'].includes(p.verdict || p.outcome || ''));
   if (noteOnly) {
     const isNoteBonus = hasNote;
     const verdictMult = isNoteBonus ? 3.5 : 0;
@@ -187,9 +187,9 @@ function pickFresh(arr: string[], seed: number): string {
   return quote;
 }
 
-function pickLoreQuote(attempt: Obj, effectiveSupport: string, leveledUp: boolean, hasNote: boolean): {title: string; quote: string} {
-  const parts: Obj[] = attempt.part_outcomes || [];
-  const verdicts = parts.map(p => p.verdict || p.outcome);
+function pickLoreQuote(attempt: Attempt, effectiveSupport: string, leveledUp: boolean, hasNote: boolean): {title: string; quote: string} {
+  const parts: AttemptPartOutcome[] = attempt.part_outcomes || [];
+  const verdicts = parts.map(p => p.verdict || p.outcome || '');
   const allClean = verdicts.every(v => v === 'correct' || v === 'independent');
   const allGood = verdicts.every(v => ['correct', 'minor_gap', 'independent', 'assisted'].includes(v));
   const anyError = verdicts.some(v => ['incorrect', 'reviewed', 'unfinished', 'skipped'].includes(v));
@@ -245,21 +245,21 @@ export function AttemptSummaryCard({
   dayProgress,
   onAddRule,
 }: {
-  attempt: Obj;
-  skillState?: Obj | null;
+  attempt: Attempt;
+  skillState?: SkillProgress | null;
   pending: boolean;
-  beforeSummary?: Obj | null;
-  afterSummary?: Obj | null;
-  opResult?: {correlation: string; status: string; delta: number; items: string[]; breakdown?: Obj | null} | null;
-  loadout?: Obj | null;
-  catalogItems: Obj[];
+  beforeSummary?: CharacterSummary | null;
+  afterSummary?: CharacterSummary | null;
+  opResult?: CharacterOperation | null;
+  loadout?: CharacterLoadout | null;
+  catalogItems: CharacterItem[];
   rpgVisible: boolean;
-  nextHarder?: Obj | null;
-  nextDaily?: {problem: Obj | null; label: string} | null;
+  nextHarder?: NextHarderResponse | null;
+  nextDaily?: {problem: CatalogProblem | null; label: string} | null;
   busy: boolean;
   onToday: () => void;
   onCorrect: () => void;
-  onStartHarder: (problem: Obj) => void;
+  onStartHarder: (problem: CatalogProblem) => void;
   onStartNext?: () => void;
   onOpenInventory: (slot?: string) => void;
   /** Контракты дня: сколько закрыто из плана. */
@@ -269,7 +269,7 @@ export function AttemptSummaryCard({
 }) {
   const [rule, setRule] = useState('');
   const effectiveSupport = attempt.effective_support || deriveObservedSupport(attempt.help);
-  const parts: Obj[] = attempt.part_outcomes || [];
+  const parts: AttemptPartOutcome[] = attempt.part_outcomes || [];
   const hasNote = !!(attempt.reflection?.trim() || attempt.error_tag || attempt.error_rule?.trim());
   const matchedOp = opResult && attempt.character_operation_id === opResult.correlation ? opResult : null;
 
@@ -338,13 +338,13 @@ export function AttemptSummaryCard({
   const unlockedItems = (matchedOp?.items || []).map(
     id => catalogItems.find(item => item.id === id) || {id, name: id, requirement_text: 'Новое достижение'},
   );
-  const verdictLabelsSummary = parts.map(p => VERDICT_LABELS[p.verdict] || p.outcome).join(' · ');
+  const verdictLabelsSummary = parts.map(p => (p.verdict && VERDICT_LABELS[p.verdict]) || p.outcome || '').join(' · ');
   const heroMessage = useMemo(() => pickLoreQuote(attempt, effectiveSupport, leveledUp || showLevelBanner, hasNote), [attempt.id, attempt.revision, effectiveSupport, leveledUp, showLevelBanner, hasNote]);
   const rankName = afterSummary?.rank?.name || beforeSummary?.rank?.name || 'Рыцарь архива';
 
   // Событие проверки: только что пришедший результат (matchedOp) проступает «Надписью»; открытая заново попытка — без анимации.
   const cardRef = useRef<HTMLElement>(null), xpRef = useRef<HTMLDivElement>(null);
-  const counted = !parts.some(p => ['incorrect', 'reviewed', 'unfinished', 'skipped'].includes(p.verdict || p.outcome));
+  const counted = !parts.some(p => ['incorrect', 'reviewed', 'unfinished', 'skipped'].includes(p.verdict || p.outcome || ''));
   const revealed = useRef<string | null>(null);
   useEffect(() => {
     if (!matchedOp || revealed.current === matchedOp.correlation) return;
@@ -372,7 +372,7 @@ export function AttemptSummaryCard({
         : <>Контракт {dayProgress.closed} из {dayProgress.total} закрыт · {remainingLabel(dayProgress.total - dayProgress.closed)}</>}
     </p>}
     {breakdown.mode === 'note_required' && onAddRule && !hasNote && <form className="reward-rule-inline" onSubmit={event => {event.preventDefault(); if (rule.trim()) onAddRule(rule.trim());}}>
-      <label>Правило на будущее <small>· даст +{Math.floor(breakdown.base_xp * 3.5)} XP</small>
+      <label>Правило на будущее <small>· даст +{Math.floor((breakdown.base_xp ?? 8) * 3.5)} XP</small>
         <input value={rule} onChange={event => setRule(event.target.value)} placeholder="Например: перед делением проверять, что знаменатель не ноль"/>
       </label>
       <button type="submit" className="v8-secondary" disabled={busy || !rule.trim()}>Записать</button>
@@ -444,17 +444,17 @@ export function AttemptSummaryCard({
             {breakdown.is_note_bonus ? (
               <div>
                 <span>Разбор ошибки с заметкой</span>
-                <strong className="xp-mult">{formatMult(breakdown.verdict_mult)}</strong>
+                <strong className="xp-mult">{formatMult(breakdown.verdict_mult ?? 0)}</strong>
               </div>
             ) : (
               <>
                 <div>
                   <span>Вердикт ({verdictLabelsSummary || 'решено'})</span>
-                  <strong className="xp-mult">{formatMult(breakdown.verdict_mult)}</strong>
+                  <strong className="xp-mult">{formatMult(breakdown.verdict_mult ?? 0)}</strong>
                 </div>
                 <div>
                   <span>Самостоятельность ({SUPPORT_LABELS[effectiveSupport] || effectiveSupport})</span>
-                  <strong className="xp-mult">{formatMult(breakdown.support_mult)}</strong>
+                  <strong className="xp-mult">{formatMult(breakdown.support_mult ?? 1)}</strong>
                 </div>
               </>
             )}
@@ -482,7 +482,7 @@ export function AttemptSummaryCard({
             )}
             {breakdown.mode === 'note_required' && (
               <div className="xp-breakdown-note">
-                <span>Заметка или правило ошибки даст +{Math.floor(breakdown.base_xp * 3.5)} XP</span>
+                <span>Заметка или правило ошибки даст +{Math.floor((breakdown.base_xp ?? 8) * 3.5)} XP</span>
                 <span>0 XP</span>
               </div>
             )}
@@ -545,7 +545,7 @@ export function AttemptSummaryCard({
         </button>
       )}
       {nextHarder?.available && nextHarder.problem && (
-        <button className={onStartNext ? '' : 'primary'} disabled={busy} onClick={() => onStartHarder(nextHarder.problem)}>
+        <button className={onStartNext ? '' : 'primary'} disabled={busy} onClick={() => onStartHarder(nextHarder.problem!)}>
           Попробовать сложнее (уровень {nextHarder.problem.level}) →
         </button>
       )}

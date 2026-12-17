@@ -48,14 +48,16 @@ test('пометы и выделения к фразам и страницам, 
   await page.goto('/materials');
   // Пометы — часть Библиотеки, новая вкладка в боковой навигации не добавляется.
   const navButtons = page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('button');
-  await expect(navButtons).toHaveCount(6);
+  await expect(navButtons).toHaveCount(7);
   await expect(navButtons.filter({hasText: 'Библиотека'})).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('select')).toHaveCount(0);
 
   // Открываем трактат из Свода дисциплины «Вероятности»
   await page.goto('/materials?discipline=probability');
-  await page.locator('#atlas-chapter-expectation-vault-expectation').click();
+  await page.locator('#atlas-chapter-expectation .atlas-chapter-materials a').first().click();
   await expect(page.locator('.chapter-reader')).toBeVisible();
+  const firstChapterLabel = (await page.locator('.reader-chapter:not([hidden])').getAttribute('aria-label')) || '';
+  expect(firstChapterLabel.length).toBeGreaterThan(0);
 
   // 1. Выделение фразы БЕЗ комментария в 1 клик
   const firstPhrase = await page.evaluate(() => {
@@ -123,7 +125,7 @@ test('пометы и выделения к фразам и страницам, 
 
   // Переход из списка всего трактата к первой фразе в 1-м разделе
   await panel.locator('.marginalia-card').filter({hasText: 'Важное свойство'}).getByRole('button', {name: 'К месту ↗'}).click();
-  await expect(page.locator('.reader-chapter:not([hidden])')).toHaveAttribute('aria-label', 'Введение');
+  await expect(page.locator('.reader-chapter:not([hidden])')).toHaveAttribute('aria-label', firstChapterLabel);
 
   // 5. Добавляем помету во втором трактате другой дисциплины («Дифференциальные уравнения»)
   await page.goto('/materials?discipline=ode');

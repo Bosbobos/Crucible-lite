@@ -11,20 +11,17 @@ test('новый конспект открывается из старой по�
  await page.goto('/practice/v5-P-049');
  await expect(editor(page)).toHaveText('draft');
  await page.locator('.study-resources').getByRole('button',{name:/^Теория по теме/}).click();
- await expect(page.getByRole('heading',{name:'8.4 Gamma function',exact:true}).first()).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Improper integrals and comparison',exact:true,level:1})).toBeVisible();
  const request=trace.find(t=>t.path.endsWith('/help'));
  expect(request?.body).toMatchObject({kind:'theory',topic_id:topicId,theory_release_id:'v5-fixture'});
  expect(state.current.problem.content_release_id).toBe('before-gamma-theory');
  await expect(page).toHaveURL(/release=v5-fixture/);
  await page.reload();
- await expect(page.getByRole('heading',{name:'8.4 Gamma function',exact:true}).first()).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Improper integrals and comparison',exact:true,level:1})).toBeVisible();
  expect(trace.filter(t=>t.path.endsWith('/help'))).toHaveLength(1);
- const sections=page.getByRole('navigation',{name:'Разделы по задаче'});
- await sections.getByRole('button',{name:'5.4 Standard Normal integrals'}).click();
- await expect(page.getByRole('heading',{name:'5.4 Standard Normal integrals',exact:true})).toBeVisible();
  const prerequisites=page.getByRole('navigation',{name:'Предыдущие темы'});
  for(const title of [
-  'Improper integrals and comparison', 'Definite integrals and methods of integration',
+  'Definite integrals and methods of integration',
   'Derivatives and the mean-value theorem', 'Limits and continuity',
   'Functions and composition', 'Sets and real numbers',
  ]){
@@ -64,7 +61,7 @@ test('рисунок из исходного решения виден посл�
 });
 test('исходные векторы и матрицы читаемы на узком экране',async({page})=>{
  await page.setViewportSize({width:390,height:844});await uiFixture(page,'P-067');await page.goto('/practice/v5-P-067');
- await expect(editor(page)).toBeVisible();await expect(page.locator('.problem-paper .katex')).toHaveCount(2);
+ await expect(page.locator('section[aria-label="Числовой ответ"]')).toBeVisible();await expect(page.locator('.problem-paper .katex')).toHaveCount(2);
  await expect(page.locator('.problem-paper .katex-error')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.getByText('Готовое решение',{exact:true}).click();await page.getByRole('button',{name:'Открыть решение',exact:true}).click();
@@ -242,8 +239,8 @@ test('прогресс догоняет курсор, замедляет опр�
 });
 
 test('теория в задаче: тулбар не обрезается, кнопки в границах колонки и панели не сжимают текст', async ({page}) => {
-  await uiFixture(page, 'P-049');
-  await page.goto('/practice/v5-P-049');
+  await uiFixture(page, 'P-001');
+  await page.goto('/practice/v5-P-001');
   await expect(editor(page)).toBeVisible();
   await page.locator('.study-resources').getByRole('button', {name: /^Теория по теме/}).click();
   await expect(page.locator('.desk-reading .reading-paper')).toBeVisible();

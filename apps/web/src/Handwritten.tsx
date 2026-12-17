@@ -6,16 +6,110 @@ import {ERROR_TAG_LABELS} from './ErrorLog';
 import {FreshnessBar, SUPPORT_LABELS, VERDICT_OPTIONS, deriveObservedSupport} from './Workspace';
 import './handwritten.css';
 
-type Obj = Record<string,any>;
+import type {Attempt, AttemptHelp, AttemptProblem, CatalogProblem, DailyPlan, JsonRecord} from './domainTypes';
+
+interface HandwrittenHelpEvent extends AttemptHelp {
+  mathematical?: boolean;
+  content_release_id?: string;
+  at: string;
+}
+
+interface WorksheetSummaryItem {
+  id: string;
+  item_id?: string;
+  worksheet_id?: string;
+  ordinal: number;
+  problem_id: string;
+  title: string;
+  attached?: boolean;
+  has_attachment?: boolean;
+  pages: number[];
+  warning?: string;
+  attempt_id?: string | null;
+  status?: string;
+}
+
+interface WorksheetSheet {
+  id: string;
+  worksheet_id?: string;
+  item_id?: string;
+  issued_at: string;
+  snapshot: {plan_id?: string; revision?: number};
+  items: WorksheetSummaryItem[];
+}
+
+interface WorksheetImportPage {
+  index: number;
+  preview_url?: string;
+  url?: string;
+  assigned_item_id?: string | null;
+  item_id?: string | null;
+  method?: string;
+  warning?: string;
+  status?: string;
+  reason?: string;
+  qr?: string;
+}
+
+interface WorksheetImportPreview {
+  id: string;
+  revision: number;
+  worksheet_id?: string;
+  state?: string;
+  status?: string;
+  filename?: string;
+  page_count?: number;
+  created_at?: string;
+  uploaded_at: string;
+  recognized: WorksheetSummaryItem[];
+  missing_items: WorksheetSummaryItem[];
+  pages: WorksheetImportPage[];
+  candidates: WorksheetSummaryItem[];
+  unassigned_pages?: number[];
+  warnings: string[];
+}
+
+interface UploadScope {
+  worksheet_id?: string;
+  item_id?: string;
+  attempt_id?: string;
+}
+
+interface WorksheetItemEntry extends WorksheetSummaryItem {
+  revision: number;
+  problem: AttemptProblem;
+  help: HandwrittenHelpEvent[];
+  attempt_state?: string;
+  content_release_id?: string;
+  review_obligation_id?: string | null;
+  attachment?: {
+    id?: string;
+    import_id?: string;
+    pages: number[];
+    page_count?: number;
+    filename?: string;
+    uploaded_at?: string;
+    preview_urls?: string[];
+  } | null;
+  completed_attempt_id?: string | null;
+  archived?: boolean;
+  text_draft?: string;
+}
+
+interface HandwrittenMaterialView {
+  title: string;
+  text: string;
+}
+
 export type HandwrittenTransport = {
-  api: (path:string,method?:string,body?:Obj)=>Promise<any>;
-  send: (path:string,method:string,body:Obj)=>Promise<any>;
+  api: <T = any>(path: string, method?: string, body?: object) => Promise<T>;
+  send: (path: string, method: string, body: JsonRecord) => Promise<any>;
   csrf: string;
-  openAttempt: (id:string)=>void;
-  start: (problem:Obj)=>Promise<void>;
-  onResult: (result:Obj)=>void;
-  saveText: (attemptId:string)=>Promise<void>;
-  reportPending: ()=>void;
+  openAttempt: (id: string) => void;
+  start: (problem: CatalogProblem) => Promise<void>;
+  onResult: (result: Attempt) => void;
+  saveText: (attemptId: string) => Promise<void>;
+  reportPending: () => void;
 };
 
 const practice = 'practice/worksheets';
@@ -23,7 +117,7 @@ const reports = 'reports/worksheets';
 const url = (path:string) => '/api/v1/'+path;
 const labels:Record<string,string> = {h1:'Подсказка 1',h2:'Подсказка 2',h3:'Подсказка 3',solution:'Готовое решение',core:'Ядро темы',theory:'Теория',tutoring:'Помощь агента'};
 const numerals = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-const title = (item:Obj) => <>{numerals[item.ordinal-1]} · {item.problem_id} · <MathText text={item.title} inline/></>;
+const title = (item: Pick<WorksheetSummaryItem, 'ordinal' | 'problem_id' | 'title'>) => <>{numerals[item.ordinal-1]} · {item.problem_id} · <MathText text={item.title} inline/></>;
 const seenQuestions = [
   ['statement_seen_before_attempt','Раньше видел это условие'],
   ['solution_seen_before_attempt','Раньше видел его решение'],
@@ -35,8 +129,8 @@ async function responseError(response:Response) {
   return new Error(data.detail?.message || (typeof data.detail==='string' ? data.detail : 'Операция с PDF не выполнена'));
 }
 
-async function download(entry:Obj) {
-  const wid=entry.worksheet_id || entry.id;
+async function download(entry: {id?: string; worksheet_id?: string; item_id?: string}) {
+  const wid=entry.worksheet_id || entry.id || '';
   const path=url(reports+'/'+wid+'/pdf')+(entry.item_id ? '?item_id='+entry.item_id : '');
   const response=await authFetch(path);
   if(!response.ok)throw await responseError(response);
@@ -51,14 +145,14 @@ async function download(entry:Obj) {
   window.setTimeout(()=>URL.revokeObjectURL(object),30000);
 }
 
-export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransport){
+export function useDailyWorksheet(plan: DailyPlan | undefined, transport: HandwrittenTransport){
   const {api,send,csrf}=transport;
-  const [issued,setIssued]=useState<Obj|null>(null);
-  const [sheets,setSheets]=useState<Obj[]>([]);
-  const [imports,setImports]=useState<Obj[]>([]);
+  const [issued,setIssued]=useState<WorksheetSheet|null>(null);
+  const [sheets,setSheets]=useState<WorksheetSheet[]>([]);
+  const [imports,setImports]=useState<WorksheetImportPreview[]>([]);
   const [opened,setOpened]=useState<string|null>(null);
-  const uploadScope=useRef<Obj|null>(null);
-  const [preview,setPreview]=useState<Obj|null>(null);
+  const uploadScope=useRef<UploadScope|null>(null);
+  const [preview,setPreview]=useState<WorksheetImportPreview|null>(null);
   const [selection,setSelection]=useState<Record<string,boolean>>({});
   const [edits,setEdits]=useState<Record<number,string|null>>({});
   const [reviewed,setReviewed]=useState(false);
@@ -72,12 +166,12 @@ export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransp
   useEffect(()=>{
     let active=true;
     if(plan){
-      api(practice).then(items=>{
+      api<WorksheetSheet[]>(practice).then(items=>{
         if(!active)return;
         setSheets(items);
-        setIssued(items.find((i:Obj)=>i.snapshot.plan_id===plan.id&&i.snapshot.revision===plan.revision)||null);
+        setIssued(items.find(i=>i.snapshot.plan_id===plan.id&&i.snapshot.revision===plan.revision)||null);
       }).catch(()=>{});
-      api(practice+'/imports').then(items=>{if(active)setImports(items);}).catch(()=>{});
+      api<WorksheetImportPreview[]>(practice+'/imports').then(items=>{if(active)setImports(items);}).catch(()=>{});
     }else{
       setIssued(null);
       setSheets([]);
@@ -102,11 +196,11 @@ export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransp
     return issue;
   }
 
-  function showPreview(data:Obj){
+  function showPreview(data: WorksheetImportPreview){
     setPreview(data);
     setEdits({});
     setReviewed(false);
-    setSelection(Object.fromEntries(data.recognized.map((i:Obj)=>[i.id,!i.attached])));
+    setSelection(Object.fromEntries(data.recognized.map(i=>[i.id,!i.attached])));
   }
 
   async function upload(file:File){
@@ -121,7 +215,7 @@ export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransp
     if(plan)setImports(await api(practice+'/imports'));
   }
 
-  function chooseFile(scope:Obj|null=null){
+  function chooseFile(scope: UploadScope | null = null){
     uploadScope.current=scope;
     if(fileInput.current){fileInput.current.value='';fileInput.current.click();}
   }
@@ -136,7 +230,7 @@ export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransp
     void run('Готовим PDF…',async()=>{await download(await getIssue());setNotice('PDF готов');});
   }
 
-  function downloadSheet(sheet:Obj){
+  function downloadSheet(sheet: {id?: string; worksheet_id?: string; item_id?: string}){
     void run('Готовим PDF…',()=>download(sheet));
   }
 
@@ -144,9 +238,9 @@ export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransp
     void run('Открываем загрузку…',async()=>showPreview(await api(practice+'/imports/'+importId)));
   }
 
-  const ready=preview?.recognized.filter((i:Obj)=>selection[i.id]&&!i.attached)||[];
+  const ready=preview?.recognized.filter(i=>selection[i.id]&&!i.attached)||[];
   const dirty=Object.keys(edits).length>0;
-  const attachments=preview?.recognized.filter((i:Obj)=>i.attached)||[];
+  const attachments=preview?.recognized.filter(i=>i.attached)||[];
 
   return {
     issued,sheets,imports,opened,setOpened,preview,setPreview,selection,setSelection,edits,setEdits,
@@ -158,7 +252,7 @@ export function useDailyWorksheet(plan:Obj|undefined,transport:HandwrittenTransp
 
 export type DailyWorksheetState = ReturnType<typeof useDailyWorksheet>;
 
-export function DailyWorksheetPanels({state,plan,transport}:{state:DailyWorksheetState;plan?:Obj;transport:HandwrittenTransport}){
+export function DailyWorksheetPanels({state,plan,transport}:{state:DailyWorksheetState;plan?:DailyPlan;transport:HandwrittenTransport}){
   const {send}=transport;
   const {
     issued,sheets,imports,opened,setOpened,preview,setPreview,selection,setSelection,edits,setEdits,
@@ -178,18 +272,18 @@ export function DailyWorksheetPanels({state,plan,transport}:{state:DailyWorkshee
         <strong>Выданный лист · {issued.items.length} зад.</strong>
         <details><summary>Экспорт из Goodnotes</summary><p>При экспорте PDF включите фон страницы и аннотации.</p></details>
       </div>
-      <ul className="handwritten-issued-list">{issued.items.map((i:Obj)=><li key={i.id}><button type="button" onClick={()=>setOpened(opened===i.id?null:i.id)}>{title(i)}</button></li>)}</ul>
+      <ul className="handwritten-issued-list">{issued.items.map(i=><li key={i.id}><button type="button" onClick={()=>setOpened(opened===i.id?null:i.id)}>{title(i)}</button></li>)}</ul>
     </div>}
     {historyOpen&&(sheets.length>0||imports.length>0)&&<div className="card handwritten-drawer">
       <strong>История листов и загрузок</strong>
       {sheets.filter(s=>s.id!==issued?.id).map(sheet=><div className="handwritten-history" key={sheet.id}>
-        <span>{new Date(sheet.issued_at).toLocaleDateString('ru-RU')} · {sheet.items.map((i:Obj)=>i.problem_id).join(', ')}</span>
+        <span>{new Date(sheet.issued_at).toLocaleDateString('ru-RU')} · {sheet.items.map(i=>i.problem_id).join(', ')}</span>
         <button type="button" disabled={!!busy} onClick={()=>downloadSheet(sheet)}>Скачать</button>
         <button type="button" onClick={()=>chooseFile({worksheet_id:sheet.id})}>Загрузить для этого листа</button>
-        {sheet.items.map((i:Obj)=><button type="button" key={i.id} onClick={()=>setOpened(opened===i.id?null:i.id)}>{i.problem_id}</button>)}
+        {sheet.items.map(i=><button type="button" key={i.id} onClick={()=>setOpened(opened===i.id?null:i.id)}>{i.problem_id}</button>)}
       </div>)}
       {imports.map(i=><p key={i.id}><button type="button" onClick={()=>openImport(i.id)}>
-        {new Date(i.created_at).toLocaleString('ru-RU')} · страниц {i.page_count}
+        {new Date(i.created_at||0).toLocaleString('ru-RU')} · страниц {i.page_count}
       </button></p>)}
       <p className="muted">При экспорте PDF из Goodnotes включите фон страницы и аннотации.</p>
     </div>}
@@ -199,13 +293,13 @@ export function DailyWorksheetPanels({state,plan,transport}:{state:DailyWorkshee
       <p>Найдено {preview.recognized.length} из {preview.candidates.length} задач</p>
       <p className="muted">Проверьте рукопись на миниатюрах. Если её нет, повторите экспорт с аннотациями и фоном страницы.</p>
       {preview.warnings.map((warning:string)=><p key={warning} className="muted">{warning}</p>)}
-      {preview.missing_items.map((i:Obj)=><p key={i.id}>{title(i)} · Не загружено</p>)}
-      {preview.recognized.map((i:Obj)=><div key={i.id}>
+      {preview.missing_items.map(i=><p key={i.id}>{title(i)} · Не загружено</p>)}
+      {preview.recognized.map(i=><div key={i.id}>
         <label><input type="checkbox" checked={i.attached||!!selection[i.id]} disabled={i.attached} onChange={e=>setSelection({...selection,[i.id]:e.target.checked})}/> {title(i)}</label>
         <p>Страницы {i.pages.join(', ')}{i.warning?' · '+i.warning:''}{i.attached?' · Рукопись сохранена':''}</p>
       </div>)}
       <details open={preview.state==='needs_review'||undefined}><summary>Миниатюры и разметка страниц</summary>
-        <div className="handwritten-pages">{preview.pages.map((p:Obj)=><figure key={p.index}>
+        <div className="handwritten-pages">{preview.pages.map(p=><figure key={p.index}>
           <a href={url(practice+'/imports/'+preview.id+'/pages/'+p.index)} target="_blank" rel="noreferrer">
             <img loading="lazy" src={url(practice+'/imports/'+preview.id+'/pages/'+p.index)} alt={'Лист '+p.index}/>
           </a>
@@ -213,7 +307,7 @@ export function DailyWorksheetPanels({state,plan,transport}:{state:DailyWorkshee
           {(!p.item_id||p.warning||preview.state==='needs_review')&&<ChoiceButtons label={'Привязка страницы '+p.index}
             value={p.index in edits ? (edits[p.index]||'exclude') : p.item_id||''}
             onChange={value=>setEdits({...edits,[p.index]:value==='exclude'?null:value})}
-            options={[...preview.candidates.map((i:Obj)=>({value:i.id,label:i.problem_id})),{value:'exclude',label:'Не включать'}]}/>}
+            options={[...preview.candidates.map(i=>({value:i.id,label:i.problem_id})),{value:'exclude',label:'Не включать'}]}/>}
         </figure>)}</div>
       </details>
       {dirty&&<button type="button" disabled={!!busy} onClick={()=>void run('Сохраняем разметку…',async()=>showPreview(await send(
@@ -223,25 +317,25 @@ export function DailyWorksheetPanels({state,plan,transport}:{state:DailyWorkshee
       {preview.state==='needs_review'&&<label><input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/> Я сверил привязку и сохраняю только выбранные страницы</label>}
       {ready.length>0&&<button type="button" className="primary" disabled={!!busy||dirty||(preview.state==='needs_review'&&!reviewed)}
         onClick={()=>void run('Сохраняем рукопись…',async()=>{
-          showPreview(await send(practice+'/imports/'+preview.id+'/confirm','POST',{expected_revision:preview.revision,items:ready.map((i:Obj)=>i.id),reviewed}));
+          showPreview(await send(practice+'/imports/'+preview.id+'/confirm','POST',{expected_revision:preview.revision,items:ready.map(i=>i.id),reviewed}));
           setNotice('Рукописи сохранены. Результаты можно подтвердить отдельно.');
         })}>
-        {ready.some((i:Obj)=>i.has_attachment)?'Обновить рукопись'+(ready.length>1?' · '+ready.length:''):'Сохранить решения · '+ready.length}
+        {ready.some(i=>i.has_attachment)?'Обновить рукопись'+(ready.length>1?' · '+ready.length:''):'Сохранить решения · '+ready.length}
       </button>}
-      {attachments.map((i:Obj)=><PaperItem key={i.id} id={i.id} transport={transport} onUpload={chooseFile}/>)}
+      {attachments.map(i=><PaperItem key={i.id} id={i.id} transport={transport} onUpload={chooseFile}/>)}
     </section>}
   </section>;
 }
 
-export function Handwritten({transport,plan,problem,attempt}:{transport:HandwrittenTransport;plan?:Obj;problem?:Obj;attempt?:Obj}) {
+export function Handwritten({transport,plan,problem,attempt}:{transport:HandwrittenTransport;plan?:DailyPlan;problem?:CatalogProblem;attempt?:Attempt}) {
   const {api,send,csrf}=transport;
-  const [issued,setIssued]=useState<Obj|null>(null);
-  const [sheets,setSheets]=useState<Obj[]>([]);
-  const [imports,setImports]=useState<Obj[]>([]);
-  const [entry,setEntry]=useState<Obj|null>(null);
+  const [issued,setIssued]=useState<WorksheetSheet|null>(null);
+  const [sheets,setSheets]=useState<WorksheetSheet[]>([]);
+  const [imports,setImports]=useState<WorksheetImportPreview[]>([]);
+  const [entry,setEntry]=useState<WorksheetItemEntry|null>(null);
   const [opened,setOpened]=useState<string|null>(null);
-  const uploadScope=useRef<Obj|null>(null);
-  const [preview,setPreview]=useState<Obj|null>(null);
+  const uploadScope=useRef<UploadScope|null>(null);
+  const [preview,setPreview]=useState<WorksheetImportPreview|null>(null);
   const [selection,setSelection]=useState<Record<string,boolean>>({});
   const [edits,setEdits]=useState<Record<number,string|null>>({});
   const [reviewed,setReviewed]=useState(false);
@@ -254,12 +348,12 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
   useEffect(()=>{
     let active=true;
     if(plan) {
-      api(practice).then(items=>{
+      api<WorksheetSheet[]>(practice).then(items=>{
         if(!active)return;
         setSheets(items);
-        setIssued(items.find((i:Obj)=>i.snapshot.plan_id===plan.id&&i.snapshot.revision===plan.revision)||null);
+        setIssued(items.find(i=>i.snapshot.plan_id===plan.id&&i.snapshot.revision===plan.revision)||null);
       }).catch(()=>{});
-      api(practice+'/imports').then(items=>{if(active)setImports(items);}).catch(()=>{});
+      api<WorksheetImportPreview[]>(practice+'/imports').then(items=>{if(active)setImports(items);}).catch(()=>{});
     }
     if(attempt) api(practice+'/attempt/'+attempt.id).then(item=>{if(active)setEntry(item);}).catch(()=>{});
     return ()=>{active=false;};
@@ -285,11 +379,11 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
     return issue;
   }
 
-  function showPreview(data:Obj){
+  function showPreview(data: WorksheetImportPreview){
     setPreview(data);
     setEdits({});
     setReviewed(false);
-    setSelection(Object.fromEntries(data.recognized.map((i:Obj)=>[i.id,!i.attached])));
+    setSelection(Object.fromEntries(data.recognized.map(i=>[i.id,!i.attached])));
   }
 
   async function upload(file:File){
@@ -304,12 +398,12 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
     if(plan)setImports(await api(practice+'/imports'));
   }
 
-  const ready=preview?.recognized.filter((i:Obj)=>selection[i.id]&&!i.attached)||[];
+  const ready=preview?.recognized.filter(i=>selection[i.id]&&!i.attached)||[];
   const dirty=Object.keys(edits).length>0;
-  const attachments=preview?.recognized.filter((i:Obj)=>i.attached)||[];
+  const attachments=preview?.recognized.filter(i=>i.attached)||[];
   const showStatus=!!plan&&!!issued;
   const expanded=!plan||drawerOpen||showStatus||!!preview||!!busy||!!error;
-  function chooseFile(scope:Obj|null=null){
+  function chooseFile(scope: UploadScope | null = null){
     uploadScope.current=scope;
     if(fileInput.current){fileInput.current.value='';fileInput.current.click();}
   }
@@ -328,22 +422,22 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
         {plan?'Загрузить решения':'Загрузить PDF'}
       </button>
       <input ref={fileInput} type="file" accept=".pdf,application/pdf" hidden onChange={event=>{const file=event.target.files?.[0];if(file)void run('Проверяем страницы…',()=>upload(file));}}/>
-      {!!plan?.items.length&&<details><summary>Состав PDF</summary><ol>{plan!.items.map((p:Obj)=><li key={p.id}><MathText text={p.title} inline/></li>)}</ol></details>}
+      {!!plan?.items.length&&<details><summary>Состав PDF</summary><ol>{plan!.items.map(p=><li key={p.id}><MathText text={p.title} inline/></li>)}</ol></details>}
       <details><summary>Экспорт из Goodnotes</summary><p>При экспорте PDF включите фон страницы и аннотации.</p></details>
     </div>}
     {busy&&<p role="status">{busy}</p>}
     {notice&&<p role="status">{notice}</p>}
     {error&&<p role="alert">{error}</p>}
-    {showStatus&&<details open><summary>Лист выдан</summary><ul>{issued!.items.map((i:Obj)=><li key={i.id}><button type="button" onClick={()=>setOpened(opened===i.id?null:i.id)}>{title(i)}</button></li>)}</ul></details>}
+    {showStatus&&<details open><summary>Лист выдан</summary><ul>{issued!.items.map(i=><li key={i.id}><button type="button" onClick={()=>setOpened(opened===i.id?null:i.id)}>{title(i)}</button></li>)}</ul></details>}
     {plan&&(sheets.length>0||imports.length>0)&&<details><summary>История листов и загрузок</summary>
       {sheets.filter(s=>s.id!==issued?.id).map(sheet=><div className="handwritten-history" key={sheet.id}>
-        <span>{new Date(sheet.issued_at).toLocaleDateString('ru-RU')} · {sheet.items.map((i:Obj)=>i.problem_id).join(', ')}</span>
+        <span>{new Date(sheet.issued_at).toLocaleDateString('ru-RU')} · {sheet.items.map(i=>i.problem_id).join(', ')}</span>
         <button type="button" disabled={!!busy} onClick={()=>void run('Готовим PDF…',()=>download(sheet))}>Скачать</button>
         <button type="button" onClick={()=>chooseFile({worksheet_id:sheet.id})}>Загрузить для этого листа</button>
-        {sheet.items.map((i:Obj)=><button type="button" key={i.id} onClick={()=>setOpened(i.id)}>{i.problem_id}</button>)}
+        {sheet.items.map(i=><button type="button" key={i.id} onClick={()=>setOpened(i.id)}>{i.problem_id}</button>)}
       </div>)}
       {imports.map(i=><p key={i.id}><button type="button" onClick={()=>void run('Открываем загрузку…',async()=>showPreview(await api(practice+'/imports/'+i.id)))}>
-        {new Date(i.created_at).toLocaleString('ru-RU')} · страниц {i.page_count}
+        {new Date(i.created_at||0).toLocaleString('ru-RU')} · страниц {i.page_count}
       </button></p>)}
     </details>}
     {plan&&opened&&<PaperItem key={opened} id={opened} transport={transport} onUpload={chooseFile}/>}
@@ -354,13 +448,13 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
       <p>Найдено {preview.recognized.length} из {preview.candidates.length} задач</p>
       <p className="muted">Проверьте рукопись на миниатюрах. Если её нет, повторите экспорт с аннотациями и фоном страницы.</p>
       {preview.warnings.map((warning:string)=><p key={warning} className="muted">{warning}</p>)}
-      {preview.missing_items.map((i:Obj)=><p key={i.id}>{title(i)} · Не загружено</p>)}
-      {preview.recognized.map((i:Obj)=><div key={i.id}>
+      {preview.missing_items.map(i=><p key={i.id}>{title(i)} · Не загружено</p>)}
+      {preview.recognized.map(i=><div key={i.id}>
         <label><input type="checkbox" checked={i.attached||!!selection[i.id]} disabled={i.attached} onChange={e=>setSelection({...selection,[i.id]:e.target.checked})}/> {title(i)}</label>
         <p>Страницы {i.pages.join(', ')}{i.warning?' · '+i.warning:''}{i.attached?' · Рукопись сохранена':''}</p>
       </div>)}
       <details open={preview.state==='needs_review'||undefined}><summary>Миниатюры и разметка страниц</summary>
-        <div className="handwritten-pages">{preview.pages.map((p:Obj)=><figure key={p.index}>
+        <div className="handwritten-pages">{preview.pages.map(p=><figure key={p.index}>
           <a href={url(practice+'/imports/'+preview.id+'/pages/'+p.index)} target="_blank" rel="noreferrer">
             <img loading="lazy" src={url(practice+'/imports/'+preview.id+'/pages/'+p.index)} alt={'Лист '+p.index}/>
           </a>
@@ -368,7 +462,7 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
           {(!p.item_id||p.warning||preview.state==='needs_review')&&<ChoiceButtons label={'Привязка страницы '+p.index}
             value={p.index in edits ? (edits[p.index]||'exclude') : p.item_id||''}
             onChange={value=>setEdits({...edits,[p.index]:value==='exclude'?null:value})}
-            options={[...preview.candidates.map((i:Obj)=>({value:i.id,label:i.problem_id})),{value:'exclude',label:'Не включать'}]}/>}
+            options={[...preview.candidates.map(i=>({value:i.id,label:i.problem_id})),{value:'exclude',label:'Не включать'}]}/>}
         </figure>)}</div>
       </details>
       {dirty&&<button type="button" disabled={!!busy} onClick={()=>void run('Сохраняем разметку…',async()=>showPreview(await send(
@@ -378,21 +472,21 @@ export function Handwritten({transport,plan,problem,attempt}:{transport:Handwrit
       {preview.state==='needs_review'&&<label><input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/> Я сверил привязку и сохраняю только выбранные страницы</label>}
       {ready.length>0&&<button type="button" className="primary" disabled={!!busy||dirty||(preview.state==='needs_review'&&!reviewed)}
         onClick={()=>void run('Сохраняем рукопись…',async()=>{
-          showPreview(await send(practice+'/imports/'+preview.id+'/confirm','POST',{expected_revision:preview.revision,items:ready.map((i:Obj)=>i.id),reviewed}));
+          showPreview(await send(practice+'/imports/'+preview.id+'/confirm','POST',{expected_revision:preview.revision,items:ready.map(i=>i.id),reviewed}));
           if(entry)setEntry(await api(practice+'/items/'+entry.id));
           setNotice('Рукописи сохранены. Результаты можно подтвердить отдельно.');
         })}>
-        {ready.some((i:Obj)=>i.has_attachment)?'Обновить рукопись'+(ready.length>1?' · '+ready.length:''):'Сохранить решения · '+ready.length}
+        {ready.some(i=>i.has_attachment)?'Обновить рукопись'+(ready.length>1?' · '+ready.length:''):'Сохранить решения · '+ready.length}
       </button>}
-      {attachments.map((i:Obj)=><PaperItem key={i.id} id={i.id} transport={transport} onUpload={chooseFile}/>)}
+      {attachments.map(i=><PaperItem key={i.id} id={i.id} transport={transport} onUpload={chooseFile}/>)}
     </section>}
   </section>;
 }
 
-function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTransport;onUpload:(scope:Obj)=>void}){
+function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTransport;onUpload:(scope:UploadScope)=>void}){
   const {api,send,openAttempt,start,onResult,saveText}=transport;
-  const [entry,setEntry]=useState<Obj|null>(null);
-  const [material,setMaterial]=useState<Obj|null>(null);
+  const [entry,setEntry]=useState<WorksheetItemEntry|null>(null);
+  const [material,setMaterial]=useState<HandwrittenMaterialView|null>(null);
   const [confirmSolution,setConfirmSolution]=useState(false);
   const [confirmArchive,setConfirmArchive]=useState(false);
   const [selected,setSelected]=useState<Record<string,string>>({});
@@ -421,18 +515,18 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
   }
   if(!entry)return <p role={error?'alert':'status'}>{error||'Загружаем задачу…'}</p>;
   const problem=entry.problem;
-  const helped=entry.help.filter((h:Obj)=>h.mathematical&&!h.retracted);
+  const helped=entry.help.filter(h=>h.mathematical&&!h.retracted);
   const baseObserved=deriveObservedSupport(entry.help);
   const observedSupport=extra==='yes'&&['closed_book','with_theory'].includes(baseObserved)?'with_hint':baseObserved;
   const currentSupport=effectiveSupport||observedSupport;
   const overrideChanged=currentSupport!==observedSupport;
   const needsAdmin=overrideChanged&&observedSupport==='saw_solution'&&currentSupport!=='saw_solution';
   const defaultVerdict=observedSupport==='saw_solution'?'reviewed':'correct';
-  const choices=problem.parts.map((part:Obj)=>{
+  const choices=problem.parts.map(part=>{
     const verdict=selected[part.id]||defaultVerdict;
     return {part_id:part.id,verdict};
   });
-  const hasErrorVerdict=choices.some((c:Obj)=>['minor_gap','partial','incorrect','reviewed'].includes(c.verdict));
+  const hasErrorVerdict=choices.some(c=>['minor_gap','partial','incorrect','reviewed'].includes(c.verdict));
   const openHelp=(kind:string)=>void run(async()=>{
     const result=await send(practice+'/items/'+id+'/help','POST',{expected_revision:entry.revision,kind});
     setEntry(result.item);
@@ -442,22 +536,22 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
 
   return <article className="card handwritten-item">
     <h3>{title(entry)}</h3>
-    {entry.attempt_id?<button type="button" onClick={()=>openAttempt(entry.attempt_id)}>Открыть рабочее место</button>
-      :<button type="button" onClick={()=>void start({...problem,content_release_id:entry.content_release_id,review_obligation_id:entry.review_obligation_id})}>Открыть редактор задачи</button>}
+    {entry.attempt_id?<button type="button" onClick={()=>openAttempt(entry.attempt_id!)}>Открыть рабочее место</button>
+      :<button type="button" onClick={()=>void start({...problem,content_release_id:entry.content_release_id,review_obligation_id:entry.review_obligation_id||undefined})}>Открыть редактор задачи</button>}
     <details><summary>Условие и помощь</summary>
-      <MathText text={problem.statement}/>
+      <MathText text={problem.statement||''}/>
       <div className="handwritten-actions">
         {['h1','h2','h3'].slice(0,problem.hint_count??3).map(kind=><button type="button" disabled={busy} key={kind} onClick={()=>openHelp(kind)}>{labels[kind]}</button>)}
         <button type="button" onClick={()=>setConfirmSolution(true)}>Открыть решение</button>
         {problem.topic_id&&(problem.materials?.core||problem.materials?.theory)&&
-          <button type="button" onClick={()=>openHelp(problem.materials.core?'core':'theory')}>Теория по теме</button>}
+          <button type="button" onClick={()=>openHelp(problem.materials?.core?'core':'theory')}>Теория по теме</button>}
       </div>
       {confirmSolution&&<div><p>Пока результат не подтверждён, открытие решения учитывается в самооценке.</p><button type="button" onClick={()=>openHelp('solution')}>Показать решение</button> <button type="button" onClick={()=>setConfirmSolution(false)}>Отмена</button></div>}
       {material&&<div className="handwritten-material"><h4>{material.title}</h4><MathText text={material.text}/><button type="button" onClick={()=>setMaterial(null)}>Закрыть материал</button></div>}
     </details>
-    {helped.length>0&&<ul aria-label="Открытая помощь">{helped.filter((h:Obj,index:number)=>helped.findIndex(
-      (event:Obj)=>event.kind===h.kind&&event.topic_id===h.topic_id&&event.content_release_id===h.content_release_id
-    )===index).map((h:Obj)=><li key={h.id}>{labels[h.kind]||'Математическая помощь'} · {new Date(h.at).toLocaleDateString('ru-RU')}</li>)}</ul>}
+    {helped.length>0&&<ul aria-label="Открытая помощь">{helped.filter((h,index)=>helped.findIndex(
+      event=>event.kind===h.kind&&event.topic_id===h.topic_id&&event.content_release_id===h.content_release_id
+    )===index).map(h=><li key={h.id}>{labels[h.kind]||'Математическая помощь'} · {new Date(h.at).toLocaleDateString('ru-RU')}</li>)}</ul>}
     <div className="handwritten-actions"><button type="button" disabled={busy} onClick={()=>void run(()=>download({worksheet_id:entry.worksheet_id,item_id:id}))}>Скачать PDF</button>
       <button type="button" onClick={()=>onUpload({worksheet_id:entry.worksheet_id,item_id:id})}>Загрузить PDF</button>
       {entry.attachment&&<><a href={url(practice+'/items/'+id+'/handwriting')}>Рукопись · {entry.attachment.pages.length} стр.</a>
@@ -473,7 +567,7 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
     </details>}
     {entry.attempt_state==='completed'?<div className="handwritten-done" role="status">
       <span className="v8-eyebrow">✦ Рукопись сверена · результат сохранён</span>
-      {entry.attempt_id&&<button type="button" className="v8-link" onClick={()=>openAttempt(entry.attempt_id)}>Итоги и опыт →</button>}
+      {entry.attempt_id&&<button type="button" className="v8-link" onClick={()=>openAttempt(entry.attempt_id!)}>Итоги и опыт →</button>}
     </div>:
       entry.attachment&&(!evaluating?<button type="button" className="primary" disabled={busy} onClick={()=>void run(async()=>{
         if(entry.attempt_id)await saveText(entry.attempt_id);
@@ -487,8 +581,8 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
             <h3>Моя рукопись ({entry.attachment.pages.length} стр.)</h3>
             <div className="handwritten-pages">
               {entry.attachment.pages.map((pageNum:number)=><figure key={pageNum}>
-                <a href={url(practice+'/imports/'+entry.attachment.import_id+'/pages/'+pageNum)} target="_blank" rel="noreferrer">
-                  <img loading="lazy" src={url(practice+'/imports/'+entry.attachment.import_id+'/pages/'+pageNum)} alt={'Рукопись стр. '+pageNum}/>
+                <a href={url(practice+'/imports/'+entry.attachment!.import_id+'/pages/'+pageNum)} target="_blank" rel="noreferrer">
+                  <img loading="lazy" src={url(practice+'/imports/'+entry.attachment!.import_id+'/pages/'+pageNum)} alt={'Рукопись стр. '+pageNum}/>
                 </a>
                 <figcaption>Стр. {pageNum}</figcaption>
               </figure>)}
@@ -515,8 +609,8 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
             </>}
           </div>}
         </div>
-        {problem.parts.map((part:Obj,index:number)=><div key={part.id}>
-          <ChoiceButtons label={<><MathText text={part.title} inline/> · вес {part.weight??1}</>} value={choices[index].verdict}
+        {problem.parts.map((part,index)=><div key={part.id}>
+          <ChoiceButtons label={<><MathText text={part.title||part.label||part.id} inline/> · вес {part.weight??1}</>} value={choices[index].verdict}
             onChange={value=>setSelected({...selected,[part.id]:value})}
             options={VERDICT_OPTIONS}/>
         </div>)}
@@ -527,7 +621,7 @@ function PaperItem({id,transport,onUpload}:{id:string;transport:HandwrittenTrans
         </div>}
         <FreshnessBar
           freshness={seen}
-          showSealHint={currentSupport==='closed_book'&&choices.some((c:Obj)=>['correct','minor_gap'].includes(c.verdict))}
+          showSealHint={currentSupport==='closed_book'&&choices.some(c=>['correct','minor_gap'].includes(c.verdict))}
           onSetAll={setSeen}
           onSetKey={(key,value)=>setSeen({...seen,[key]:value})}
         />

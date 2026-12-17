@@ -5,10 +5,9 @@ import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
 import {PRACTICE_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
-import {BOOT_PROBES, bootProbe, setBootProbe, subscribeBootProbe, type BootProbe} from './lib/motion/boot';
 import {SWITCH_INK, SWITCH_MORPH, SWITCH_VARIANTS, setSwitchInkMs, setSwitchMorphMs, setSwitchVariant, subscribeSwitchVariant, switchInkMs, switchMorphMs, switchVariant, type SwitchVariant} from './lib/motion/switch';
 
-type Obj = Record<string, any>;
+import type {CharacterPreferencesData, ExportJob, LearningSettings, LearningSettingsPatch} from './domainTypes';
 
 const COMMON_ZONES = ['Europe/Moscow', 'Europe/Kaliningrad', 'Europe/Samara', 'Asia/Yekaterinburg', 'Asia/Novosibirsk', 'Europe/Berlin', 'Europe/London'];
 
@@ -24,13 +23,13 @@ function zoneLabel(zone: string) {
 }
 
 export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel, exportJob, onSaveLearning, onPreference, onExport, onCheckExport, onLogout}: {
-  settings?: Obj | null;
-  preferences?: Obj | null;
+  settings?: LearningSettings | null;
+  preferences?: CharacterPreferencesData['preferences'] | null;
   prefsBusy: boolean;
   busy: boolean;
   syncLabel: string;
-  exportJob?: Obj | null;
-  onSaveLearning: (patch: Obj) => Promise<void>;
+  exportJob?: ExportJob | null;
+  onSaveLearning: (patch: LearningSettingsPatch) => Promise<void>;
   onPreference: (key: string, value: boolean) => void;
   onExport: () => void;
   onCheckExport: () => void;
@@ -44,7 +43,7 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
   const newCount = settings?.daily_new_count ?? settings?.daily_count ?? 3;
   const reviewCap = settings?.daily_review_cap ?? 3;
 
-  async function save(patch: Obj, what: string) {
+  async function save(patch: LearningSettingsPatch, what: string) {
     setSaved('');
     await onSaveLearning(patch);
     setSaved(what);
@@ -94,7 +93,6 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
       <div className="v8-panel-head"><h2 id="settings-ui">Интерфейс</h2></div>
       <SheetWidthSetting/>
       <ScreenSwitchSetting/>
-      <BootProbeSetting/>
       {preferences ? <>
         <ChoiceButtons label="Герой на «Сегодня» и в итогах" value={preferences.rpg_visible === false ? 'off' : 'on'} onChange={v => onPreference('rpg_visible', v === 'on')}
           options={[{value: 'on', label: 'Показывать', disabled: prefsBusy}, {value: 'off', label: 'Скрыть', disabled: prefsBusy}]}/>
@@ -136,16 +134,6 @@ function ScreenSwitchSetting() {
         note={variant !== 'sheet-ink' ? 'Задаёт темп ухода старого листа. На Столе смена вкладок занимает на 20 % меньше времени.' : 'Задаёт темп ухода старого экрана и перетекания контура в «Туши».'}/>
       <MsSlider label="Проявление текста" spec={SWITCH_INK} value={ink} onChange={ms => {setSwitchInkMs(ms); setInk(ms);}}
         note={variant === 'sheet-ember' ? 'Заголовок сохраняет янтарный оттенок, пока проступает текст, и затем плавно остывает.' : 'Задаёт темп появления содержимого нового листа.'}/>
-  </div>;
-}
-
-/** Проба: загрузка под чертежом «Сегодня» (lib/motion/boot.ts). Действует со следующего открытия сайта. */
-function BootProbeSetting() {
-  const probe = useSyncExternalStore(subscribeBootProbe, bootProbe, bootProbe);
-  return <div className="settings-switch">
-    <ChoiceButtons label="Загрузка · проба" value={probe} onChange={v => setBootProbe(v as BootProbe)}
-      options={BOOT_PROBES.map(x => ({value: x.value, label: x.label}))}/>
-    <p className="settings-note">{BOOT_PROBES.find(x => x.value === probe)?.note} Действует со следующего открытия сайта; на быстрой сети добавьте к адресу <code>?boot-delay=2500</code>.</p>
   </div>;
 }
 

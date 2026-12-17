@@ -1,9 +1,9 @@
 // Единая классификация исхода завершённой попытки: «Сегодня», «Разбор» и Ритм показывают одно и то же.
-type Obj=Record<string,any>;
+export type AttemptOutcomeInput={verdicts?:string[];effective_support?:string|null};
 export type OutcomeKind='win'|'solid'|'partial'|'loss'|'reviewed';
 export type Outcome={kind:OutcomeKind;glyph:string;label:string};
 
-export function classifyAttempt(h:Obj):Outcome{
+export function classifyAttempt(h:AttemptOutcomeInput):Outcome{
   const vs:string[]=Array.isArray(h.verdicts)?h.verdicts:[];
   const supp=h.effective_support||'closed_book';
   const allClean=vs.length>0&&vs.every(v=>v==='correct'||v==='independent');
@@ -16,7 +16,7 @@ export function classifyAttempt(h:Obj):Outcome{
 }
 
 /** Задача считается решённой, если все части засчитаны без просмотра решения. */
-export function isSolved(h:Obj){
+export function isSolved(h:AttemptOutcomeInput){
   const kind=classifyAttempt(h).kind;
   return kind==='win'||kind==='solid';
 }

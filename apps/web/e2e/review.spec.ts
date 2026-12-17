@@ -81,6 +81,7 @@ test('Тление при первом входе в Разбор дожидае
 test('По умолчанию «Без жара»: плавная смена листа без окраски заголовка', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'no-preference'});
   await page.goto('/');
+  await expect(page.locator('.today-banner')).toBeVisible();
   const sidebar = page.locator('.sidebar');
   await sidebar.getByRole('button', {name: 'Разбор'}).click();
   await page.waitForFunction(() => document.querySelector('.rv-head-grid')?.getAnimations().length);

@@ -3,7 +3,7 @@ import type React from 'react';
 import {MathText} from './MarkdownView';
 import {readingSecondsByDay, useReadingVersion} from './focusTime';
 
-type Obj = Record<string, any>;
+import type {AttemptHistoryItem, CharacterSummary, DailyPlan, ProgressResponse} from './domainTypes';
 
 const WEEK_COUNT = 20;
 const STREAK_BASE = 5;
@@ -36,7 +36,7 @@ function formatDurationPlain(totalMinutes: number): string {
   return m ? `${h}ч ${m}м` : `${h} ч`;
 }
 
-function attemptScore(h: Obj): {points: number; clean: boolean; solved: boolean; statusKind: 'ok' | 'hint' | 'loss'; statusLabel: string} {
+function attemptScore(h: AttemptHistoryItem): {points: number; clean: boolean; solved: boolean; statusKind: 'ok' | 'hint' | 'loss'; statusLabel: string} {
   const support = h.effective_support || 'closed_book';
   const verdicts: string[] = Array.isArray(h.verdicts) ? h.verdicts : [];
   const hasVerdicts = verdicts.length > 0;
@@ -81,11 +81,11 @@ type DayEntry = {
 };
 
 type StatsArgs = {
-  history: Obj[];
-  progress?: Obj | null;
-  plan?: Obj | null;
+  history: AttemptHistoryItem[];
+  progress?: ProgressResponse | null;
+  plan?: DailyPlan | null;
   completedTodayCount: number;
-  summary?: Obj | null;
+  summary?: CharacterSummary | null;
   timezone: string;
   /** Недельная норма «В фокусе» из настроек планировщика, часы. */
   focusNormHours: number;
@@ -126,7 +126,7 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
     const sevenDaysAgo = addDays(todayIso, -6);
 
     for (const h of completed) {
-      const iso = localDateKey(new Date(h.completed_at), timezone);
+      const iso = localDateKey(new Date(h.completed_at || h.started_at || 0), timezone);
       const res = attemptScore(h);
       const e = ensure(iso);
       e.attempts += 1;

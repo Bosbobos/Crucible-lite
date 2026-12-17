@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {CharacterScene,slotLabels} from './CharacterScene';
 import {ChoiceButtons} from './Choice';
-type Obj=Record<string,any>;
+import type {CharacterItem, CharacterManifest} from './domainTypes';
 
 const EMPTY_SLOTS:Record<string,string|null>=Object.fromEntries(Object.keys(slotLabels).map(s=>[s,null]));
 
@@ -24,8 +24,8 @@ const MIXED_PRESETS:{id:string;label:string;slots:Record<string,string|null>}[]=
  {id:'mix-all-tiers',label:'Микс 6 тиров (0..5)',slots:{...EMPTY_SLOTS,chest:'armor-3-chest',shoulders:'armor-5-shoulders',bracers:'armor-1-bracers',legs:'armor-2-legs',sword:'sword-4',shield:'shield-0',cloak:'cloak-4',back_ornament:'ornament-3'}},
 ];
 
-export function PaperDollLab({items}:{items:Obj[]}){
- const [manifest,setManifest]=useState<Obj|null>(null);
+export function PaperDollLab({items}:{items:CharacterItem[]}){
+ const [manifest,setManifest]=useState<CharacterManifest|null>(null);
  const [width,setWidth]=useState('360');
  const [background,setBackground]=useState('#FFFFFF');
  const [slot,setSlot]=useState('chest');
@@ -40,12 +40,12 @@ export function PaperDollLab({items}:{items:Obj[]}){
   if(!manifest)return undefined;
   const m=structuredClone(manifest);
   m.base.status='runtime_ready';
-  for(const a of Object.values<Obj>(m.assets)){
-   for(const p of Object.values<Obj>(a.parts||{})){
+  for(const a of Object.values(m.assets)){
+   for(const p of Object.values(a.parts||{})){
     p.status='runtime_ready';
     if(!applyHideMasks){
      p.hide_base_path=null;
-     if(Array.isArray(p.dependencies))p.dependencies=p.dependencies.filter((d:Obj)=>!String(d.pass||'').startsWith('hide_neutral'));
+     if(Array.isArray(p.dependencies))p.dependencies=p.dependencies.filter(d=>!String(d.pass||'').startsWith('hide_neutral'));
     }
    }
   }
@@ -53,11 +53,11 @@ export function PaperDollLab({items}:{items:Obj[]}){
   return m;
  },[manifest,ornament,applyHideMasks]);
  const activeSlots=useMemo(()=>soloSlot?{...EMPTY_SLOTS,[slot]:slots[slot]}:slots,[soloSlot,slot,slots]);
- const currentItem=items.find(i=>i.id===slots[slot]),part=manifest?.assets[currentItem?.asset_id]?.parts[currentItem?.render_part];
+ const currentItem=items.find(i=>i.id===slots[slot]),part=currentItem?.asset_id&&currentItem?.render_part?manifest?.assets[currentItem.asset_id]?.parts?.[currentItem.render_part]:undefined;
  const readyCount=useMemo(()=>{
   if(!manifest)return 0;
   let n=0;
-  for(const a of Object.values<Obj>(manifest.assets||{}))for(const p of Object.values<Obj>(a.parts||{}))if(p.status==='runtime_ready')n++;
+  for(const a of Object.values(manifest.assets||{}))for(const p of Object.values(a.parts||{}))if(p.status==='runtime_ready')n++;
   return n;
  },[manifest]);
 

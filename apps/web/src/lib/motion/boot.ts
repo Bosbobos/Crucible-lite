@@ -6,25 +6,6 @@
 // в index.html (#boot-splash).
 import {beginTakeover, boxOf, edgePaths, endTakeover, outlinePaths, reducedMotion, type Box, type Drawn, type Takeover} from './engine';
 
-/* ---------- Настройка пробы ---------- */
-export type BootProbe = 'every' | 'rule' | 'off';
-const PROBE_KEY = 'crucible-boot-probe';
-export const BOOT_PROBES: {value: BootProbe; label: string; note: string}[] = [
-  {value: 'every', label: 'Каждая загрузка', note: 'Проба: пока экран грузится — при открытии сайта или при переходе, — на пустом листе выжигается его чертёж, затем экран проступает полной сценой.'},
-  {value: 'rule', label: 'По правилу частоты', note: 'При открытии сайта чертёж — только если экрану положена полная сцена (у «Сегодня» — первый вход за день). При переходах — как в «Каждая загрузка».'},
-  {value: 'off', label: 'Без чертежа', note: 'Прежняя загрузка: заставка с сигилом, затем экран с заглушками; переход ждёт новый экран.'},
-];
-const probeListeners = new Set<() => void>();
-export function bootProbe(): BootProbe {
-  try {const v = localStorage.getItem(PROBE_KEY); if (v === 'rule' || v === 'off') return v;} catch { /* по умолчанию */ }
-  return 'every';
-}
-export function setBootProbe(v: BootProbe) {
-  try {localStorage.setItem(PROBE_KEY, v);} catch { /* только на эту вкладку не сохраняем */ }
-  probeListeners.forEach(fn => fn());
-}
-export function subscribeBootProbe(fn: () => void) {probeListeners.add(fn); return () => {probeListeners.delete(fn);};}
-
 /* ---------- Заставка до JS ---------- */
 /** Убирает заставку index.html: она гаснет поверх уже отрисованного экрана (входа или чертежа). */
 export function dismissBootSplash() {
@@ -150,13 +131,10 @@ const rectPaths = (b: Box) => {
 /**
  * Экран owner ещё грузится (данные, модуль): прячет содержимое листа и выжигает каркас.
  * mode: 'boot' — первый экран после загрузки страницы, 'nav' — переход между экранами.
- * fullDue — положена ли экрану полная сцена по правилу частоты (для режима «По правилу частоты» при загрузке).
  */
-export function startBlueprint(owner: object, key: string, mode: 'boot' | 'nav', fullDue: boolean): boolean {
+export function startBlueprint(owner: object, key: string, mode: 'boot' | 'nav'): boolean {
   if (bp) return bp.owner === owner;
-  const probe = bootProbe();
-  if (probe === 'off' || reducedMotion()) return false;
-  if (mode === 'boot' && probe === 'rule' && !fullDue) return false;
+  if (reducedMotion()) return false;
   const main = document.querySelector('main.main');
   if (!main) return false;
 

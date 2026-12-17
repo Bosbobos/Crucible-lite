@@ -3,15 +3,16 @@ import type {CSSProperties} from 'react';
 import type {CharacterState} from './Character';
 import {CharacterScene,characterManifest,decoded,slotLabels} from './CharacterScene';
 import {Emblem} from './Emblem';
-import {equipGlow} from './lib/motion';
+import {equipGlow} from './lib/motion/events';
 
-type Obj=Record<string,any>;
+import type {CharacterItem, CharacterSummary} from './domainTypes';
+import type {Slots} from './LoadoutController';
 export const ringSlots=[
  ['back_ornament',270,44],['shoulders',416.556,109.508],['chest',494.536,275.379],
  ['shield',467.454,464],['legs',347.981,587.114],['sword',192.019,587.114],
  ['bracers',72.546,464],['cloak',45.464,275.379],['insignia',123.444,109.508],
 ] as const;
-export function LevelProgress({summary:s}:{summary:Obj}){
+export function LevelProgress({summary:s}:{summary:CharacterSummary}){
  // Та же таблица progression v3: представление внутри уровня, не lifetime/next.
  const threshold=100*(s.level-1)+8*(s.level-1)*(s.level-2);
  const max=s.next_level?Math.max(1,s.next_level.total_xp-threshold):1;
@@ -28,10 +29,10 @@ function SlotIcon({slot}:{slot:string}){
  };
  return <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">{paths[slot]}</svg>;
 }
-export function EquipmentRing({character,preview,pickerId,onMissing}:{character:CharacterState;preview:Obj|null;pickerId:string;onMissing:(ids:string[])=>void}){
- const {data,controller,slot,setSlot}=character,slots=preview||data.loadout?.slots||{},items:Obj[]=data.catalog?.items||[];
+export function EquipmentRing({character,preview,pickerId,onMissing}:{character:CharacterState;preview:Slots|null;pickerId:string;onMissing:(ids:string[])=>void}){
+ const {data,controller,slot,setSlot}=character,slots=preview||data.loadout?.slots||{},items:CharacterItem[]=data.catalog?.items||[];
  // предмет надет (не примерка): искра по слоту и мягкий рассвет на фигуре героя
- const ring=useRef<HTMLDivElement>(null),worn=useRef<Obj|null>(null),own=data.loadout?.slots;
+ const ring=useRef<HTMLDivElement>(null),worn=useRef<Slots|null>(null),own=data.loadout?.slots;
  useEffect(()=>{const prev=worn.current;worn.current=own||null;if(!prev||!own||preview)return;
   const put=Object.keys(own).filter(id=>own[id]&&own[id]!==prev[id]);
   put.forEach((id,i)=>window.setTimeout(()=>equipGlow(ring.current?.querySelector<HTMLElement>(`.slot-button[data-slot="${id}"]`),i?null:ring.current?.querySelector<HTMLElement>('.ring-figure')),i*120));
@@ -44,7 +45,7 @@ export function EquipmentRing({character,preview,pickerId,onMissing}:{character:
   </button>;})}</div>
  </div>;
 }
-function itemSetId(item:Obj):string|null{
+function itemSetId(item:CharacterItem):string|null{
  const asset=item?.asset_id;
  if(!asset)return null;
  if(/^ARM-0[0-5]$/.test(asset))return asset;
@@ -58,21 +59,21 @@ export function CharacterWorkbench({character,compact=false}:{character:Characte
  const {data,controller,slot}=character;
  const pickerId=useId();
  const [missing,setMissing]=useState<string[]>([]);
- const [future,setFuture]=useState(false),[detail,setDetail]=useState<Obj|null>(null),[preview,setPreview]=useState<Obj|null>(null),[setFilter,setSetFilter]=useState('');
+ const [future,setFuture]=useState(false),[detail,setDetail]=useState<CharacterItem|null>(null),[preview,setPreview]=useState<Slots|null>(null),[setFilter,setSetFilter]=useState('');
  const root=useRef<HTMLElement>(null),infoOrigin=useRef<HTMLElement|null>(null),back=useRef<HTMLButtonElement>(null);
- const items:Obj[]=data.inventory?.items||[];
- const sets:Obj[]=data.catalog?.sets||[];
- const setNames=Object.fromEntries(sets.map((s:Obj)=>[s.id,s.name]));
+ const items:CharacterItem[]=data.inventory?.items||[];
+ const sets=data.catalog?.sets||[];
+ const setNames=Object.fromEntries(sets.map(s=>[s.id,s.name]));
  const ownedIds=new Set(items.filter(i=>i.owned).map(i=>i.id));
  const candidates=items.filter(i=>i.slot===slot&&(!setFilter||itemSetId(i)===setFilter)).sort((a,b)=>(a.tier??9)-(b.tier??9)||a.name.localeCompare(b.name,'ru')||a.id.localeCompare(b.id));
  const owned=candidates.filter(i=>i.owned),listed=future?candidates.filter(i=>!i.owned):owned;
- const activeSet=sets.find((s:Obj)=>s.id===setFilter)||null;
+ const activeSet=sets.find(s=>s.id===setFilter)||null;
  const activeSetItems=activeSet?items.filter(i=>itemSetId(i)===activeSet.id&&i.slot&&i.art_status==='runtime_ready'):[];
  const activeSetOwned=activeSetItems.filter(i=>i.owned);
  const equippedId=data.loadout?.slots?.[slot]||null;
  useEffect(()=>{setFuture(false);setDetail(null);},[slot]);
  useLayoutEffect(()=>{if(detail){back.current?.focus();return;}const name=infoOrigin.current?.getAttribute('aria-label');if(name)[...root.current!.querySelectorAll<HTMLButtonElement>('button')].find(button=>button.getAttribute('aria-label')===name)?.focus();},[detail]);
- useEffect(()=>{let cancelled=false;void characterManifest().then(m=>Promise.all(owned.map(async i=>{const p=m.assets[i.asset_id]?.parts[i.render_part];if(cancelled||p?.status!=='runtime_ready')return;await Promise.allSettled([p.path,p.hide_base_path,...(p.dependencies||[]).map((d:Obj)=>d.path)].filter(Boolean).map(decoded));}))).catch(()=>{});return()=>{cancelled=true;};},[slot,data.inventory]);
+ useEffect(()=>{let cancelled=false;void characterManifest().then(m=>Promise.all(owned.map(async i=>{const p=i.asset_id&&i.render_part?m.assets[i.asset_id]?.parts?.[i.render_part]:undefined;if(cancelled||p?.status!=='runtime_ready')return;await Promise.allSettled([p.path,p.hide_base_path,...(p.dependencies||[]).map((d:{path:string})=>d.path)].filter((x):x is string=>!!x).map(decoded));}))).catch(()=>{});return()=>{cancelled=true;};},[slot,data.inventory]);
  function closeDetail(){setDetail(null);}
  function previewSet(setId:string){
   const base=Object.fromEntries(Object.keys(slotLabels).map(s=>[s,null])) as Record<string,string|null>;
@@ -92,14 +93,14 @@ export function CharacterWorkbench({character,compact=false}:{character:Characte
   <div className="workbench-layout"><EquipmentRing character={character} preview={preview} pickerId={pickerId} onMissing={setMissing}/>
    <section id={pickerId} className="owned-picker" aria-label="Предметы выбранного слота">
     {preview&&<div className="preview-banner" role="status"><span>Режим примерки · не сохраняется на сервере</span><button className="preview-exit" onClick={()=>setPreview(null)}>Вернуть сохранённый образ</button></div>}
-    {detail?<div className="item-info"><button ref={back} className="back-button" onClick={closeDetail}>← Назад</button><h2>{detail.name}</h2>{itemSetId(detail)&&setNames[itemSetId(detail)!]&&<p className="item-set-badge">Комплект: {setNames[itemSetId(detail)!]} ({itemSetId(detail)})</p>}{detail.icon_path&&<img className="detail-art" src={detail.icon_path} alt=""/>}<p>{detail.lore||detail.description}</p><p>{detail.requirement_text}</p><p>{detail.owned?(data.loadout?.slots[detail.slot]===detail.id?'Предмет получен · сейчас надет':'Предмет получен'):'Условия ещё не выполнены'}</p>{(detail.art_status!=='runtime_ready'||missing.includes(detail.id))&&<p>Изображение недоступно; базовый слой сохраняется.</p>}{detail.evidence_recheck&&<p>Основание получения требует перепроверки; предмет остаётся у вас.</p>}<div className="button-row">{detail.owned?<><button className="primary" disabled={controller.blocked} onClick={()=>{setPreview(null);controller.toggle({id:detail.id,slot:detail.slot,owned:detail.owned});}}>{data.loadout?.slots[detail.slot]===detail.id?'Снять':'Надеть'}</button><button onClick={()=>setPreview({...(preview||data.loadout?.slots),[detail.slot]:detail.id})}>Примерить</button></>:<><button onClick={()=>setPreview({...(preview||data.loadout?.slots),[detail.slot]:detail.id})}>Примерить</button><button disabled={character.busy||!!controller.inFlight} onClick={()=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:data.preferences.revision,...data.preferences.preferences,pinned_reward:detail.id});await character.refresh();})}>Следующая награда</button></>}</div></div>:<>
+    {detail?(()=>{const dslot=detail.slot||slot;return <div className="item-info"><button ref={back} className="back-button" onClick={closeDetail}>← Назад</button><h2>{detail.name}</h2>{itemSetId(detail)&&setNames[itemSetId(detail)!]&&<p className="item-set-badge">Комплект: {setNames[itemSetId(detail)!]} ({itemSetId(detail)})</p>}{detail.icon_path&&<img className="detail-art" src={detail.icon_path} alt=""/>}<p>{detail.lore||detail.description}</p><p>{detail.requirement_text}</p><p>{detail.owned?(data.loadout?.slots[dslot]===detail.id?'Предмет получен · сейчас надет':'Предмет получен'):'Условия ещё не выполнены'}</p>{(detail.art_status!=='runtime_ready'||missing.includes(detail.id))&&<p>Изображение недоступно; базовый слой сохраняется.</p>}{detail.evidence_recheck&&<p>Основание получения требует перепроверки; предмет остаётся у вас.</p>}<div className="button-row">{detail.owned?<><button className="primary" disabled={controller.blocked} onClick={()=>{setPreview(null);controller.toggle({id:detail.id,slot:dslot,owned:detail.owned});}}>{data.loadout?.slots[dslot]===detail.id?'Снять':'Надеть'}</button><button onClick={()=>setPreview({...(preview||data.loadout?.slots),[dslot]:detail.id})}>Примерить</button></>:<><button onClick={()=>setPreview({...(preview||data.loadout?.slots),[dslot]:detail.id})}>Примерить</button><button disabled={character.busy||!!controller.inFlight} onClick={()=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:data.preferences?.revision,...data.preferences?.preferences,pinned_reward:detail.id});await character.refresh();})}>Следующая награда</button></>}</div></div>;})():<>
      <div className="picker-heading"><h2>{slotLabels[slot]}</h2><div className="picker-meta"><span>{future?'Будущие награды':`${owned.length} в гардеробе`}</span>{!future&&equippedId&&<button className="slot-clear-button" disabled={controller.blocked} onClick={()=>{setPreview(null);controller.applySlots({[slot]:null},ownedIds);}}>Снять</button>}</div></div>
      {sets.length>0&&<div className="set-controls" role="group" aria-label="Фильтр по комплектам">
-      <div className="set-chips"><button className={'set-chip'+(setFilter===''?' active':'')} aria-pressed={setFilter===''} onClick={()=>setSetFilter('')}>Все</button>{sets.map((s:Obj)=><button key={s.id} className={'set-chip'+(setFilter===s.id?' active':'')} title={s.name} aria-pressed={setFilter===s.id} onClick={()=>setSetFilter(setFilter===s.id?'':s.id)}>{compact?s.id:`${s.id} · ${s.name}`}</button>)}</div>
+      <div className="set-chips"><button className={'set-chip'+(setFilter===''?' active':'')} aria-pressed={setFilter===''} onClick={()=>setSetFilter('')}>Все</button>{sets.map(s=><button key={s.id} className={'set-chip'+(setFilter===s.id?' active':'')} title={s.name} aria-pressed={setFilter===s.id} onClick={()=>setSetFilter(setFilter===s.id?'':s.id)}>{compact?s.id:`${s.id} · ${s.name}`}</button>)}</div>
       {activeSet&&<div className="set-actions"><button onClick={()=>previewSet(activeSet.id)}>Примерить комплект</button><button className="primary" disabled={controller.blocked||activeSetOwned.length===0} onClick={()=>equipOwnedSet(activeSet.id)}>Надеть доступное ({activeSetOwned.length}/{activeSetItems.length})</button></div>}
      </div>}
      {future&&<button className="back-button" onClick={()=>setFuture(false)}>← Мои вещи</button>}
-     <div className="owned-grid">{listed.map(item=><article className="owned-item" key={item.id}><button className="item-toggle" aria-label={item.name} aria-pressed={future?undefined:data.loadout?.slots[slot]===item.id} disabled={!future&&controller.blocked} onClick={e=>{if(future){infoOrigin.current=e.currentTarget;setDetail(item);}else{setPreview(null);controller.toggle({id:item.id,slot:item.slot,owned:item.owned});}}}>
+     <div className="owned-grid">{listed.map(item=><article className="owned-item" key={item.id}><button className="item-toggle" aria-label={item.name} aria-pressed={future?undefined:data.loadout?.slots[slot]===item.id} disabled={!future&&controller.blocked} onClick={e=>{if(future){infoOrigin.current=e.currentTarget;setDetail(item);}else{setPreview(null);controller.toggle({id:item.id,slot:item.slot||slot,owned:item.owned});}}}>
       <span className="item-art">{item.icon_path?<img src={item.icon_path} alt=""/>:<SlotIcon slot={slot}/>}</span><strong>{item.name}</strong>{!future&&data.loadout?.slots[slot]===item.id&&<span className="equipped-mark">✓ Надето</span>}{preview&&preview[slot]===item.id&&<span className="preview-mark">Примерка</span>}{(item.art_status!=='runtime_ready'||missing.includes(item.id))&&<span className="art-missing" title="Изображение недоступно" aria-label="Изображение недоступно">◇</span>}
      </button><button className="item-info-button" aria-label={'О предмете '+item.name} onClick={e=>{infoOrigin.current=e.currentTarget;setDetail(item);}}>i</button></article>)}</div>
      {listed.length===0&&<p className="empty-slot">{!data.inventory?'Загружаем гардероб…':setFilter?(future?'В этом комплекте нет неполученных вещей для выбранного слота.':'В этом комплекте пока нет полученных вещей для выбранного слота.'):future?'Все вещи этого слота уже у вас.':'В этом слоте пока нет вещей. Они появятся по мере обучения.'}</p>}

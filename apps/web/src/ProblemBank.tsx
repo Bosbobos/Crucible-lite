@@ -2,16 +2,16 @@
 import React, {useEffect, useState} from 'react';
 import {ErrorNotice, InlineLoading} from './Feedback';
 import {api} from './api';
-import type {Obj} from './api';
+import type {Catalog, CatalogProblem} from './domainTypes';
 import {ChoiceButtons} from './Choice';
 import {sortProblems} from './LibraryAtlasModel';
 import {MathText} from './MarkdownView';
 import {sections} from './studyLabels';
 
 export function ProblemBank({problems,busy,query,section,onQuery,onSection,onPreview,onStart,children}:{
- problems:Obj[];busy:boolean;query:string;section:string;children?:React.ReactNode;
+ problems:CatalogProblem[];busy:boolean;query:string;section:string;children?:React.ReactNode;
  onQuery:(value:string)=>void;onSection:(value:string)=>void;
- onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
+ onPreview:(problem:CatalogProblem)=>void;onStart:(problem:CatalogProblem)=>void;
 }){
  const filtered=problems.filter(p=>(!section||p.section===section)&&[p.id,p.title,p.skill_title,p.primary_skill_id].join(' ').toLowerCase().includes(query.toLowerCase()));
  return <>
@@ -35,7 +35,7 @@ export function ProblemPreview({problemId,releaseId,pool}:{problemId:string;rele
  const [retry,setRetry]=useState(0);
  useEffect(()=>{
   const controller=new AbortController();
-  api('content/problems/'+encodeURIComponent(problemId)+'?release_id='+encodeURIComponent(releaseId)+(pool==='extension'?'&pool=extension':''),'GET',undefined,controller.signal)
+  api<{statement:string}>('content/problems/'+encodeURIComponent(problemId)+'?release_id='+encodeURIComponent(releaseId)+(pool==='extension'?'&pool=extension':''),'GET',undefined,controller.signal)
    .then(({statement})=>{if(!controller.signal.aborted)setResult({statement});})
    .catch(()=>{if(!controller.signal.aborted)setResult({error:true});});
   return ()=>controller.abort();
@@ -46,15 +46,15 @@ export function ProblemPreview({problemId,releaseId,pool}:{problemId:string;rele
 }
 
 export function ExtensionBank({releaseId,busy,onPreview,onStart}:{
- releaseId:string;busy:boolean;onPreview:(problem:Obj)=>void;onStart:(problem:Obj)=>void;
+ releaseId:string;busy:boolean;onPreview:(problem:CatalogProblem)=>void;onStart:(problem:CatalogProblem)=>void;
 }){
  const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('');
- const [data,setData]=useState<Obj[]|null>(null),[error,setError]=useState(false),[retry,setRetry]=useState(0);
+ const [data,setData]=useState<CatalogProblem[]|null>(null),[error,setError]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{
   if(!open)return;
   const controller=new AbortController();
-  api('content/catalog?pool=extension&release_id='+encodeURIComponent(releaseId),'GET',undefined,controller.signal)
-    .then(catalog=>{if(!controller.signal.aborted)setData(sortProblems(catalog.problems.map((problem:Obj)=>({...problem,content_release_id:releaseId}))));})
+  api<Catalog>('content/catalog?pool=extension&release_id='+encodeURIComponent(releaseId),'GET',undefined,controller.signal)
+    .then(catalog=>{if(!controller.signal.aborted)setData(sortProblems(catalog.problems.map(problem=>({...problem,content_release_id:releaseId}))));})
     .catch(()=>{if(!controller.signal.aborted)setError(true);});
   return ()=>controller.abort();
  },[open,releaseId,retry]);

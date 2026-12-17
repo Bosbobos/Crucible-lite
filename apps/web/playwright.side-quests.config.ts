@@ -1,7 +1,6 @@
-import {defineConfig} from '@playwright/test';
-import base from './playwright.reader.config';
+import {createMockConfig} from './playwright.base.config';
 
-export default defineConfig(base, {
+export default createMockConfig({
   testMatch: ['side-quests.spec.ts'],
   outputDir: '../../.private/evidence/side-quests-out',
 });

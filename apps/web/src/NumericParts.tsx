@@ -3,7 +3,9 @@ import {MathText} from './MarkdownView';
 /* Числовой ответ по пунктам (a), (b)…: поле numeric_answer несёт JSON {id пункта: строка}.
    Пункты без числовой проверки ответа здесь не имеют — их оценивают самопроверкой по эталону. */
 
-type Obj = Record<string, any>;
+export type NumericPartDesc = {id: string; label?: string; title?: string; prompt?: string; kind?: string; weight?: number};
+export type NumericPartGradeEntry = {verdict?: string; correct?: boolean; passed?: boolean; parsed_value?: string; expected?: string; actual?: string; message?: string; status?: string; tolerance?: number};
+export type NumericPartGrade = {part_results?: Record<string, NumericPartGradeEntry>};
 export type NumericPartMeta = {part_id: string; rounding_digits?: number | null; unit_hint?: string | null};
 
 export function readPartAnswers(raw: string | null | undefined): Record<string, string> {
@@ -27,12 +29,12 @@ export function allPartsFilled(raw: string, meta: NumericPartMeta[]): boolean {
   return meta.every(m => (answers[m.part_id] || '').trim());
 }
 
-export function partTitle(parts: Obj[], partId: string): string {
+export function partTitle(parts: NumericPartDesc[], partId: string): string {
   return parts.find(p => p.id === partId)?.title || partId;
 }
 
 /** Ответ строкой для сверки и истории: «(a): 0.25», по строке на пункт. */
-export function formatPartAnswers(raw: string, meta: NumericPartMeta[], parts: Obj[]): string {
+export function formatPartAnswers(raw: string, meta: NumericPartMeta[], parts: NumericPartDesc[]): string {
   const answers = readPartAnswers(raw);
   return meta.filter(m => (answers[m.part_id] || '').trim())
     .map(m => `${partTitle(parts, m.part_id)}: ${answers[m.part_id].trim()}`).join('\n');
@@ -46,7 +48,7 @@ function hint(meta: NumericPartMeta): string {
 
 export function NumericPartsFields({meta, parts, value, onChange, disabled, only}: {
   meta: NumericPartMeta[];
-  parts: Obj[];
+  parts: NumericPartDesc[];
   value: string;
   onChange: (next: string) => void;
   disabled?: boolean;
@@ -73,7 +75,7 @@ export function NumericPartsFields({meta, parts, value, onChange, disabled, only
 }
 
 /** Введённые ответы для сверки с эталоном: подпись пункта формулой, значение моноширинным. */
-export function NumericPartAnswers({raw, meta, parts}: {raw: string; meta: NumericPartMeta[]; parts: Obj[]}) {
+export function NumericPartAnswers({raw, meta, parts}: {raw: string; meta: NumericPartMeta[]; parts: NumericPartDesc[]}) {
   const answers = readPartAnswers(raw);
   const filled = meta.filter(m => (answers[m.part_id] || '').trim());
   return filled.length ? <ul className="numeric-part-results">
@@ -81,8 +83,8 @@ export function NumericPartAnswers({raw, meta, parts}: {raw: string; meta: Numer
   </ul> : null;
 }
 
-export function NumericPartResults({grade, parts}: {grade: Obj; parts: Obj[]}) {
-  const results: Record<string, Obj> = grade.part_results || {};
+export function NumericPartResults({grade, parts}: {grade: NumericPartGrade; parts: NumericPartDesc[]}) {
+  const results: Record<string, NumericPartGradeEntry> = grade.part_results || {};
   return <ul className="numeric-part-results">
     {Object.entries(results).map(([pid, r]) => (
       <li key={pid} className={r.passed ? 'is-pass' : 'is-fail'}>

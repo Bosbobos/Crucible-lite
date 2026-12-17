@@ -1116,7 +1116,7 @@ export declare namespace Character {
   interface CharacterSummaryResponse {
     xp: number;
     level: number;
-    chronicles?: Record<string, unknown> | Array<unknown>;
+    chronicles?: number | Record<string, unknown> | Array<unknown>;
     rank: Record<string, unknown>;
     metrics?: Record<string, unknown>;
     computed_at?: string | null;

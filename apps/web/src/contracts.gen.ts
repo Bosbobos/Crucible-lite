@@ -357,7 +357,8 @@ export declare namespace Practice {
   }
   interface ContestResponse {
     id: string;
-    status: string;
+    status?: string | null;
+    state?: string | null;
     revision: number;
     track_id?: string | null;
     contest_id?: string | null;
@@ -717,7 +718,7 @@ export declare namespace Practice {
     id: string;
     topic_id: string;
     material_kind: string;
-    content_release_id: string;
+    content_release_id?: string | null;
     chapter_index?: number | null;
     chapter_title?: string | null;
     scope: string;

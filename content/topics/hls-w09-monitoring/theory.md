@@ -115,12 +115,8 @@ rate(node_disk_reads_completed_total{instance="$node",job="$job"}[$__rate_interv
 
 Для сбора метрик с разных экспортеров на узле на схеме семинара используется прокси-экспортер `exporter_exporter`:
 
-```mermaid
-flowchart LR
-    P[Prometheus] --> DB[(prometheus DB)]
-    P --> EE[exporter_exporter]
-    EE --> NE[node_exporter]
-    EE --> KE[kafka_exporter]
+```asd-widget
+{"type": "arch-diagram", "eyebrow": "Схема · Семинар 9, слайд 12", "title": "Отправка метрик в Prometheus через exporter_exporter", "width": 820, "height": 230, "legend": false, "nodes": [{"id": "prom", "label": "Prometheus", "kind": "service", "x": 30, "y": 24, "w": 170, "h": 52, "note": "Периодически опрашивает (Pull) endpoint экспортеров, складывает точки в свою TSDB и отвечает на запросы PromQL."}, {"id": "db", "label": "prometheus DB", "sub": "TSDB", "kind": "db", "x": 30, "y": 144, "w": 170, "h": 64, "note": "База временных рядов Prometheus: хранит значения метрик с метками и временем."}, {"id": "ee", "label": "exporter_exporter", "kind": "gate", "x": 310, "y": 82, "w": 190, "h": 66, "note": "Единый HTTP-прокси на хосте: проксирует запросы Prometheus к нужным локальным экспортерам по одному порту."}, {"id": "ne", "label": "node_exporter", "kind": "service", "x": 600, "y": 30, "w": 190, "h": 50, "note": "Собирает системные метрики Linux (CPU, Vmemory, IO, NET, proc)."}, {"id": "ke", "label": "kafka_exporter", "kind": "service", "x": 600, "y": 135, "w": 190, "h": 50, "note": "Отдаёт метрики брокера Kafka (топики, партиции, отставание консьюмеров)."}], "edges": [{"from": "prom", "to": "db", "label": "запись"}, {"from": "prom", "to": "ee", "label": "Pull /metrics"}, {"from": "ee", "to": "ne"}, {"from": "ee", "to": "ke"}]}
 ```
 
 > [!note]- Пояснение не из слайдов · зачем нужен `exporter_exporter` и что делает `rate(...)`

@@ -53,3 +53,11 @@ html.sw-holding main.main>*{opacity:.001!important}
 .m-await-trail{fill:none;stroke:var(--motion-ember);stroke-width:1.4;stroke-linecap:round;stroke-opacity:.7}
 .m-await-head{fill:none;stroke:var(--motion-await-head);stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(255,180,90,.8))}
 @media (prefers-reduced-motion: reduce){.m-sweep,.m-await{display:none}}
+/* Лунный вариант (экраны Жизни, класс ставит main.tsx): контуры, искры и чертёж — холодное серебро вместо янтаря.
+   !important — у искр свечение задано inline (softSpark). */
+html.motion-moon{--motion-ember:var(--motion-moon-ember);--motion-scorch:var(--motion-moon-scorch);--motion-spark:var(--motion-moon-spark);--motion-await-head:var(--motion-moon-await-head)}
+html.motion-moon .dk-trail{filter:drop-shadow(0 0 1.5px rgba(150,170,240,.6))!important}
+html.motion-moon .dk-spark{filter:drop-shadow(0 0 2.5px rgba(214,224,255,.95)) drop-shadow(0 0 6px rgba(140,160,236,.7))!important}
+html.motion-moon .dk-scorch,html.motion-moon .dk-scorch-hold{filter:drop-shadow(0 0 1.2px rgba(150,170,240,.5))!important}
+/* под чертежом Жизни оранжерея остаётся на месте: прячется только стекло с содержимым */
+html.boot-blueprint main.main .life-bg-wrap{visibility:visible}

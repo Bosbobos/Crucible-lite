@@ -1,10 +1,11 @@
-// Настройки: план дня, время в фокусе, часовой пояс, интерфейс, данные и выход (язык v8).
+// Настройки: план дня, время в фокусе, часовой пояс, интерфейс, Жизнь, данные и выход (язык v8).
 // Каждый выбор сохраняется сразу — без отдельной кнопки «Сохранить».
 import {useState, useSyncExternalStore, type CSSProperties} from 'react';
 import {SheetHead} from './SheetHead';
 import {ChoiceButtons} from './Choice';
 import {PRACTICE_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
+import {LifeSettingsSection} from './life/LifeSettingsSection';
 import {SWITCH_INK, SWITCH_MORPH, SWITCH_VARIANTS, setSwitchInkMs, setSwitchMorphMs, setSwitchVariant, subscribeSwitchVariant, switchInkMs, switchMorphMs, switchVariant, type SwitchVariant} from './lib/motion/switch';
 
 import type {CharacterPreferencesData, ExportJob, LearningSettings, LearningSettingsPatch} from './domainTypes';
@@ -100,6 +101,8 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
           options={[{value: 'off', label: 'Выключен', disabled: prefsBusy}, {value: 'on', label: 'Без декора и героя', disabled: prefsBusy}]}/>
       </> : <p className="settings-note">Настройки героя загружаются…</p>}
     </section>
+
+    <LifeSettingsSection/>
 
     <section className="v8-panel settings-sheet" aria-labelledby="settings-data">
       <div className="v8-panel-head"><h2 id="settings-data">Данные</h2><span>{syncLabel}</span></div>

@@ -1,14 +1,12 @@
-// Сцены движения «Тление» для личного слоя Жизни (Покои, Лист дня, Ретроспектива).
-// Переиспользует примитивы apps/web/src/lib/motion/engine.ts (outline, materialize, heroDawn, inscribe, smolder, spark)
-// без вмешательства в общие учебные сцены и boot-последовательность.
+// Сцена движения для личного слоя Жизни (Покои, Лист дня, Ретроспектива) — лунный вариант «Тления»:
+// контуры и искры серебристо-синие (html.motion-moon в motion.css), «Надпись» и тление — лунные, без янтаря и красного.
+// Уровни — как у остальных экранов (useScreenMotion): полная сцена — пока экран грузится (поверх чертежа), иначе —
+// короткая смена листа (switch.ts) или лёгкая сцена внутри экрана (соседний день).
 import {
   edgePaths,
   fadeIn,
-  finishAll,
-  heroDawn,
   inscribe,
   later,
-  materialize,
   outline,
   pageOverlay,
   play,
@@ -19,20 +17,76 @@ import {
   SMOOTH,
   type Outline,
 } from '../lib/motion/engine';
+import type {Scene} from '../lib/motion/scenes';
 
 export type LifeMotionView = 'sanctuary' | 'day' | 'retro';
 
 const q = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const qa = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 
-/** Запускает сцену «Тления» для активного экрана Жизни. Возвращает функцию очистки при размонтировании. */
-export function runLifeMotion(view: LifeMotionView, container: HTMLElement | null): () => void {
-  if (!container || reducedMotion()) return () => {};
-  finishAll();
+const moonSmolder = (el: Element | null | undefined, delay: number, ember: number, dur: number) =>
+  smolder(el, {delay, ember, dur, moon: true});
+
+/** Проступание в лунном свете: элемент выходит из холодной полутьмы, контур гаснет. */
+function moonMaterialize(el: Element | null | undefined, at: number, o?: Outline | null) {
+  if (!el) return;
+  play(el, [
+    {opacity: 0, filter: 'brightness(.62) saturate(.55)'},
+    {opacity: .8, filter: 'brightness(.86) saturate(.8)', offset: .35},
+    {opacity: 1, filter: 'none'},
+  ], {duration: 480, delay: at, fill: 'backwards', easing: SMOOTH});
+  o?.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 420, delay: at + 60, fill: 'forwards', easing: 'ease-in'})
+    .addEventListener('finish', () => ln.remove()));
+}
+
+/** Герой выходит из силуэта на лунный свет. */
+function moonDawn(img: Element | null | undefined, d: number, ms = 1200) {
+  if (!img) return;
+  play(img, [
+    {opacity: 0, filter: 'brightness(0)'},
+    {opacity: .9, filter: 'brightness(.12) saturate(.4)', offset: .22},
+    {opacity: 1, filter: 'brightness(1.04) saturate(.9) drop-shadow(0 0 8px rgba(170,186,240,.32))', offset: .7},
+    {opacity: 1, filter: 'none'},
+  ], {duration: ms, delay: d, fill: 'backwards', easing: SMOOTH});
+}
+
+const currentView = (): LifeMotionView => {
+  const v = q('.life-stage')?.dataset.lifeView;
+  return v === 'day' || v === 'retro' ? v : 'sanctuary';
+};
+
+/** Сцена экрана Жизни для useScreenMotion: вид берётся из data-life-view у .life-stage. */
+export const lifeScene: Scene = level => {
+  const container = q('.life-stage');
+  if (!container || reducedMotion()) return;
+  if (level === 'light') {
+    lightLife(container);
+    return;
+  }
+  runLifeMotion(currentView(), container);
+};
+lifeScene.root = '.life-sheet';
+
+/** Лёгкая сцена (соседний день, другой период): заголовок тлеет лунным, одна быстрая искра по кромке шапки. */
+function lightLife(container: HTMLElement) {
+  const sheet = q('.life-sheet', container);
+  if (!sheet) return;
+  const h1 = q('.life-h1', sheet);
+  moonSmolder(h1, 0, 1.1, 440);
+  const head = q('.life-head', sheet);
+  if (head) {
+    const svg = pageOverlay();
+    edgePaths(head, document.documentElement, 'b').forEach(p => spark(svg, p, 0, 260));
+    later(500, () => removeOverlay(svg));
+  }
+}
+
+/** Полная сцена: контуры выжигаются лунным серебром, лист проступает из полутьмы. */
+function runLifeMotion(view: LifeMotionView, container: HTMLElement) {
 
   const root = document.documentElement;
   const sheet = q('.life-sheet', container);
-  if (!sheet) return () => {};
+  if (!sheet) return;
 
   const svg = pageOverlay();
   let ready = 0;
@@ -75,12 +129,12 @@ export function runLifeMotion(view: LifeMotionView, container: HTMLElement | nul
     const retroOut = retroStrip ? add(outline(retroStrip, 'rect', 180, root, svg)) : null;
 
     const A = Math.min(ready + 40, 420);
-    materialize(sheet, A, sheetOut);
+    moonMaterialize(sheet, A, sheetOut);
 
     // Шапка: заголовок прописывается, по золотому разделителю бежит искра
     const head = q('.life-head', sheet);
     const h1 = q('.life-h1', sheet);
-    if (h1) inscribe(h1, {delay: A + 40});
+    if (h1) inscribe(h1, {delay: A + 40, moon: true});
     if (head) {
       edgePaths(head, root, 'b').forEach(p => spark(svg, p, A + 110, 380));
     }
@@ -89,31 +143,31 @@ export function runLifeMotion(view: LifeMotionView, container: HTMLElement | nul
     const headR = q('.life-head-r', sheet);
     if (headR) {
       fadeIn(headR, A + 150, 360);
-      smolder(headR, {delay: A + 170, ember: 0.55, dur: 460});
+      moonSmolder(headR, A + 170, 0.55, 460);
     }
 
     // Свободный рыцарь в оранжерее мягко проявляется светом
     const heroImg = q('.life-hero-img', sheet);
     if (heroImg) {
-      heroDawn(heroImg, A + 90, 1200);
+      moonDawn(heroImg, A + 90, 1200);
     }
 
     // Карточки памяти и недавних дней
     cardOuts.forEach(({card, out, idx}) => {
       const d = A + 90 + idx * 60;
-      materialize(card, d, out);
-      smolder(card, {delay: d + 40, ember: 0.45, dur: 420});
+      moonMaterialize(card, d, out);
+      moonSmolder(card, d + 40, 0.45, 420);
     });
 
     // Полоса текущей недели (когда архив ещё молодой)
     weekCells.forEach((cell, i) => {
       const d = A + 180 + i * 45;
       fadeIn(cell, d, 320);
-      smolder(cell, {delay: d + 20, ember: 0.4, dur: 380});
+      moonSmolder(cell, d + 20, 0.4, 380);
     });
 
     if (retroStrip && retroOut) {
-      materialize(retroStrip, A + 280, retroOut);
+      moonMaterialize(retroStrip, A + 280, retroOut);
     }
 
     later(A + 1500, () => removeOverlay(svg));
@@ -124,29 +178,29 @@ export function runLifeMotion(view: LifeMotionView, container: HTMLElement | nul
     const photoOut = photo ? add(outline(photo, 'rect', 130, root, svg)) : null;
 
     const A = Math.min(ready + 35, 360);
-    materialize(sheet, A, sheetOut);
+    moonMaterialize(sheet, A, sheetOut);
 
     const head = q('.life-head', sheet);
     const h1 = q('.life-h1', sheet);
-    if (h1) inscribe(h1, {delay: A + 30});
+    if (h1) inscribe(h1, {delay: A + 30, moon: true});
     if (head) {
       edgePaths(head, root, 'b').forEach(p => spark(svg, p, A + 90, 360));
     }
 
     const mainCol = q('.life-main-col', sheet);
     if (mainCol) fadeIn(mainCol, A + 100, 360);
-    if (panel && panelOut) materialize(panel, A + 130, panelOut);
+    if (panel && panelOut) moonMaterialize(panel, A + 130, panelOut);
     if (photo && photoOut) {
-      materialize(photo, A + 170, photoOut);
+      moonMaterialize(photo, A + 170, photoOut);
       const img = q('img', photo);
-      if (img) heroDawn(img, A + 190, 950);
+      if (img) moonDawn(img, A + 190, 950);
     }
 
     const footer = q('.life-footer', sheet);
     if (footer) {
       fadeIn(footer, A + 220, 360);
       const promptTxt = q('.life-prompt-txt', footer);
-      if (promptTxt) smolder(promptTxt, {delay: A + 250, ember: 0.65, dur: 520});
+      if (promptTxt) moonSmolder(promptTxt, A + 250, 0.65, 520);
     }
 
     later(A + 1350, () => removeOverlay(svg));
@@ -154,11 +208,11 @@ export function runLifeMotion(view: LifeMotionView, container: HTMLElement | nul
     // Ретроспектива
     const rows = [...qa('.life-rw-row', sheet), ...qa('.life-rm-cell:not(.pad)', sheet)];
     const A = Math.min(ready + 35, 340);
-    materialize(sheet, A, sheetOut);
+    moonMaterialize(sheet, A, sheetOut);
 
     const head = q('.life-head', sheet);
     const h1 = q('.life-h1', sheet);
-    if (h1) inscribe(h1, {delay: A + 30});
+    if (h1) inscribe(h1, {delay: A + 30, moon: true});
     if (head) edgePaths(head, root, 'b').forEach(p => spark(svg, p, A + 90, 360));
 
     rows.slice(0, 31).forEach((row, i) => {
@@ -167,8 +221,4 @@ export function runLifeMotion(view: LifeMotionView, container: HTMLElement | nul
 
     later(A + 1200, () => removeOverlay(svg));
   }
-
-  return () => {
-    finishAll();
-  };
 }

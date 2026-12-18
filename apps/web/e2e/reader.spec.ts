@@ -69,6 +69,8 @@ test.beforeEach(async ({page}) => {
     else if (path === 'practice/attempts/reader-attempt') data = restoredAttempt;
     else if (path === 'content/catalog') data = {content_release_id: 'synthetic', problems: [], topics: [0,1,2].map(i => ({id: 'reader-' + i, title: i ? ['','Линейность и суммы','Вероятности событий'][i] : material.title, materials: {core: true}}))};
     else if (path.startsWith('content/topics/')) data = material;
+    else if (path === 'life/privacy') data = {work_mode: false, revision: 1};
+    else if (path === 'life/bootstrap') data = {work_mode: false, today_date: '2026-12-05', time_of_day: 'day', settings: {revision: 1, timezone: 'Europe/Moscow', day_boundary_hour: 5, glass_mode: 'clear', base_opacity: 32, work_mode: false}};
     else throw new Error('Unexpected API request: ' + path);
     await route.fulfill({json: data});
   });
@@ -361,9 +363,10 @@ test('список материалов, поиск и экран вопросо
   await expect(page.getByRole('region', {name: 'Вопросы по задачам', exact: true})).toBeVisible();
 });
 
-test('атласа героя нет: семь пунктов навигации, старые адреса ведут в оверлей и Библиотеку', async ({page}) => {
+test('атласа героя нет: шесть пунктов навигации, старые адреса ведут в оверлей и Библиотеку', async ({page}) => {
   const nav = page.getByRole('navigation', {name: 'Основная навигация'});
-  await expect(nav.getByRole('button')).toHaveText(['Сегодня', 'Жизнь', 'Стол', 'Контест', 'Библиотека', 'Разбор', 'Сайд-квесты']);
+  // «Жизнь» — не учебный экран: она стоит внизу, над «Анимацией»
+  await expect(nav.getByRole('button')).toHaveText(['Сегодня', 'Стол', 'Контест', 'Библиотека', 'Разбор', 'Сайд-квесты']);
   for (const old of ['/character', '/collection']) {
     await page.goto(old);
     await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);

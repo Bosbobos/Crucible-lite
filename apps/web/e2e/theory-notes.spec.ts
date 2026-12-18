@@ -46,9 +46,9 @@ test('пометы и выделения к фразам и страницам, 
   await characterFixture(page);
 
   await page.goto('/materials');
-  // Пометы — часть Библиотеки, новая вкладка в боковой навигации не добавляется.
+  // Пометы — часть Библиотеки, новая вкладка в боковой навигации не добавляется («Жизнь» стоит внизу, вне основной навигации).
   const navButtons = page.getByRole('navigation', {name: 'Основная навигация'}).getByRole('button');
-  await expect(navButtons).toHaveCount(7);
+  await expect(navButtons).toHaveCount(6);
   await expect(navButtons.filter({hasText: 'Библиотека'})).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('select')).toHaveCount(0);
 

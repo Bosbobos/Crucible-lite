@@ -2,6 +2,6 @@
 import {createMockConfig} from './playwright.base.config';
 
 export default createMockConfig({
-  testMatch: ['reader.spec.ts', 'wheel-gesture.spec.ts', 'curriculum.spec.ts', 'desk-navigation.spec.ts', 'review.spec.ts', 'numeric-parts.spec.ts'],
+  testMatch: ['reader.spec.ts', 'wheel-gesture.spec.ts', 'curriculum.spec.ts', 'desk-navigation.spec.ts', 'review.spec.ts', 'numeric-parts.spec.ts', 'life.spec.ts'],
   outputDir: '../../.private/evidence/reader',
 });

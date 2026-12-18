@@ -12,11 +12,9 @@ import {
   fetchSanctuary,
   saveLifeDay,
   sealLifeDay,
-  setLifePrivacy,
   updateLifeBookmark,
   updateLifeFeeling,
   updateLifePhoto,
-  updateLifeSettings,
   uploadLifePhoto,
 } from './api';
 import {
@@ -26,7 +24,10 @@ import {
   resolveDayVisual,
 } from './dayVisual';
 import {LifeDaySheet} from './LifeDaySheet';
-import {runLifeMotion} from './lifeMotion';
+import {lifeScene} from './lifeMotion';
+import {noteWorkMode, useWorkMode} from './privacy';
+import {PinDialog} from './WorkMode';
+import {useScreenMotion} from '../lib/motion/useScreenMotion';
 import {LifeRetrospective} from './LifeRetrospective';
 import {LifeSanctuary} from './LifeSanctuary';
 import type {
@@ -96,17 +97,15 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   const [retro, setRetro] = useState<LifeRetrospectiveData | null>(null);
   const [loadingRetro, setLoadingRetro] = useState(false);
 
-  const [opticsOpen, setOpticsOpen] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const workMode = useWorkMode(false);
 
   const dayRef = useRef<LifeDay | null>(null);
   dayRef.current = day;
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const lastMotionKey = useRef<string | null>(null);
   const dirtyRef = useRef(false);
   const autosaveTimer = useRef<number | null>(null);
   const saveChain = useRef<Promise<LifeDay | null>>(Promise.resolve(null));
-  const settingsTimer = useRef<number | null>(null);
 
   const subview = route.lifeView || 'sanctuary';
   const activeDayDate = route.lifeDate || boot?.today_date || new Date().toISOString().slice(0, 10);
@@ -123,6 +122,13 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
     try {
       const data = await fetchLifeBootstrap();
       setBoot(data);
+      noteWorkMode(Boolean(data.work_mode));
+      if (data.work_mode) {
+        // личное скрыто: не держим в памяти ничего из уже открытого
+        setSanctuary(null);
+        setDay(null);
+        setRetro(null);
+      }
       if (!data.work_mode && data.settings) {
         setSettings(data.settings);
         setFeelingsDict(data.feelings || []);
@@ -138,6 +144,12 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   useEffect(() => {
     void loadBootstrap();
   }, [loadBootstrap]);
+
+  // Режим «Работа» переключили кнопкой на верхней панели — перечитываем пространство
+  useEffect(() => {
+    if (workMode === null || !boot || Boolean(boot.work_mode) === workMode) return;
+    void loadBootstrap();
+  }, [workMode, boot, loadBootstrap]);
 
   // Загружаем Покои
   const refreshSanctuary = useCallback(async () => {
@@ -254,24 +266,6 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
     }
   }, [flushSave, showToast]);
 
-  const handlePersistSettings = useCallback((patch: {glass_mode?: LifeGlassMode; base_opacity?: number}) => {
-    setSettings(prev => (prev ? {...prev, ...patch} : prev));
-    if (settingsTimer.current) window.clearTimeout(settingsTimer.current);
-    settingsTimer.current = window.setTimeout(() => {
-      setSettings(cur => {
-        if (!cur) return cur;
-        void updateLifeSettings({
-          expected_revision: cur.revision,
-          glass_mode: cur.glass_mode,
-          base_opacity: cur.base_opacity,
-        })
-          .then(updated => setSettings(updated))
-          .catch(() => {});
-        return cur;
-      });
-    }, 350);
-  }, []);
-
   const handleQuickMoment = useCallback(async () => {
     try {
       const created = await createLifeBookmark({source: 'web'});
@@ -285,15 +279,6 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
     }
   }, [subview, refreshSanctuary, showToast]);
 
-  const handleTogglePrivacy = useCallback(async (lock: boolean) => {
-    try {
-      await setLifePrivacy(lock);
-      await loadBootstrap();
-    } catch (e: any) {
-      showToast(e?.message || 'Не удалось изменить режим приватности');
-    }
-  }, [loadBootstrap, showToast]);
-
   const ambientScales = subview === 'day' && day
     ? day
     : ambientScalesForTimeOfDay(boot?.time_of_day || 'day');
@@ -303,32 +288,27 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   const baseOpacity = settings?.base_opacity ?? 32;
   const stageStyle = computeStageStyle(stageVis, glassMode, baseOpacity);
 
-  // Анимация входа «Тление» для экранов Жизни (Покои, Лист дня, Ретроспектива)
-  const motionKey = !boot || boot.work_mode || loadingBoot
+  // Анимация экрана — общий механизм (useScreenMotion): полная лунная сцена играет, пока экран грузится
+  // (поверх чертежа), при смене экрана — короткая смена листа, внутри экрана (соседний день) — лёгкая сцена.
+  const locked = Boolean(boot?.work_mode) || Boolean(bootError);
+  const motionKey = locked
     ? null
-    : subview === 'sanctuary' && sanctuary && !loadingSanctuary
-      ? 'sanctuary'
-      : subview === 'day' && day && !loadingDay
-        ? `day:${day.day_date}`
-        : subview === 'retro' && retro && !loadingRetro
-          ? `retro:${retroPeriod}:${retro.start}`
-          : null;
-
-  useEffect(() => {
-    if (!motionKey || lastMotionKey.current === motionKey) return;
-    lastMotionKey.current = motionKey;
-    let cleanup = () => {};
-    const raf = window.requestAnimationFrame(() => {
-      cleanup = runLifeMotion(subview, stageRef.current);
-    });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      cleanup();
-    };
-  }, [motionKey, subview]);
+    : subview === 'day'
+      ? `life:day:${activeDayDate}`
+      : subview === 'retro'
+        ? `life:retro:${retroPeriod}:${route.lifeDate || ''}`
+        : 'life:sanctuary';
+  const motionReady = !loadingBoot && Boolean(boot) && (
+    subview === 'day'
+      ? Boolean(day) && !loadingDay && day?.day_date === activeDayDate
+      : subview === 'retro'
+        ? Boolean(retro) && !loadingRetro
+        : Boolean(sanctuary)
+  );
+  useScreenMotion({key: motionKey, ready: motionReady, policy: {kind: 'load'}, scene: lifeScene});
 
   return (
-    <div ref={stageRef} className={`life-stage ${subview !== 'day' ? 'show-right-arch' : ''}`} style={stageStyle}>
+    <div className={`life-stage ${subview !== 'day' ? 'show-right-arch' : ''}`} data-life-view={subview} style={stageStyle}>
       <div className="life-bg-wrap" aria-hidden="true">
         <img className="life-bg-layer" src="/life/garden-01-dew.jpg" alt="" style={{opacity: bgOps.dew, zIndex: 1}} />
         <img className="life-bg-layer" src="/life/garden-02-warm.jpg" alt="" style={{opacity: bgOps.warm, zIndex: 2}} />
@@ -338,7 +318,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
 
       <div className="life-glass-wrap">
         {loadingBoot ? (
-          <section className="life-liquid life-locked-box">
+          <section className="life-liquid life-locked-box" aria-busy="true">
             <h2 style={{fontFamily: 'var(--disp-font)', margin: 0, fontSize: '28px'}}>Покои</h2>
             <p className="life-sub">Загружаем пространство жизни…</p>
           </section>
@@ -351,47 +331,14 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
         ) : boot?.work_mode ? (
           <section className="life-liquid life-locked-box">
             <h2 style={{fontFamily: 'var(--disp-font)', margin: 0, fontSize: '30px'}}>Личное пространство скрыто</h2>
-            <p className="life-sub">Включён Work Mode — записи, фотографии и воспоминания не запрашиваются с сервера.</p>
-            <button type="button" className="life-btn-main" onClick={() => void handleTogglePrivacy(false)}>
-              <span>Открыть Покои</span>
+            <p className="life-sub">Включён режим «Работа» — записи, фотографии и воспоминания не запрашиваются с сервера.</p>
+            <button type="button" className="life-btn-main" onClick={() => setPinOpen(true)}>
+              <span>Открыть по PIN</span>
             </button>
+            <PinDialog open={pinOpen} onClose={() => setPinOpen(false)} />
           </section>
         ) : (
           <>
-            {opticsOpen && settings && (
-              <div className="life-optics-bar" style={{marginBottom: '8px', borderRadius: '12px'}}>
-                <span>Стекло:</span>
-                <button
-                  type="button"
-                  className={`life-tie-btn ${glassMode === 'clear' ? 'on' : ''}`}
-                  onClick={() => handlePersistSettings({glass_mode: 'clear', base_opacity: 32})}
-                >
-                  Clear
-                </button>
-                <button
-                  type="button"
-                  className={`life-tie-btn ${glassMode === 'tinted' ? 'on' : ''}`}
-                  onClick={() => handlePersistSettings({glass_mode: 'tinted', base_opacity: 62})}
-                >
-                  Tinted
-                </button>
-                <label style={{display: 'inline-flex', alignItems: 'center', gap: '8px'}}>
-                  <span>База плотности</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={86}
-                    value={baseOpacity}
-                    onChange={e => handlePersistSettings({base_opacity: Number(e.target.value)})}
-                  />
-                  <span className="num" style={{color: 'var(--metal-hi)', fontWeight: 600}}>{baseOpacity}%</span>
-                </label>
-                <button type="button" className="life-soft-act" style={{marginLeft: 'auto'}} onClick={() => setOpticsOpen(false)}>
-                  Готово
-                </button>
-              </div>
-            )}
-
             {subview === 'sanctuary' && (
               <LifeSanctuary
                 data={sanctuary}
@@ -401,15 +348,12 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
                 onOpenDay={(dayDate, readOnly) => onNavigate({page: 'life', lifeView: 'day', lifeDate: dayDate, lifeMode: readOnly ? 'read' : 'edit'})}
                 onOpenRetro={(period, anchor) => onNavigate({page: 'life', lifeView: 'retro', lifePeriod: period, lifeDate: anchor})}
                 onQuickMoment={() => void handleQuickMoment()}
-                onOpenOptics={() => setOpticsOpen(v => !v)}
-                opticsOpen={opticsOpen}
-                onLockWorkMode={() => void handleTogglePrivacy(true)}
               />
             )}
 
             {subview === 'day' && (
               loadingDay || !day ? (
-                <section className="life-liquid life-locked-box">
+                <section className="life-liquid life-locked-box" aria-busy="true">
                   <p className="life-sub">Открываем лист дня…</p>
                 </section>
               ) : (
@@ -511,8 +455,6 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
                       showToast(e?.message || 'Не удалось удалить фото');
                     }
                   }}
-                  onOpenOptics={() => setOpticsOpen(v => !v)}
-                  opticsOpen={opticsOpen}
                 />
               )
             )}

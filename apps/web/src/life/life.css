@@ -157,6 +157,11 @@
   font-family: inherit;
   color: inherit;
 }
+/* глобальные button/input{min-height:44px} растягивали чипы, образцы цвета, поля и мелкие кнопки Жизни: высоту задают их классы */
+.life-stage button,
+.life-stage input {
+  min-height: 0;
+}
 
 .life-bg-wrap {
   position: absolute;
@@ -262,6 +267,13 @@
 .life-corner.tr { right: 11px; top: 11px; transform: scaleX(-1); }
 .life-corner.bl { left: 11px; bottom: 11px; transform: scaleY(-1); }
 .life-corner.br { right: 11px; bottom: 11px; transform: scale(-1, -1); }
+/* уголки 44px стоят в 11px от края: шапка и подвал листа отступают от них, чтобы кнопки не налезали на орнамент */
+.life-corner ~ .life-head,
+.life-corner ~ .life-footer {
+  padding-left: 62px;
+  padding-right: 62px;
+}
+.life-corner ~ .life-head { padding-top: 16px; }
 
 /* ===== ШАПКА ЛИСТА / ПОКОЕВ ===== */
 .life-head {
@@ -726,26 +738,48 @@
 .life-tags-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .life-tag-chip {
   height: 31px;
-  border: 0;
   border-radius: var(--chip-r);
-  padding: 0 12px;
   background: var(--chip-bg);
   box-shadow: inset 0 1px 0 var(--lg-rim-top), inset 0 0 0 1px var(--divider);
   color: var(--ink);
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  align-items: stretch;
+  overflow: hidden;
   transition: border-radius .85s ease, background .2s;
 }
+.life-tag-chip > .tc-main,
+.life-tag-chip > .tc-val {
+  min-height: 0;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.life-tag-chip > button { cursor: pointer; }
+.life-tag-chip > button:hover { background: rgba(255, 250, 236, .08); }
 .life-tag-chip.on {
   background: linear-gradient(135deg, var(--btn-glass-a), var(--btn-glass-b));
   color: var(--btn-ink);
   box-shadow: inset 0 0 0 1px var(--metal-hi);
 }
-.life-tag-chip .tc-val { color: var(--metal-hi); font-weight: 600; font-variant-numeric: tabular-nums; }
+.life-tag-chip .tc-check { font-size: 10px; }
+.life-tag-chip.has-val > .tc-main { padding-right: 9px; }
+.life-tag-chip > .tc-val {
+  padding: 0 11px 0 9px;
+  border-left: 1px solid rgba(255, 244, 206, .32);
+  color: var(--metal-hi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.life-tag-chip > .tc-val.open { background: rgba(255, 244, 206, .14); }
 .life-tag-editor {
   padding: 7px 11px;
   border-radius: 10px;
@@ -1433,3 +1467,8 @@
   .life-sanc-body { padding-left: 16px; padding-right: 16px; }
   .life-rm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ===== РЕЖИМ «РАБОТА» НА ТЁМНОМ ХРОМЕ ===== */
+.shell:has(.life-main) .topbar .topbar-work-btn { color: var(--life-chrome-ink); }
+.shell:has(.life-main) .topbar .topbar-work-btn:hover:not(:disabled) { background: rgba(255, 250, 236, .12); color: var(--life-chrome-hi); }
+.shell:has(.life-main) .topbar .topbar-work-btn.on { box-shadow: inset 0 -2px var(--life-chrome-gold-b); }

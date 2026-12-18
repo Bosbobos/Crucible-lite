@@ -140,6 +140,8 @@
   --atlas-ink-soft: #3C474C;
   /* Система движения «Тление» (lib/motion/motion.css). */
   --motion-ember: #e8862e; --motion-scorch: #5b2a10; --motion-spark: #fff6dc; --motion-await-head: #fff1cf; --motion-mask: #000;
+  /* лунный вариант движения (экраны Жизни, html.motion-moon) */
+  --motion-moon-ember: #9fb0ec; --motion-moon-scorch: #b4c0ea; --motion-moon-spark: #f1f4ff; --motion-moon-await-head: #eef1ff;
 }
 @media (max-width: 1023px) {
   :root { --atlas-nav: 88px; --atlas-page-padding: 24px; }

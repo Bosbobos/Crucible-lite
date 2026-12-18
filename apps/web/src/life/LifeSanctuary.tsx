@@ -18,9 +18,6 @@ type Props = {
   onOpenDay: (dayDate: string, readOnly: boolean) => void;
   onOpenRetro: (period: 'week' | 'month', anchor?: string) => void;
   onQuickMoment: () => void;
-  onOpenOptics: () => void;
-  opticsOpen: boolean;
-  onLockWorkMode: () => void;
 };
 
 const WEEKDAY_SHORT_RU = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
@@ -63,9 +60,6 @@ export function LifeSanctuary({
   onOpenDay,
   onOpenRetro,
   onQuickMoment,
-  onOpenOptics,
-  opticsOpen,
-  onLockWorkMode,
 }: Props) {
   const [sparkIdx, setSparkIdx] = useState(0);
   const [sparkRevealed, setSparkRevealed] = useState(false);
@@ -143,12 +137,6 @@ export function LifeSanctuary({
           {todayHint && <span className="life-sub" style={{color: 'var(--ink-read)'}}>{todayHint}</span>}
           <button type="button" className="life-flag" onClick={onQuickMoment} title="Быстрая закладка момента">
             ◆ Момент
-          </button>
-          <button type="button" className={`life-flag ${opticsOpen ? 'on' : ''}`} onClick={onOpenOptics} title="Настройка прозрачности стекла">
-            Стекло
-          </button>
-          <button type="button" className="life-flag" onClick={onLockWorkMode} title="Скрыть личное пространство (Work Mode)">
-            Скрыть
           </button>
           <button type="button" className="life-btn-main" onClick={() => onOpenToday(todayReadOnly)}>
             <span>✦</span>

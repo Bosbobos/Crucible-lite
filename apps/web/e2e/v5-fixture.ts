@@ -133,6 +133,8 @@ export async function uiFixture(page:Page,activeId:string|null='P-049'){
   }else if(path.startsWith('content/topics/')){
    if(state.lateMaterial)await new Promise(resolve=>setTimeout(resolve,state.lateMaterial));
    const [,,id,part]=path.split('/');data=material(id,part);
+  }else if(path==='life/privacy'){data={work_mode:false,revision:1};
+  }else if(path==='life/bootstrap'){data={work_mode:false,today_date:'2026-12-05',time_of_day:'day',settings:{revision:1,timezone:'Europe/Moscow',day_boundary_hour:5,glass_mode:'clear',base_opacity:32,work_mode:false}};
   }else throw Error('Неожиданный GET '+path);
   await route.fulfill({json:structuredClone(data)});
  });

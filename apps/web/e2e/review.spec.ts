@@ -52,6 +52,8 @@ test.beforeEach(async ({page}) => {
     else if (path === 'practice/review-queue') data = {questions};
     else if (path === 'practice/error-notes') data = {notes, summary};
     else if (path === 'content/catalog') data = {content_release_id: 'synthetic', problems: [], topics: []};
+    else if (path === 'life/privacy') data = {work_mode: false, revision: 1};
+    else if (path === 'life/bootstrap') data = {work_mode: false, today_date: '2026-12-05', time_of_day: 'day', settings: {revision: 1, timezone: 'Europe/Moscow', day_boundary_hour: 5, glass_mode: 'clear', base_opacity: 32, work_mode: false}};
     else throw new Error('Unexpected API request: ' + path);
     await route.fulfill({json: data});
   });

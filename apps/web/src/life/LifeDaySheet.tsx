@@ -35,8 +35,6 @@ type Props = {
   onUploadPhoto: (file: File) => Promise<void>;
   onUpdatePhoto: (photoId: string, patch: {caption?: string; is_cover?: boolean}) => Promise<void>;
   onDeletePhoto: (photoId: string) => Promise<void>;
-  onOpenOptics: () => void;
-  opticsOpen: boolean;
 };
 
 const SCALES_META = [
@@ -83,8 +81,6 @@ export function LifeDaySheet({
   onUploadPhoto,
   onUpdatePhoto,
   onDeletePhoto,
-  onOpenOptics,
-  opticsOpen,
 }: Props) {
   const isRead = mode === 'read';
   const vis = resolveDayVisual(day);
@@ -152,34 +148,24 @@ export function LifeDaySheet({
     });
   }
 
-  function handleTagClick(def: LifeTagDef) {
+  /** Клик по тегу всегда включает или выключает его — одинаково для всех типов. Новый тег со значением сразу открывает редактор. */
+  function toggleTag(def: LifeTagDef) {
     if (isRead) return;
-    const existing = tagMap.get(def.id);
-    if (def.tag_type === 'fact') {
-      onChangeDay(prev => ({
-        ...prev,
-        tags: existing
-          ? prev.tags.filter(t => t.tag_id !== def.id)
-          : [...prev.tags, {tag_id: def.id, label: def.label, tag_type: def.tag_type, unit: def.unit, rating: null, num_value: null, duration_minutes: null}],
-      }));
-      setEditingTagId(null);
+    if (tagMap.has(def.id)) {
+      removeTag(def.id);
       return;
     }
-    if (!existing) {
-      const initial: LifeDayTag = {
-        tag_id: def.id,
-        label: def.label,
-        tag_type: def.tag_type,
-        unit: def.unit,
-        rating: def.tag_type === 'scale' ? 2 : null,
-        num_value: def.tag_type === 'number' ? 0 : null,
-        duration_minutes: def.tag_type === 'duration' ? 450 : null,
-      };
-      onChangeDay(prev => ({...prev, tags: [...prev.tags, initial]}));
-      setEditingTagId(def.id);
-    } else {
-      setEditingTagId(cur => (cur === def.id ? null : def.id));
-    }
+    const initial: LifeDayTag = {
+      tag_id: def.id,
+      label: def.label,
+      tag_type: def.tag_type,
+      unit: def.unit,
+      rating: def.tag_type === 'scale' ? 2 : null,
+      num_value: def.tag_type === 'number' ? 0 : null,
+      duration_minutes: def.tag_type === 'duration' ? 450 : null,
+    };
+    onChangeDay(prev => (prev.tags.some(t => t.tag_id === def.id) ? prev : {...prev, tags: [...prev.tags, initial]}));
+    setEditingTagId(def.tag_type === 'fact' ? null : def.id);
   }
 
   function patchTagValue(tagId: string, patch: Partial<LifeDayTag>) {
@@ -191,17 +177,17 @@ export function LifeDaySheet({
 
   function removeTag(tagId: string) {
     onChangeDay(prev => ({...prev, tags: prev.tags.filter(t => t.tag_id !== tagId)}));
-    setEditingTagId(null);
+    setEditingTagId(cur => (cur === tagId ? null : cur));
   }
 
-  function formatTagLabel(def: LifeTagDef, entry?: LifeDayTag) {
-    if (!entry) return def.label;
-    if (def.tag_type === 'fact') return def.label;
-    if (def.tag_type === 'fact_rating') return entry.rating !== null ? `${def.label} · ${entry.rating}/3` : def.label;
-    if (def.tag_type === 'scale') return entry.rating !== null ? `${def.label} · ${entry.rating}/3` : def.label;
-    if (def.tag_type === 'number') return `${def.label} · ${entry.num_value ?? 0}${def.unit ? ' ' + def.unit : ''}`;
-    if (def.tag_type === 'duration') return `${def.label} · ${formatDuration(entry.duration_minutes)}`;
-    return def.label;
+  /** Значение включённого тега для отдельного сегмента чипа; у факта значения нет. */
+  function tagValue(def: LifeTagDef, entry?: LifeDayTag): string | null {
+    if (!entry || def.tag_type === 'fact') return null;
+    if (def.tag_type === 'fact_rating') return entry.rating !== null ? `${entry.rating}/3` : 'оценить';
+    if (def.tag_type === 'scale') return entry.rating !== null ? `${entry.rating}/3` : 'оценить';
+    if (def.tag_type === 'number') return `${entry.num_value ?? 0}${def.unit ? ' ' + def.unit : ''}`;
+    if (def.tag_type === 'duration') return formatDuration(entry.duration_minutes);
+    return null;
   }
 
   const targetFeelForColor = feelingsDict.find(f => f.id === feelColorTargetId) || feelingsDict[0];
@@ -275,9 +261,6 @@ export function LifeDaySheet({
           </button>
           <button type="button" className={`life-flag ${day.exclude_from_random ? 'on' : ''}`} onClick={() => !isRead && onChangeDay(d => ({...d, exclude_from_random: !d.exclude_from_random}))}>
             ∅ Не в случайных
-          </button>
-          <button type="button" className={`life-flag ${opticsOpen ? 'on' : ''}`} onClick={onOpenOptics}>
-            Стекло
           </button>
         </div>
         <span className="life-jewel" aria-hidden="true" />
@@ -525,15 +508,39 @@ export function LifeDaySheet({
                   .map(def => {
                     const entry = tagMap.get(def.id);
                     const on = Boolean(entry);
+                    const value = tagValue(def, entry);
+                    if (isRead) {
+                      return (
+                        <span key={def.id} className="life-tag-chip on">
+                          <span className="tc-main">{def.label}</span>
+                          {value && <span className="tc-val">{value}</span>}
+                        </span>
+                      );
+                    }
                     return (
-                      <button
-                        key={def.id}
-                        type="button"
-                        className={`life-tag-chip ${on ? 'on' : ''}`}
-                        onClick={() => handleTagClick(def)}
-                      >
-                        <span>{formatTagLabel(def, entry)}</span>
-                      </button>
+                      <span key={def.id} className={`life-tag-chip ${on ? 'on' : ''} ${value ? 'has-val' : ''}`}>
+                        <button
+                          type="button"
+                          className="tc-main"
+                          aria-pressed={on}
+                          title={on ? 'Убрать тег' : 'Отметить тег'}
+                          onClick={() => toggleTag(def)}
+                        >
+                          {def.label}
+                          {on && <span className="tc-check" aria-hidden="true">✓</span>}
+                        </button>
+                        {value && (
+                          <button
+                            type="button"
+                            className={`tc-val ${editingTagId === def.id ? 'open' : ''}`}
+                            aria-expanded={editingTagId === def.id}
+                            aria-label={`${def.label}: изменить значение (${value})`}
+                            onClick={() => setEditingTagId(cur => (cur === def.id ? null : def.id))}
+                          >
+                            {value}
+                          </button>
+                        )}
+                      </span>
                     );
                   })}
                 {!isRead && (
@@ -549,7 +556,7 @@ export function LifeDaySheet({
                         if (e.key === 'Enter' && newTagText.trim()) {
                           const created = await onCreateTag(newTagText.trim(), newTagType);
                           setNewTagText('');
-                          if (created) handleTagClick(created);
+                          if (created) toggleTag(created);
                         }
                       }}
                     />
@@ -626,8 +633,7 @@ export function LifeDaySheet({
                       </>
                     );
                   })()}
-                  <button type="button" className="life-soft-act muted" style={{marginLeft: 'auto'}} onClick={() => removeTag(editingDef.id)}>Убрать тег</button>
-                  <button type="button" className="life-soft-act" onClick={() => setEditingTagId(null)}>Готово</button>
+                  <button type="button" className="life-soft-act" style={{marginLeft: 'auto'}} onClick={() => setEditingTagId(null)}>Готово</button>
                 </div>
               )}
             </div>

@@ -838,6 +838,8 @@ test('нумерация: «Контекст» не нумеруется, ном
 test('на телефоне свайп в сторону листает разделы, а таблица с прокруткой оставляет жест себе', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await expect(current(page)).toHaveAttribute('aria-label', 'Введение');
+  // читалка перешла в телефонный режим и слушает касания (иначе свайп уходил раньше и тест мигал)
+  await expect(page.locator('.reader-gesture-hint.is-touch')).toBeVisible();
   const swipe = (selector: string, dx: number, dy = 6) => page.evaluate(([sel, dx, dy]) => {
     const target = document.querySelector(sel as string)!;
     const r = target.getBoundingClientRect();
@@ -860,4 +862,24 @@ test('на телефоне свайп в сторону листает разд
   await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
   await swipe('.reader-chapter:not([hidden]) p', 120);
   await expect(current(page)).toHaveAttribute('aria-label', 'Введение');
+});
+
+test.describe('касание на телефоне', () => {
+  test.use({hasTouch: true});
+  test('первое касание прячет панели, но не сдвигает текст под пальцем: подсказка уходит со сменой раздела', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await expect(current(page)).toHaveAttribute('aria-label', 'Введение');
+    const hint = page.locator('.reader-gesture-hint.is-touch');
+    await expect(hint).toBeVisible();
+    const text = current(page).locator('.markdown p').first();
+    await text.scrollIntoViewIfNeeded();
+    const before = (await text.boundingBox())!;
+    await page.touchscreen.tap(195, before.y + before.height / 2);
+    await expect(page.locator('html')).toHaveClass(/reader-immersive/);
+    await expect(hint).toBeVisible();
+    expect(Math.abs((await text.boundingBox())!.y - before.y)).toBeLessThan(1);
+    await page.getByRole('button', {name: 'Следующий раздел', exact: true}).evaluate(el => (el as HTMLElement).click());
+    await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
+    await expect(hint).toHaveCount(0);
+  });
 });

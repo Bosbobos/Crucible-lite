@@ -102,6 +102,8 @@ export function useReaderTouch({area, enabled, index, count, visit}: {
     };
   }, [active, immersive]);
   useEffect(() => {if (!active) setImmersive(false);}, [active]);
+  // Подсказка уходит вместе со сменой раздела, а не под пальцем: иначе текст прыгает вверх в момент касания.
+  useEffect(() => {if (learnedBefore()) setLearned(true);}, [index]);
 
   useEffect(() => {
     const node = area.current;
@@ -132,7 +134,6 @@ export function useReaderTouch({area, enabled, index, count, visit}: {
       if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
       const {index: i, count: n, visit: go, zones: edges} = live.current;
       try {localStorage.setItem(LEARNED_KEY, '1');} catch { /* подсказка просто останется */ }
-      setLearned(true);
       const share = event.clientX / Math.max(1, window.innerWidth);
       if (edges && n > 1 && (share < EDGE || share > 1 - EDGE)) {
         const next = share < EDGE ? i - 1 : i + 1;
@@ -169,7 +170,6 @@ export function useReaderTouch({area, enabled, index, count, visit}: {
       const next = dx < 0 ? i + 1 : i - 1;
       if (n > 1 && next >= 0 && next < n) {
         try {localStorage.setItem(LEARNED_KEY, '1');} catch { /* подсказка просто останется */ }
-        setLearned(true);
         go(next);
       }
     };

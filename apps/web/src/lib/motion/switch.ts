@@ -71,6 +71,9 @@ function papers(root: Element, primaryOnly = false): Paper[] {
       if (!(c instanceof HTMLElement) || c.closest(SKIP)) continue;
       const r = c.getBoundingClientRect(), cs = getComputedStyle(c);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' || r.bottom <= 0 || r.top >= vh) continue;
+      // фон экрана, а не лист (оранжерея Жизни): главный лист — стекло внутри него. Иначе проявление прозрачностью
+      // ложится на обёртку стекла, и backdrop-filter плашки теряет фон — стекло на время перехода становится голым
+      if (c.hasAttribute('data-blueprint-through')) {walk(c, under, depth, level + 1); continue;}
       const bg = cs.backgroundColor;
       const area = r.width * r.height, side = Math.min(r.width, r.height);
       if (!transparent(bg) && bg !== under && area >= 3000 && side >= 16) {

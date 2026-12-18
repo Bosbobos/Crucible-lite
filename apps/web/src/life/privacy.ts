@@ -14,6 +14,9 @@ function set(next: boolean | null) {
   listeners.forEach(fn => fn());
 }
 
+/** Текущее известное значение режима (null — ещё не знаем). */
+export const currentWorkMode = () => workMode;
+
 /** Режим, который уже пришёл с сервера другим запросом (bootstrap Жизни). */
 export const noteWorkMode = (value: boolean) => set(value);
 

@@ -69,21 +69,24 @@ export const lifeScene: Scene = level => {
 };
 lifeScene.root = '.life-sheet';
 
-/** Лёгкая сцена — смена вида внутри Жизни и соседний день: новый лист проступает и чуть поднимается,
- *  заголовок проявляется, по кромке шапки бежит одна серебряная искра. */
+/** Содержимое стеклянного листа без его рамки: при смене вида меняется оно, а сама плашка остаётся на месте. */
+export const sheetContent = (sheet: Element) =>
+  [...sheet.children].filter(el => !el.matches('.life-inlay-frame, .life-corner, .life-prod-stripe, input[type="file"]')) as HTMLElement[];
+
+/** Лёгкая сцена — смена вида внутри Жизни и соседний день: плашка стоит, содержимое проступает и чуть поднимается,
+ *  по кромке шапки бежит одна серебряная искра. */
 function lightLife(container: HTMLElement) {
   const sheet = q('.life-sheet', container);
   if (!sheet) return;
-  play(sheet, [
-    {opacity: 0, transform: 'translateY(10px)'},
+  sheetContent(sheet).forEach((el, i) => play(el, [
+    {opacity: 0, transform: 'translateY(8px)'},
     {opacity: 1, transform: 'none'},
-  ], {duration: 360, easing: EASE, fill: 'backwards'});
-  moonSmolder(q('.life-h1', sheet), 90, 1.1, 520);
+  ], {duration: 340, delay: Math.min(i, 3) * 40, easing: EASE, fill: 'backwards'}));
   const head = q('.life-head', sheet);
   if (head) {
     const svg = pageOverlay();
-    edgePaths(head, document.documentElement, 'b').forEach(p => spark(svg, p, 160, 320));
-    later(640, () => removeOverlay(svg));
+    edgePaths(head, document.documentElement, 'b').forEach(p => spark(svg, p, 120, 320));
+    later(600, () => removeOverlay(svg));
   }
 }
 

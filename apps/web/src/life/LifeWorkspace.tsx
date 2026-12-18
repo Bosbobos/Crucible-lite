@@ -24,8 +24,8 @@ import {
   resolveDayVisual,
 } from './dayVisual';
 import {LifeDaySheet} from './LifeDaySheet';
-import {lifeScene} from './lifeMotion';
-import {noteWorkMode, useWorkMode} from './privacy';
+import {lifeScene, sheetContent} from './lifeMotion';
+import {currentWorkMode, noteWorkMode, useWorkMode} from './privacy';
 import {PinDialog} from './WorkMode';
 import {useScreenMotion} from '../lib/motion/useScreenMotion';
 import {LifeRetrospective} from './LifeRetrospective';
@@ -76,18 +76,35 @@ function toSavePayload(day: LifeDay) {
   };
 }
 
+/**
+ * Данные Жизни переживают уход на другие экраны (в памяти вкладки): повторный вход показывает их сразу и
+ * обновляет в фоне — экран не «грузится» заново, и вместо полной сцены идёт короткая смена листа.
+ * Режим «Работа» очищает кэш.
+ */
+const cache: {boot: LifeBootstrap | null; sanctuary: LifeSanctuaryData | null; days: Map<string, LifeDay>} = {
+  boot: null, sanctuary: null, days: new Map(),
+};
+function clearCache() {
+  cache.boot = null;
+  cache.sanctuary = null;
+  cache.days.clear();
+}
+
 export default function LifeWorkspace({route, onNavigate}: Props) {
-  const [boot, setBoot] = useState<LifeBootstrap | null>(null);
-  const [settings, setSettings] = useState<LifeSettings | null>(null);
-  const [feelingsDict, setFeelingsDict] = useState<LifeFeeling[]>([]);
-  const [tagDefs, setTagDefs] = useState<LifeTagDef[]>([]);
-  const [loadingBoot, setLoadingBoot] = useState(true);
+  // Жизнь могли скрыть кнопкой «Работа» на другом экране: личное из памяти тогда не показываем
+  if (currentWorkMode() !== false) clearCache();
+  const [boot, setBoot] = useState<LifeBootstrap | null>(cache.boot);
+  const [settings, setSettings] = useState<LifeSettings | null>(cache.boot?.settings || null);
+  const [feelingsDict, setFeelingsDict] = useState<LifeFeeling[]>(cache.boot?.feelings || []);
+  const [tagDefs, setTagDefs] = useState<LifeTagDef[]>(cache.boot?.tag_definitions || []);
+  const [loadingBoot, setLoadingBoot] = useState(!cache.boot);
   const [bootError, setBootError] = useState<string | null>(null);
 
-  const [sanctuary, setSanctuary] = useState<LifeSanctuaryData | null>(null);
+  const [sanctuary, setSanctuary] = useState<LifeSanctuaryData | null>(cache.sanctuary);
   const [loadingSanctuary, setLoadingSanctuary] = useState(false);
 
-  const [day, setDay] = useState<LifeDay | null>(null);
+  const [day, setDay] = useState<LifeDay | null>(() =>
+    route.lifeView === 'day' ? cache.days.get(route.lifeDate || cache.boot?.today_date || '') || null : null);
   const [loadingDay, setLoadingDay] = useState(false);
   const [dayMode, setDayMode] = useState<'edit' | 'read'>(route.lifeMode === 'read' ? 'read' : 'edit');
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -124,13 +141,16 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   }, []);
 
   const loadBootstrap = useCallback(async () => {
-    setLoadingBoot(true);
+    // уже есть данные прошлого входа — показываем их и обновляем молча
+    if (!cache.boot) setLoadingBoot(true);
     setBootError(null);
     try {
       const data = await fetchLifeBootstrap();
       setBoot(data);
+      cache.boot = data.work_mode ? null : data;
       noteWorkMode(Boolean(data.work_mode));
       if (data.work_mode) {
+        clearCache();
         // личное скрыто: не держим в памяти ничего из уже открытого
         setSanctuary(null);
         setDay(null);
@@ -142,11 +162,14 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
         setTagDefs(data.tag_definitions || []);
       }
     } catch (e: any) {
-      setBootError(e?.message || 'Сервис Life временно недоступен');
+      if (!cache.boot) setBootError(e?.message || 'Сервис Life временно недоступен');
     } finally {
       setLoadingBoot(false);
     }
   }, []);
+
+  useEffect(() => {if (sanctuary && !boot?.work_mode) cache.sanctuary = sanctuary;}, [sanctuary, boot]);
+  useEffect(() => {if (day && day.exists && !boot?.work_mode) cache.days.set(day.day_date, day);}, [day, boot]);
 
   useEffect(() => {
     void loadBootstrap();
@@ -187,6 +210,8 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
     dirtyRef.current = false;
     fetchLifeDay(activeDayDate, ctrl.signal)
       .then(loaded => {
+        // показан день из кэша, и его уже начали править — свежая копия не затирает ввод (сохранение идёт своей командой)
+        if (dirtyRef.current && dayRef.current?.day_date === loaded.day_date) return;
         setDay(loaded);
         if (route.lifeMode === 'read') setDayMode('read');
         else if (route.lifeMode === 'edit') setDayMode('edit');
@@ -328,13 +353,14 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
       setShownView(subview);
       return;
     }
+    // гаснет только содержимое: стеклянная плашка остаётся, новый вид встанет в неё же
     switchingRef.current = true;
-    old.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-6px)'}],
-      {duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'})
-      .finished.catch(() => {}).finally(() => {
-        switchingRef.current = false;
-        setShownView(subview);
-      });
+    const fades = sheetContent(old).map(el => el.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-4px)'}],
+      {duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'}).finished);
+    Promise.allSettled(fades).finally(() => {
+      switchingRef.current = false;
+      setShownView(subview);
+    });
   });
   // данные не пришли за 1.5 с — показываем новый вид с его заглушкой, а не держим старый
   useEffect(() => {
@@ -399,7 +425,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
               ) : (
                 <LifeDaySheet
                   day={day}
-                  pending={loadingDay || day.day_date !== activeDayDate}
+                  pending={day.day_date !== activeDayDate}
                   mode={dayMode}
                   feelingsDict={feelingsDict}
                   tagDefs={tagDefs}

@@ -134,8 +134,24 @@ test('Лист дня: читаемый подвал, короткие подп�
 
   // смена вида внутри Жизни: сцена остаётся (фон не пересоздаётся), общий переход между экранами не запускается
   const stage = await page.locator('.life-stage').elementHandle();
+  // стеклянная плашка не гаснет: меняется только её содержимое
+  // вступительная сцена первой загрузки проявляет плашку — замеряем уже после неё
+  await page.waitForFunction(() => document.querySelector('.life-sheet')!.getAnimations().length === 0);
+  await page.evaluate(() => {
+    const w = window as any; w.__min = 1; w.__run = true;
+    const tick = () => {
+      const sheet = document.querySelector('.life-sheet');
+      let op = sheet ? 1 : 0;
+      for (let n: Element | null = sheet; n; n = n.parentElement) op *= Number(getComputedStyle(n).opacity);
+      w.__min = Math.min(w.__min, op);
+      if (w.__run) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await page.getByRole('button', {name: 'Назад в Покои'}).click();
   await expect(page.locator('.life-h1')).toHaveText('Покои');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => {(window as any).__run = false; return (window as any).__min;})).toBe(1);
   expect(await stage!.evaluate(el => el.isConnected)).toBe(true);
   await expect(page.locator('.life-stage')).toHaveClass(/show-right-arch/);
   await expect(page.locator('.sw-ghost-host')).toHaveCount(0);

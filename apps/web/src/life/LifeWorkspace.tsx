@@ -24,7 +24,7 @@ import {
   resolveDayVisual,
 } from './dayVisual';
 import {LifeDaySheet} from './LifeDaySheet';
-import {lifeScene, sheetContent} from './lifeMotion';
+import {keepsSanctHead, lifeScene, sheetContent} from './lifeMotion';
 import {currentWorkMode, noteWorkMode, useWorkMode} from './privacy';
 import {PinDialog} from './WorkMode';
 import {useScreenMotion} from '../lib/motion/useScreenMotion';
@@ -355,7 +355,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
     }
     // гаснет только содержимое: стеклянная плашка остаётся, новый вид встанет в неё же
     switchingRef.current = true;
-    const fades = sheetContent(old).map(el => el.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-4px)'}],
+    const fades = sheetContent(old, keepsSanctHead(shownView, subview)).map(el => el.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-4px)'}],
       {duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'}).finished);
     Promise.allSettled(fades).finally(() => {
       switchingRef.current = false;

@@ -173,6 +173,23 @@ test('Покои: общая шапка Обзора, Недели и Месяц
   const main = (await page.locator('.life-head .life-btn-main').boundingBox())!;
   const tabs = (await page.locator('.life-head-l').boundingBox())!;
 
+  // при смене вкладки анимируется только дата: «Покои», вкладки и кнопки не гаснут и не сдвигаются
+  await page.evaluate(() => {
+    const w = window as unknown as {headMoves: string[]};
+    w.headMoves = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      if (this.closest('.life-head') && !this.closest('.life-head-c')) w.headMoves.push(this.className);
+      return animate.apply(this, args);
+    };
+  });
+  await page.locator('.life-head').getByRole('button', {name: 'Неделя'}).click();
+  await expect(page.locator('.life-head-date')).toHaveText('14 — 20 декабря');
+  await page.waitForFunction(() => document.getAnimations().every(x => x.playState !== 'running'));
+  await page.locator('.life-head').getByRole('button', {name: 'Месяц'}).click();
+  await expect(page.locator('.life-head-date')).toHaveText('Декабрь 2026');
+  await page.waitForFunction(() => document.getAnimations().every(x => x.playState !== 'running'));
+  expect(await page.evaluate(() => (window as unknown as {headMoves: string[]}).headMoves)).toEqual([]);
   await page.locator('.life-head').getByRole('button', {name: 'Неделя'}).click();
   await expect(page.locator('.life-head-date')).toHaveText('14 — 20 декабря');
   expect(await centerX()).toBeLessThan(2);

@@ -49,14 +49,20 @@
 .theory-sheet .reader-margin{
   position:sticky;top:calc(var(--atlas-topbar) + 8px);
   display:flex;flex-direction:column;gap:18px;
-  max-height:calc(100dvh - var(--atlas-topbar) - 16px);overflow:auto;scrollbar-width:thin;
+  max-height:calc(100dvh - var(--atlas-topbar) - 16px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;
   padding:32px 14px 24px 18px;
 }
 .theory-sheet .reader-margin .reader-toolbar-nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .theory-sheet .reader-margin .back-button{min-height:28px;border:0;background:none;padding:0;color:var(--atlas-gold-ink);font-weight:600;font-size:13px}
 .theory-sheet .reader-contents .eyebrow{color:#8A7A5A;margin:0}
-.theory-sheet .reader-contents nav button,.theory-sheet-compact .reader-contents nav button{color:#5F6A6E;padding:8px 8px 8px 10px;min-height:40px}
-.theory-sheet .reader-contents nav .current,.theory-sheet-compact .reader-contents nav .current{background:transparent;color:var(--atlas-ink);font-weight:500;border-left-color:var(--reader-accent)}
+/* Пункт оглавления — одна строка текста без висячего отступа: перенос начинается от края поля, номер стоит в строке.
+   Поле не листается вбок: что не влезло по ширине, переносится. Текущий раздел — золотой номер, без полосы и подложки. */
+.theory-sheet .reader-contents nav button,.theory-sheet-compact .reader-contents nav button{display:block;color:#5F6A6E;padding:8px 2px;min-height:40px;border-left:0;overflow-wrap:anywhere}
+.theory-sheet .reader-contents nav .chapter-number,.theory-sheet-compact .reader-contents nav .chapter-number{margin-right:7px;font-variant-numeric:tabular-nums lining-nums}
+.theory-sheet .reader-contents nav .outline-read-mark,.theory-sheet .reader-contents nav .outline-note-badge,
+.theory-sheet-compact .reader-contents nav .outline-read-mark,.theory-sheet-compact .reader-contents nav .outline-note-badge{float:right;margin-left:6px}
+.theory-sheet .reader-contents nav .current,.theory-sheet-compact .reader-contents nav .current{background:transparent;color:var(--atlas-ink);font-weight:500}
+.theory-sheet .reader-contents nav .current .chapter-number,.theory-sheet-compact .reader-contents nav .current .chapter-number{color:var(--atlas-gold-ink);font-weight:700}
 .theory-sheet .reader-margin-tools{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-top:14px;border-top:1px solid #E3DCCB}
 .theory-sheet .reader-margin-tools button{display:inline-flex;align-items:center;min-height:34px;padding:4px 6px;background:transparent;border:0;box-shadow:none;color:#4F5A5E;font-size:13px;gap:8px}
 .theory-sheet .reader-margin-tools button:hover:not(:disabled){background:rgba(184,137,46,.08)}

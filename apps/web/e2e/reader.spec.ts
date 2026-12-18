@@ -277,6 +277,11 @@ test('формулы, таблицы, оглавление и лаборатор
   await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
   await page.locator('.reader-contents').dispatchEvent('wheel', {deltaX: 200, bubbles: true, cancelable: true});
   await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
+  // поле с оглавлением не листается вбок; текущий раздел отмечен золотым номером, без полосы слева
+  expect(await page.locator('.reader-margin').evaluate(el => {el.scrollLeft = 40; return el.scrollLeft;})).toBe(0);
+  const currentItem = page.locator('.reader-contents nav .current');
+  expect(await currentItem.evaluate(el => getComputedStyle(el).borderLeftWidth)).toBe('0px');
+  expect(await currentItem.locator('.chapter-number').evaluate(el => getComputedStyle(el).fontWeight)).toBe('700');
   await page.setViewportSize({width: 390, height: 844});
   const table = page.getByRole('region', {name: 'Таблица конспекта'});
   expect(await table.evaluate(el => el.scrollWidth > el.clientWidth)).toBeTruthy();

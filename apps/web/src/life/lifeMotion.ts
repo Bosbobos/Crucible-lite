@@ -65,20 +65,31 @@ export const lifeScene: Scene = level => {
     lightLife(container);
     return;
   }
-  runLifeMotion(currentView(), container);
+  lastView = currentView();
+  runLifeMotion(lastView, container);
 };
 lifeScene.root = '.life-sheet';
 
-/** Содержимое стеклянного листа без его рамки: при смене вида меняется оно, а сама плашка остаётся на месте. */
-export const sheetContent = (sheet: Element) =>
-  [...sheet.children].filter(el => !el.matches('.life-inlay-frame, .life-corner, .life-prod-stripe, input[type="file"]')) as HTMLElement[];
+/** Содержимое стеклянного листа без его рамки: при смене вида меняется оно, а сама плашка остаётся на месте.
+ *  keepHead — шапка Покоев общая у старого и нового вида: «Покои», вкладки и кнопки стоят, меняется только дата. */
+export const sheetContent = (sheet: Element, keepHead = false) =>
+  ([...sheet.children] as HTMLElement[])
+    .filter(el => !el.matches('.life-inlay-frame, .life-corner, .life-prod-stripe, input[type="file"]'))
+    .flatMap(el => keepHead && el.matches('.life-head-3') ? qa('.life-head-c', el) : [el]);
+
+/** Шапка переживает смену вида, только если и старый, и новый вид — Покои (Обзор, Неделя, Месяц). */
+export const keepsSanctHead = (from: LifeMotionView | string, to: LifeMotionView | string) => from !== 'day' && to !== 'day';
+/** Вид, сыгранный прошлой сценой: от него зависит, стоит ли шапка на месте при лёгкой сцене. */
+let lastView: LifeMotionView | null = null;
 
 /** Лёгкая сцена — смена вида внутри Жизни и соседний день: плашка стоит, содержимое проступает и чуть поднимается,
  *  по кромке шапки бежит одна серебряная искра. */
 function lightLife(container: HTMLElement) {
   const sheet = q('.life-sheet', container);
   if (!sheet) return;
-  sheetContent(sheet).forEach((el, i) => play(el, [
+  const view = currentView(), keepHead = lastView !== null && keepsSanctHead(lastView, view);
+  lastView = view;
+  sheetContent(sheet, keepHead).forEach((el, i) => play(el, [
     {opacity: 0, transform: 'translateY(8px)'},
     {opacity: 1, transform: 'none'},
   ], {duration: 340, delay: Math.min(i, 3) * 40, easing: EASE, fill: 'backwards'}));

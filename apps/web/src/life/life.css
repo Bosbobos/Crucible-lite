@@ -3,7 +3,9 @@
    и не затрагивают учебный Стол и «Сегодня». */
 
 /* ===== ТЁМНЫЙ СТЕКЛЯННЫЙ ХРОМ ОБОЛОЧКИ НА ЭКРАНАХ ЖИЗНИ ===== */
-.shell:has(.life-main) {
+/* нижняя навигация телефона — сосед .shell, а не потомок: без своей копии переменных её фон был прозрачным */
+.shell:has(.life-main),
+.shell:has(.life-main) + .mobile-nav {
   --life-chrome-bg: rgba(13, 23, 24, .96);
   --life-chrome-top: rgba(13, 23, 24, .88);
   --life-chrome-ink: rgb(242, 239, 230);
@@ -1569,6 +1571,77 @@
   .life-rm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* ===== ТЕЛЕФОН (до 768px, граница нижней навигации) =====
+   Лист во всю ширину; уголки меньше, и шапка уже не отступает от них на 62px — иначе кнопки встают столбиком.
+   Покои: «Покои» и «Момент» — первой строкой, вкладки — сегментами во всю ширину, главная кнопка — под ними,
+   дата периода — над камнем-разделителем. Лист дня: дата, затем режим и отметки одной строкой, «← Покои» справа от даты. */
+@media (max-width: 767px) {
+  .life-glass-wrap { padding: 8px 8px 10px; }
+  .life-corner { width: 28px; height: 28px; }
+  .life-corner.tl { left: 8px; top: 8px; }
+  .life-corner.tr { right: 8px; top: 8px; }
+  .life-corner.bl { left: 8px; bottom: 8px; }
+  .life-corner.br { right: 8px; bottom: 8px; }
+  .life-corner ~ .life-head,
+  .life-corner ~ .life-footer,
+  .life-head,
+  .life-footer,
+  .life-day-grid,
+  .life-sanc-body { padding-left: 18px; padding-right: 18px; }
+  .life-corner ~ .life-head { padding-top: 26px; }
+  .life-head::after { left: 14px; right: 14px; }
+  .life-footer::before { left: 14px; right: 14px; }
+  .life-h1 { font-size: 34px; line-height: 36px; height: 36px; }
+  .life-sp-tab, .life-flag { height: 36px; }
+  .life-period-nav { width: 40px; height: 40px; font-size: 22px; }
+
+  .life-head-3 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title moment" "tabs tabs" "main main" "date date";
+    row-gap: 12px;
+    padding: 26px 18px 14px;
+  }
+  .life-head-3 .life-head-l,
+  .life-head-3 .life-head-r { display: contents; }
+  .life-head-3 .life-h1 { grid-area: title; }
+  .life-head-3 .life-flag { grid-area: moment; justify-self: end; }
+  .life-head-3 .life-portals { grid-area: tabs; flex-wrap: nowrap; gap: 4px; }
+  .life-head-3 .life-sp-tab { flex: 1 1 0; }
+  .life-head-3 .life-btn-main { grid-area: main; justify-content: center; }
+  .life-head-3 .life-head-c { grid-area: date; left: 0; min-height: 40px; }
+  .life-head-3 .life-head-date { font-size: 20px; }
+
+  /* Лист дня: шапка — две строки, кнопки не переносятся по одной */
+  .life-head:not(.life-head-3) { row-gap: 12px; align-items: flex-start; }
+  .life-head:not(.life-head-3) .life-head-l { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; }
+  .life-head:not(.life-head-3) .life-head-r { display: contents; }
+  .life-head:not(.life-head-3) .life-back-main { order: -1; height: 38px; padding: 0 14px; margin-top: -2px; }
+  .life-head:not(.life-head-3) .life-head-l { order: -2; }
+  .life-head:not(.life-head-3) .life-portals { flex: 1 0 100%; flex-wrap: nowrap; }
+  .life-head:not(.life-head-3) .life-portals .life-sp-tab { flex: 0 0 auto; }
+  .life-head:not(.life-head-3) .life-flag { flex: 1 1 0; justify-content: center; padding: 0 10px; white-space: nowrap; }
+  .life-head:not(.life-head-3) .life-portals { order: 1; }
+  .life-head:not(.life-head-3) .life-flag { order: 2; }
+
+  /* Месяц — настоящий календарь в семь столбцов: при четырёх дни недели расходились с датами.
+     В клетке — число, звезда и цвета чувств; заголовок дня виден на самом листе */
+  .life-rm-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .life-rm-grid > .life-rm-cell { min-height: 46px; padding: 6px 5px; }
+  .life-rm-cell > div:nth-child(2) { display: none; }
+
+  .life-inline-input { width: 150px; height: 36px; }
+  /* чипы и «+ Цитата / + Событие» — под палец */
+  .life-ex-trig, .life-tag-chip, .life-feel-chip { height: 36px; }
+
+  /* Подвал листа: «Вчера / Завтра» и состояние — по краям, вопрос дня — отдельной строкой, «Запечатать» во всю ширину */
+  .life-footer { row-gap: 14px; padding-bottom: 22px; }
+  .life-prompt-wrap { flex: 1 0 100%; min-width: 0; order: -1; }
+  .life-prompt-txt { font-size: 18px; }
+  .life-foot-r { flex: 1 0 100%; justify-content: space-between; }
+  .life-foot-r .life-btn-main { flex: 1 1 auto; justify-content: center; }
+  .life-autosave { white-space: nowrap; }
+}
+
 /* ===== РЕЖИМ «РАБОТА» НА ТЁМНОМ ХРОМЕ ===== */
 .shell:has(.life-main) .topbar .topbar-work-btn { color: var(--life-chrome-ink); }
 .shell:has(.life-main) .topbar .topbar-work-btn:hover:not(:disabled) { background: rgba(255, 250, 236, .12); color: var(--life-chrome-hi); }
@@ -1607,6 +1680,14 @@
   animation: life-toast-in .34s cubic-bezier(.22, 1, .36, 1);
 }
 @keyframes life-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* телефон: тост «Момент сохранён» — над нижней навигацией, по центру */
+@media (max-width: 767px) {
+  .life-toast {
+    left: 16px; right: 16px; width: fit-content; max-width: calc(100vw - 32px); margin-inline: auto; text-align: center;
+    bottom: calc(var(--mobile-nav-h, 58px) + env(safe-area-inset-bottom) + 12px);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .life-feel-chip.on .fc-dot, .life-toast { animation: none; }

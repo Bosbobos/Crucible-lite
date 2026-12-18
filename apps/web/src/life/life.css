@@ -422,7 +422,9 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-.life-flag:hover { transform: translateY(-0.5px); }
+.life-flag:hover:not(:disabled) { transform: translateY(-0.5px); }
+/* в режиме чтения отметки дня видны, но не нажимаются */
+.life-flag:disabled { cursor: default; opacity: .72; }
 .life-flag.on {
   background: linear-gradient(135deg, var(--btn-glass-a), var(--btn-glass-b));
   color: var(--btn-ink);

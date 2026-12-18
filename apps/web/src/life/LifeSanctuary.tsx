@@ -134,7 +134,7 @@ export function LifeSanctuary({
         </div>
 
         <div className="life-head-r">
-          {todayHint && <span className="life-sub" style={{color: 'var(--ink-read)'}}>{todayHint}</span>}
+          {todayHint && hasMemories && <span className="life-sub" style={{color: 'var(--ink-read)'}}>{todayHint}</span>}
           <button type="button" className="life-flag" onClick={onQuickMoment} title="Быстрая закладка момента">
             ◆ Момент
           </button>
@@ -148,7 +148,7 @@ export function LifeSanctuary({
 
       <div className="life-sanc-body">
         {loading && !data ? (
-          <p className="life-sub">Открываем Покои…</p>
+          <p className="life-sub" aria-busy="true">Открываем Покои…</p>
         ) : (
           <>
             <div className={`life-sanc-upper ${hasMemories ? '' : 'is-fresh'}`}>
@@ -319,18 +319,12 @@ export function LifeSanctuary({
                       </button>
                     )}
                   </div>
-                  <div className="life-welcome-actions">
-                    <button type="button" className="life-btn-main" onClick={() => onOpenToday(todayReadOnly)}>
-                      <span>✦</span>
-                      <span>{todayBtnLabel}</span>
-                    </button>
-                    <button type="button" className="life-flag" onClick={onQuickMoment}>
-                      ◆ Оставить закладку момента
-                    </button>
-                    {bmCount > 0 && (
+                  {/* «Открыть лист» и «Момент» — в шапке Покоев: здесь их не повторяем */}
+                  {bmCount > 0 && (
+                    <div className="life-welcome-actions">
                       <span className="life-welcome-meta">{pluralBookmarksRu(bmCount)}</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               )}
 

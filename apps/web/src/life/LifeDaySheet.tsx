@@ -21,6 +21,9 @@ type Props = {
   saveStatus: SaveStatus;
   saveError: string | null;
   uploadingPhoto: boolean;
+  /** Граница личного дня и пояс из настроек Жизни: по ним стоят закладки на дуге. */
+  dayBoundaryHour: number;
+  timezone: string;
   onModeChange: (mode: 'edit' | 'read') => void;
   onChangeDay: (updater: (prev: LifeDay) => LifeDay) => void;
   onRetrySave: () => void;
@@ -48,10 +51,16 @@ function arcY(t: number) {
   return u * u * 32 + 2 * u * t * 18 + t * t * 32;
 }
 
-function bookmarkArcPos(capturedIso: string, boundaryHour = 5): {t: number; timeText: string} {
+/** Место закладки на дуге дня: часы и минуты — в поясе владельца, отсчёт — от границы личного дня. */
+function bookmarkArcPos(capturedIso: string, boundaryHour: number, timezone: string): {t: number; timeText: string} {
   const dt = new Date(capturedIso);
-  const hh = dt.getHours();
-  const mm = dt.getMinutes();
+  let hh = dt.getHours();
+  let mm = dt.getMinutes();
+  try {
+    const parts = new Intl.DateTimeFormat('ru-RU', {timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(dt);
+    hh = Number(parts.find(p => p.type === 'hour')?.value ?? hh);
+    mm = Number(parts.find(p => p.type === 'minute')?.value ?? mm);
+  } catch { /* неизвестный пояс — время браузера */ }
   const minsSinceBoundary = (((hh - boundaryHour + 24) % 24) * 60 + mm);
   const t = Math.max(0.08, Math.min(0.92, minsSinceBoundary / (24 * 60)));
   return {t, timeText: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`};
@@ -67,6 +76,8 @@ export function LifeDaySheet({
   saveStatus,
   saveError,
   uploadingPhoto,
+  dayBoundaryHour,
+  timezone,
   onModeChange,
   onChangeDay,
   onRetrySave,
@@ -83,6 +94,8 @@ export function LifeDaySheet({
   onDeletePhoto,
 }: Props) {
   const isRead = mode === 'read';
+  const boundaryText = `${String(dayBoundaryHour).padStart(2, '0')}:00`;
+  const arcPos = (iso: string) => bookmarkArcPos(iso, dayBoundaryHour, timezone);
   const vis = resolveDayVisual(day);
   const parts = parseIsoParts(day.day_date);
 
@@ -256,10 +269,10 @@ export function LifeDaySheet({
             <button type="button" role="tab" aria-selected={!isRead} className={`life-sp-tab ${!isRead ? 'on' : ''}`} onClick={() => onModeChange('edit')}>Запись</button>
             <button type="button" role="tab" aria-selected={isRead} className={`life-sp-tab ${isRead ? 'on' : ''}`} onClick={() => onModeChange('read')}>Чтение</button>
           </div>
-          <button type="button" className={`life-flag ${day.favorite ? 'on' : ''}`} onClick={() => !isRead && onChangeDay(d => ({...d, favorite: !d.favorite}))}>
+          <button type="button" className={`life-flag ${day.favorite ? 'on' : ''}`} disabled={isRead} aria-pressed={day.favorite} onClick={() => onChangeDay(d => ({...d, favorite: !d.favorite}))}>
             {day.favorite ? '★ Значимый' : '☆ Значимый'}
           </button>
-          <button type="button" className={`life-flag ${day.exclude_from_random ? 'on' : ''}`} onClick={() => !isRead && onChangeDay(d => ({...d, exclude_from_random: !d.exclude_from_random}))}>
+          <button type="button" className={`life-flag ${day.exclude_from_random ? 'on' : ''}`} disabled={isRead} aria-pressed={day.exclude_from_random} title="Не показывать этот день в «Эхе», «Искре памяти» и превью обзоров" onClick={() => onChangeDay(d => ({...d, exclude_from_random: !d.exclude_from_random}))}>
             ∅ Не в случайных
           </button>
         </div>
@@ -678,7 +691,7 @@ export function LifeDaySheet({
           <div>
             <div className="life-kicker" style={{marginBottom: '2px'}}>
               <i />
-              <span>{day.bookmarks.length ? `${pluralBookmarksRu(day.bookmarks.length)} · 05:00—05:00` : 'Закладки дня · 05:00—05:00'}</span>
+              <span>{day.bookmarks.length ? `${pluralBookmarksRu(day.bookmarks.length)} · ${boundaryText}—${boundaryText}` : `Закладки дня · ${boundaryText}—${boundaryText}`}</span>
               <span className="ln" />
             </div>
             {day.bookmarks.length > 0 && (
@@ -686,10 +699,10 @@ export function LifeDaySheet({
                 <svg className="life-arc-svg" viewBox="0 0 100 46" preserveAspectRatio="none">
                   <path d="M 0 32 Q 50 18 100 32" fill="none" stroke="var(--metal-stroke)" strokeOpacity=".55" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
                 </svg>
-                <span className="life-arc-edge l num">05:00</span>
-                <span className="life-arc-edge r num">05:00</span>
+                <span className="life-arc-edge l num">{boundaryText}</span>
+                <span className="life-arc-edge r num">{boundaryText}</span>
                 {day.bookmarks.map((b, i) => {
-                  const pos = bookmarkArcPos(b.captured_at);
+                  const pos = arcPos(b.captured_at);
                   return (
                     <button
                       key={b.id}
@@ -711,7 +724,7 @@ export function LifeDaySheet({
               ) : !activeBm.label && !isRead ? (
                 <>
                   <span style={{display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-                    <b className="num" style={{color: 'var(--metal-stroke)'}}>{bookmarkArcPos(activeBm.captured_at).timeText}</b>
+                    <b className="num" style={{color: 'var(--metal-stroke)'}}>{arcPos(activeBm.captured_at).timeText}</b>
                     <span style={{color: 'var(--muted)'}}>Метка без подписи ·</span>
                     <input
                       type="text"
@@ -730,7 +743,7 @@ export function LifeDaySheet({
               ) : (
                 <>
                   <span>
-                    <b className="num" style={{color: 'var(--metal-stroke)', marginRight: '8px'}}>{bookmarkArcPos(activeBm.captured_at).timeText}</b>
+                    <b className="num" style={{color: 'var(--metal-stroke)', marginRight: '8px'}}>{arcPos(activeBm.captured_at).timeText}</b>
                     {activeBm.label || 'Метка без подписи'}
                   </span>
                   {!isRead && (

@@ -205,3 +205,13 @@ test('экраны Жизни: лунная сцена, класс motion-moon �
   await page.locator('.sidebar nav').getByRole('button', {name: 'Сегодня'}).click();
   await expect(page.locator('html')).not.toHaveClass(/motion-moon/);
 });
+
+test('дуга закладок — по границе дня и поясу из настроек; в чтении отметки дня не нажимаются', async ({page}) => {
+  const state = await mockApi(page);
+  state.days.set(TODAY, {...emptyDay(TODAY), exists: true, revision: 1,
+    bookmarks: [{id: 'b1', day_date: TODAY, captured_at: '2026-12-18T20:30:00Z', label: 'Вечер', source: 'web'}]});
+  await page.goto(`/life/day/${TODAY}?mode=read`);
+  await expect(page.locator('.life-arc-edge.l')).toHaveText('04:00');
+  await expect(page.locator('.life-pearl .mp-t')).toHaveText('23:30');
+  await expect(page.getByRole('button', {name: /Значимый/})).toBeDisabled();
+});

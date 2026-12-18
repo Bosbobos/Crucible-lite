@@ -60,7 +60,7 @@ export function LifeRetrospective({data, loading, period, onChangePeriod, onShif
 
       <div className="life-sanc-body">
         {loading || !data ? (
-          <p className="life-sub">Собираем дни периода…</p>
+          <p className="life-sub" aria-busy="true">Собираем дни периода…</p>
         ) : period === 'week' ? (
           <div className="life-rw-list">
             {data.days.map(day => {

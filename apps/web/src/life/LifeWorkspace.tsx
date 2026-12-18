@@ -367,6 +367,8 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
                   saveStatus={saveStatus}
                   saveError={saveError}
                   uploadingPhoto={uploadingPhoto}
+                  dayBoundaryHour={settings?.day_boundary_hour ?? 5}
+                  timezone={settings?.timezone || 'Europe/Moscow'}
                   onModeChange={m => {
                     if (m === 'read') void flushSave();
                     setDayMode(m);

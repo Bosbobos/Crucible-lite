@@ -243,9 +243,6 @@ export function LifeDaySheet({
 
       <header className="life-head">
         <div className="life-head-l">
-          <button type="button" className="life-back" onClick={onBackSanctuary} aria-label="Назад в Покои">
-            <span aria-hidden="true">←</span> Покои
-          </button>
           <button type="button" className="life-date-btn" onClick={() => setDateJumpOpen(v => !v)} title="Перейти к другой дате">
             <h1 className="life-h1" style={{fontStyle: vis.italicHead ? 'italic' : 'normal'}}>{parts.title}</h1>
           </button>
@@ -263,6 +260,11 @@ export function LifeDaySheet({
           </button>
           <button type="button" className={`life-flag ${day.exclude_from_random ? 'on' : ''}`} disabled={isRead} aria-pressed={day.exclude_from_random} title="Не показывать этот день в «Эхе», «Искре памяти» и превью обзоров" onClick={() => onChangeDay(d => ({...d, exclude_from_random: !d.exclude_from_random}))}>
             ∅ Не в случайных
+          </button>
+          {/* на месте «Открыть сегодняшний лист» в Покоях: туда и обратно — одна точка на экране */}
+          <button type="button" className="life-btn-main life-back-main" onClick={onBackSanctuary} aria-label="Назад в Покои">
+            <span aria-hidden="true">←</span>
+            <span>Покои</span>
           </button>
         </div>
         <span className="life-jewel" aria-hidden="true" />
@@ -322,7 +324,7 @@ export function LifeDaySheet({
                   {day.quote.trim() ? '✓ Цитата дня' : '+ Цитата'}
                 </button>
                 <button type="button" className={`life-ex-trig ${openExtra === 'long' ? 'on' : ''}`} onClick={() => setOpenExtra(e => e === 'long' ? null : 'long')}>
-                  {day.long_note.trim() ? '✓ Развёрнутая запись' : '+ Подробнее (Markdown)'}
+                  {day.long_note.trim() ? '✓ Развёрнутая запись' : '+ Подробнее'}
                 </button>
                 <button type="button" className={`life-ex-trig ${openExtra === 'events' ? 'on' : ''}`} onClick={() => setOpenExtra(e => e === 'events' ? null : 'events')}>
                   {day.events.length ? `✓ События (${day.events.length})` : '+ Событие'}
@@ -335,8 +337,7 @@ export function LifeDaySheet({
 
             {!isRead && openExtra === 'quote' && (
               <div className="life-ex-drawer">
-                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '10px', letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--metal-stroke)', fontWeight: 700}}>
-                  <span>Цитата дня</span>
+                <div className="life-kicker life-drawer-k"><i /><span>Цитата дня</span><span className="ln" />
                   <button type="button" className="life-soft-act" onClick={() => setOpenExtra(null)}>Свернуть</button>
                 </div>
                 <input
@@ -351,8 +352,7 @@ export function LifeDaySheet({
 
             {!isRead && openExtra === 'long' && (
               <div className="life-ex-drawer">
-                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '10px', letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--metal-stroke)', fontWeight: 700}}>
-                  <span>Развёрнутая запись · Markdown</span>
+                <div className="life-kicker life-drawer-k"><i /><span>Развёрнутая запись</span><span className="ln" />
                   <button type="button" className="life-soft-act" onClick={() => setOpenExtra(null)}>Свернуть</button>
                 </div>
                 <textarea
@@ -366,8 +366,7 @@ export function LifeDaySheet({
 
             {!isRead && openExtra === 'events' && (
               <div className="life-ex-drawer">
-                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '10px', letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--metal-stroke)', fontWeight: 700}}>
-                  <span>Отдельные события дня (время необязательно)</span>
+                <div className="life-kicker life-drawer-k"><i /><span>События дня</span><span className="ln" />
                   <button type="button" className="life-soft-act" onClick={() => setOpenExtra(null)}>Свернуть</button>
                 </div>
                 {day.events.map((ev, idx) => (
@@ -519,8 +518,10 @@ export function LifeDaySheet({
                         </span>
                       );
                     }
+                    // ширина чипа не меняется от клика: место под ✓ и под значение занято всегда, иначе ряд тегов переносится
+                    const valued = def.tag_type !== 'fact';
                     return (
-                      <span key={def.id} className={`life-tag-chip ${on ? 'on' : ''} ${value ? 'has-val' : ''}`}>
+                      <span key={def.id} className={`life-tag-chip ${on ? 'on' : ''} ${valued ? 'has-val' : ''}`}>
                         <button
                           type="button"
                           className="tc-main"
@@ -529,17 +530,17 @@ export function LifeDaySheet({
                           onClick={() => toggleTag(def)}
                         >
                           {def.label}
-                          {on && <span className="tc-check" aria-hidden="true">✓</span>}
+                          <span className="tc-check" aria-hidden="true">✓</span>
                         </button>
-                        {value && (
+                        {valued && (
                           <button
                             type="button"
                             className={`tc-val ${editingTagId === def.id ? 'open' : ''}`}
                             aria-expanded={editingTagId === def.id}
-                            aria-label={`${def.label}: изменить значение (${value})`}
-                            onClick={() => setEditingTagId(cur => (cur === def.id ? null : def.id))}
+                            aria-label={on ? `${def.label}: изменить значение (${value || 'не задано'})` : `${def.label}: отметить и задать значение`}
+                            onClick={() => (on ? setEditingTagId(cur => (cur === def.id ? null : def.id)) : toggleTag(def))}
                           >
-                            {value}
+                            {on && value ? value : '—'}
                           </button>
                         )}
                       </span>

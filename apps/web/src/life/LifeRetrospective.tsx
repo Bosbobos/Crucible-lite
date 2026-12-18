@@ -1,6 +1,7 @@
 import type {CSSProperties} from 'react';
 import {parseIsoParts, resolveDayVisual} from './dayVisual';
-import type {LifeRetrospectiveData} from './types';
+import {SanctHead, todayAction} from './SanctHead';
+import type {LifeRetrospectiveData, LifeSanctuaryData} from './types';
 
 type Props = {
   data: LifeRetrospectiveData | null;
@@ -10,18 +11,26 @@ type Props = {
   onShiftPeriod: (anchor: string) => void;
   onOpenDay: (dayDate: string, readOnly: boolean) => void;
   onBack: () => void;
+  onMoment: () => void;
+  onOpenToday: (readOnly: boolean) => void;
+  sanctuary: LifeSanctuaryData | null;
 };
 
 const WDAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+const MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 
-export function LifeRetrospective({data, loading, period, onChangePeriod, onShiftPeriod, onOpenDay, onBack}: Props) {
+export function LifeRetrospective({data, loading, period, onChangePeriod, onShiftPeriod, onOpenDay, onBack, onMoment, onOpenToday, sanctuary}: Props) {
   const startParts = data ? parseIsoParts(data.start) : null;
   const endParts = data ? parseIsoParts(data.end) : null;
-  const heading = !data
-    ? 'Ретроспектива'
+  // по центру шапки — сам период: «14 — 20 декабря» или «Декабрь 2026»
+  const center = !data
+    ? (period === 'week' ? 'Неделя' : 'Месяц')
     : period === 'week'
-      ? `Семь прожитых дней · ${startParts!.day} ${startParts!.monShort} — ${endParts!.day} ${endParts!.monShort}`
-      : `${startParts!.title.split(' ')[1] || 'Месяц'} ${startParts!.year} · ${data.days.length} дней`;
+      ? (startParts!.month === endParts!.month
+        ? `${startParts!.day} — ${endParts!.title}`
+        : `${startParts!.title} — ${endParts!.title}`)
+      : `${MONTHS_NOM[startParts!.month - 1]} ${startParts!.year}`;
+  const today = todayAction(sanctuary);
 
   const firstWeekdayOffset = data && period === 'month'
     ? (() => {
@@ -34,29 +43,16 @@ export function LifeRetrospective({data, loading, period, onChangePeriod, onShif
   return (
     <section className="life-sheet life-liquid">
       <div className="life-inlay-frame" aria-hidden="true" />
-      <header className="life-head">
-        <div className="life-head-l">
-          <button type="button" className="life-flag" onClick={onBack}>← Покои</button>
-          <h1 className="life-h1" style={{fontSize: '30px'}}>{heading}</h1>
-          <div className="life-portals" role="tablist" aria-label="Период ретроспективы">
-            <button type="button" role="tab" aria-selected={period === 'week'} className={`life-sp-tab ${period === 'week' ? 'on' : ''}`}
-              onClick={() => onChangePeriod('week', data?.default_week_anchor)}>Неделя</button>
-            <button type="button" role="tab" aria-selected={period === 'month'} className={`life-sp-tab ${period === 'month' ? 'on' : ''}`}
-              onClick={() => onChangePeriod('month', data?.default_month_anchor)}>Месяц</button>
-          </div>
-        </div>
-        <div className="life-head-r">
-          {data && (
-            <>
-              <button type="button" className="life-flag" onClick={() => onShiftPeriod(data.prev_anchor)}>← Раньше</button>
-              {data.next_anchor && (
-                <button type="button" className="life-flag" onClick={() => onShiftPeriod(data.next_anchor!)}>Позже →</button>
-              )}
-            </>
-          )}
-        </div>
-        <span className="life-jewel" aria-hidden="true" />
-      </header>
+      <SanctHead
+        tab={period}
+        center={center}
+        onPrev={data ? () => onShiftPeriod(data.prev_anchor) : undefined}
+        onNext={data?.next_anchor ? () => onShiftPeriod(data.next_anchor!) : undefined}
+        onTab={t => (t === 'overview' ? onBack() : onChangePeriod(t, t === 'week' ? data?.default_week_anchor : data?.default_month_anchor))}
+        onMoment={onMoment}
+        onToday={() => onOpenToday(today.readOnly)}
+        todayLabel={today.label}
+      />
 
       <div className="life-sanc-body">
         {loading || !data ? (

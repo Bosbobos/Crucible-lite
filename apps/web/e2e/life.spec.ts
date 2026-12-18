@@ -57,7 +57,8 @@ test('тег со значением выключается тем же клик
 
   await main.click();
   await expect(main).toHaveAttribute('aria-pressed', 'false');
-  await expect(sleep.locator('.tc-val')).toHaveCount(0);
+  // место под значение остаётся (ряд не прыгает), но значения уже нет
+  await expect(sleep.locator('.tc-val')).toHaveText('—');
   await expect.poll(() => state.saved.at(-1)?.tags?.length).toBe(0);
 
   // чипы и образцы цвета не растягиваются глобальным min-height кнопок
@@ -72,8 +73,8 @@ test('кнопки шапки Листа дня не заходят на уго�
   await page.goto(`/life/day/${TODAY}?mode=edit`);
   await expect(page.locator('.life-h1')).toBeVisible();
   const corner = (await page.locator('.life-corner.tl').boundingBox())!;
-  const back = (await page.getByRole('button', {name: 'Назад в Покои'}).boundingBox())!;
-  expect(back.x).toBeGreaterThanOrEqual(corner.x + corner.width);
+  const first = (await page.locator('.life-head-l > *').first().boundingBox())!;
+  expect(first.x).toBeGreaterThanOrEqual(corner.x + corner.width);
   const cornerR = (await page.locator('.life-corner.tr').boundingBox())!;
   const lastBtn = (await page.locator('.life-head-r > *').last().boundingBox())!;
   expect(lastBtn.x + lastBtn.width).toBeLessThanOrEqual(cornerR.x);
@@ -155,4 +156,72 @@ test('Лист дня: читаемый подвал, короткие подп�
   expect(await stage!.evaluate(el => el.isConnected)).toBe(true);
   await expect(page.locator('.life-stage')).toHaveClass(/show-right-arch/);
   await expect(page.locator('.sw-ghost-host')).toHaveCount(0);
+});
+
+test('Покои: общая шапка Обзора, Недели и Месяца с датой по центру; «Покои» на месте «Открыть лист»', async ({page}) => {
+  await mockApi(page);
+  await page.goto('/life');
+  await expect(page.locator('html')).not.toHaveClass(/boot-blueprint/);
+  const centerX = async () => {
+    const head = (await page.locator('.life-head').boundingBox())!;
+    const date = (await page.locator('.life-head-date').boundingBox())!;
+    return Math.abs(date.x + date.width / 2 - (head.x + head.width / 2));
+  };
+  await expect(page.locator('.life-head-date')).toHaveText('Пятница, 18 декабря');
+  await page.waitForFunction(() => document.getAnimations().every(x => x.playState !== 'running'));
+  expect(await centerX()).toBeLessThan(2);
+  const main = (await page.locator('.life-head .life-btn-main').boundingBox())!;
+  const tabs = (await page.locator('.life-head-l').boundingBox())!;
+
+  await page.locator('.life-head').getByRole('button', {name: 'Неделя'}).click();
+  await expect(page.locator('.life-head-date')).toHaveText('14 — 20 декабря');
+  expect(await centerX()).toBeLessThan(2);
+  expect((await page.locator('.life-head-l').boundingBox())!.x).toBeCloseTo(tabs.x, 0);
+  expect((await page.locator('.life-head .life-btn-main').boundingBox())!.x).toBeCloseTo(main.x, 0);
+  await expect(page.getByRole('button', {name: 'Позже'})).toBeDisabled();
+
+  await page.locator('.life-head').getByRole('button', {name: 'Месяц'}).click();
+  await expect(page.locator('.life-head-date')).toHaveText('Декабрь 2026');
+  await page.locator('.life-head').getByRole('button', {name: 'Обзор'}).click();
+  await expect(page.locator('.life-head-date')).toHaveText('Пятница, 18 декабря');
+
+  await page.locator('.life-head .life-btn-main').click();
+  const back = page.getByRole('button', {name: 'Назад в Покои'});
+  await expect(back).toBeVisible();
+  await page.waitForFunction(() => document.getAnimations().every(x => x.playState !== 'running'));
+  const b = (await back.boundingBox())!;
+  expect(Math.abs(b.x + b.width - (main.x + main.width))).toBeLessThan(1.5);
+  expect(Math.abs(b.y + b.height / 2 - (main.y + main.height / 2))).toBeLessThan(1.5);
+});
+
+test('Лист дня: клик по тегу не переносит ряд тегов и не трогает фон', async ({page}) => {
+  await mockApi(page);
+  await page.goto(`/life/day/${TODAY}?mode=edit`);
+  await expect(page.locator('html')).not.toHaveClass(/boot-blueprint/);
+  const boxes = () => page.locator('.life-tags-row > *').evaluateAll(els => els.map(e => {const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width)];}));
+  const bg = () => page.locator('.life-bg-pin').evaluate(e => {const r = e.getBoundingClientRect(); return [r.width, r.height];});
+  await expect(page.locator('.life-tag-chip').first()).toBeVisible();
+  const before = await boxes(), bgBefore = await bg();
+  await page.locator('.life-tags-row').getByRole('button', {name: 'Сон', exact: true}).click();
+  await expect(page.locator('.life-tag-editor')).toBeVisible();
+  expect(await boxes()).toEqual(before);
+  expect(await bg()).toEqual(bgBefore);
+  await page.locator('.life-tags-row').getByRole('button', {name: 'Зал', exact: true}).click();
+  expect(await boxes()).toEqual(before);
+});
+
+test('Лист дня: поля без чужих отступов, «Подробнее» открывает блок в стиле остальных', async ({page}) => {
+  await mockApi(page);
+  await page.goto(`/life/day/${TODAY}?mode=edit`);
+  await expect(page.locator('.life-story-ta')).toBeVisible();
+  for (const sel of ['.life-headline-in', '.life-story-ta']) {
+    expect(await page.locator(sel).evaluate(e => getComputedStyle(e).marginTop)).toBe('0px');
+  }
+  await page.getByRole('button', {name: '+ Подробнее', exact: true}).click();
+  const drawer = page.locator('.life-ex-drawer');
+  await expect(drawer.locator('.life-kicker')).toContainText('Развёрнутая запись');
+  await expect(drawer).not.toContainText('Markdown');
+  const ta = drawer.locator('textarea');
+  const [dx, tx] = [(await drawer.locator('.life-kicker').boundingBox())!.x, (await ta.boundingBox())!.x];
+  expect(Math.abs(dx - tx)).toBeLessThan(1);
 });

@@ -9,6 +9,7 @@ import {
   SANCTUARY_HERO_SCENES,
 } from './dayVisual';
 import {RefreshIcon} from './icons';
+import {SanctHead, todayAction} from './SanctHead';
 import type {LifeDay, LifeSanctuaryData} from './types';
 
 type Props = {
@@ -83,26 +84,8 @@ export function LifeSanctuary({
   };
   const bmCount = todayState?.bookmarks_count || 0;
 
-  // LIFE-07 & LIFE-08: адаптивное приглашение сегодняшнего дня (запечатывание важнее времени суток)
-  let todayHint = '';
-  let todayBtnLabel = 'Открыть сегодняшний лист';
-  let todayReadOnly = false;
-  if (data && todayParts && todayState) {
-    if (todayState.sealed_at) {
-      todayHint = `${todayParts.title} · Ещё одна страница твоей летописи`;
-      todayBtnLabel = 'Читать сегодняшний день';
-      todayReadOnly = true;
-    } else if (data.time_of_day === 'morning') {
-      todayHint = `${todayParts.title} ещё только начинается${bmCount ? ' · ' + pluralBookmarksRu(bmCount) : ''}`;
-      todayBtnLabel = 'Открыть сегодняшний лист';
-    } else if (data.time_of_day === 'evening') {
-      todayHint = `Чем запомнился сегодняшний день?${bmCount ? ' · ' + pluralBookmarksRu(bmCount) : ''}`;
-      todayBtnLabel = 'Собрать день';
-    } else {
-      todayHint = bmCount ? `${todayParts.title} · ${pluralBookmarksRu(bmCount)}` : `${todayParts.title} · день продолжается`;
-      todayBtnLabel = bmCount ? 'Продолжить лист дня' : 'Открыть сегодняшний лист';
-    }
-  }
+  // LIFE-07 & LIFE-08: адаптивное приглашение сегодняшнего дня (общая логика с шапкой Ретроспективы)
+  const {hint: todayHint, label: todayBtnLabel, readOnly: todayReadOnly} = todayAction(data);
 
   const sparks = data?.sparks || [];
   const spark = sparks.length ? sparks[sparkIdx % sparks.length] : null;
@@ -124,28 +107,14 @@ export function LifeSanctuary({
   return (
     <section className="life-sheet life-liquid">
       <div className="life-inlay-frame" aria-hidden="true" />
-      <header className="life-head">
-        <div className="life-head-l">
-          <h1 className="life-h1">Покои</h1>
-          <nav className="life-portals" aria-label="Представления жизни">
-            <button type="button" className="life-sp-tab on">Обзор</button>
-            <button type="button" className="life-sp-tab" onClick={() => onOpenRetro('week')}>Неделя</button>
-            <button type="button" className="life-sp-tab" onClick={() => onOpenRetro('month')}>Месяц</button>
-          </nav>
-        </div>
-
-        <div className="life-head-r">
-          {todayHint && hasMemories && <span className="life-sub" style={{color: 'var(--ink-read)'}}>{todayHint}</span>}
-          <button type="button" className="life-flag" onClick={onQuickMoment} title="Быстрая закладка момента">
-            ◆ Момент
-          </button>
-          <button type="button" className="life-btn-main" onClick={() => onOpenToday(todayReadOnly)}>
-            <span>✦</span>
-            <span>{todayBtnLabel}</span>
-          </button>
-        </div>
-        <span className="life-jewel" aria-hidden="true" />
-      </header>
+      <SanctHead
+        tab="overview"
+        center={todayParts ? `${todayParts.wdayFull}, ${todayParts.title}` : ''}
+        onTab={t => t !== 'overview' && onOpenRetro(t)}
+        onMoment={onQuickMoment}
+        onToday={() => onOpenToday(todayReadOnly)}
+        todayLabel={todayBtnLabel}
+      />
 
       <div className="life-sanc-body">
         {loading && !data ? (

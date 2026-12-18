@@ -69,6 +69,14 @@ export async function mockLife(page: Page, {workMode = false} = {}) {
         recent_days: [], echo: null, sparks: [], retrospective_invite: null,
       }});
     }
+    if (path === 'life/retrospectives') {
+      const period = new URL(req.url()).searchParams.get('period') === 'month' ? 'month' : 'week';
+      const [start, end] = period === 'week' ? ['2026-12-14', '2026-12-20'] : ['2026-12-01', '2026-12-31'];
+      const n = period === 'week' ? 7 : 31;
+      const days = Array.from({length: n}, (_, i) => emptyDay(`2026-12-${String(Number(start.slice(8)) + i).padStart(2, '0')}`));
+      return route.fulfill({json: {period, start, end, prev_anchor: period === 'week' ? '2026-12-07' : '2026-11-01', next_anchor: null,
+        default_week_anchor: '2026-12-14', default_month_anchor: '2026-12-01', days}});
+    }
     const dayMatch = path.match(/^life\/days\/(\d{4}-\d{2}-\d{2})$/);
     if (dayMatch) {
       const date = dayMatch[1];

@@ -374,10 +374,12 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   return (
     <div className={`life-stage ${shownView !== 'day' ? 'show-right-arch' : ''}`} data-life-view={shownView} data-blueprint-through="" style={stageStyle}>
       <div className="life-bg-wrap" aria-hidden="true">
-        <img className="life-bg-layer" src="/life/garden-01-dew.jpg" alt="" style={{opacity: bgOps.dew, zIndex: 1}} />
-        <img className="life-bg-layer" src="/life/garden-02-warm.jpg" alt="" style={{opacity: bgOps.warm, zIndex: 2}} />
-        <img className="life-bg-layer" src="/life/garden-04-mist.jpg" alt="" style={{opacity: bgOps.mist, zIndex: 3}} />
-        <img className="life-bg-layer" src="/life/garden-03-night.jpg" alt="" style={{opacity: bgOps.night, zIndex: 4}} />
+        <div className="life-bg-pin">
+          <img className="life-bg-layer" src="/life/garden-01-dew.jpg" alt="" style={{opacity: bgOps.dew, zIndex: 1}} />
+          <img className="life-bg-layer" src="/life/garden-02-warm.jpg" alt="" style={{opacity: bgOps.warm, zIndex: 2}} />
+          <img className="life-bg-layer" src="/life/garden-04-mist.jpg" alt="" style={{opacity: bgOps.mist, zIndex: 3}} />
+          <img className="life-bg-layer" src="/life/garden-03-night.jpg" alt="" style={{opacity: bgOps.night, zIndex: 4}} />
+        </div>
       </div>
 
       <div className="life-glass-wrap">
@@ -537,6 +539,9 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
                 onShiftPeriod={anchor => onNavigate({page: 'life', lifeView: 'retro', lifePeriod: retroPeriod, lifeDate: anchor})}
                 onOpenDay={(dayDate, readOnly) => onNavigate({page: 'life', lifeView: 'day', lifeDate: dayDate, lifeMode: readOnly ? 'read' : 'edit'})}
                 onBack={() => onNavigate({page: 'life', lifeView: 'sanctuary'})}
+                onMoment={() => void handleQuickMoment()}
+                onOpenToday={readOnly => onNavigate({page: 'life', lifeView: 'day', lifeDate: boot?.today_date, lifeMode: readOnly ? 'read' : 'edit'})}
+                sanctuary={sanctuary}
               />
             )}
           </>

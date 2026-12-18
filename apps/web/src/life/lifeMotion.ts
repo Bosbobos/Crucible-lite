@@ -14,6 +14,7 @@ import {
   removeOverlay,
   smolder,
   spark,
+  EASE,
   SMOOTH,
   type Outline,
 } from '../lib/motion/engine';
@@ -27,13 +28,14 @@ const qa = <T extends Element = HTMLElement>(s: string, r: ParentNode = document
 const moonSmolder = (el: Element | null | undefined, delay: number, ember: number, dur: number) =>
   smolder(el, {delay, ember, dur, moon: true});
 
-/** Проступание в лунном свете: элемент выходит из холодной полутьмы, контур гаснет. */
+/** Проступание в лунном свете: элемент проявляется на месте контура, контур гаснет. */
 function moonMaterialize(el: Element | null | undefined, at: number, o?: Outline | null) {
   if (!el) return;
+  // только прозрачность: filter на стекле с backdrop-filter на время анимации снимает дымку стекла
   play(el, [
-    {opacity: 0, filter: 'brightness(.62) saturate(.55)'},
-    {opacity: .8, filter: 'brightness(.86) saturate(.8)', offset: .35},
-    {opacity: 1, filter: 'none'},
+    {opacity: 0},
+    {opacity: .8, offset: .35},
+    {opacity: 1},
   ], {duration: 480, delay: at, fill: 'backwards', easing: SMOOTH});
   o?.lines.forEach(ln => play(ln, [{opacity: 1}, {opacity: 0}], {duration: 420, delay: at + 60, fill: 'forwards', easing: 'ease-in'})
     .addEventListener('finish', () => ln.remove()));
@@ -67,17 +69,21 @@ export const lifeScene: Scene = level => {
 };
 lifeScene.root = '.life-sheet';
 
-/** Лёгкая сцена (соседний день, другой период): заголовок тлеет лунным, одна быстрая искра по кромке шапки. */
+/** Лёгкая сцена — смена вида внутри Жизни и соседний день: новый лист проступает и чуть поднимается,
+ *  заголовок проявляется, по кромке шапки бежит одна серебряная искра. */
 function lightLife(container: HTMLElement) {
   const sheet = q('.life-sheet', container);
   if (!sheet) return;
-  const h1 = q('.life-h1', sheet);
-  moonSmolder(h1, 0, 1.1, 440);
+  play(sheet, [
+    {opacity: 0, transform: 'translateY(10px)'},
+    {opacity: 1, transform: 'none'},
+  ], {duration: 360, easing: EASE, fill: 'backwards'});
+  moonSmolder(q('.life-h1', sheet), 90, 1.1, 520);
   const head = q('.life-head', sheet);
   if (head) {
     const svg = pageOverlay();
-    edgePaths(head, document.documentElement, 'b').forEach(p => spark(svg, p, 0, 260));
-    later(500, () => removeOverlay(svg));
+    edgePaths(head, document.documentElement, 'b').forEach(p => spark(svg, p, 160, 320));
+    later(640, () => removeOverlay(svg));
   }
 }
 

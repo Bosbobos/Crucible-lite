@@ -4,7 +4,7 @@
 // подхватывает совпавшие контуры (engine.ts, takeover), дорисовывает остальное, и экран проступает.
 // Так ожидание выглядит началом анимации, а не застывшим экраном. До JS ту же роль играет заставка с сигилом
 // в index.html (#boot-splash).
-import {beginTakeover, boxOf, edgePaths, endTakeover, outlinePaths, reducedMotion, type Box, type Drawn, type Takeover} from './engine';
+import {beginTakeover, boxOf, edgePaths, endTakeover, outlinePaths, radiusOf, reducedMotion, roundRectPaths, type Box, type Drawn, type Takeover} from './engine';
 
 /* ---------- Заставка до JS ---------- */
 /** Убирает заставку index.html: она гаснет поверх уже отрисованного экрана (входа или чертежа). */
@@ -69,6 +69,8 @@ function framePapers(main: Element, fallback = true): HTMLElement[] {
       if (!(c instanceof HTMLElement) || c.matches('svg,dialog,.sr-only,.character-dock,.hero-dock-host,.boot-ghosts')) continue;
       const cs = getComputedStyle(c);
       if (cs.display === 'none' || cs.position === 'fixed') continue;
+      // фон экрана, а не лист (оранжерея Жизни): чертёж идёт сквозь него к листам
+      if (c.hasAttribute('data-blueprint-through')) {walk(c, under, depth, level + 1); continue;}
       const r = c.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= vh * 1.15) continue;
       const bg = cs.backgroundColor;
@@ -109,7 +111,7 @@ export function rememberFrame(key: string) {
   const m = main.getBoundingClientRect();
   const boxes = framePapers(main, false).map(el => {
     const r = el.getBoundingClientRect();
-    return {x: Math.round(r.left - m.left), y: Math.round(r.top - m.top), w: Math.round(r.width), h: Math.round(r.height)};
+    return {x: Math.round(r.left - m.left), y: Math.round(r.top - m.top), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(radiusOf(el, r.width, r.height))};
   });
   if (!boxes.length) return;
   const all = readFrames();
@@ -121,12 +123,9 @@ function rememberedBoxes(key: string, main: Element): Box[] | null {
   const f = readFrames()[familyOf(key)];
   const m = boxOf(main);
   if (!f || Math.abs(f.w - m.w) > 4 || !f.boxes?.length) return null;
-  return f.boxes.map(b => ({x: m.x + b.x, y: m.y + b.y, w: b.w, h: b.h}));
+  return f.boxes.map(b => ({x: m.x + b.x, y: m.y + b.y, w: b.w, h: b.h, r: b.r}));
 }
-const rectPaths = (b: Box) => {
-  const x = b.x + .75, y = b.y + .75, w = b.w - 1.5, h = b.h - 1.5;
-  return [`M${x} ${y}H${x + w}V${y + h}`, `M${x} ${y}V${y + h}H${x + w}`];
-};
+const rectPaths = (b: Box) => roundRectPaths(b.x + .75, b.y + .75, b.w - 1.5, b.h - 1.5, b.r ?? 0);
 
 /**
  * Экран owner ещё грузится (данные, модуль): прячет содержимое листа и выжигает каркас.
@@ -175,7 +174,7 @@ export function startBlueprint(owner: object, key: string, mode: 'boot' | 'nav')
   } else {
     // листы — сверху вниз, как в сценах: каждый следующий чуть позже. Раскладка прошлого визита точнее заглушек загрузки.
     const m = boxOf(main), base = mode === 'nav' ? 60 : 120;
-    const boxes = rememberedBoxes(key, main) ?? framePapers(main).map(el => boxOf(el));
+    const boxes = rememberedBoxes(key, main) ?? framePapers(main).map(el => {const b = boxOf(el); return {...b, r: radiusOf(el, b.w, b.h)};});
     boxes.forEach((b, i) => {
       const o = outlinePaths(rectPaths(b), base + Math.round(Math.max(0, b.y - m.y) * .25) + i * 40, svg, 0, 'dk-scorch-hold');
       drawn.set('paper-' + i, {box: b, outline: o});

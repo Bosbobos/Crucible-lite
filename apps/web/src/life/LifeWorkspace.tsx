@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import type {Route} from '../BrowserNavigation';
 import {
   createLifeBookmark,
@@ -95,7 +95,11 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const [retro, setRetro] = useState<LifeRetrospectiveData | null>(null);
+  const [retroKey, setRetroKey] = useState<string | null>(null);
   const [loadingRetro, setLoadingRetro] = useState(false);
+  /** Ошибка загрузки открываемого вида: показываем её на листе, а не бесконечное «Открываем…». */
+  const [viewError, setViewError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   const [pinOpen, setPinOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -108,6 +112,9 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
   const saveChain = useRef<Promise<LifeDay | null>>(Promise.resolve(null));
 
   const subview = route.lifeView || 'sanctuary';
+  /** Вид, который сейчас на экране: старый лист держится, пока у нового не пришли данные. */
+  const [shownView, setShownView] = useState(subview);
+  const switchingRef = useRef(false);
   const activeDayDate = route.lifeDate || boot?.today_date || new Date().toISOString().slice(0, 10);
   const retroPeriod = route.lifePeriod === 'month' ? 'month' : 'week';
 
@@ -157,7 +164,9 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
     setLoadingSanctuary(true);
     try {
       setSanctuary(await fetchSanctuary());
-    } catch { /* ignore */ } finally {
+    } catch (e: any) {
+      setViewError(e?.message || 'Не удалось открыть Покои');
+    } finally {
       setLoadingSanctuary(false);
     }
   }, [boot]);
@@ -184,20 +193,21 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
         else setDayMode(loaded.sealed_at ? 'read' : 'edit');
       })
       .catch(e => {
-        if (e?.name !== 'AbortError') setSaveError(e?.message || 'Не удалось загрузить день');
+        if (e?.name !== 'AbortError') setViewError(e?.message || 'Не удалось загрузить день');
       })
       .finally(() => setLoadingDay(false));
     return () => ctrl.abort();
-  }, [boot, subview, activeDayDate, route.lifeMode]);
+  }, [boot, subview, activeDayDate, route.lifeMode, reloadTick]);
 
   // Загружаем Ретроспективу
   useEffect(() => {
     if (!boot || boot.work_mode || subview !== 'retro') return;
     const ctrl = new AbortController();
     setLoadingRetro(true);
+    const key = `${retroPeriod}:${route.lifeDate || ''}`;
     fetchLifeRetrospective(retroPeriod, route.lifeDate, ctrl.signal)
-      .then(setRetro)
-      .catch(() => {})
+      .then(data => {setRetro(data); setRetroKey(key);})
+      .catch(e => {if (e?.name !== 'AbortError') setViewError(e?.message || 'Не удалось собрать обзор');})
       .finally(() => setLoadingRetro(false));
     return () => ctrl.abort();
   }, [boot, subview, retroPeriod, route.lifeDate]);
@@ -279,7 +289,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
     }
   }, [subview, refreshSanctuary, showToast]);
 
-  const ambientScales = subview === 'day' && day
+  const ambientScales = shownView === 'day' && day
     ? day
     : ambientScalesForTimeOfDay(boot?.time_of_day || 'day');
   const stageVis = resolveDayVisual(ambientScales);
@@ -298,17 +308,45 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
       : subview === 'retro'
         ? `life:retro:${retroPeriod}:${route.lifeDate || ''}`
         : 'life:sanctuary';
-  const motionReady = !loadingBoot && Boolean(boot) && (
+  const dataReady = !loadingBoot && Boolean(boot) && (
     subview === 'day'
       ? Boolean(day) && !loadingDay && day?.day_date === activeDayDate
       : subview === 'retro'
-        ? Boolean(retro) && !loadingRetro
+        ? Boolean(retro) && !loadingRetro && retroKey === `${retroPeriod}:${route.lifeDate || ''}`
         : Boolean(sanctuary)
   );
-  useScreenMotion({key: motionKey, ready: motionReady, policy: {kind: 'load'}, scene: lifeScene});
+  const viewKey = `${subview}:${activeDayDate}:${retroPeriod}:${route.lifeDate || ''}`;
+  useEffect(() => {setViewError(null);}, [viewKey]);
+
+  // Смена вида внутри Жизни: старый лист коротко гаснет, когда новый готов (или не загрузился), и новый проступает
+  // (лёгкая сцена lifeScene). Фон остаётся на месте и плавно переезжает к своей арке.
+  useLayoutEffect(() => {
+    if (shownView === subview || switchingRef.current) return;
+    if (!(dataReady || viewError || locked || loadingBoot)) return;
+    const old = document.querySelector<HTMLElement>('.life-stage .life-sheet');
+    if (!old || locked || loadingBoot || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShownView(subview);
+      return;
+    }
+    switchingRef.current = true;
+    old.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(-6px)'}],
+      {duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'})
+      .finished.catch(() => {}).finally(() => {
+        switchingRef.current = false;
+        setShownView(subview);
+      });
+  });
+  // данные не пришли за 1.5 с — показываем новый вид с его заглушкой, а не держим старый
+  useEffect(() => {
+    if (shownView === subview) return;
+    const t = window.setTimeout(() => setShownView(subview), 1500);
+    return () => window.clearTimeout(t);
+  }, [shownView, subview]);
+
+  useScreenMotion({key: motionKey, ready: dataReady && shownView === subview, policy: {kind: 'load'}, scene: lifeScene});
 
   return (
-    <div className={`life-stage ${subview !== 'day' ? 'show-right-arch' : ''}`} data-life-view={subview} style={stageStyle}>
+    <div className={`life-stage ${shownView !== 'day' ? 'show-right-arch' : ''}`} data-life-view={shownView} data-blueprint-through="" style={stageStyle}>
       <div className="life-bg-wrap" aria-hidden="true">
         <img className="life-bg-layer" src="/life/garden-01-dew.jpg" alt="" style={{opacity: bgOps.dew, zIndex: 1}} />
         <img className="life-bg-layer" src="/life/garden-02-warm.jpg" alt="" style={{opacity: bgOps.warm, zIndex: 2}} />
@@ -318,10 +356,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
 
       <div className="life-glass-wrap">
         {loadingBoot ? (
-          <section className="life-liquid life-locked-box" aria-busy="true">
-            <h2 style={{fontFamily: 'var(--disp-font)', margin: 0, fontSize: '28px'}}>Покои</h2>
-            <p className="life-sub">Загружаем пространство жизни…</p>
-          </section>
+          <section className="life-sheet life-liquid life-sheet-wait" aria-busy="true" aria-label="Загружаем пространство жизни" />
         ) : bootError ? (
           <section className="life-liquid life-locked-box">
             <h2 style={{fontFamily: 'var(--disp-font)', margin: 0, fontSize: '28px'}}>Покои временно недоступны</h2>
@@ -339,7 +374,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
           </section>
         ) : (
           <>
-            {subview === 'sanctuary' && (
+            {shownView === 'sanctuary' && (
               <LifeSanctuary
                 data={sanctuary}
                 loading={loadingSanctuary}
@@ -351,14 +386,20 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
               />
             )}
 
-            {subview === 'day' && (
-              loadingDay || !day ? (
-                <section className="life-liquid life-locked-box" aria-busy="true">
-                  <p className="life-sub">Открываем лист дня…</p>
-                </section>
+            {shownView === 'day' && (
+              !day ? (
+                viewError ? (
+                  <section className="life-liquid life-locked-box">
+                    <p className="life-sub">{viewError}</p>
+                    <button type="button" className="life-btn-main" onClick={() => {setViewError(null); setReloadTick(t => t + 1);}}>Повторить</button>
+                  </section>
+                ) : (
+                  <section className="life-sheet life-liquid life-sheet-wait" aria-busy="true" aria-label="Открываем лист дня" />
+                )
               ) : (
                 <LifeDaySheet
                   day={day}
+                  pending={loadingDay || day.day_date !== activeDayDate}
                   mode={dayMode}
                   feelingsDict={feelingsDict}
                   tagDefs={tagDefs}
@@ -461,7 +502,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
               )
             )}
 
-            {subview === 'retro' && (
+            {shownView === 'retro' && (
               <LifeRetrospective
                 data={retro}
                 loading={loadingRetro}
@@ -477,21 +518,7 @@ export default function LifeWorkspace({route, onNavigate}: Props) {
       </div>
 
       {toast && (
-        <div
-          role="status"
-          style={{
-            position: 'fixed',
-            right: '24px',
-            bottom: '22px',
-            zIndex: 60,
-            padding: '8px 14px',
-            borderRadius: '99px',
-            background: 'rgba(14, 24, 32, .88)',
-            color: '#FFF6DC',
-            fontSize: '12.5px',
-            boxShadow: '0 8px 24px rgba(0,0,0,.35), inset 0 0 0 1px rgba(244,220,160,.45)',
-          }}
-        >
+        <div key={toast} role="status" className="life-toast">
           {toast}
         </div>
       )}

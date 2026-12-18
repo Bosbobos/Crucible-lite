@@ -8,6 +8,7 @@ import {
   resolveSanctuaryHeroScene,
   SANCTUARY_HERO_SCENES,
 } from './dayVisual';
+import {RefreshIcon} from './icons';
 import type {LifeDay, LifeSanctuaryData} from './types';
 
 type Props = {
@@ -256,7 +257,7 @@ export function LifeSanctuary({
                             <span style={{display: 'inline-flex', gap: '6px'}}>
                               {sparks.length > 1 && (
                                 <button type="button" className="life-mem-btn ghost" onClick={() => setSparkIdx(i => (i + 1) % sparks.length)}>
-                                  ↻ Формат
+                                  <RefreshIcon size={12} /> Формат
                                 </button>
                               )}
                               <button type="button" className="life-mem-btn" onClick={() => setSparkRevealed(true)}>
@@ -277,7 +278,7 @@ export function LifeSanctuary({
                           </p>
                           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px'}}>
                             <button type="button" className="life-mem-btn ghost" onClick={() => { setSparkIdx(i => (i + 1) % sparks.length); setSparkRevealed(false); }}>
-                              Другая искра ↻
+                              Другая искра <RefreshIcon size={12} />
                             </button>
                             <button type="button" className="life-mem-btn" onClick={() => onOpenDay(spark.day.day_date, true)}>
                               Вернуться в тот день →
@@ -315,7 +316,7 @@ export function LifeSanctuary({
                         aria-label="Другой вопрос для размышления"
                         onClick={() => setPromptOffset(o => o + 1)}
                       >
-                        ↻
+                        <RefreshIcon />
                       </button>
                     )}
                   </div>

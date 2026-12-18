@@ -7,6 +7,7 @@ import {
   resolveDayVisual,
   shiftIsoDate,
 } from './dayVisual';
+import {RefreshIcon} from './icons';
 import type {LifeDay, LifeDayTag, LifeFeeling, LifeTagDef, LifeTagType} from './types';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -21,6 +22,8 @@ type Props = {
   saveStatus: SaveStatus;
   saveError: string | null;
   uploadingPhoto: boolean;
+  /** Идёт загрузка соседнего дня: лист ещё старый, приглушён и не принимает ввод. */
+  pending?: boolean;
   /** Граница личного дня и пояс из настроек Жизни: по ним стоят закладки на дуге. */
   dayBoundaryHour: number;
   timezone: string;
@@ -76,6 +79,7 @@ export function LifeDaySheet({
   saveStatus,
   saveError,
   uploadingPhoto,
+  pending = false,
   dayBoundaryHour,
   timezone,
   onModeChange,
@@ -206,7 +210,7 @@ export function LifeDaySheet({
   const targetFeelForColor = feelingsDict.find(f => f.id === feelColorTargetId) || feelingsDict[0];
 
   return (
-    <article className="life-sheet life-liquid">
+    <article className={`life-sheet life-liquid ${pending ? 'is-pending' : ''}`} aria-busy={pending || undefined}>
       <div className="life-prod-stripe" aria-hidden="true" />
       <div className="life-inlay-frame" aria-hidden="true" />
 
@@ -228,7 +232,7 @@ export function LifeDaySheet({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
         style={{display: 'none'}}
         onChange={e => {
           const f = e.target.files?.[0];
@@ -239,28 +243,13 @@ export function LifeDaySheet({
 
       <header className="life-head">
         <div className="life-head-l">
-          <button type="button" className="life-flag" onClick={onBackSanctuary} style={{height: '28px', padding: '0 10px'}}>
-            ← Покои
+          <button type="button" className="life-back" onClick={onBackSanctuary} aria-label="Назад в Покои">
+            <span aria-hidden="true">←</span> Покои
           </button>
           <button type="button" className="life-date-btn" onClick={() => setDateJumpOpen(v => !v)} title="Перейти к другой дате">
             <h1 className="life-h1" style={{fontStyle: vis.italicHead ? 'italic' : 'normal'}}>{parts.title}</h1>
           </button>
-          <span className="life-sub">{parts.subtitle}</span>
-          <span className={`life-autosave ${saveStatus}`}>
-            <i />
-            <span>
-              {saveStatus === 'saving'
-                ? 'сохраняется…'
-                : saveStatus === 'error'
-                  ? (saveError || 'ошибка сохранения')
-                  : day.exists
-                    ? 'сохранено'
-                    : 'новый лист'}
-            </span>
-            {saveStatus === 'error' && (
-              <button type="button" className="life-soft-act" onClick={onRetrySave}>Повторить</button>
-            )}
-          </span>
+          <span className="life-sub">{parts.year === new Date().getFullYear() ? parts.wdayFull : parts.subtitle}</span>
           {day.sealed_at && <span className="life-sealed-pill">✦ запечатан</span>}
         </div>
 
@@ -309,14 +298,14 @@ export function LifeDaySheet({
                   className="life-headline-in"
                   maxLength={90}
                   value={day.headline}
-                  placeholder="Суть дня в одной короткой фразе (5–8 слов, необязательно)…"
+                  placeholder="Суть дня в 5 словах"
                   onChange={e => onChangeDay(d => ({...d, headline: e.target.value}))}
                 />
                 <textarea
                   ref={summaryRef}
                   className="life-story-ta"
                   value={day.summary}
-                  placeholder="Чем этот день запомнился? Пара живых строк…"
+                  placeholder="Чем этот день запомнился?"
                   onChange={e => onChangeDay(d => ({...d, summary: e.target.value}))}
                 />
               </>
@@ -845,13 +834,30 @@ export function LifeDaySheet({
               type="button"
               className="life-prompt-btn"
               title="Другой вопрос для рефлексии"
+              aria-label="Другой вопрос для рефлексии"
               onClick={() => onChangeDay(d => ({...d, reflection_prompt_idx: (d.reflection_prompt_idx + 1) % reflectionPrompts.length}))}
             >
-              ↻
+              <RefreshIcon />
             </button>
           )}
         </div>
 
+        <div className="life-foot-r">
+          {!isRead && <span className={`life-autosave ${saveStatus}`}>
+            <i />
+            <span>
+              {saveStatus === 'saving'
+                ? 'сохраняется…'
+                : saveStatus === 'error'
+                  ? (saveError || 'ошибка сохранения')
+                  : day.exists
+                    ? 'сохранено'
+                    : 'новый лист'}
+            </span>
+            {saveStatus === 'error' && (
+              <button type="button" className="life-soft-act" onClick={onRetrySave}>Повторить</button>
+            )}
+          </span>}
         <button
           type="button"
           className="life-btn-main"
@@ -864,6 +870,7 @@ export function LifeDaySheet({
           <span>✦</span>
           <span>{isRead ? 'Дополнить лист' : day.sealed_at ? 'Готово · в чтение' : 'Запечатать день'}</span>
         </button>
+        </div>
       </footer>
     </article>
   );

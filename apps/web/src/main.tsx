@@ -872,7 +872,7 @@ function App(){
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
      {trackDialogOpen&&today&&<TrackDialog tracks={trackList} activeId={activeTrackId} problems={catalog?.problems||[]}
        sectionNames={sections} busy={trackSaving} onClose={()=>setTrackDialogOpen(false)} onSave={saveTrack}/>}
-     {page==='life'&&<Suspense fallback={<SheetSkeleton label="Открываем Покои" lines={4}/>}><LifeWorkspace route={route} onNavigate={navigateRoute}/></Suspense>}
+     {page==='life'&&<Suspense fallback={<div className="lazy-fallback" aria-busy="true" aria-label="Открываем Покои" style={LIFE_FALLBACK}/>}><LifeWorkspace route={route} onNavigate={navigateRoute}/></Suspense>}
      {page==='today'&&<>
        {(()=>{
          const prefs=character.data.preferences?.preferences;
@@ -1128,6 +1128,10 @@ function App(){
  </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['life','Жизнь'],['practice','Стол'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={navPage===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('contest');}}>Контест</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button>{screenHasMotion&&<button onClick={()=>{setMoreOpen(false);requestAnimationFrame(()=>replayScreenMotion());}}>Анимация</button>}<button onClick={()=>{setMoreOpen(false);navigate('settings');}}>Настройки</button></section>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
 /** Наведение на «Стол»: CodeMirror (~190 КБ сжатого) начинает грузиться сразу, не дожидаясь простоя. */
+/** Заглушка модуля Жизни в форме её стеклянного листа: чертёж загрузки обводит скруглённый лист, а не прямой учебный. */
+const LIFE_FALLBACK:React.CSSProperties={flex:'1 1 auto',margin:'12px 18px 14px',minHeight:'calc(100dvh - 82px)',borderRadius:28,background:'rgba(14,24,30,.42)'};
 function warmDeskEditors(){void import('./MathEditor');void import('./PythonEditor');}
+// Жизнь открывается без заглушки модуля: код подгружается заранее, когда браузер свободен
+if(typeof window!=='undefined')(window.requestIdleCallback||((fn:()=>void)=>window.setTimeout(fn,2500)))(()=>{void import('./life/LifeWorkspace');});
 createRoot(document.getElementById('root')!).render(<App/>);
 prefetchEditors();

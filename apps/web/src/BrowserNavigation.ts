@@ -211,8 +211,7 @@ function screenOf(r: Route) {
   if (r.material && r.page !== 'practice') return 'reader';
   // вкладки Стола «Задача / Теория» тоже сменяются переходом
   if (r.page === 'practice' && !r.bank) return r.material ? 'practice:theory' : 'practice';
-  // Покои, Лист дня и Ретроспектива — разные листы: между ними та же короткая смена листа, что между экранами
-  if (page === 'life') return 'life:' + (r.lifeView || 'sanctuary');
+  // Покои, Лист дня и Ретроспектива — один экран: фон-оранжерея остаётся и едет, листы сменяет сам экран (LifeWorkspace)
   return page + (page === 'library' ? ':' + (r.atlasDiscipline || '') : '');
 }
 

@@ -1,104 +1,6 @@
 // Жизнь на синтетическом API: режим «Работа» с PIN, теги Листа дня, стекло в Настройках, место кнопки «Жизнь».
-import {test, expect, type Page} from '@playwright/test';
-
-const TODAY = '2026-12-18';
-const feelings = [
-  {id: 'f-calm', label: 'Спокойствие', color: '#6EA88C', revision: 1},
-  {id: 'f-joy', label: 'Радость', color: '#D9AE50', revision: 1},
-];
-const tagDefs = [
-  {id: 't-gym', label: 'Зал', tag_type: 'fact'},
-  {id: 't-sleep', label: 'Сон', tag_type: 'duration'},
-  {id: 't-pages', label: 'Страницы', tag_type: 'number', unit: 'стр.'},
-];
-const settings = {revision: 1, timezone: 'Europe/Moscow', day_boundary_hour: 4, glass_mode: 'clear', base_opacity: 32, work_mode: false};
-
-function emptyDay(date: string) {
-  return {
-    day_date: date, exists: false, revision: 0, headline: '', summary: '', quote: '', long_note: '',
-    warmth: null, productivity: null, clarity: null, favorite: false, exclude_from_random: false, sealed_at: null,
-    reflection_prompt_idx: 0, feelings: [], tags: [], events: [], bookmarks: [], photos: [],
-  };
-}
-
-async function mockApi(page: Page, {workMode = false} = {}) {
-  const state = {workMode, saved: [] as any[], settingsPatches: [] as any[], days: new Map<string, any>()};
-  const characterData: Record<string, unknown> = {
-    'me/summary': {rank: {name: 'Ученик'}, level: 1, xp: 0, rhythm: {days_per_7: 0}},
-    catalog: {items: [], sets: []},
-    'me/loadout': {revision: 1, slots: {}},
-    'me/preferences': {revision: 1, preferences: {rpg_visible: true, focus_mode: false}},
-    'me/inventory': {items: []},
-    'me/path': {ranks: [], disciplines: [], volumes: [], seals: {}, trials: []},
-    'me/collection': {revision: 1, positions: Array(9).fill(null)},
-    'me/journal': {chapters: [], entries: []},
-  };
-  await page.route('**/api/character/v1/**', route => {
-    const p = new URL(route.request().url()).pathname.replace('/api/character/v1/', '');
-    return route.fulfill({json: characterData[p] ?? {}});
-  });
-  await page.route('**/api/v1/**', async route => {
-    const req = route.request(), method = req.method();
-    const path = new URL(req.url()).pathname.replace('/api/v1/', '');
-    const body = req.postData() ? JSON.parse(req.postData()!) : null;
-    if (path === 'life/privacy') {
-      if (method === 'POST') {
-        if (!body.work_mode && body.pin !== '2601') return route.fulfill({status: 403, json: {detail: 'Неверный PIN', code: 'wrong_pin'}});
-        state.workMode = body.work_mode;
-      }
-      return route.fulfill({json: {work_mode: state.workMode, revision: 1}});
-    }
-    if (path.startsWith('life/') && state.workMode && path !== 'life/bootstrap') {
-      return route.fulfill({status: 403, json: {detail: 'Личное пространство скрыто (Work Mode)', code: 'work_mode_locked'}});
-    }
-    if (path === 'life/bootstrap') {
-      return route.fulfill({json: state.workMode ? {work_mode: true, today_date: TODAY, time_of_day: 'day'} : {
-        work_mode: false, today_date: TODAY, time_of_day: 'day', settings,
-        palette: ['#D9A055', '#C8705F', '#6EA88C', '#6A93C6', '#9C7BC0'], reflection_prompts: ['Что сегодня отличало этот день от вчерашнего?'],
-        feelings, tag_definitions: tagDefs,
-      }});
-    }
-    if (path === 'life/settings' && method === 'PATCH') {
-      state.settingsPatches.push(body);
-      return route.fulfill({json: {...settings, ...body, revision: body.expected_revision + 1}});
-    }
-    if (path === 'life/sanctuary') {
-      return route.fulfill({json: {
-        today_date: TODAY, time_of_day: 'day',
-        today: {exists: false, sealed_at: null, bookmarks_count: 0, headline: '', has_content: false},
-        recent_days: [], echo: null, sparks: [], retrospective_invite: null,
-      }});
-    }
-    const dayMatch = path.match(/^life\/days\/(\d{4}-\d{2}-\d{2})$/);
-    if (dayMatch) {
-      const date = dayMatch[1];
-      if (method === 'PUT') {
-        state.saved.push(body);
-        const tags = body.tags.map((t: any) => ({...tagDefs.find(d => d.id === t.tag_id), tag_id: t.tag_id, ...t}));
-        const day = {...emptyDay(date), ...body, exists: true, revision: (body.expected_revision || 0) + 1,
-          feelings: feelings.filter(f => body.feeling_ids.includes(f.id)), tags};
-        state.days.set(date, day);
-        return route.fulfill({json: day});
-      }
-      return route.fulfill({json: state.days.get(date) || emptyDay(date)});
-    }
-    let data: unknown = {};
-    if (path === 'practice/auth/session') data = {csrf: 'synthetic'};
-    else if (path === 'practice/current') data = {attempt: null, learning_input_seq: 0};
-    else if (path === 'learning/today') data = {plan: null, settings: {revision: 1, timezone: 'Europe/Moscow', active_track_id: 'mml-2027'}, tracks: {}};
-    else if (path === 'learning/progress') data = {skills: [], applied_practice_seq: 0};
-    else if (path === 'practice/attempts') data = {attempts: []};
-    else if (path === 'practice/theory-notes') data = {notes: []};
-    else if (path === 'practice/theory-code') data = {blocks: []};
-    else if (path === 'practice/reading-time') data = {days: {}};
-    else if (path === 'practice/review-queue') data = {questions: []};
-    else if (path === 'practice/contests') data = {contests: [], active_contest: null};
-    else if (path === 'practice/error-notes') data = {notes: [], summary: {days: 30, by_tag: {}, untagged: 0, total: 0}};
-    else if (path === 'content/catalog') data = {content_release_id: 'synthetic', topics: [], problems: []};
-    return route.fulfill({json: data});
-  });
-  return state;
-}
+import {test, expect} from '@playwright/test';
+import {emptyDay, mockLife as mockApi, TODAY} from './life-fixture';
 
 test('«Жизнь» стоит над «Анимацией», «Работа» — слева от поиска', async ({page}) => {
   await mockApi(page);
@@ -170,7 +72,7 @@ test('кнопки шапки Листа дня не заходят на уго�
   await page.goto(`/life/day/${TODAY}?mode=edit`);
   await expect(page.locator('.life-h1')).toBeVisible();
   const corner = (await page.locator('.life-corner.tl').boundingBox())!;
-  const back = (await page.getByRole('button', {name: '← Покои'}).boundingBox())!;
+  const back = (await page.getByRole('button', {name: 'Назад в Покои'}).boundingBox())!;
   expect(back.x).toBeGreaterThanOrEqual(corner.x + corner.width);
   const cornerR = (await page.locator('.life-corner.tr').boundingBox())!;
   const lastBtn = (await page.locator('.life-head-r > *').last().boundingBox())!;
@@ -179,7 +81,7 @@ test('кнопки шапки Листа дня не заходят на уго�
   await page.getByRole('button', {name: 'Сон', exact: true}).click();
   await page.waitForTimeout(2500);
   await page.screenshot({path: test.info().outputPath('life-day.png')});
-  await page.getByRole('button', {name: '← Покои'}).click();
+  await page.getByRole('button', {name: 'Назад в Покои'}).click();
   await page.waitForTimeout(150);
   await page.screenshot({path: test.info().outputPath('life-switch.png')});
   await page.waitForTimeout(2500);
@@ -214,4 +116,27 @@ test('дуга закладок — по границе дня и поясу и�
   await expect(page.locator('.life-arc-edge.l')).toHaveText('04:00');
   await expect(page.locator('.life-pearl .mp-t')).toHaveText('23:30');
   await expect(page.getByRole('button', {name: /Значимый/})).toBeDisabled();
+});
+
+test('Лист дня: читаемый подвал, короткие подписи, переход в Покои без смены экрана', async ({page}) => {
+  await mockApi(page);
+  await page.goto(`/life/day/${TODAY}?mode=edit`);
+  await expect(page.locator('html')).not.toHaveClass(/boot-blueprint/);
+  await expect(page.getByPlaceholder('Суть дня в 5 словах')).toBeVisible();
+  await expect(page.getByPlaceholder('Чем этот день запомнился?')).toBeVisible();
+  // глобальное footer{} больше не красит подвал в серый: текст кнопок светлый
+  const lum = await page.locator('.life-footer').getByRole('button', {name: /Вчера/}).evaluate(el => {
+    const [r, g, b] = getComputedStyle(el).color.match(/\d+/g)!.map(Number);
+    return (r * .299 + g * .587 + b * .114) / 255;
+  });
+  expect(lum).toBeGreaterThan(.8);
+  await expect(page.locator('.life-footer .life-autosave')).toBeVisible();
+
+  // смена вида внутри Жизни: сцена остаётся (фон не пересоздаётся), общий переход между экранами не запускается
+  const stage = await page.locator('.life-stage').elementHandle();
+  await page.getByRole('button', {name: 'Назад в Покои'}).click();
+  await expect(page.locator('.life-h1')).toHaveText('Покои');
+  expect(await stage!.evaluate(el => el.isConnected)).toBe(true);
+  await expect(page.locator('.life-stage')).toHaveClass(/show-right-arch/);
+  await expect(page.locator('.sw-ghost-host')).toHaveCount(0);
 });

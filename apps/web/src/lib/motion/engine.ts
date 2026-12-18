@@ -47,7 +47,25 @@ export function finishAll() {
 export const hasRunning = () => running.size > 0 || timers.size > 0;
 
 /* ---------- Геометрия ---------- */
-export type Box = {x: number; y: number; w: number; h: number};
+/** r — скругление углов (border-radius), чтобы контур совпадал с формой элемента. */
+export type Box = {x: number; y: number; w: number; h: number; r?: number};
+
+/** Радиус скругления элемента (верхний левый угол), ограниченный половиной меньшей стороны. */
+export function radiusOf(el: Element, w = Infinity, h = Infinity): number {
+  const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+  return Math.max(0, Math.min(r, w / 2, h / 2));
+}
+
+/** Две половины контура из левого верхнего угла навстречу друг другу; со скруглением — по дугам углов. */
+export function roundRectPaths(x: number, y: number, w: number, h: number, r = 0): string[] {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  if (r < .5) return [`M${x} ${y}H${x + w}V${y + h}`, `M${x} ${y}V${y + h}H${x + w}`];
+  const a = (ex: number, ey: number, sweep: 0 | 1) => `A${r} ${r} 0 0 ${sweep} ${ex} ${ey}`;
+  return [
+    `M${x} ${y + r}${a(x + r, y, 1)}H${x + w - r}${a(x + w, y + r, 1)}V${y + h - r}`,
+    `M${x} ${y + r}V${y + h - r}${a(x + r, y + h, 0)}H${x + w - r}${a(x + w, y + h - r, 0)}`,
+  ];
+}
 function box(el: Element, ref: Element): Box {
   const a = el.getBoundingClientRect(), b = ref.getBoundingClientRect();
   return {x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height};
@@ -193,9 +211,13 @@ export function inscribe(el: Element | null | undefined, {delay = 0, moon = fals
   const b = el as Burnable;
   unburn(b);
   const cs = getComputedStyle(b), base = cs.color;
+  // светлый текст (тёмное стекло Жизни): надпись не проходит через тёмные тона — проступает полупрозрачным светом,
+  // разгорается до белого и остывает в свой цвет, без провала в темноту и резкого побеления
+  const lum = (base.match(/[\d.]+/g) || ['0', '0', '0']).slice(0, 3).reduce((acc, v, i) => acc + Number(v) * [.299, .587, .114][i], 0) / 255;
+  const light = lum > .6;
   const H = moon
-    ? {white: '#f1f4ff', mid: '#8fa0e6', deep: '#2b3360', g1: 'rgba(200,214,255,.9)', g2: 'rgba(150,170,240,.55)'}
-    : {white: '#fff2c8', mid: '#f0952f', deep: '#6e2408', g1: 'rgba(255,190,90,.95)', g2: 'rgba(255,120,30,.55)'};
+    ? {white: '#f1f4ff', mid: light ? '#c9d3fa' : '#8fa0e6', deep: light ? 'rgba(170,186,240,.35)' : '#2b3360', g1: 'rgba(200,214,255,.9)', g2: 'rgba(150,170,240,.55)'}
+    : {white: '#fff2c8', mid: light ? '#ffd79a' : '#f0952f', deep: light ? 'rgba(255,200,130,.35)' : '#6e2408', g1: 'rgba(255,190,90,.95)', g2: 'rgba(255,120,30,.55)'};
   b._mSavedColor = b.style.color;
   if (cs.position === 'static') {b.style.position = 'relative'; b._mSetPos = true;}
   const lay = document.createElement('span');
@@ -263,7 +285,7 @@ export type Edge = 'rect' | 't' | 'b' | 'l' | 'r' | 'dia';
 export function edgePaths(el: Element, root: Element, e: Edge): string[] {
   const b = box(el, root), x = b.x + .75, y = b.y + .75, w = b.w - 1.5, h = b.h - 1.5;
   if (w <= 0 || h <= 0) return [];
-  if (e === 'rect') return [`M${x} ${y}H${x + w}V${y + h}`, `M${x} ${y}V${y + h}H${x + w}`];
+  if (e === 'rect') return roundRectPaths(x, y, w, h, radiusOf(el, w, h));
   if (e === 't') return [`M${x} ${y}H${x + w}`];
   if (e === 'b') return [`M${x} ${y + h}H${x + w}`];
   if (e === 'l') return [`M${x} ${y}V${y + h}`];

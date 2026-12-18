@@ -151,9 +151,8 @@
   font-family: var(--ui-font);
 }
 
-.life-stage button,
-.life-stage input,
-.life-stage textarea {
+/* :where — специфичность одного класса: цвета кнопок (.life-btn-main, .life-flag…) ниже по файлу не перебиваются */
+.life-stage :where(button, input, textarea) {
   font-family: inherit;
   color: inherit;
 }
@@ -247,6 +246,11 @@
   border-radius: var(--sheet-r);
   min-width: 0;
 }
+/* соседний день грузится: старый лист чуть гаснет и не принимает ввод, пока не придёт новый */
+.life-sheet.is-pending { pointer-events: none; }
+/* пустой лист той же формы, пока грузятся данные: чертёж и сцена обводят один и тот же контур */
+.life-sheet-wait { min-height: calc(100dvh - 56px - 26px); }
+.life-sheet.is-pending > :not(.life-inlay-frame):not(.life-corner):not(.life-prod-stripe) { opacity: .55; transition: opacity .2s ease .12s; }
 .life-prod-stripe {
   position: relative;
   z-index: 6;
@@ -319,6 +323,23 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+/* «← Покои»: тихая ссылка, а не ещё одна пилюля в шапке */
+.life-back {
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  align-self: center;
+  text-shadow: var(--text-halo);
+  transition: color .18s ease;
+}
+.life-back span { display: inline-block; transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
+.life-back:hover { color: var(--ink-strong); }
+.life-back:hover span { transform: translateX(-3px); }
+.life-foot-r { display: flex; align-items: center; gap: 14px; }
 .life-date-btn {
   border: 0;
   background: transparent;
@@ -957,6 +978,11 @@
   gap: 12px;
   flex-wrap: wrap;
   padding: 11px 30px 13px;
+  /* глобальное footer{} учебного интерфейса красило подвал в серый 11px с рамкой и отступом */
+  margin: 0;
+  border: 0;
+  font-size: 14px;
+  color: var(--ink-strong);
 }
 .life-footer::before {
   content: "";
@@ -985,6 +1011,9 @@
   transition: transform .25s ease, background .2s ease;
 }
 .life-prompt-btn:hover { background: rgba(244, 220, 160, .18); transform: rotate(90deg); }
+.life-prompt-btn:active { transform: rotate(180deg) scale(.94); }
+.life-icon { display: block; flex: none; }
+.life-mem-btn .life-icon { display: inline-block; vertical-align: -1.5px; }
 
 /* ===== ПОКОИ ===== */
 .life-sanc-body {
@@ -1474,3 +1503,41 @@
 .shell:has(.life-main) .topbar .topbar-work-btn { color: var(--life-chrome-ink); }
 .shell:has(.life-main) .topbar .topbar-work-btn:hover:not(:disabled) { background: rgba(255, 250, 236, .12); color: var(--life-chrome-hi); }
 .shell:has(.life-main) .topbar .topbar-work-btn.on { box-shadow: inset 0 -2px var(--life-chrome-gold-b); }
+
+/* ===== ОТДЕЛКА: отклик на ввод, фокус, выделение ===== */
+.life-stage ::selection { background: rgba(235, 198, 110, .34); color: var(--ink-strong); }
+.life-stage :where(input, textarea) { caret-color: var(--metal-hi); }
+.life-stage :where(button, input, textarea, [tabindex]):focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(10, 18, 22, .6), 0 0 0 3.5px rgba(245, 226, 176, .78);
+}
+.life-feel-chip, .life-tag-chip, .life-flag, .life-sp-tab, .life-mem-btn, .life-tie-btn, .life-swatch {
+  transition: background .2s ease, box-shadow .2s ease, color .2s ease, transform .16s cubic-bezier(.22, 1, .36, 1), border-radius .85s ease;
+}
+.life-feel-chip:hover, .life-swatch:hover { transform: translateY(-1px); }
+.life-feel-chip:active, .life-tag-chip > button:active, .life-flag:active:not(:disabled), .life-mem-btn:active,
+.life-tie-btn:active, .life-sp-tab:active { transform: scale(.97); }
+.life-btn-main:active:not(:disabled) { transform: translateY(0) scale(.98); }
+.life-feel-chip.on .fc-dot { animation: life-pop .32s cubic-bezier(.22, 1.4, .36, 1); }
+@keyframes life-pop { from { transform: scale(.4); } to { transform: scale(1); } }
+
+.life-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 22px;
+  z-index: 60;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: rgba(14, 24, 32, .9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--metal-hi);
+  font-size: 13px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(244, 220, 160, .45);
+  animation: life-toast-in .34s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes life-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .life-feel-chip.on .fc-dot, .life-toast { animation: none; }
+}

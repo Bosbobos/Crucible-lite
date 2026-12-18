@@ -10,26 +10,26 @@
   /* выше слоёв движения: контуры сцены (50), копия старого листа (25) и листы «Туши» (30) идут под панелью */
   .mobile-nav{
     z-index:60;height:calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);
-    background:var(--v8-paper-soft);border-top:1px solid #DCD8CE;box-shadow:0 -8px 22px rgba(31,42,49,.05);
+    background:var(--v8-paper-soft);border-top:1px solid var(--v8-frame-line);box-shadow:0 -8px 22px rgba(31,42,49,.05);
     transition:transform .34s cubic-bezier(.33,0,.52,1),opacity .26s cubic-bezier(.33,0,.52,1);
   }
   .mobile-nav button{
     position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
     min-width:0;padding:7px 0 5px;border:0;border-radius:0;background:transparent;box-shadow:none;
-    color:#5F6A6E;font-size:10px;line-height:13px;letter-spacing:0;touch-action:manipulation;
+    color:var(--v8-text-3);font-size:10px;line-height:13px;letter-spacing:0;touch-action:manipulation;
   }
   .mobile-nav-icon svg{width:22px;height:22px;display:block}
   .mobile-nav-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mobile-nav button:active{background:rgba(184,137,46,.07)}
   .mobile-nav [aria-current=page]{
-    color:#1F2A31;font-weight:600;box-shadow:none;
+    color:var(--v8-ink);font-weight:600;box-shadow:none;
     background:linear-gradient(180deg,rgba(184,137,46,.15),rgba(184,137,46,0) 85%);
   }
-  .mobile-nav [aria-current=page]::before{content:"";position:absolute;top:-1px;left:24%;right:24%;height:2px;background:#B8892E}
+  .mobile-nav [aria-current=page]::before{content:"";position:absolute;top:-1px;left:24%;right:24%;height:2px;background:var(--v8-gold)}
   .mobile-nav [aria-current=page] .mobile-nav-icon{color:var(--atlas-gold-ink)}
   .mobile-nav-badge{
-    position:absolute;top:4px;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;
-    background:#B8892E;color:#fff;font-size:10px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;
+    position:absolute;top:4px;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:var(--atlas-r-item);
+    background:var(--v8-gold);color:var(--atlas-paper);font-size:10px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;
   }
   .mobile-nav-badge.is-dot{min-width:0;width:7px;height:7px;padding:0;top:8px;left:calc(50% + 10px)}
   .main{padding-bottom:calc(var(--mobile-nav-h) + env(safe-area-inset-bottom) + 20px)}
@@ -44,19 +44,19 @@
   .more-backdrop{display:block;position:fixed;inset:0;z-index:58;background:rgba(31,42,49,.26);animation:more-fade .22s cubic-bezier(.33,0,.52,1) both}
   .more-sheet{
     display:block;position:fixed;left:8px;right:8px;bottom:calc(var(--mobile-nav-h) + env(safe-area-inset-bottom) + 8px);z-index:59;
-    padding:12px 12px 12px;background:var(--atlas-paper);border:1px solid #DCD8CE;border-radius:4px;
+    padding:12px 12px 12px;background:var(--atlas-paper);border:1px solid var(--v8-frame-line);border-radius:4px;
     box-shadow:0 18px 48px rgba(31,42,49,.2);animation:more-rise .3s cubic-bezier(.22,1,.36,1) both;
   }
-  .more-sheet::before,.more-sheet::after{content:"";position:absolute;top:10px;width:14px;height:14px;border-top:1.5px solid #C9A25A;pointer-events:none}
-  .more-sheet::before{left:10px;border-left:1.5px solid #C9A25A}
-  .more-sheet::after{right:10px;border-right:1.5px solid #C9A25A}
+  .more-sheet::before,.more-sheet::after{content:"";position:absolute;top:10px;width:14px;height:14px;border-top:1.5px solid var(--v8-gold-soft);pointer-events:none}
+  .more-sheet::before{left:10px;border-left:1.5px solid var(--v8-gold-soft)}
+  .more-sheet::after{right:10px;border-right:1.5px solid var(--v8-gold-soft)}
   .more-sheet-head{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 8px 16px}
   .more-sheet-brow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--atlas-gold-ink)}
-  .more-sheet-close{width:40px;height:40px;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;font-size:24px;line-height:1;color:#5F6A6E}
+  .more-sheet-close{width:40px;height:40px;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;font-size:24px;line-height:1;color:var(--v8-text-3)}
   .more-sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .more-sheet-grid button{
     display:flex;align-items:center;gap:10px;min-width:0;min-height:60px;padding:10px;text-align:left;
-    border:1px solid transparent;border-radius:3px;background:var(--v8-paper-soft);box-shadow:none;color:#1F2A31;
+    border:1px solid transparent;border-radius:3px;background:var(--v8-paper-soft);box-shadow:none;color:var(--v8-ink);
   }
   .more-sheet-grid button:active{background:rgba(184,137,46,.1)}
   .more-sheet-grid button[aria-current=page]{border-color:rgba(184,137,46,.45);background:linear-gradient(90deg,rgba(184,137,46,.14),rgba(184,137,46,0))}
@@ -64,7 +64,7 @@
   .more-sheet-icon svg{width:22px;height:22px}
   .more-sheet-text{display:flex;flex-direction:column;gap:2px;min-width:0}
   .more-sheet-text b{font-size:14px;line-height:18px;font-weight:600}
-  .more-sheet-text small{font-size:11px;line-height:14px;color:#5F6A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .more-sheet-text small{font-size:11px;line-height:14px;color:var(--v8-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @keyframes more-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @keyframes more-fade{from{opacity:0}to{opacity:1}}
 
@@ -88,7 +88,7 @@
   .reader-strip{padding:10px 14px 4px 18px}
   .theory-sheet-compact .reader-toolbar{padding:8px 14px 8px 18px}
   .theory-sheet-compact .reader-contents{padding:6px 14px 12px 18px}
-  .reader-gesture-hint.is-touch{display:block;margin:10px 0 0;font-size:12px;line-height:16px;color:var(--reader-muted,#5F6A6E)}
+  .reader-gesture-hint.is-touch{display:block;margin:10px 0 0;font-size:12px;line-height:16px;color:var(--reader-muted,var(--v8-text-3))}
   .reader-turner button,.reader-progress-arrows button{min-width:36px;min-height:36px}
 
   /* ---------- Экраны ---------- */

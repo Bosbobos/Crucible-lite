@@ -232,3 +232,15 @@ describe('readingProgress fonts', () => {
     }
   });
 });
+
+import {glossaryEntries, termAnchor} from '../termGlossary.ts';
+
+describe('glossary for popover terms', () => {
+  it('finds a term by the anchor the build script writes', () => {
+    const entries = glossaryEntries('# Глоссарий\n\nВводный текст.\n\n## Архитектура\n\n### Patroni\n\nАгент на узле.\n\n*Где:* вопрос 10\n\n### PromQL `rate(...)` и состояния алертов (`Pending` vs `Firing`)\n\nСчётчики.\n\n## Мониторинг\n\nТекст раздела.');
+    assert.equal(entries.get('patroni').text, 'Агент на узле.\n\n*Где:* вопрос 10');
+    assert.equal(termAnchor('PromQL `rate(...)` и состояния алертов (`Pending` vs `Firing`)'), 'promql-rate-и-состояния-алертов-pending-vs-firing');
+    assert.equal(entries.get('promql-rate-и-состояния-алертов-pending-vs-firing').text, 'Счётчики.');
+    assert.equal(entries.size, 2);
+  });
+});

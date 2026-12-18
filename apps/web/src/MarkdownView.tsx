@@ -11,6 +11,7 @@ import {parseTheoryReference, StudyNavigation} from './StudyNavigation';
 import {VaultExercise} from './VaultExercises';
 import {AntifraudWidget, AsdWidget, InteractiveCodeBlock, MermaidDiagram, NotebookCell} from './LazyModules';
 import {useMathFit} from './mathLayout';
+import {TermLink} from './TermLink';
 
 type ParsedCallout={kind:string;fold:string;title:ReactNode[];body:ReactNode[]};
 
@@ -163,6 +164,7 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
             navigationRef.current.material(id,anchor);
           }
         }}>{children}</a>;
+        if(href?.startsWith('study-term:'))return <TermLink address={href.slice(11)} render={(text,inline)=><MathText text={text} inline={inline}/>}>{children}</TermLink>;
         if(href?.startsWith('study-problem:'))return <a href="#" onClick={event=>{event.preventDefault();navigationRef.current.problem(href.slice(14));}}>{children}</a>;
         if(href?.startsWith('study-lab:'))return <a href="#" onClick={event=>{event.preventDefault();navigationRef.current.lab();}}>{children}</a>;
         return <a href={href} rel="noreferrer">{children}</a>;
@@ -192,7 +194,7 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
     remarkPlugins={[remarkMath,remarkDisplayMath,remarkGfm]}
     rehypePlugins={[[rehypeKatex, katexOptions], rehypeSunMoon]}
     skipHtml
-    urlTransform={url=>/^study-(material|problem|lab):/.test(url)?url:defaultUrlTransform(url)}
+    urlTransform={url=>/^study-(material|problem|lab|term):/.test(url)?url:defaultUrlTransform(url)}
     components={components}
   >{text}</Markdown>,[text,components,katexOptions]);
   const box=useRef<HTMLElement>(null);

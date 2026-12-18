@@ -1,0 +1,18 @@
+/* Всплывающие термины (`study-term:`): термин в тексте и карточка определения из глоссария. */
+.markdown .term-link{display:inline;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:none;font:inherit;color:inherit;
+  text-decoration:underline dotted var(--atlas-gold);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help}
+.markdown .term-link:hover:not(:disabled),.markdown .term-link[aria-expanded=true]{background:none;color:var(--atlas-gold-ink);text-decoration-style:solid}
+.markdown .term-link:active:not(:disabled){transform:none}
+.markdown .term-link-static{cursor:default}
+
+.term-card{position:fixed;z-index:70;max-height:min(60vh,520px);overflow:auto;padding:14px 18px 16px;
+  background:var(--atlas-paper);border:1px solid var(--atlas-line);border-top:2px solid var(--atlas-gold);box-shadow:var(--v8-card-shadow);
+  color:var(--atlas-ink);font-size:15px;line-height:1.5}
+.term-card-sheet{left:0;right:0;bottom:0;max-height:62vh;padding-bottom:calc(16px + env(safe-area-inset-bottom));border-left:0;border-right:0;border-bottom:0}
+.term-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.term-card-eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--atlas-gold-ink)}
+.term-card-close{min-height:32px;padding:0 8px;border:0;background:none;color:var(--atlas-muted);font-size:20px;line-height:1}
+.term-card-title{display:block;margin-bottom:6px;font-family:var(--atlas-display);font-size:22px;font-weight:600;line-height:1.2}
+.term-card-body .markdown p,.term-card-body .markdown li{font-size:15px}
+.term-card-body .markdown p:last-child{margin-bottom:0}
+.term-card-state{margin:6px 0 0;color:var(--atlas-muted)}

@@ -1,0 +1,12 @@
+id: sq-bvs-11-glossary
+title: Глоссарий — термины всех 60 вопросов
+widget: null
+skill_ids:
+- SQ.BVS.11
+prerequisites: []
+provenance:
+  kind: side_quest_track
+  side_quest: bvs-exam
+  order: 11
+  estimated_hours: 0.5
+  content_language: ru

@@ -70,3 +70,51 @@ test('курс ML в Атласе, боковой флигель с треком
   await page.locator('.more-sheet').getByRole('button', {name: 'Сайд-квесты'}).click();
   await expect(page).toHaveURL(/\/side-quests$/);
 });
+
+test('БВС: ситуация «вспомни прошлый вопрос», план ответа и всплывающие термины из глоссария', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await uiFixture(page, null);
+  await characterFixture(page);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.goto('/side-quests/sq-bvs-01-architecture?part=theory&release=v5-fixture');
+  await expect(page.locator('.reading-paper h1')).toContainText('Архитектура высоконагруженных систем');
+  await page.locator('.reader-contents button').filter({hasText: /Реализация высокой доступности/}).first().click();
+  const chapter = page.locator('.reader-chapter:not([hidden])');
+  await expect(chapter.locator('h2')).toContainText('10.');
+
+  // Ситуация по вопросу 9 видна сразу, ответ раскрывается отдельно; план ответа свёрнут
+  const recall = chapter.locator('.source-callout.quiz').first();
+  await expect(recall).toContainText('Вспомни вопрос 9');
+  await expect(recall.locator('details.solution')).not.toHaveAttribute('open', '');
+  await expect(chapter.locator('details.summary')).toHaveCount(1);
+  await expect(chapter.locator('details.summary')).not.toHaveAttribute('open', '');
+
+  // Термин в «Опоре вопроса» показывает определение из глоссария и пометку про лекции
+  const term = chapter.locator('.term-link', {hasText: 'Patroni'}).first();
+  await term.click();
+  const card = page.getByRole('dialog', {name: 'Термин · Patroni'});
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('продлевает аренду лидерства');
+  await expect(card).toContainText('дополнение трактата');
+  await noOverflow(page);
+  await shot(page, 'bvs-term-popover-1440');
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+
+  // Ссылка из карточки ведёт к вопросу, где термин введён
+  await chapter.locator('.term-link', {hasText: 'Quorum и Split-brain'}).first().click();
+  await expect(page.getByRole('dialog', {name: /Quorum и Split-brain/})).toContainText('В лекциях');
+
+  // На телефоне карточка — лист у нижнего края
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({width: 390, height: 844});
+  await chapter.locator('.term-link', {hasText: 'etcd'}).first().click();
+  const sheet = page.getByRole('dialog', {name: 'Термин · etcd'});
+  await expect(sheet).toHaveClass(/term-card-sheet/);
+  await expect(sheet).toContainText('Raft');
+  await noOverflow(page);
+  await shot(page, 'bvs-term-sheet-390');
+  expect(errors).toEqual([]);
+});

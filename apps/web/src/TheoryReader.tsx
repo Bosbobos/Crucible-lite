@@ -870,7 +870,7 @@ export function TheoryReader({
         </div>
       </div>
     </header>;
-  return <StudyNavigation.Provider value={{...navigation,lab:()=>selectLab(true),problem:problemsEnabled?openEmbeddedProblem:navigation.problem}}><section
+  return <StudyNavigation.Provider value={{...navigation,releaseId:material.content_release_id||navigation.releaseId,lab:()=>selectLab(true),problem:problemsEnabled?openEmbeddedProblem:navigation.problem}}><section
     ref={reader}
     className={
       'theory-view chapter-reader'

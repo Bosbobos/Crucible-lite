@@ -1,6 +1,7 @@
 // Чтение на телефоне (только узкий экран и касание): касание по тексту убирает верхнюю и нижнюю панели, оставляя
 // чистую страницу; повторное касание возвращает их. Как в читалках, касание у левого и правого края листает разделы
 // конспекта, по центру — показывает и прячет панели. Листание по краям отключается в Настройках → «Чтение».
+// Горизонтальный свайп по странице листает разделы всегда: влево — следующий, вправо — предыдущий.
 import {useEffect, useRef, useState, useSyncExternalStore, type RefObject} from 'react';
 
 const TAP_KEY = 'crucible-reader-tap-zones';
@@ -53,6 +54,20 @@ const html = () => document.documentElement;
 const LEARNED_KEY = 'crucible-reader-touch-learned';
 const learnedBefore = () => {try {return localStorage.getItem(LEARNED_KEY) === '1';} catch {return false;}};
 const REVEAL_MS = 700;
+// Свайп: достаточно длинный, заметно горизонтальный и быстрый. От самого края экрана не начинается —
+// там системный жест «назад» в iOS Safari.
+const SWIPE_MIN = 56, SWIPE_RATIO = 1.6, SWIPE_MS = 800, SYSTEM_EDGE = 22;
+
+/** Касание началось внутри того, что само прокручивается вбок (таблица, формула, код), — свайп принадлежит ему. */
+function scrollsSideways(from: Element, stop: Element) {
+  for (let el: Element | null = from; el && el !== stop; el = el.parentElement) {
+    if (el.scrollWidth > el.clientWidth + 1) {
+      const ox = getComputedStyle(el).overflowX;
+      if (ox === 'auto' || ox === 'scroll') return true;
+    }
+  }
+  return false;
+}
 
 /**
  * Режим чистого текста и листание касанием. Действует только на телефоне и только при касании пальцем или пером:
@@ -127,6 +142,41 @@ export function useReaderTouch({area, enabled, index, count, visit}: {
       setImmersive(value => !value);
     };
     const cancel = () => {start = null;};
+
+    // Свайп ловим на touch-событиях: pointer-события браузер отменяет (pointercancel), как только начинает
+    // прокрутку, и горизонтальный жест до pointerup не доходил.
+    let swipe: {x: number; y: number; t: number; ok: boolean} | null = null;
+    const touchStart = (event: TouchEvent) => {
+      const t = event.touches[0];
+      if (event.touches.length !== 1 || !t || !inside(event.target)) {swipe = null; return;}
+      const target = event.target as Element;
+      const ok = t.clientX > SYSTEM_EDGE && t.clientX < window.innerWidth - SYSTEM_EDGE
+        && !target.closest('input,textarea,[contenteditable="true"],.cm-editor,canvas,iframe,.theory-lab')
+        && !scrollsSideways(target, node.closest('main.main') || node);
+      swipe = {x: t.clientX, y: t.clientY, t: event.timeStamp, ok};
+    };
+    const touchEnd = (event: TouchEvent) => {
+      const s = swipe;
+      swipe = null;
+      const t = event.changedTouches[0];
+      if (!s || !s.ok || !t || event.touches.length) return;
+      const dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO || event.timeStamp - s.t > SWIPE_MS) return;
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      const {index: i, count: n, visit: go} = live.current;
+      const next = dx < 0 ? i + 1 : i - 1;
+      if (n > 1 && next >= 0 && next < n) {
+        try {localStorage.setItem(LEARNED_KEY, '1');} catch { /* подсказка просто останется */ }
+        setLearned(true);
+        go(next);
+      }
+    };
+    const touchCancel = () => {swipe = null;};
+    document.addEventListener('touchstart', touchStart, {passive: true});
+    document.addEventListener('touchend', touchEnd, {passive: true});
+    document.addEventListener('touchcancel', touchCancel, {passive: true});
     document.addEventListener('pointerdown', down, {passive: true});
     document.addEventListener('pointerup', up);
     document.addEventListener('pointercancel', cancel, {passive: true});
@@ -134,6 +184,9 @@ export function useReaderTouch({area, enabled, index, count, visit}: {
       document.removeEventListener('pointerdown', down);
       document.removeEventListener('pointerup', up);
       document.removeEventListener('pointercancel', cancel);
+      document.removeEventListener('touchstart', touchStart);
+      document.removeEventListener('touchend', touchEnd);
+      document.removeEventListener('touchcancel', touchCancel);
     };
   }, [active, area]);
 

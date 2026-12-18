@@ -834,3 +834,30 @@ test('нумерация: «Контекст» не нумеруется, ном
   await expect(current(page).locator('.chapter-opener-index')).toHaveText(['3.1', '3.2']);
   expect(await current(page).locator('.markdown > h3').first().evaluate(el => getComputedStyle(el, '::before').content)).not.toBe('none');
 });
+
+test('на телефоне свайп в сторону листает разделы, а таблица с прокруткой оставляет жест себе', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await expect(current(page)).toHaveAttribute('aria-label', 'Введение');
+  const swipe = (selector: string, dx: number, dy = 6) => page.evaluate(([sel, dx, dy]) => {
+    const target = document.querySelector(sel as string)!;
+    const r = target.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = Math.min(r.top + 40, innerHeight / 2);
+    const touch = (cx: number, cy: number) => new Touch({identifier: 1, target, clientX: cx, clientY: cy});
+    const start = touch(x, y), end = touch(x + (dx as number), y + (dy as number));
+    target.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [start], targetTouches: [start], changedTouches: [start]}));
+    target.dispatchEvent(new TouchEvent('touchend', {bubbles: true, touches: [], targetTouches: [], changedTouches: [end]}));
+  }, [selector, dx, dy] as const);
+
+  await swipe('.reader-chapter:not([hidden]) p', -120);
+  await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
+  // вертикальный жест и короткий сдвиг — не листание
+  await swipe('.reader-chapter:not([hidden]) p', -40);
+  await swipe('.reader-chapter:not([hidden]) p', -90, 160);
+  await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
+  // формула шире экрана прокручивается сама
+  await page.locator('.reader-chapter:not([hidden]) .katex-display').first().scrollIntoViewIfNeeded();
+  await swipe('.reader-chapter:not([hidden]) .katex-display', -120);
+  await expect(current(page)).toHaveAttribute('aria-label', 'Линейность ожидания');
+  await swipe('.reader-chapter:not([hidden]) p', 120);
+  await expect(current(page)).toHaveAttribute('aria-label', 'Введение');
+});

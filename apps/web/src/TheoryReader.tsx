@@ -917,7 +917,7 @@ export function TheoryReader({
           </div>
           <progress className="chapter-progress" aria-label="Положение в конспекте" max={chapters.length} value={index+1}/>
           {!lab&&(touch.touchReading
-            ?touch.hint&&<p className="reader-gesture-hint is-touch">{touch.tapZones&&chapters.length>1?'Касание у края листает разделы, по центру — убирает панели':'Касание по тексту убирает панели'}</p>
+            ?touch.hint&&<p className="reader-gesture-hint is-touch">{chapters.length>1?(touch.tapZones?'Свайп в сторону или касание у края листает разделы, по центру — убирает панели':'Свайп в сторону листает разделы, касание по тексту убирает панели'):'Касание по тексту убирает панели'}</p>
             :chapters.length>1&&<p className="reader-gesture-hint"><span><kbd>←</kbd> <kbd>→</kbd> или жест в сторону</span><span>Жест вверх и вниз — с усилием у края</span></p>)}
         </header>}
           {notesEnabled&&!lab&&currentChapterPageNotes.length>0&&<div className="reader-page-marks-banner" data-theory-ui="true">

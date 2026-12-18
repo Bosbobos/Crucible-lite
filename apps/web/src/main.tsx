@@ -83,6 +83,7 @@ import type {DeskTheoryState} from './deskState';
 import {dismissBootSplash} from './lib/motion/boot';
 import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene} from './lib/motion/scenes';
 import {replayScreenMotion, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion/useScreenMotion';
+import './mobile.css';
 
 
 
@@ -108,6 +109,14 @@ function formatMaterialLoadError(err:unknown):string{
  if(status!==undefined&&status>=500)return 'Сервис материалов временно недоступен. Попробуйте позже.';
  if(msg&&/[А-Яа-яЁё]/.test(msg))return msg;
  return 'Не удалось открыть материал. Проверьте подключение и попробуйте снова.';
+}
+
+/** Опубликованные конспекты по (тема, вид, релиз): текст релиза неизменен. Держим последние, чтобы не копить память. */
+const publicMaterialCache=new Map<string,MaterialPanel>();
+function rememberPublicMaterial(key:string,material:MaterialPanel){
+ publicMaterialCache.delete(key);
+ publicMaterialCache.set(key,material);
+ while(publicMaterialCache.size>24)publicMaterialCache.delete(publicMaterialCache.keys().next().value!);
 }
 
 function App(){
@@ -276,9 +285,8 @@ function App(){
   if(current.page==='practice'&&attempt&&isAttemptMaterial(topic)&&attempt.state!=='completed'&&!attempt.help?.some(h=>h.kind===current.material&&!h.retracted)){
    setPanel({kind:'help',title:'Материал к попытке',text:'Откройте конспект через «Помощь и материалы», чтобы чтение было учтено в попытке.',locationKey});setMaterialError('');return;
   }
-  setMaterialLoading(true);setMaterialError('');setPanel(null);
-  api('content/topics/'+encodeURIComponent(topic)+'/'+current.material+'?release_id='+encodeURIComponent(release)).then(result=>{
-   if(cancelled)return;
+  const materialKey=topic+'|'+current.material+'|'+release;
+  const accept=(result:MaterialPanel)=>{
    const resolvedRoute=current.releaseId?routeRef.current:{...routeRef.current,releaseId:release};
    const resolvedKey=materialRouteKey(resolvedRoute);
    const materialData={...result,id:result.id||topic,section:result.section||current.material,kind:current.material};
@@ -286,6 +294,16 @@ function App(){
    setPanel({...materialData,locationKey:current.releaseId?locationKey:resolvedKey});
    if((current.page==='library'||current.page==='side-quests'||current.page==='practice')&&(current.material==='core'||current.material==='theory'))rememberAtlasReading(release,topic,current.material!,current.chapter);
    if(!current.releaseId)go(resolvedRoute,true);
+  };
+  // Материал адресован релизом и не меняется: повторный вход на Стол не ждёт сеть и не показывает скелет,
+  // поэтому смена листа идёт так же быстро, как между Библиотекой и Разбором.
+  const known=publicMaterialCache.get(materialKey);
+  if(known){accept(known);setMaterialLoading(false);setMaterialError('');return;}
+  setMaterialLoading(true);setMaterialError('');setPanel(null);
+  api('content/topics/'+encodeURIComponent(topic)+'/'+current.material+'?release_id='+encodeURIComponent(release)).then(result=>{
+   if(cancelled)return;
+   rememberPublicMaterial(materialKey,result);
+   accept(result);
   }).catch(e=>{if(!cancelled)setMaterialError(formatMaterialLoadError(e));}).finally(()=>{if(!cancelled)setMaterialLoading(false);});
   return()=>{cancelled=true;};
  },[logged,locationKey,catalog?.content_release_id,attempt?.id,attemptLoading,materialRetry]);
@@ -720,6 +738,15 @@ function App(){
  const practiceReturnLabel=route.bank?'← К задачам':route.atlasDiscipline?'← В библиотеку':'← К плану';
  // Банк задач живёт в Библиотеке, хотя технически это маршрут /practice.
  const navPage:Page=inBank?'library':page;
+ const moreActive=navPage==='contest'||navPage==='side-quests'||page==='settings';
+ const reviewBadge=questions.length+errorNotes.notes.filter(n=>n.status==='open').length;
+ useEffect(()=>{setMoreOpen(false);},[page]);
+ useEffect(()=>{
+  if(!moreOpen)return;
+  const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setMoreOpen(false);};
+  window.addEventListener('keydown',close);
+  return ()=>window.removeEventListener('keydown',close);
+ },[moreOpen]);
  const deskContextTitle=standaloneTheoryReading
    ? visiblePanel?.title||currentCatalogTopic?.title||deskTheory?.title||route.topicId
    : attempt?.problem.title;
@@ -1125,7 +1152,14 @@ function App(){
      </div>
      <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{[['today','Сегодня'],['life','Жизнь'],['practice','Стол'],['library','Библиотека'],['review','Разбор']].map(([id,label])=><button key={id} aria-current={navPage===id?'page':undefined} onClick={()=>navigate(id as Page)}>{label}</button>)}<button aria-expanded={moreOpen} onClick={()=>setMoreOpen(!moreOpen)}>Ещё</button></nav>{moreOpen&&<section className="more-sheet" aria-label="Остальные экраны"><button onClick={()=>setMoreOpen(false)}>Закрыть</button><button onClick={()=>{setMoreOpen(false);setPaletteOpen(true);}}>Поиск ⌘K</button><button onClick={()=>{setMoreOpen(false);navigate('contest');}}>Контест</button><button onClick={()=>{setMoreOpen(false);navigate('side-quests');}}>Сайд-квесты</button><button onClick={()=>{setMoreOpen(false);navigateRoute({page:'review',reviewTab:'history'});}}>История попыток</button>{screenHasMotion&&<button onClick={()=>{setMoreOpen(false);requestAnimationFrame(()=>replayScreenMotion());}}>Анимация</button>}<button onClick={()=>{setMoreOpen(false);navigate('settings');}}>Настройки</button></section>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{([['today','today','Сегодня'],['life','life','Жизнь'],['practice','practice','Стол'],['library','library','Библиотека'],['review','questions','Разбор']] as const).map(([id,icon,label])=><button key={id} aria-current={navPage===id&&!moreOpen?'page':undefined} onClick={()=>{setMoreOpen(false);navigate(id as Page);}} onTouchStart={id==='practice'?warmDeskEditors:undefined}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="mobile-nav-label">{label}</span>{id==='review'&&reviewBadge>0&&<small className="mobile-nav-badge">{reviewBadge}</small>}</button>)}<button aria-expanded={moreOpen} aria-controls="more-sheet" aria-current={(moreOpen||moreActive)?'page':undefined} onClick={()=>setMoreOpen(!moreOpen)}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name="more"/></span><span className="mobile-nav-label">Ещё</span>{contests.active?.state==='running'&&<small className="mobile-nav-badge is-dot" aria-hidden="true"/>}</button></nav>{moreOpen&&<><div className="more-backdrop" aria-hidden="true" onClick={()=>setMoreOpen(false)}/><section id="more-sheet" className="more-sheet" role="dialog" aria-label="Остальные экраны"><header className="more-sheet-head"><span className="more-sheet-brow">◆ Ещё</span><button type="button" className="more-sheet-close" aria-label="Закрыть" onClick={()=>setMoreOpen(false)}>×</button></header><div className="more-sheet-grid">{([
+   ['search','Поиск','Темы и задачи',()=>setPaletteOpen(true),false],
+   ['contest','Контест',contests.active?.state==='running'?'Идёт сейчас':'Пробники',()=>navigate('contest'),navPage==='contest'],
+   ['sidequests','Сайд-квесты','Вне трека',()=>navigate('side-quests'),navPage==='side-quests'],
+   ['history','История попыток','Завершённые',()=>navigateRoute({page:'review',reviewTab:'history'}),false],
+   ...(screenHasMotion?[['motion','Анимация','Сцена экрана',()=>requestAnimationFrame(()=>replayScreenMotion()),false] as const]:[]),
+   ['settings','Настройки','План и чтение',()=>navigate('settings'),page==='settings'],
+  ] as const).map(([icon,label,note,act,current])=><button key={icon} type="button" aria-current={current?'page':undefined} onClick={()=>{setMoreOpen(false);act();}}><span className="more-sheet-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="more-sheet-text"><b>{label}</b><small>{note}</small></span></button>)}</div></section></>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
 /** Наведение на «Стол»: CodeMirror (~190 КБ сжатого) начинает грузиться сразу, не дожидаясь простоя. */
 /** Заглушка модуля Жизни в форме её стеклянного листа: чертёж загрузки обводит скруглённый лист, а не прямой учебный. */

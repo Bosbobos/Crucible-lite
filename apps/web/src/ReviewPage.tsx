@@ -1,4 +1,5 @@
 // Разбор: шапка с HUD, журнал ошибок, вопросы по задачам и летопись завершённых попыток (язык v8).
+import {usePhoneLayout} from './readerTouch';
 import {ScreenSeal} from './ScreenSeal';
 import type {AttemptHistoryItem, ReviewQuestion} from './domainTypes';
 import type {Route} from './BrowserNavigation';
@@ -36,6 +37,7 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
   errorNotes:ReturnType<typeof useErrorNotes>;busy:boolean;
   onOpenAttempt:(id:string)=>void;onUpdateErrorNote:(note:ErrorNote,patch:ErrorNotePatch)=>Promise<void>;
 }){
+  const phone=usePhoneLayout();
   const tab:ReviewTab=route.reviewTab||'errors';
   const notes=errorNotes.notes;
   const openNotes=notes.filter(n=>n.status==='open');
@@ -54,7 +56,8 @@ export function ReviewPage({route,go,history,questions,errorNotes,busy,onOpenAtt
     {label:'Вопросы',ratio:String(questions.length),value:questions.length,unit:'ждут',total:Math.max(questions.length,5),filled:questions.length,caption:questions.length?'Ждут разбора в попытке':'Открытых вопросов нет'},
     {label:'Форма',ratio:`${clean}/${last10.length||10}`,value:clean,unit:'чистых',total:10,filled:clean,caption:last10.length?`Из последних ${last10.length} попыток`:'Попыток пока нет'},
   ];
-  const tabs:[ReviewTab,string,number][]=[['errors','Журнал ошибок',openNotes.length],['questions','Вопросы',questions.length],['history','История попыток',completed.length]];
+  // На телефоне три вкладки встают в строку только с короткими названиями.
+  const tabs:[ReviewTab,string,number][]=[['errors',phone?'Ошибки':'Журнал ошибок',openNotes.length],['questions','Вопросы',questions.length],['history',phone?'История':'История попыток',completed.length]];
 
   const questionContext=(q:ReviewQuestion)=>attemptById.get(q.attempt_id);
 

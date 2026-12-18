@@ -6,6 +6,7 @@ import {ChoiceButtons} from './Choice';
 import {PRACTICE_WIDTH, WidthSlider, useLayoutWidth, useSheetWidth} from './WidthControl';
 import {FOCUS_NORM_OPTIONS, focusNormOf} from './focusTime';
 import {LifeSettingsSection} from './life/LifeSettingsSection';
+import {setReaderTapZones, useReaderTapZones} from './readerTouch';
 import {SWITCH_INK, SWITCH_MORPH, SWITCH_VARIANTS, setSwitchInkMs, setSwitchMorphMs, setSwitchVariant, subscribeSwitchVariant, switchInkMs, switchMorphMs, switchVariant, type SwitchVariant} from './lib/motion/switch';
 
 import type {CharacterPreferencesData, ExportJob, LearningSettings, LearningSettingsPatch} from './domainTypes';
@@ -102,6 +103,8 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
       </> : <p className="settings-note">Настройки героя загружаются…</p>}
     </section>
 
+    <ReaderTouchSetting/>
+
     <LifeSettingsSection/>
 
     <section className="v8-panel settings-sheet" aria-labelledby="settings-data">
@@ -122,6 +125,19 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
       </div>
     </section>
   </div>;
+}
+
+/** Чтение на телефоне: касание по центру текста прячет панели всегда, края листают разделы — если не выключено. */
+function ReaderTouchSetting() {
+  const zones = useReaderTapZones();
+  return <section className="v8-panel settings-sheet" aria-labelledby="settings-reading">
+    <div className="v8-panel-head"><h2 id="settings-reading">Чтение</h2><span>На телефоне</span></div>
+    <ChoiceButtons label="Касание у края страницы" value={zones ? 'turn' : 'chrome'} onChange={v => setReaderTapZones(v === 'turn')}
+      options={[{value: 'turn', label: 'Листает разделы'}, {value: 'chrome', label: 'Только панели'}]}/>
+    <p className="settings-note">{zones
+      ? 'Касание у левого или правого края текста открывает предыдущий или следующий раздел, по центру — убирает и возвращает верхнюю и нижнюю панели.'
+      : 'Касание в любом месте текста убирает и возвращает верхнюю и нижнюю панели; разделы листаются стрелками и номерами над текстом.'} Сохраняется на этом устройстве.</p>
+  </section>;
 }
 
 /** Вариант и темп хранятся в браузере, применяются со следующего перехода. */

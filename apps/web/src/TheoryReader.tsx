@@ -46,6 +46,7 @@ import {THEORY_WIDTH, useLayoutWidth} from './WidthControl';
 import {TheoryMaterialContext} from './TheoryCodeModel';
 import './reader-editorial.css';
 import './reader-sheet.css';
+import {useReaderTouch} from './readerTouch';
 
 type TopicLink={id:string;title:string;kind:TheoryKind};
 type ProblemSection=TheoryReference & {title:string};
@@ -297,6 +298,7 @@ export function TheoryReader({
   const hasPlainPageHighlight=useMemo(()=>currentChapterPageNotes.some(item=>!hasNoteComment(item)),[currentChapterPageNotes]);
 
   const edge=useChapterNavigation({reader,paper,index,count:chapters.length,enabled:!lab,material:material.text,visit});
+  const touch=useReaderTouch({area:paper,enabled:!lab,index,count:chapters.length,visit});
 
   useLayoutEffect(()=>{
     const chapterEl=text.current?.querySelector<HTMLElement>('.reader-chapter:not([hidden])');
@@ -914,7 +916,9 @@ export function TheoryReader({
             {material.widget&&<div className="reader-tabs" role="tablist" aria-label="Содержание материала"><button role="tab" aria-selected={!lab} onClick={()=>selectLab(false)}>Конспект</button><button role="tab" aria-selected={lab} onClick={()=>selectLab(true)}>Лаборатория</button></div>}
           </div>
           <progress className="chapter-progress" aria-label="Положение в конспекте" max={chapters.length} value={index+1}/>
-          {!lab&&chapters.length>1&&<p className="reader-gesture-hint"><span><kbd>←</kbd> <kbd>→</kbd> или жест в сторону</span><span>Жест вверх и вниз — с усилием у края</span></p>}
+          {!lab&&(touch.touchReading
+            ?touch.hint&&<p className="reader-gesture-hint is-touch">{touch.tapZones&&chapters.length>1?'Касание у края листает разделы, по центру — убирает панели':'Касание по тексту убирает панели'}</p>
+            :chapters.length>1&&<p className="reader-gesture-hint"><span><kbd>←</kbd> <kbd>→</kbd> или жест в сторону</span><span>Жест вверх и вниз — с усилием у края</span></p>)}
         </header>}
           {notesEnabled&&!lab&&currentChapterPageNotes.length>0&&<div className="reader-page-marks-banner" data-theory-ui="true">
             <button type="button" className="text-button" onClick={()=>{setNotesOpen(true);setAlongside(false);setNotesView('page');setActiveNoteId(currentChapterPageNotes[0].id);}}>

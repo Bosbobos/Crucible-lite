@@ -1,4 +1,5 @@
 import {sections} from './studyLabels';
+import {usePhoneLayout} from './readerTouch';
 import {disciplineBySection} from './disciplines';
 import {useDeferredValue, useEffect, useRef, useState} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
@@ -143,7 +144,8 @@ export function DraftEditor({draft, onChange, saveState, active, onSave, mode, s
   const field = useRef<MathEditorHandle>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const deferredDraft = useDeferredValue(draft);
-  const splitActive = mode === 'split' && allowSplit;
+  const phone = usePhoneLayout();
+  const splitActive = mode === 'split' && allowSplit && !phone;
   const previewText = splitActive ? deferredDraft : draft;
 
   return <section className="draft notebook" aria-label="Редактор решения">
@@ -151,7 +153,7 @@ export function DraftEditor({draft, onChange, saveState, active, onSave, mode, s
     <div className="editor-toolbar">
       <div className="segmented" role="tablist" aria-label="Режим редактора">
         <button type="button" role="tab" aria-selected={mode === 'edit'} onClick={() => setMode('edit')}>Пишу</button>
-        {showSplit && <button type="button" role="tab" aria-selected={mode === 'split'} onClick={() => setMode('split')}>Рядом</button>}
+        {showSplit && !phone && <button type="button" role="tab" aria-selected={mode === 'split'} onClick={() => setMode('split')}>Рядом</button>}
         <button type="button" role="tab" aria-selected={mode === 'preview'} onClick={() => setMode('preview')}>Просмотр</button>
       </div>
       <div className="editor-toolbar-actions">
@@ -177,7 +179,7 @@ export function DraftEditor({draft, onChange, saveState, active, onSave, mode, s
         </div>
       )}
     </div>
-    <div className="editor-footnote"><details className="editor-help"><summary>Помощь редактора</summary><p>LaTeX: <code>$x^2$</code>, макросы <code>@a</code> → <code>\alpha</code>, <code>@/</code> → дробь, <code>Ctrl+Space</code> подсказки, <code>Tab</code> следующий аргумент.</p></details>{active && <button onClick={onSave} aria-label="Сохранить черновик" title="Сохранить черновик">⌘ / Ctrl S</button>}</div>
+    <div className="editor-footnote"><details className="editor-help"><summary>Помощь редактора</summary><p>LaTeX: <code>$x^2$</code>, макросы <code>@a</code> → <code>\alpha</code>, <code>@/</code> → дробь, <code>Ctrl+Space</code> подсказки, <code>Tab</code> следующий аргумент.</p></details>{active && <button onClick={onSave} aria-label="Сохранить черновик" title="Сохранить черновик">{phone ? 'Сохранить' : '⌘ / Ctrl S'}</button>}</div>
   </section>;
 }
 

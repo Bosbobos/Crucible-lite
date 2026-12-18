@@ -121,3 +121,13 @@
 .contest-builder-footer .primary:hover:not(:disabled){background:linear-gradient(180deg,var(--v8-gold-deep),var(--v8-gold-dark));filter:brightness(1.08)}
 .contest-builder-footer .primary:disabled{opacity:.5;cursor:not-allowed}
 .contest-builder>.sheet-head{margin:-28px -32px 2px;padding-inline:32px;border-bottom:1px solid var(--v8-rule)}
+
+/* Телефон: короткие варианты — ровной сеткой в два столбца (четыре длительности не распадаются на «3 + 1»),
+   варианты с пояснением — во всю ширину; итог над кнопкой, кнопка — во всю ширину */
+@media (max-width:767px){
+  .contest-builder .choice-buttons [role=radiogroup]:not(:has(small)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .contest-builder .choice-buttons [role=radiogroup]>[role=radio]:not(:has(small)){min-width:0}
+  .contest-builder .choice-buttons [role=radiogroup]>[role=radio]:has(small){flex:1 1 100%}
+  .contest-builder-footer{flex-direction:column;align-items:stretch;gap:12px}
+  .contest-builder-footer .primary{min-height:44px}
+}

@@ -1156,7 +1156,7 @@ function App(){
    ['search','Поиск','Темы и задачи',()=>setPaletteOpen(true),false],
    ['contest','Контест',contests.active?.state==='running'?'Идёт сейчас':'Пробники',()=>navigate('contest'),navPage==='contest'],
    ['sidequests','Сайд-квесты','Вне трека',()=>navigate('side-quests'),navPage==='side-quests'],
-   ['history','История попыток','Завершённые',()=>navigateRoute({page:'review',reviewTab:'history'}),false],
+   ['history','История','Завершённые попытки',()=>navigateRoute({page:'review',reviewTab:'history'}),false],
    ...(screenHasMotion?[['motion','Анимация','Сцена экрана',()=>requestAnimationFrame(()=>replayScreenMotion()),false] as const]:[]),
    ['settings','Настройки','План и чтение',()=>navigate('settings'),page==='settings'],
   ] as const).map(([icon,label,note,act,current])=><button key={icon} type="button" aria-current={current?'page':undefined} onClick={()=>{setMoreOpen(false);act();}}><span className="more-sheet-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="more-sheet-text"><b>{label}</b><small>{note}</small></span></button>)}</div></section></>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;

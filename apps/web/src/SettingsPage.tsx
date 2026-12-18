@@ -83,7 +83,7 @@ export function SettingsPage({settings, preferences, prefsBusy, busy, syncLabel,
       <div className="v8-panel-head"><h2 id="settings-zone">Учебный часовой пояс</h2><span>Граница учебного дня</span></div>
       {settings ? <>
         <ChoiceButtons label="Пояс" value={zone} onChange={v => void save({timezone: v}, 'часовой пояс')}
-          options={zones.map(z => ({value: z, label: <>{zoneLabel(z)}{z === browserZone && <small className="settings-chip-note"> · этот компьютер</small>}</>, disabled: busy}))}/>
+          options={zones.map(z => ({value: z, label: <>{zoneLabel(z)}{z === browserZone && <small className="settings-chip-note"> · это устройство</small>}</>, disabled: busy}))}/>
         <form className="settings-zone-custom" onSubmit={event => {event.preventDefault(); const value = customZone.trim(); if (validZone(value)) {void save({timezone: value}, 'часовой пояс'); setCustomZone('');}}}>
           <label>Другой пояс (IANA, например Asia/Tbilisi)<input value={customZone} onChange={event => setCustomZone(event.target.value)} placeholder="Регион/Город" aria-invalid={!!customZone.trim() && !validZone(customZone.trim())}/></label>
           <button type="submit" className="v8-secondary" disabled={busy || !customZone.trim() || !validZone(customZone.trim())}>Установить</button>

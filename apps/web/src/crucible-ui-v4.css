@@ -30,6 +30,7 @@ button,input,textarea{font:inherit;color:inherit}button{min-height:44px;border:1
 .workspace-heading h1{font:600 38px/1.14 var(--atlas-display);letter-spacing:0;margin:8px 0 0;overflow-wrap:anywhere}
 .workspace-meta{display:flex;align-items:center;gap:12px;font-size:11px;line-height:20px;letter-spacing:.13em;text-transform:uppercase;color:var(--atlas-gold-ink)}
 .workspace-meta svg{flex:none;width:14px;height:14px}
+.workspace-meta-id{white-space:nowrap}
 .desk-title{min-width:0}
 .timer{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:end;gap:2px 10px;flex:none;font-variant-numeric:tabular-nums}
 .timer>span{font-size:20px;line-height:24px;grid-column:1}
@@ -2047,7 +2048,13 @@ html[data-ui=plain] .width-control.is-custom {
 }
 @media (max-width: 480px) {
   .shell-practice .topbar { padding-inline: 4px; }
-  .shell-practice .desk-nav-btn { min-width: 24px; padding-inline: 3px; }
+  /* «Назад», «Вперёд» и история — цели под палец (36px); место даёт «Работа», которая на Столе остаётся одним ромбом */
+  .shell-practice .desk-nav-btn { min-width: 36px; height: 40px; padding-inline: 3px; }
+  .shell-practice .desk-topbar-nav { gap: 2px; }
+  .shell-practice .topbar .topbar-work-btn { min-width: 36px; min-height: 40px; justify-content: center; padding-inline: 8px; }
+  .shell-practice .topbar .topbar-work-btn > span:not(.topbar-work-dot) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
 }
 /* Разбор вычислений, составленный Claude (provenance.derived_walkthrough): явно отделён от текста источника. */
 .source-callout.derived{display:block;margin:16px 0;padding:12px 16px;border:1px dashed var(--atlas-control-line);border-left:3px solid var(--atlas-pending);border-radius:4px;background:var(--atlas-soft)}

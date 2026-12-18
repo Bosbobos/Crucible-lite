@@ -22,6 +22,12 @@
 @media(max-width:767px){
   .sheet-head{padding:20px 18px 18px}
   .sheet-head h1{font-size:34px;line-height:38px}
-  .sheet-head-main.has-seal{gap:16px}
+  /* печать стоит рядом с бровью и заголовком, пояснение идёт под ними во всю ширину листа:
+     в колонке справа от печати оно складывалось в узкий высокий столбик */
+  .sheet-head-main.has-seal{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 16px;align-items:center}
+  .sheet-head-main.has-seal>.screen-seal{grid-column:1;grid-row:1/3}
+  .sheet-head-main.has-seal>.sheet-head-text{display:contents}
+  .sheet-head-main.has-seal :is(.sheet-head-back,.sheet-head-brow,h1){grid-column:2}
+  .sheet-head-main.has-seal .sheet-head-sub{grid-column:1/-1;margin-top:16px}
   .sheet-body{padding:18px}
 }

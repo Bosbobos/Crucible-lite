@@ -41,6 +41,13 @@
 .path-seals .num,.hero-path .num{font-variant-numeric:tabular-nums}
 @media (max-width:767px){
   .path-seals{margin-inline:20px}
+  /* «Пробники» — самостоятельный лист: по краям вровень с листами над ним */
+  .path-mock{margin-inline:0;padding-inline:16px}
   .path-volume{flex-direction:column;align-items:flex-start;gap:6px}
+  /* статус («Испытание ещё не опубликовано», «Собрать пробник →») уходит под описание: в ряд с ним тело сжималось до слова в строке */
+  .path-trial{flex-wrap:wrap;align-items:flex-start;row-gap:8px}
+  .path-trial-sigil{margin-top:2px}
+  .path-trial-body{flex:1 1 calc(100% - 36px)}
+  .path-trial-status{flex:1 1 100%;padding-left:36px}
 }
 .path-trial-start{display:block;margin-top:6px;font-size:12px}

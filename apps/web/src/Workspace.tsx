@@ -626,7 +626,7 @@ export function Workspace({
     <div className="desk-frame">
     <header className="workspace-heading" hidden={reading}>
       <div className="desk-title">
-        <div className="workspace-meta"><Emblem/><span>{sectionNames[attempt.problem.section] || attempt.problem.section} · Испытание {attempt.problem.id}</span></div>
+        <div className="workspace-meta"><Emblem/><span>{sectionNames[attempt.problem.section] || attempt.problem.section} · Испытание <span className="workspace-meta-id">{attempt.problem.id}</span></span></div>
         <h1><MathText text={attempt.problem.title} inline/></h1>
       </div>
       <div className="timer"><AttemptClock attempt={attempt} visible={visible && !reading}/>{active && <button aria-label={attempt.state === 'running' ? 'Пауза' : 'Продолжить таймер'} onClick={onPause}>{attempt.state === 'running' ? 'Ⅱ' : '▶'}</button>}{(attempt.unconfirmed_seconds ?? 0) > 1 && <details><summary>Перерыв не учтён</summary><p>{Math.floor((attempt.unconfirmed_seconds ?? 0) / 60)} мин {Math.round((attempt.unconfirmed_seconds ?? 0) % 60)} с не включены во время.</p></details>}<small>{attempt.state === 'completed' ? 'Завершена' : attempt.state === 'verifying' ? 'На сверке' : attempt.state === 'paused' ? 'На паузе' : 'Время попытки'}</small></div>

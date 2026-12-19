@@ -1,0 +1,7 @@
+# Дашборды берутся из каталога bvs/dz09/grafana/dashboards.
+apiVersion: 1
+providers:
+  - name: crucible
+    folder: Crucible
+    type: file
+    options: {path: /var/lib/grafana/dashboards}

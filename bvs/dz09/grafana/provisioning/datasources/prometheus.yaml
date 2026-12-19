@@ -1,0 +1,8 @@
+# Grafana сама подключается к Prometheus при старте — ничего не надо настраивать руками.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prom
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true

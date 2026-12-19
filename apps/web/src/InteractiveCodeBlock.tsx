@@ -1,3 +1,4 @@
+import './asd-widgets.css';
 import {useContext, useEffect, useRef, useState} from 'react';
 import {PythonEditor} from './LazyModules';
 import {TheoryCodeContext, TheoryMaterialContext} from './TheoryCodeModel';

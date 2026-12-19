@@ -6,15 +6,6 @@
 // в index.html (#boot-splash).
 import {beginTakeover, boxOf, edgePaths, endTakeover, outlinePaths, radiusOf, reducedMotion, roundRectPaths, type Box, type Drawn, type Takeover} from './engine';
 
-/* ---------- Заставка до JS ---------- */
-/** Убирает заставку index.html: она гаснет поверх уже отрисованного экрана (входа или чертежа). */
-export function dismissBootSplash() {
-  const el = document.getElementById('boot-splash');
-  if (!el || el.classList.contains('gone')) return;
-  el.classList.add('gone');
-  window.setTimeout(() => el.remove(), 320);
-}
-
 /* ---------- Контракты прошлого визита ---------- */
 // Сколько контрактов было на «Сегодня» и какой они высоты: чертёж выжигает их рамки до данных.
 const CONTRACTS_KEY = 'crucible-boot-contracts';

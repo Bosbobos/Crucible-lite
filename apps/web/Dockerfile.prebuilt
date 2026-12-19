@@ -1,5 +1,6 @@
 FROM nginx:stable-alpine@sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a
-COPY dist /usr/share/nginx/html
+RUN rm -rf /usr/share/nginx/html && ln -s /srv/web/current /usr/share/nginx/html
+LABEL crucible.web.releases="1"
 COPY nginx.conf /etc/nginx/nginx.conf
 USER 101:101
 ENTRYPOINT ["nginx", "-g", "daemon off;"]

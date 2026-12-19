@@ -1,3 +1,4 @@
+import {warnModuleFailure} from './splash';
 import {lazy, Suspense, useState} from 'react';
 import type {ComponentProps, ComponentType, ReactNode} from 'react';
 
@@ -17,7 +18,11 @@ type Preloadable<C extends ComponentType<any>> = ((props: ComponentProps<C>) => 
 function lazyPreload<C extends ComponentType<any>>(load: () => Promise<C>, fallback: ReactNode): Preloadable<C> {
   let ready: C | null = null, pending: Promise<unknown> | null = null;
   const preload = () => pending ??= load().then(c => {ready = c;}, error => {pending = null; throw error;});
-  const Lazy = lazy(() => preload().then(() => ({default: ready!})));
+  // Ошибка импорта не должна размонтировать весь Стол вместе с редактором.
+  const Lazy = lazy(() => preload().then(() => ({default: ready!}), () => {
+    warnModuleFailure();
+    return {default: () => null};
+  }));
   function Preloaded(props: ComponentProps<C>) {
     const [Ready] = useState<ComponentType<any> | null>(() => ready);
     if (Ready) return <Ready {...props}/>;

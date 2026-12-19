@@ -151,7 +151,7 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
         ?<SunMoon layout={String((rest as {'data-layout'?:string})['data-layout']??'pair')}>{children}</SunMoon>
         :<div className={className} {...rest}>{children}</div>,
       // Иллюстрации ниже экрана грузятся по мере прокрутки и декодируются вне основного потока.
-      img:({src,alt,title})=><img src={src} alt={alt??''} title={title} loading="lazy" decoding="async"/>,
+      img:({src,alt,title})=><img src={figureUrl(src)} alt={alt??''} title={title} loading="lazy" decoding="async"/>,
       a:({href,children})=>{
         if(href?.startsWith('study-material:'))return <a href="#" onClick={event=>{
           event.preventDefault();
@@ -200,4 +200,11 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
   const box=useRef<HTMLElement>(null);
   useMathFit(box,rendered);
   return inline?<span ref={box} className="inline-markdown">{rendered}</span>:<div ref={box as RefObject<HTMLDivElement>} className="markdown">{rendered}</div>;
+}
+
+declare const __FIGURES_VERSION__:string;
+function figureUrl(src?:string){
+  if(!src?.startsWith('/source-figures/')||typeof __FIGURES_VERSION__==='undefined')return src;
+  const [path,fragment]=src.split('#',2);
+  return path+(path.includes('?')?'&':'?')+'v='+__FIGURES_VERSION__+(fragment?'#'+fragment:'');
 }

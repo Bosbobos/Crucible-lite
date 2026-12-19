@@ -1,3 +1,4 @@
+import './asd-widgets.css';
 import {useEffect, useRef, useState} from 'react';
 import {PythonEditor} from './LazyModules';
 import {kernelFor, type CellState} from './notebookKernel';

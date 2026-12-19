@@ -1,15 +1,11 @@
 import {ToolbarIcon} from './ToolbarIcon';
 import React, {Suspense, lazy, useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
-const LifeWorkspace = lazy(() => import('./life/LifeWorkspace'));
+const LifeWorkspace = lazy(() => import('./life/LifeWorkspace').catch(()=>{warnModuleFailure();return {default:()=><></>};}));
 import {WorkModeButton} from './life/WorkMode';
-import {createRoot} from 'react-dom/client';
 import 'katex/dist/katex.min.css';
-import './tokens.css';
 import './study-structure.css';
 import './crucible-ui-v4.css';
 import './theory-notes.css';
-import './antifraud-widgets.css';
-import './asd-widgets.css';
 import './interactive-theory.css';
 import './sun-moon.css';
 import './crucible-v8.css';
@@ -28,7 +24,6 @@ import {TheoryReader} from './TheoryReader';
 import {StudyNavigation, parseTheoryReference} from './StudyNavigation';
 import type {TheoryKind} from './StudyNavigation';
 import {ChoiceButtons} from './Choice';
-import {migrateBrowserStorage} from './BrowserStorage';
 import {activateRoute, rememberAtlasReturn, routeHref, materialRouteKey, openedMaterial, rememberOpenedMaterial, useBrowserNavigation} from './BrowserNavigation';
 import type {NavHistoryEntry, Page, Route} from './BrowserNavigation';
 import {buildPageTitle} from './PageTitle';
@@ -41,7 +36,6 @@ import {TodayBanner} from './TodayBanner';
 import type {BannerTask} from './TodayBanner';
 import {Emblem} from './Emblem';
 import { CrucibleSigil } from './CrucibleSigil';
-import {LoginScreen} from './LoginScreen';
 import {ErrorNotice, SheetSkeleton, Toaster} from './Feedback';
 import {CharacterDock,HeroLauncher,useHeroPanel} from './CharacterDock';
 import {LibraryAtlas} from './LibraryAtlas';
@@ -80,15 +74,13 @@ import {displayReason, sections, skillLabels} from './studyLabels';
 import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
-import {dismissBootSplash} from './lib/motion/boot';
+import {dismissBootSplash,warnModuleFailure} from './splash';
 import {bankScene, contestRunScene, contestScene, deskScene, libraryScene, notesScene, reviewScene, settingsScene, sideQuestsScene, todayScene, treatiseScene} from './lib/motion/scenes';
 import {replayScreenMotion, useMotionInteractions, useScreenHasMotion, useScreenMotion} from './lib/motion/useScreenMotion';
 import './mobile.css';
 
 
 
-document.documentElement.dataset.ui=import.meta.env.VITE_CRUCIBLE_UI==='0'?'plain':'v4';
-migrateBrowserStorage(localStorage);
 installLatexCopyHandler();
 
 // Не собираем сотни скрытых карточек до первого раскрытия списка. Ссылки с фильтрами
@@ -119,7 +111,7 @@ function rememberPublicMaterial(key:string,material:MaterialPanel){
  while(publicMaterialCache.size>24)publicMaterialCache.delete(publicMaterialCache.keys().next().value!);
 }
 
-function App(){
+export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout:()=>void}){
  const visible=useSyncExternalStore(subscribeVisibility,isVisible);
  const {
   route,go,canGoBack,canGoForward,goBack,goForward,jumpTo,historyEntries,historyIndex,updateCurrentEntry,
@@ -131,24 +123,25 @@ function App(){
  const setLibraryQuery=(query:string)=>go({...route,query},true),setLibrarySection=(section:string)=>go({...route,section},true);
  const [attemptLoading,setAttemptLoading]=useState(false),[materialLoading,setMaterialLoading]=useState(false),[materialRetry,setMaterialRetry]=useState(0),[materialError,setMaterialError]=useState('');
  const [attemptError,setAttemptError]=useState(false);
+ const [progressLoading,setProgressLoading]=useState(false);
+ const [catalogLoading,setCatalogLoading]=useState(true);
  const [dataLoading,setDataLoading]=useState(true),[catalogError,setCatalogError]=useState(false);
  const [problemDialog,setProblemDialog]=useState<{kind:'preview'|'conflict';problem:CatalogProblem}|null>(null);
- const {dialogRef:problemDialogRef,closeRef:dialogClose}=useModalDialog(problemDialog),loadGeneration=useRef(0);
+ const {dialogRef:problemDialogRef,closeRef:dialogClose}=useModalDialog(problemDialog),loadGeneration=useRef<Partial<Record<LoadPart,number>>>({});
  useEffect(()=>setProblemDialog(null),[routeHref(route)]);
- const [logged,setLogged]=useState(false),[loading,setLoading]=useState(true),[password,setPassword]=useState(''),[error,setError]=useState('');
+ const [error,setError]=useState('');
  // Повтор доступен только для той ошибки, которую вернула именно эта работа.
  // Смена раздела идёт уровнем «Переход» системы «Тление» (lib/motion/transition.ts, вызывается из навигации).
  const [errorRetry,setErrorRetry]=useState<{message:string;work:()=>Promise<void>}|null>(null);
- const character=useCharacter(logged,api);
+ const character=useCharacter(true,api);
  const heroPanel=useHeroPanel(page,!!route.material&&!['h1','h2','h3'].includes(route.material)),[moreOpen,setMoreOpen]=useState(false);
  const focusMode=!!character.data.preferences?.preferences?.focus_mode;
  useEffect(()=>{if(!route.heroOpen)return;go({page:'today'},true);requestAnimationFrame(()=>heroPanel.launch(document.querySelector<HTMLElement>('.hero-launcher')||document.body));},[route.heroOpen]);
  useEffect(()=>{if(window.location.pathname==='/path')go({page:'library'},true);},[]);
- const [demoProfile,setDemoProfile]=useState(false);
  const [catalog,setCatalog]=useState<Catalog|null>(null),[today,setToday]=useState<TodayResponse|null>(null),[progress,setProgress]=useState<ProgressResponse|null>(null),[history,setHistory]=useState<AttemptHistoryItem[]>([]),[questions,setQuestions]=useState<ReviewQuestion[]>([]);
  useEffect(()=>{
   // Теория читается на Столе. Адреса /materials/… и /side-quests/… (Cmd+клик, закладки) открывают тот же Стол.
-  if(!logged||!(route.page==='library'||route.page==='side-quests')||!route.topicId||(route.material!=='core'&&route.material!=='theory'))return;
+  if(!(route.page==='library'||route.page==='side-quests')||!route.topicId||(route.material!=='core'&&route.material!=='theory'))return;
   let material=route.material;
   // /materials/<тема> без ?part= значит «основной материал»: у тем только с теорией (АСД, ML) это theory — ждём каталог, чтобы не запросить несуществующую часть.
   if(route.page==='library'&&material==='core'&&!new URLSearchParams(window.location.search).get('part')){
@@ -157,8 +150,8 @@ function App(){
    if(t&&!t.materials?.core&&t.materials?.theory)material='theory';
   }
   go({page:'practice',attemptId:aRef.current?.id,topicId:route.topicId,material,releaseId:route.releaseId,anchor:route.anchor,chapter:route.chapter,laboratory:route.laboratory,noteId:route.noteId,atlasDiscipline:route.atlasDiscipline,atlasTopic:route.atlasTopic,sideQuest:route.sideQuest,sideQuestBlock:route.sideQuestBlock,standaloneTheory:true,from:route.page},true);
- },[logged,route.page,route.topicId,route.material,catalog]);
- const [attempt,setAttempt]=useState<Attempt|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<MaterialPanel|null>(null),[verdicts,setVerdicts]=useState<Record<string,string>>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<ErrorTagId|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<NextHarderResponse|null>(null),[beforeSummary,setBeforeSummary]=useState<CharacterSummary|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<ExportJob|null>(null),[pendingCommand,setPendingCommand]=useState(false);
+ },[route.page,route.topicId,route.material,catalog]);
+ const [attempt,setAttempt]=useState<Attempt|null>(null),[draft,setDraft]=useState(''),[saveState,setSaveState]=useState('saved'),[busy,setBusy]=useState(false),[panel,setPanel]=useState<MaterialPanel|null>(null),[verdicts,setVerdicts]=useState<Record<string,string>>({}),[effectiveSupport,setEffectiveSupport]=useState('closed_book'),[overrideReason,setOverrideReason]=useState(''),[adminPassword,setAdminPassword]=useState(''),[errorTag,setErrorTag]=useState<ErrorTagId|null>(null),[errorRule,setErrorRule]=useState(''),[resolvedErrorIds,setResolvedErrorIds]=useState<string[]>([]),[solutionText,setSolutionText]=useState(''),[nextHarder,setNextHarder]=useState<NextHarderResponse|null>(null),[beforeSummary,setBeforeSummary]=useState<CharacterSummary|null>(null),[reflection,setReflection]=useState(''),[question,setQuestion]=useState(''),[job,setJob]=useState<ExportJob|null>(null),[pendingCommand,setPendingCommand]=useState(unknownCommand);
  const errorNotes=useErrorNotes(setError);
  const contests=useContests(routeRef);
  const reportPendingCommand=()=>setPendingCommand(unknownCommand());
@@ -225,50 +218,64 @@ function App(){
  const LOAD_PARTS:LoadPart[]=['current','today','progress','catalog','history','questions'];
  const LOAD_LABELS:Record<LoadPart,string>={current:'попытки',today:'план',progress:'прогресс',catalog:'материалы',history:'история',questions:'вопросы'};
  async function load(parts:LoadPart[]=LOAD_PARTS){
-  const generation=++loadGeneration.current;
   const full=parts.length===LOAD_PARTS.length;
   if(full)setDataLoading(true);
+  if(full&&routeRef.current.page==='today'){
+   // История определяет выполненные пункты плана и следующую задачу.
+   const primary=load(['current','today','history']);
+   void load(['catalog']);
+   void load(['questions']);
+   void load(['progress']);
+   await primary;
+   setDataLoading(false);
+   return;
+  }
+  // Обновление одной секции не отменяет ответы остальных.
+  if(parts.includes('progress'))setProgressLoading(true);
+  if(parts.includes('catalog'))setCatalogLoading(true);
+  const versions=loadGeneration.current;
+  const generation={...versions};
+  for(const part of parts)generation[part]=versions[part]=(versions[part]??0)+1;
   const request:Record<LoadPart,()=>Promise<unknown>>={current:()=>api<PracticeCurrentResponse>('practice/current'),today:()=>api<TodayResponse>('learning/today?at_least_practice_seq='+seqRef.current),progress:()=>api<ProgressResponse>('learning/progress?at_least_practice_seq='+seqRef.current),catalog:()=>api<Catalog>('content/catalog'),history:()=>api<PracticeAttemptsResponse>('practice/attempts'),questions:()=>api<PracticeReviewQueueResponse>('practice/review-queue')};
   const settled=await Promise.allSettled(parts.map(part=>request[part]()));
-  const results=Object.fromEntries(parts.map((part,i)=>[part,settled[i]])) as Partial<Record<LoadPart,PromiseSettledResult<unknown>>>;
-  if(generation!==loadGeneration.current)return;
+  const results=Object.fromEntries(parts.map((part,i)=>[part,settled[i]] as const).filter(([part])=>generation[part]===versions[part])) as Partial<Record<LoadPart,PromiseSettledResult<unknown>>>;
   const current=results.current as PromiseSettledResult<PracticeCurrentResponse>|undefined,todayResult=results.today as PromiseSettledResult<TodayResponse>|undefined,progressResult=results.progress as PromiseSettledResult<ProgressResponse>|undefined,catalogResult=results.catalog as PromiseSettledResult<Catalog>|undefined,historyResult=results.history as PromiseSettledResult<PracticeAttemptsResponse>|undefined,questionsResult=results.questions as PromiseSettledResult<PracticeReviewQueueResponse>|undefined;
   if(current?.status==='fulfilled'){seqRef.current=Math.max(seqRef.current,current.value.learning_input_seq);const value=current.value.attempt,wanted=routeRef.current;if((wanted.page!=='practice'||!wanted.attemptId||wanted.attemptId===value?.id)&&(!aRef.current||aRef.current.state!=='completed'))receive(value);}
-  if(todayResult?.status==='fulfilled'){let t=todayResult.value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}setToday(t);setZone(t.settings.timezone);}
-  if(progressResult?.status==='fulfilled')setProgress(progressResult.value);
-  if(generation!==loadGeneration.current)return;
-  if(catalogResult){setCatalogError(catalogResult.status==='rejected');if(catalogResult.status==='fulfilled')setCatalog(catalogResult.value);}
-  if(historyResult?.status==='fulfilled')setHistory(historyResult.value.attempts);
-  if(questionsResult?.status==='fulfilled')setQuestions(questionsResult.value.questions);
+  if(todayResult?.status==='fulfilled'){let t=todayResult.value;if(!t.plan&&t.catalog_available){try{await send('learning/daily-plans','POST',{});t=await api('learning/today?at_least_practice_seq='+seqRef.current);}catch{}}if(generation.today===versions.today){setToday(t);setZone(t.settings.timezone);}}
+  if(progressResult&&generation.progress===versions.progress){
+   setProgressLoading(false);
+   if(progressResult.status==='fulfilled')setProgress(progressResult.value);
+  }
+  if(catalogResult&&generation.catalog===versions.catalog){setCatalogLoading(false);setCatalogError(catalogResult.status==='rejected');if(catalogResult.status==='fulfilled')setCatalog(catalogResult.value);}
+  if(generation.history===versions.history&&historyResult?.status==='fulfilled')setHistory(historyResult.value.attempts);
+  if(generation.questions===versions.questions&&questionsResult?.status==='fulfilled')setQuestions(questionsResult.value.questions);
   const missing=parts.filter(part=>results[part]?.status==='rejected').map(part=>LOAD_LABELS[part]);
   if(full)setDataLoading(false);
   if(missing.length)setError('Временно недоступны: '+missing.join(', ')+'. Сохранение текущей попытки не требует планировщика.');
  }
- useEffect(()=>{api('practice/auth/session').then(s=>{setCsrf(s.csrf);setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}).catch(()=>{}).finally(()=>setLoading(false));},[]);
- useEffect(()=>{if(logged){load();void theoryNotes.refresh();void theoryCode.refresh();void contests.refresh(route.contestId);}},[logged]);
- useEffect(()=>{if(logged&&page==='contest')void contests.refresh(route.contestId);},[logged,page,route.contestId]);
- useEffect(()=>{if(logged&&page==='review'&&(route.reviewTab||'errors')==='errors')void errorNotes.refresh();},[logged,page,route.reviewTab]);
+ useEffect(()=>{void load();void theoryNotes.refresh();void theoryCode.refresh();if(page!=='contest')void contests.refresh(route.contestId);},[]);
+ useEffect(()=>{if(page==='contest')void contests.refresh(route.contestId);},[page,route.contestId]);
+ useEffect(()=>{if(page==='review'&&(route.reviewTab||'errors')==='errors')void errorNotes.refresh();},[page,route.reviewTab]);
  useEffect(()=>{
-  if(!logged||!attempt||attempt.state!=='verifying'||solutionText)return;
+  if(!attempt||attempt.state!=='verifying'||solutionText)return;
   let cached='';
   try{cached=sessionStorage.getItem('crucible-verify-solution:'+attempt.id)||'';}catch{}
   if(cached){setSolutionText(cached);return;}
   if(autoSolutionRef.current===attempt.id)return;
   autoSolutionRef.current=attempt.id;
   void loadSolution();
- },[logged,attempt?.id,attempt?.state,solutionText]);
- useCommandShortcut(logged,()=>setPaletteOpen(prev=>!prev));
- useEffect(()=>{if(logged&&paletteOpen&&!errorNotes.loaded)void errorNotes.refresh();},[logged,paletteOpen,errorNotes.loaded]);
+ },[attempt?.id,attempt?.state,solutionText]);
+ useCommandShortcut(true,()=>setPaletteOpen(prev=>!prev));
+ useEffect(()=>{if(paletteOpen&&!errorNotes.loaded)void errorNotes.refresh();},[paletteOpen,errorNotes.loaded]);
  useEffect(()=>{
-  if(!logged||page!=='practice'||!route.attemptId)return;
+  if(page!=='practice'||!route.attemptId)return;
   if(aRef.current?.id===route.attemptId&&draftAttempt.current===route.attemptId)return;
   let cancelled=false;setAttemptLoading(true);setAttemptError(false);
   api('practice/attempts/'+encodeURIComponent(route.attemptId)).then(a=>{if(!cancelled)receive(a,true);}).catch(e=>{if(!cancelled){setError(e.message);setAttemptError(true);}}).finally(()=>{if(!cancelled)setAttemptLoading(false);});
   return()=>{cancelled=true;setAttemptLoading(false);};
- },[logged,page,route.attemptId]);
- useEffect(()=>{if(logged&&page==='practice'&&!route.bank&&!route.attemptId&&!route.material&&attempt)go({...route,attemptId:attempt.id},true);},[logged,page,route.bank,route.attemptId,route.material,attempt?.id]);
+ },[page,route.attemptId]);
+ useEffect(()=>{if(page==='practice'&&!route.bank&&!route.attemptId&&!route.material&&attempt)go({...route,attemptId:attempt.id},true);},[page,route.bank,route.attemptId,route.material,attempt?.id]);
  useEffect(()=>{
-  if(!logged)return;
   if(!locationKey){setPanel(null);setMaterialLoading(false);setMaterialError('');return;}
   const current=routeRef.current;
   if(current.page==='practice'&&current.attemptId&&(!attempt||attempt.id!==current.attemptId||draftAttempt.current!==current.attemptId))return;
@@ -306,30 +313,30 @@ function App(){
    accept(result);
   }).catch(e=>{if(!cancelled)setMaterialError(formatMaterialLoadError(e));}).finally(()=>{if(!cancelled)setMaterialLoading(false);});
   return()=>{cancelled=true;};
- },[logged,locationKey,catalog?.content_release_id,attempt?.id,attemptLoading,materialRetry]);
+ },[locationKey,catalog?.content_release_id,attempt?.id,attemptLoading,materialRetry]);
  const wasVisible=useRef(visible);
  const progressDelay=!progress||progress.pending||progress.applied_practice_seq<seqRef.current?2500:30000;
  useEffect(()=>{
   const resumed=visible&&!wasVisible.current;
   wasVisible.current=visible;
-  if(!logged||!visible||dataLoading)return;
+  if(!visible||dataLoading||progressLoading)return;
   const controller=new AbortController();
   let timer:number;
   async function poll(){
    try{
+    const version=loadGeneration.current.progress;
     const next=await api('learning/progress?at_least_practice_seq='+seqRef.current,'GET',undefined,controller.signal);
-    if(!controller.signal.aborted)setProgress(next);
+    if(!controller.signal.aborted&&version===loadGeneration.current.progress)setProgress(next);
    }catch{/* При восстановлении связи следующая проверка обновит прогресс. */}
    if(!controller.signal.aborted)timer=window.setTimeout(poll,progressDelay);
   }
   timer=window.setTimeout(poll,resumed?0:progressDelay);
   return ()=>{controller.abort();window.clearTimeout(timer);};
- },[logged,visible,dataLoading,progressDelay]);
+ },[visible,dataLoading,progressLoading,progressDelay]);
  async function persist(extra:JsonRecord={}){const a=aRef.current;if(!a||draftAttempt.current!==a.id||!['running','paused'].includes(a.state))return;setSaveState('saving');const text=draftRef.current;const result=await send<JsonRecord,Attempt>('practice/attempts/'+a.id,'PATCH',{expected_revision:a.revision,draft:text,...extra});receive(result);setPendingCommand(unknownCommand());savedDraft.current=text;setSaveState(draftRef.current===text?'saved':'unsaved');if(draftRef.current===text)localStorage.removeItem('crucible-emergency-'+a.id);}
  useEffect(()=>{if(!attempt||draft===savedDraft.current)return;setSaveState('unsaved');const id=setTimeout(()=>enqueue(()=>persist()),1200);return()=>clearTimeout(id);},[draft]);
- useEffect(()=>{if(!logged||attempt?.state!=='running')return;const id=setInterval(()=>{// Сердцебиение попытки — только пока человек за столом: без действий дольше 5 минут таймер не тикает.
-  if(aRef.current?.state==='running'&&isEngaged())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[logged,attempt?.state]);
- async function login(e:React.FormEvent){e.preventDefault();setError('');try{const s=await api('practice/auth/login','POST',{password});setCsrf(s.csrf);setPassword('');setDemoProfile(!!s.demo_profile);setLogged(true);setPendingCommand(unknownCommand());}catch(e){setError((e as Error).message);}}
+ useEffect(()=>{if(attempt?.state!=='running')return;const id=setInterval(()=>{// Сердцебиение попытки — только пока человек за столом: без действий дольше 5 минут таймер не тикает.
+  if(aRef.current?.state==='running'&&isEngaged())enqueue(()=>persist());},20000);return()=>clearInterval(id);},[attempt?.state]);
  async function run(work:()=>Promise<void>){setError('');setErrorRetry(null);setBusy(true);try{await work();}catch(e){const message=(e as Error).message;setError(message);setErrorRetry({message,work});}finally{setBusy(false);setPendingCommand(unknownCommand());}}
  function atlasContext(){return {atlasDiscipline:routeRef.current.atlasDiscipline,atlasTopic:routeRef.current.atlasTopic,bank:routeRef.current.bank};}
  function rememberAtlasPosition(){if(page==='library')rememberAtlasReturn();}
@@ -795,7 +802,7 @@ function App(){
   updateCurrentEntry(desc.label,desc.kind);
  },[routeHref(route),attempt?.id,attempt?.problem?.id,attempt?.problem?.title,visiblePanel?.id,visiblePanel?.title,currentCatalogTopic?.title,deskTheory?.title]);
  // Чтение на Столе вне идущей попытки идёт в «В фокусе»; внутри попытки время уже считает её таймер.
- useReadingTimer(logged&&standaloneTheoryReading&&!!visiblePanel&&attempt?.state!=='running');
+ useReadingTimer(standaloneTheoryReading&&!!visiblePanel&&attempt?.state!=='running');
  // Итоговая карточка уже показывает опыт: нижняя строка о награде не дублирует её.
  const summaryOnScreen=inPracticeTask&&!standaloneTheoryReading&&attempt?.state==='completed'&&character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode;
  const theoryWidth=useLayoutWidth(THEORY_WIDTH);
@@ -803,11 +810,11 @@ function App(){
  const practiceWidth=useLayoutWidth(PRACTICE_WIDTH);
  const sheetWidth=useSheetWidth(PRACTICE_WIDTH.defaultValue,inPracticeTask);
  const paperDollLab=import.meta.env.DEV&&location.hash==='#paper-doll-lab'&&!!character.data.catalog;
- const documentTitle=buildPageTitle({loading,logged,paperDollLab,route,attempt,panel:visiblePanel,catalogTopic:currentCatalogTopic});
+ const documentTitle=buildPageTitle({loading:false,logged:true,paperDollLab,route,attempt,panel:visiblePanel,catalogTopic:currentCatalogTopic});
  useEffect(()=>{document.title=documentTitle;},[documentTitle]);
  const materialPlaceholder=materialLoading?<SheetSkeleton label="Загрузка материала" lines={6}/>:<section className="empty card"><ErrorNotice message={materialError||'Не удалось открыть материал.'} onRetry={()=>setMaterialRetry(value=>value+1)} retryLabel="Повторить загрузку"><button onClick={closeMaterial}>Вернуться</button></ErrorNotice></section>;
  // Учёт чтения живёт в practice: после входа отправляем накопленную очередь и считаем дни в поясе планировщика.
- useEffect(()=>{configureReadingSync({enabled:logged,timezone:today?.settings?.timezone||zone});},[logged,today?.settings?.timezone,zone]);
+ useEffect(()=>{configureReadingSync({enabled:true,timezone:today?.settings?.timezone||zone});},[today?.settings?.timezone,zone]);
  // Норма фокуса, выбранная до серверного хранения, переносится в настройки планировщика один раз.
  useEffect(()=>{
   const current=today?.settings;if(!current)return;
@@ -819,38 +826,36 @@ function App(){
  // Движение «Тление» (решение владельца 2026-12-13, lib/motion/levels.ts): полная сцена — первый вход на «Сегодня» за день, открытие листа задачи
  // или теории, отличного от последнего открытого, и экран, который ещё грузится (поверх чертежа); иначе — короткая: смена листа или лёгкая сцена.
  useMotionInteractions();
- useScreenMotion({key:logged&&page==='today'?'today':null,ready:!loading&&!dataLoading,policy:{kind:'daily',storageKey:'crucible-motion-today'},scene:todayScene});
+ useScreenMotion({key:page==='today'?'today':null,ready:!dataLoading,policy:{kind:'daily',storageKey:'crucible-motion-today'},scene:todayScene});
  // Стол и читалка: лист задачи или теории, впервые открытый в сессии, — полная сцена; уже открывавшийся (возврат, чередование
  // задачи и теории, смена главы) — короткая, даже если он недолго грузится.
- const onDesk=logged&&page==='practice'&&!inBank;
+ const onDesk=page==='practice'&&!inBank;
  const deskTreatise=onDesk&&practiceReading&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
  const deskTask=onDesk&&!practiceReading&&!routePending&&attempt&&!attemptUnavailable?String(attempt.id):null;
  // пока попытка или материал в пути — ключ «в ожидании»: на пустом листе выжигается чертёж Стола (lib/motion/boot.ts)
  // теория, которая ещё грузится: тот же id, что после загрузки, — чтобы чертёж знал, положена ли ей полная сцена
  const pendingTheory=route.topicId&&route.material?`${route.topicId}:${route.material}`:null;
  const deskKey=deskTreatise?`desk:theory:${deskTreatise}:${route.chapter??0}`:deskTask?`desk:task:${deskTask}`:onDesk&&(routePending||practiceReading&&materialLoading)?'desk:pending':null;
- useScreenMotion({key:deskKey,ready:!loading&&!routePending&&(!practiceReading||!materialLoading),
+ useScreenMotion({key:deskKey,ready:!routePending&&(!practiceReading||!materialLoading),
   policy:{kind:'entry',id:deskTreatise?'theory:'+deskTreatise:practiceReading?'theory:'+pendingTheory:'task:'+(deskTask||route.attemptId)},scene:deskTreatise?treatiseScene:deskScene});
- useScreenMotion({key:logged&&page==='library'&&!route.material&&!route.notes?'library:'+(route.atlasDiscipline||'overview'):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:libraryScene});
+ useScreenMotion({key:page==='library'&&!route.material&&!route.notes?'library:'+(route.atlasDiscipline||'overview'):null,ready:!dataLoading&&!catalogLoading,policy:{kind:'load'},scene:libraryScene});
  // Читалка Библиотеки и Сайд-квестов — по тому же правилу, что Стол (последний лист общий).
- const inReader=logged&&readingTheory&&page!=='practice';
+ const inReader=readingTheory&&page!=='practice';
  const treatiseId=inReader&&visiblePanel?`${route.topicId||visiblePanel.id||visiblePanel.title}:${visiblePanel.kind||route.material}`:null;
- useScreenMotion({key:treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):inReader&&materialLoading?'reader:pending':null,ready:!loading&&!materialLoading,policy:{kind:'entry',id:'theory:'+(treatiseId||pendingTheory)},scene:treatiseScene});
+ useScreenMotion({key:treatiseId?'reader:'+treatiseId+':'+(route.chapter??0):inReader&&materialLoading?'reader:pending':null,ready:!materialLoading,policy:{kind:'entry',id:'theory:'+(treatiseId||pendingTheory)},scene:treatiseScene});
  const contestKey=viewedContest?`${viewedContest.id}:${viewedContest.state==='running'?'run':'result'}`:null;
- useScreenMotion({key:logged&&page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:contestKey?contestRunScene:contestScene});
+ useScreenMotion({key:page==='contest'?'contest:'+(contestKey||'builder'):null,ready:!dataLoading,policy:{kind:'load'},scene:contestKey?contestRunScene:contestScene});
  // Разбор: переключение вкладок внутри листа не анимируется. Журнал ошибок сцена ждёт сама (индикатор загрузки на листе), не по флагу.
- useScreenMotion({key:logged&&page==='review'?'review':null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:reviewScene});
- useScreenMotion({key:logged&&page==='side-quests'&&!route.material?'side-quests:'+(route.sideQuest||'index'):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:sideQuestsScene});
- useScreenMotion({key:logged&&page==='settings'?'settings':null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:settingsScene});
- useScreenMotion({key:logged&&inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:bankScene});
- useScreenMotion({key:logged&&page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!loading&&!dataLoading,policy:{kind:'load'},scene:notesScene});
+ useScreenMotion({key:page==='review'?'review':null,ready:!dataLoading,policy:{kind:'load'},scene:reviewScene});
+ useScreenMotion({key:page==='side-quests'&&!route.material?'side-quests:'+(route.sideQuest||'index'):null,ready:!dataLoading,policy:{kind:'load'},scene:sideQuestsScene});
+ useScreenMotion({key:page==='settings'?'settings':null,ready:!dataLoading,policy:{kind:'load'},scene:settingsScene});
+ useScreenMotion({key:inBank?'bank:'+(route.topicId||route.atlasTopic||''):null,ready:!dataLoading&&!catalogLoading,policy:{kind:'load'},scene:bankScene});
+ useScreenMotion({key:page==='library'&&route.notes&&!route.material?'library:notes':null,ready:!dataLoading,policy:{kind:'load'},scene:notesScene});
  // загрузка под чертежом (проба, lib/motion/boot.ts): заставка index.html гаснет, лист «Сегодня» выжигается, пока идут данные
- useLayoutEffect(()=>{if(!loading)dismissBootSplash();},[loading]);
+ useLayoutEffect(dismissBootSplash,[]);
  // Жизнь — лунный вариант движения: контуры, искры и чертёж серебряные (motion.css, html.motion-moon)
  useLayoutEffect(()=>{document.documentElement.classList.toggle('motion-moon',page==='life');},[page]);
  const screenHasMotion=useScreenHasMotion();
- if(loading)return <div className="loading boot-loading" role="status" aria-busy="true"><div className="brandmark" aria-hidden="true"><CrucibleSigil/></div><span className="feedback-eyebrow">Crucible · загрузка</span></div>;
- if(!logged)return <LoginScreen password={password} onPassword={setPassword} onSubmit={login} error={error}/>;
  if(paperDollLab&&character.data.catalog)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px','--sheet-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
@@ -1014,7 +1019,7 @@ function App(){
          title={bankTreatise?<MathText text={bankTreatise.title} inline/>:bankTopic?<MathText text={bankTopic.title} inline/>:'Банк задач'}
        />
        <div className="sheet-body">
-       {dataLoading?<SheetSkeleton label="Загрузка задач" heading={false}/>:catalogError?<ErrorNotice message="Не удалось загрузить задачи." onRetry={()=>run(load)} retryLabel="Повторить загрузку"/>:
+       {dataLoading||catalogLoading?<SheetSkeleton label="Загрузка задач" heading={false}/>:catalogError?<ErrorNotice message="Не удалось загрузить задачи." onRetry={()=>run(load)} retryLabel="Повторить загрузку"/>:
          route.atlasTopic&&!bankTopic?<p>Тема недоступна.</p>:<ProblemBank
            problems={route.topicId?topicProblems(undefined,(catalog?.problems||[]).filter(p=>p.topic_id===route.topicId)):topicProblems(bankTopic,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
            onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}/>}
@@ -1071,7 +1076,7 @@ function App(){
        onOpenAttempt={openAttempt}
      />}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel} discipline={readerDiscipline} {...readerLocation} onClose={closeMaterial} closeLabel="В библиотеку"/>:materialPlaceholder):<>
-       <LibraryAtlas catalog={catalog} loading={dataLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt} solvedProblemIds={solvedProblemIds}
+       <LibraryAtlas catalog={catalog} loading={dataLoading||catalogLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt} solvedProblemIds={solvedProblemIds}
          character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateFromAtlas} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
          onSearch={()=>setPaletteOpen(true)}
          onTrial={trial=>{try{sessionStorage.setItem('crucible-contest-preset',JSON.stringify({count:trial.problem_count,minutes:trial.suggested_minutes,title:'Пробник · '+trial.id}));}catch{/* Без пресета откроется обычный конструктор. */}navigate('contest');}}/>
@@ -1087,7 +1092,7 @@ function App(){
            busy={busy} onPreview={previewProblem} onStart={start}/>}
        </>}
      </>)}
-     {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel} discipline={readerDiscipline} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog} loading={dataLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
+     {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel} discipline={readerDiscipline} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog} loading={dataLoading||catalogLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
      {page==='settings'&&<SettingsPage
        settings={today?.settings}
        preferences={character.data.preferences?.preferences}
@@ -1099,7 +1104,7 @@ function App(){
        onPreference={(key,value)=>character.run(async()=>{await character.mutate('me/preferences','PATCH',{expected_revision:character.data.preferences?.revision,...character.data.preferences?.preferences,[key]:value});await character.refresh();})}
        onExport={()=>run(async()=>{const j=await send('reports/jobs','POST',{});setJob(j);})}
        onCheckExport={exportStudyData}
-       onLogout={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');forgetHeroFrame();setLogged(false);setCsrf('');})}
+       onLogout={()=>run(async()=>{await api('practice/auth/logout','POST',{});localStorage.removeItem('crucible-character-command');forgetHeroFrame();setCsrf('');onLogout();})}
      />}
      {page==='review'&&<ReviewPage route={route} go={go} history={history} questions={questions} errorNotes={errorNotes} busy={busy}
        onOpenAttempt={openAttempt}
@@ -1166,6 +1171,5 @@ function App(){
 const LIFE_FALLBACK:React.CSSProperties={flex:'1 1 auto',margin:'12px 18px 14px',minHeight:'calc(100dvh - 82px)',borderRadius:28,background:'rgba(14,24,30,.42)'};
 function warmDeskEditors(){void import('./MathEditor');void import('./PythonEditor');}
 // Жизнь открывается без заглушки модуля: код подгружается заранее, когда браузер свободен
-if(typeof window!=='undefined')(window.requestIdleCallback||((fn:()=>void)=>window.setTimeout(fn,2500)))(()=>{void import('./life/LifeWorkspace');});
-createRoot(document.getElementById('root')!).render(<App/>);
+if(typeof window!=='undefined')(window.requestIdleCallback||((fn:()=>void)=>window.setTimeout(fn,2500)))(()=>{void import('./life/LifeWorkspace').catch(warnModuleFailure);});
 prefetchEditors();

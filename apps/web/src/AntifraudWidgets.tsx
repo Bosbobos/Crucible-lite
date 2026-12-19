@@ -1,3 +1,4 @@
+import './antifraud-widgets.css';
 import {useMemo, useState} from 'react';
 import {MathText} from './MarkdownView';
 

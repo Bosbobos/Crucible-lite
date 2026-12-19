@@ -1,3 +1,4 @@
+import './asd-widgets.css';
 import {useEffect, useMemo, useState} from 'react';
 import {MathText} from './MarkdownView';
 import {WidgetShell} from './WidgetShell';

@@ -1,0 +1,52 @@
+#!/bin/bash
+# Пустой изолированный полигон. Все имена уникальны для процесса.
+set -euo pipefail
+p=lite-dr-$$
+export POSTGRES_PASSWORD=$(openssl rand -hex 16)
+export PGPASSWORD=$POSTGRES_PASSWORD
+docker network create --internal "$p" >/dev/null
+cleanup(){
+  docker rm -fv "$p-db" "$p-copy" "$p-queue" "$p-second" >/dev/null 2>&1 || true
+  docker network rm "$p" >/dev/null
+}
+trap cleanup EXIT
+start(){ docker run -d --network "$p" --name "$p-$1" "${@:2}" >/dev/null; }
+sql(){ docker exec -i "$p-$1" psql -X -U postgres -v ON_ERROR_STOP=1 -Atc "$2"; }
+queue(){ docker exec "$p-$1" redis-cli "${@:2}"; }
+wait_for(){
+  for i in {1..60}; do if "$@" >/dev/null 2>&1; then return; fi; sleep 1; done
+  echo "Не готово: $*" >&2; exit 1
+}
+start db -e POSTGRES_PASSWORD postgres:17
+start queue redis:8-alpine redis-server --repl-diskless-sync-delay 0
+start second redis:8-alpine redis-server --replicaof "$p-queue" 6379
+wait_for docker exec "$p-db" pg_isready -h 127.0.0.1 -U postgres
+docker exec "$p-db" sh -c 'echo "host replication postgres samenet scram-sha-256" >> "$PGDATA/pg_hba.conf"'
+sql db 'SELECT pg_reload_conf()'
+start copy -e PGPASSWORD -e PRIMARY="$p-db" postgres:17 bash -ec '
+ chown postgres "$PGDATA"; chmod 700 "$PGDATA"
+ gosu postgres pg_basebackup -h "$PRIMARY" -U postgres -D "$PGDATA" -R -X stream -c fast
+ exec gosu postgres postgres'
+wait_for sql copy 'SELECT 1'
+sql db 'CREATE TABLE demo(id integer PRIMARY KEY); INSERT INTO demo VALUES(1)'
+synced(){ test "$(sql copy 'SELECT count(*) FROM demo')" = 1; }
+wait_for synced
+sql db 'SELECT state,sync_state FROM pg_stat_replication'
+test "$(sql copy 'SELECT pg_is_in_recovery()')" = t
+echo 'PostgreSQL: аварийная остановка ведущего и повышение копии'
+docker kill "$p-db"
+sql copy 'SELECT pg_promote(true,30)'
+test "$(sql copy 'SELECT pg_is_in_recovery()')" = f
+sql copy 'INSERT INTO demo VALUES(2); TABLE demo'
+test "$(sql copy 'SELECT count(*) FROM demo')" = 2
+echo 'Redis Streams: сообщение на ведущем, проверка копии'
+queue queue XADD jobs '*' name before
+caught_up(){ test "$(queue second XLEN jobs)" = 1; }
+wait_for caught_up
+queue second ROLE
+docker kill "$p-queue"
+queue second REPLICAOF NO ONE
+queue second XADD jobs '*' name after
+queue second XRANGE jobs - +
+test "$(queue second XLEN jobs)" = 2
+echo 'Оба переключения пройдены'

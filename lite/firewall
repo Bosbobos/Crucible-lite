@@ -1,0 +1,30 @@
+#!/bin/sh
+# Устанавливает только цепочку LITE в сетевом пространстве указанного контейнера.
+set -eu
+apply() {
+  docker run --rm -i --network "container:$1" --cap-add NET_ADMIN bvs-lite-fw sh -s "$2" <<'RULES'
+set -eu
+iptables -N LITE 2>/dev/null || iptables -F LITE
+iptables -C OUTPUT -j LITE 2>/dev/null || iptables -I OUTPUT -j LITE
+iptables -A LITE -o lo -j ACCEPT
+iptables -A LITE -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+allow() { iptables -A LITE -p tcp -d "$1" --dport "$2" -j ACCEPT; }
+case "$1" in
+ web) allow 10.93.2.10 8000 ;;
+ api) allow 10.93.3.10 5432; allow 10.93.4.10 6379 ;;
+ worker|broken) allow 10.93.4.10 6379 ;;
+esac
+iptables -A LITE -j REJECT
+iptables -S LITE
+RULES
+}
+if [ "${1:-}" = broken ]; then
+  apply "$(docker compose ps -q api)" broken
+else
+  for service in web api worker; do
+    for id in $(docker compose ps -q "$service"); do
+      echo "$service $id"
+      apply "$id" "$service"
+    done
+  done
+fi

@@ -1,0 +1,47 @@
+#!/bin/bash
+set -euo pipefail
+export KUBECONFIG="$PWD/.secrets/kube"
+if kind get clusters | grep -qx bvs-lite; then
+  echo 'Имя bvs-lite уже занято. Проверьте прежний кластер.' >&2
+  exit 1
+fi
+# На ПК с 8 ГБ в Docker две JVM и control plane одновременно не помещаются.
+restore(){
+  kind delete cluster --name bvs-lite --kubeconfig "$KUBECONFIG"
+  docker compose up -d graylog
+  conda run -n IAD python graylog.py
+}
+trap restore EXIT
+docker compose stop graylog opensearch mongo
+kind create cluster --config kind.yaml --name bvs-lite --kubeconfig "$KUBECONFIG" --image kindest/node:v1.35.0 --wait 120s
+test "$(kubectl config current-context)" = kind-bvs-lite
+platform=linux/$(docker exec bvs-lite-control-plane uname -m | sed 's/aarch64/arm64/;s/x86_64/amd64/')
+docker image save --platform "$platform" nginx:stable-alpine haproxy:3.2-alpine |
+  docker exec -i bvs-lite-control-plane ctr -n k8s.io images import --platform "$platform" - >/dev/null
+dns=$(kubectl -n kube-system get service kube-dns -o jsonpath='{.spec.clusterIP}')
+# Та же статическая страница и health check, без API и без журналирования нагрузки.
+sed '/location \/api/d;s@access_log /dev/stdout lite;@access_log off;@' web.conf > .secrets/web.conf
+sed "s/127.0.0.11:53/$dns:53/;s/web:8080/web.default.svc.cluster.local:8080/;/log global/d" haproxy.cfg > .secrets/haproxy.cfg
+kubectl create configmap proxy --from-file=.secrets/haproxy.cfg --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap page --from-file=.secrets/web.conf --from-file=../apps/web/dist/index.html --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f pods.yaml
+kubectl rollout status deployment/web --timeout=90s
+kubectl rollout status deployment/proxy --timeout=90s
+kubectl get pods -o wide
+sleep 10
+replicas(){ for i in {1..12}; do curl --max-time 4 -fsSi http://127.0.0.1:29111/hello | tr -d '\r' | grep -i '^x-replica:'; done | sort -u; }
+replicas
+test "$(replicas | wc -l)" -eq 3
+echo "Три реплики отвечают"
+( sleep 9; kubectl scale deployment/web --replicas=2 ) &
+scale=$!
+sed 's/haproxy:8080/bvs-lite-control-plane:30080/g' load.js |
+ docker run --rm -i --network kind grafana/k6:1.3.0 run --quiet -
+wait "$scale"
+replicas
+test "$(replicas | wc -l)" -eq 2
+kubectl scale deployment/web --replicas=3
+kubectl rollout status deployment/web --timeout=60s
+sleep 8
+test "$(replicas | wc -l)" -eq 3
+echo "Три реплики отвечают"

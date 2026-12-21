@@ -1,0 +1,35 @@
+# ДЗ 9. Prometheus сам раз в 5 секунд обходит цели и забирает их метрики (pull-модель).
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # Linux: CPU, память, диск, сеть (node-exporter).
+  # На ноутбуке это Linux-ВМ Docker Desktop, на сервере — сам сервер.
+  - job_name: linux
+    static_configs: [{targets: ['node-exporter:9100']}]
+
+  # PostgreSQL: подключения, транзакции, размер БД (postgres-exporter).
+  - job_name: postgres
+    static_configs: [{targets: ['postgres-exporter:9187']}]
+
+  # Redis (кэш и брокер): память, команды, клиенты (redis-exporter).
+  - job_name: redis
+    static_configs: [{targets: ['redis-exporter:9121']}]
+
+  # nginx в web: активные соединения и запросы (nginx-exporter читает stub_status).
+  - job_name: nginx
+    static_configs: [{targets: ['nginx-exporter:9113']}]
+
+  # HAProxy: встроенный экспорт, состояние и нагрузка каждой реплики web.
+  - job_name: haproxy
+    static_configs: [{targets: ['haproxy:8404']}]
+
+  # Наше приложение: метрики и worker.
+  - job_name: crucible
+    static_configs:
+      - targets: ["api:8000", "worker:8001"]
+
+  # Сам Prometheus.
+  - job_name: prometheus
+    static_configs: [{targets: ['localhost:9090']}]

@@ -1,0 +1,18 @@
+#!/bin/bash
+# Восстановление только в новую БД со случайным именем.
+set -euo pipefail
+name=restore_$(openssl rand -hex 6)
+pg(){ docker compose exec -T postgres "$@"; }
+umask 077
+mkdir -p .secrets/backups
+file=.secrets/backups/$name.dump
+pg pg_dump -U postgres -Fc practice_db > "$file"
+pg createdb -U postgres "$name"
+trap 'pg dropdb -U postgres "$name"' EXIT
+pg pg_restore -U postgres --exit-on-error -d "$name" < "$file"
+for db in practice_db "$name"; do
+  pg psql -U postgres -d "$db" -Atc "SELECT '$db',count(*) FROM attempts"
+done
+digest(){ pg pg_dump -U postgres --data-only "$1" | grep -vE '^(--|\\(un)?restrict)' | shasum -a 256; }
+test "$(digest practice_db)" = "$(digest "$name")"
+echo "Данные четырёх таблиц совпали. Копия $file"

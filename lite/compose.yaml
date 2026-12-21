@@ -1,0 +1,88 @@
+name: bvs-lite
+include: [logs.yaml]
+x-log: &logs
+  driver: gelf
+  options: {gelf-address: "udp://127.0.0.1:12202", tag: "{{.Name}}"}
+services:
+  postgres:
+    image: postgres:17
+    environment: [POSTGRES_PASSWORD, MONITOR_PASSWORD, APP_PASSWORD]
+    volumes: [db:/var/lib/postgresql/data, ./init.sh:/docker-entrypoint-initdb.d/init.sh:ro, ./schema.sql:/schema.sql:ro]
+    networks: {storage: {ipv4_address: 10.93.3.10}}
+    logging: *logs
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "practice_db", "-U", "practice"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    command: redis-server --appendonly yes
+    volumes: [streams:/data]
+    networks: {messages: {ipv4_address: 10.93.4.10}}
+    logging: *logs
+  api:
+    image: bvs-lite-api
+    command: uvicorn api:app --host 0.0.0.0 --port 8000 --no-access-log
+    environment: [APP_PASSWORD]
+    volumes:
+      - ./api.py:/app/api.py:ro
+      - ./catalog.py:/app/catalog.py:ro
+      - ./.secrets/owner:/app/owner:ro
+      - ./.secrets/viewer:/app/viewer:ro
+      - ../content/problems:/problems:ro
+      - ../content/topics:/topics:ro
+    networks:
+      backend: {ipv4_address: 10.93.2.10}
+      storage: {}
+      messages: {}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+    logging: *logs
+  worker:
+    image: bvs-lite-api
+    command: python -u worker.py
+    volumes: [./worker.py:/app/worker.py:ro]
+    networks: [messages]
+    depends_on: [redis]
+    logging: *logs
+  web:
+    image: nginx:stable-alpine
+    volumes: [../apps/web/dist:/usr/share/nginx/html:ro, ./web.conf:/etc/nginx/conf.d/default.conf:ro]
+    networks: [frontend, backend]
+    deploy: {replicas: 3}
+    depends_on: [api]
+    logging: *logs
+  haproxy:
+    image: haproxy:3.2-alpine
+    volumes: [./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro]
+    networks: [frontend, entrance, observe]
+    depends_on: [web]
+    logging: *logs
+  waf:
+    image: owasp/modsecurity-crs:nginx-alpine
+    environment:
+      BACKEND: http://haproxy:8080
+      MODSEC_RULE_ENGINE: "On"
+      ALLOWED_METHODS: GET HEAD POST OPTIONS PUT PATCH DELETE
+      MODSEC_AUDIT_LOG: /dev/stdout
+      MODSEC_AUDIT_LOG_PARTS: AHZ
+    volumes:
+      - ./.secrets/server.crt:/etc/nginx/conf/server.crt:ro
+      - ./.secrets/server.key:/etc/nginx/conf/server.key:ro
+      - ./rules.conf:/etc/modsecurity.d/owasp-crs/plugins/lite-before.conf:ro
+      - ./limits.conf:/etc/nginx/conf.d/lite.conf:ro
+    ports: ["127.0.0.1:29443:8443"]
+    networks: [entrance]
+    depends_on: [haproxy]
+    logging: *logs
+networks:
+  entrance: {ipam: {config: [{subnet: 10.93.0.0/24}]}}
+  frontend: {internal: true, ipam: {config: [{subnet: 10.93.1.0/24}]}}
+  backend: {internal: true, ipam: {config: [{subnet: 10.93.2.0/24}]}}
+  storage: {internal: true, ipam: {config: [{subnet: 10.93.3.0/24}]}}
+  messages: {internal: true, ipam: {config: [{subnet: 10.93.4.0/24}]}}
+  observe: {ipam: {config: [{subnet: 10.93.5.0/24}]}}
+volumes:
+  db:
+  streams:

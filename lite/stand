@@ -1,0 +1,38 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+py(){ conda run -n IAD --no-capture-output python -u "$@"; }
+build(){
+  docker build -t bvs-lite-api .
+  docker build -f Dockerfile.fw -t bvs-lite-fw .
+  (cd ../apps/web
+   test -x node_modules/.bin/vite || npm ci
+   node_modules/.bin/vite build)
+}
+case "${1:-help}" in
+  build) build ;;
+  drill) shift; py drill.py "$@" ;;
+  up)
+    ./prepare
+    if ! docker image inspect bvs-lite-api bvs-lite-fw >/dev/null 2>&1 || ! test -s ../apps/web/dist/index.html; then build; fi
+    docker compose up -d graylog alert-receiver
+    py graylog.py
+    docker compose up -d
+    ./firewall
+    curl -fsS --cacert .secrets/server.crt --retry-all-errors --retry 12 --retry-delay 2 https://localhost:29443/ -o /dev/null
+    echo 'https://localhost:29443 · пароль в lite/.secrets/owner'
+    ;;
+  ps) docker compose ps --format 'table {{.Name}}\t{{.Status}}\t{{.Ports}}' ;;
+  down) docker compose down ;;
+  check)
+    case "${2:-all}" in
+      01|02|03|04|07|08|09) py checks.py "$2" ;;
+      05) ./restore; ./failover ;;
+      06) ./pods ;;
+      10) py alarms.py ;;
+      ui) node ui.cjs ;;
+      all) for i in 01 02 03 04 05 06 07 08 09 10; do echo "ДЗ $i"; ./stand check "$i"; done ;;
+      *) exit 2 ;;
+    esac ;;
+  *) echo './stand build | up | ps | drill [номера] | check [01…10, ui, all] | down' ;;
+esac

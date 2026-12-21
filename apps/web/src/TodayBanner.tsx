@@ -1,6 +1,5 @@
 import type React from 'react';
 import {MathText} from './MarkdownView';
-import {CharacterCanvas} from './CharacterScene';
 import type {CharacterState} from './Character';
 import {rewardCriteria, rewardProgressShort} from './Character';
 import {discipline} from './disciplines';
@@ -39,11 +38,7 @@ function levelXp(s: CharacterSummary) {
 
 function HeroInNiche({character, onOpen}: {character: CharacterState; onOpen: (opener: HTMLElement) => void}) {
   const {data} = character, s = data.summary;
-  const ready = !!(data.loadout && data.catalog);
-  // Фигура видна сразу: до ответа API — последний сохранённый кадр образа.
-  const figure = <><span className="today-hero-shadow" aria-hidden="true"/><button type="button" className="today-hero-figure" aria-label="Открыть экипировку" disabled={!ready} onClick={e => onOpen(e.currentTarget)}>
-    {data.loadout && data.catalog ? <CharacterCanvas revision={data.loadout.revision} slots={data.loadout.slots} items={data.catalog.items}/> : <CharacterCanvas/>}
-  </button></>;
+  const figure = <><span className="today-hero-shadow" aria-hidden="true"/><div className="today-hero-figure"><img src="/character/gallery/ARM-00.webp" alt="Паладин" style={{height:"100%",width:"100%",objectFit:"contain"}}/></div></>;
   if (!s) return <div className="character-dashboard today-hero">{figure}</div>;
   const xp = levelXp(s);
   const xpText = s.level === 60 ? 'Хроники' : `${xp.value} / ${xp.max} XP`;

@@ -133,7 +133,7 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
  // Повтор доступен только для той ошибки, которую вернула именно эта работа.
  // Смена раздела идёт уровнем «Переход» системы «Тление» (lib/motion/transition.ts, вызывается из навигации).
  const [errorRetry,setErrorRetry]=useState<{message:string;work:()=>Promise<void>}|null>(null);
- const character=useCharacter(true,api);
+ const character=useCharacter(false,api);
  const heroPanel=useHeroPanel(page,!!route.material&&!['h1','h2','h3'].includes(route.material)),[moreOpen,setMoreOpen]=useState(false);
  const focusMode=!!character.data.preferences?.preferences?.focus_mode;
  useEffect(()=>{if(!route.heroOpen)return;go({page:'today'},true);requestAnimationFrame(()=>heroPanel.launch(document.querySelector<HTMLElement>('.hero-launcher')||document.body));},[route.heroOpen]);
@@ -813,7 +813,7 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
  useEffect(()=>{document.title=documentTitle;},[documentTitle]);
  const materialPlaceholder=materialLoading?<SheetSkeleton label="Загрузка материала" lines={6}/>:<section className="empty card"><ErrorNotice message={materialError||'Не удалось открыть материал.'} onRetry={()=>setMaterialRetry(value=>value+1)} retryLabel="Повторить загрузку"><button onClick={closeMaterial}>Вернуться</button></ErrorNotice></section>;
  // Учёт чтения живёт в practice: после входа отправляем накопленную очередь и считаем дни в поясе планировщика.
- useEffect(()=>{configureReadingSync({enabled:true,timezone:today?.settings?.timezone||zone});},[today?.settings?.timezone,zone]);
+ useEffect(()=>{configureReadingSync({enabled:false,timezone:today?.settings?.timezone||zone});},[today?.settings?.timezone,zone]);
  // Норма фокуса, выбранная до серверного хранения, переносится в настройки планировщика один раз.
  useEffect(()=>{
   const current=today?.settings;if(!current)return;
@@ -859,8 +859,8 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
  return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px','--sheet-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><CrucibleSigil/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['contest','contest','Контест'],['library','library','Библиотека'],['review','questions','Разбор'],['side-quests','sidequests','Сайд-квесты']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)} onPointerEnter={id==='practice'?warmDeskEditors:undefined} onFocus={id==='practice'?warmDeskEditors:undefined}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
-     <div className="sidebar-foot"><button type="button" aria-label="Проиграть полную анимацию экрана" title={screenHasMotion?'Проиграть полную анимацию этого экрана':'У этого экрана нет анимации входа'} disabled={!screenHasMotion} onClick={()=>replayScreenMotion()}><span className="nav-icon" aria-hidden="true"><Emblem name="motion"/></span><span className="nav-label">Анимация</span></button><button aria-label="Настройки" aria-current={page==='settings'?'page':undefined} className={page==='settings'?'selected':''} onClick={()=>navigate('settings')}><span className="nav-icon" aria-hidden="true"><Emblem name="settings"/></span><span className="nav-label">Настройки</span></button></div>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)} onPointerEnter={id==='practice'?warmDeskEditors:undefined} onFocus={id==='practice'?warmDeskEditors:undefined}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
+     <div className="sidebar-foot"><button type="button" aria-label="Проиграть полную анимацию экрана" title={screenHasMotion?'Проиграть полную анимацию этого экрана':'У этого экрана нет анимации входа'} disabled={!screenHasMotion} onClick={()=>replayScreenMotion()}><span className="nav-icon" aria-hidden="true"><Emblem name="motion"/></span><span className="nav-label">Анимация</span></button><button aria-label="Выйти" onClick={async()=>{await api('practice/auth/logout','POST',{});onLogout();}}>Выйти</button></div>
    </aside>
    <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола" data-discipline={deskDiscipline?.key}>
      <div className="desk-history-controls" ref={historyMenuRef}>
@@ -897,7 +897,7 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
          <span className="desk-mode-rhomb"><ToolbarIcon name="practice"/></span><span className="desk-mode-label">Практика</span>{attempt?.problem.id&&<>{' '}<span className="desk-mode-id">{attempt.problem.id}</span></>}
        </button>
      </div>
-   </nav>:<span>{inBank?'Банк задач':page==='life'?(route.lifeView==='day'?'Жизнь / Лист дня':route.lifeView==='retro'?'Жизнь / Ретроспектива':'Покои · Оранжерея'):page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{theoryWidthControl}{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина листа" value={practiceWidth.isCustom?practiceWidth.value:sheetWidth} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={sheetWidth} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<WorkModeButton/><button type="button" className="quiet topbar-search-btn" aria-label="Поиск ⌘K" onClick={()=>setPaletteOpen(true)}><ToolbarIcon name="search"/><span>Поиск</span><kbd>⌘K</kbd></button>{demoProfile&&<span className="demo-profile">Тестовый профиль · синтетические данные</span>}<HeroLauncher character={character} onOpen={heroPanel.launch}/></div></header>
+   </nav>:<span>{inBank?'Банк задач':page==='life'?(route.lifeView==='day'?'Жизнь / Лист дня':route.lifeView==='retro'?'Жизнь / Ретроспектива':'Покои · Оранжерея'):page==='practice'?'Стол':page==='contest'?'Симулятор контеста':page==='library'?(route.notes?'Библиотека / Пометы':'Библиотека'):page==='side-quests'?'Боковой флигель · Сайд-квесты':page==='review'?'Разбор и история':page==='settings'?'Настройки':'План и повторения'}</span>}<div className="topbar-actions">{theoryWidthControl}{inPracticeTask&&!standaloneTheoryReading&&<WidthSlider compact className="practice-width-control" label="Ширина листа" value={practiceWidth.isCustom?practiceWidth.value:sheetWidth} min={PRACTICE_WIDTH.min} max={PRACTICE_WIDTH.max} step={PRACTICE_WIDTH.step} defaultValue={sheetWidth} isCustom={practiceWidth.isCustom} onChange={practiceWidth.setValue} onReset={practiceWidth.reset}/>}<LiteReport/></div></header>
    <main className={'main '+(page==='practice'?'practice-main':page==='life'?'life-main':'')}>
      
      {pendingCommand&&<div className="alert">Ответ на предыдущую команду не получен.<button onClick={()=>run(async()=>{await enqueue(retryPendingCommand);})}>Проверить повтором прежней команды</button></div>}
@@ -914,7 +914,7 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
          return <TodayBanner
            dateLabel={new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
            subtitle={count?`Твой стол в Белом Атласе · план на ${count} ${word}`:'Твой стол в Белом Атласе'}
-           actions={trackButton||undefined}
+           actions={undefined}
            hud={<TodayHud model={todayStats}/>}
            task={bannerTask}
            sections={sections}
@@ -960,7 +960,6 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
            return <section className="v8-panel recent-attempts-card" aria-label="Последние попытки">
              <div className="v8-panel-head recent-card-head">
                <h2>Последние попытки</h2>
-               <button type="button" className="text-button recent-all-btn" onClick={()=>navigateRoute({page:'review',reviewTab:'history'})}>Все →</button>
              </div>
              {form7.length>0&&<div className="recent-form-strip" aria-label="Форма последних попыток">
                <small>Форма ({form7.length})</small>
@@ -992,7 +991,6 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
        embeddedNavigation={practiceEmbeddedNav} returnLabel={practiceReturnLabel} attempt={attempt} draft={draft} saveState={pendingCommand?'unknown':saveState} active={active} verifying={verifying} visible={visible} busy={busy} panel={visiblePanel} materialPending={route.material&&!visiblePanel?materialPlaceholder:null} readerLocation={readerLocation} pending={pending} skillState={attemptSkillState} verdicts={verdicts} effectiveSupport={effectiveSupport} overrideReason={overrideReason} adminPassword={adminPassword} errorTag={errorTag} errorRule={errorRule} resolvedErrorIds={resolvedErrorIds} solutionText={solutionText} nextHarder={nextHarder} nextDaily={nextDaily} beforeSummary={beforeSummary} afterSummary={character.data.summary} opResult={character.lastOperation} loadout={character.data.loadout} catalogItems={character.data.catalog?.items||[]} rpgVisible={character.data.preferences?.preferences?.rpg_visible!==false&&!focusMode} freshness={freshness} reflection={reflection} question={question} restore={restore}
        updatedTheory={updatedTheory} trackDigest={trackDigest} activeTrackBadge={activeTrack?.badge_label} onDraft={changeDraft} onSave={()=>enqueue(()=>persist())} onPause={()=>enqueue(()=>persist({state:attempt.state==='running'?'paused':'running'}))} onHelp={help} onCloseMaterial={closeMaterial} onSubmit={submitAttempt} onCheck={checkAttempt} onRecheck={recheckAttempt} onRunSamples={runCodeSamples} onLoadSolution={loadSolution}
        codeJudge={attempt.problem.answer_format==='code' ? {path:'practice/attempts/'+attempt.id,request:api,mutate:(suffix:string,body:JsonRecord)=>mutateCodeJudge(attempt.id,suffix,body)} : undefined} onFinish={finish}
-       handwriting={!attempt.assessment_context&&attempt.problem.pool==='train'?<Handwritten attempt={attempt} problem={attempt.problem} transport={handwriting}/>:null}
        onAbandon={()=>enqueue(async()=>{await persist({state:'abandoned'});await load(['current','today','progress','history']);navigate('today');})} onToday={returnFromWorkspace}
        onVerdict={(id:string,value:string)=>setVerdicts({...verdicts,[id]:value})} onEffectiveSupport={setEffectiveSupport} onOverrideReason={setOverrideReason} onAdminPassword={setAdminPassword}
        onErrorTag={setErrorTag} onErrorRule={setErrorRule}
@@ -1108,19 +1106,6 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
      {page==='review'&&<ReviewPage route={route} go={go} history={history} questions={questions} errorNotes={errorNotes} busy={busy}
        onOpenAttempt={openAttempt}
        onUpdateErrorNote={async(note,patch)=>{await run(async()=>{const updated=await send<Practice.UpdateErrorNote>('practice/error-notes/'+encodeURIComponent(note.id),'PATCH',{expected_revision:note.revision,...patch});errorNotes.replace(updated);void errorNotes.refresh();});}}/>}
-     <CommandPalette
-       open={paletteOpen}
-       onClose={()=>setPaletteOpen(false)}
-       problems={catalog?.problems||[]}
-       topics={catalog?.topics||[]}
-       theoryNotes={theoryNotes.notes}
-       errorNotes={errorNotes.notes}
-       onOpenProblem={p=>previewProblem(catalogProblem(p))}
-       onOpenTopic={t=>readMaterial(t.id)}
-       onOpenTheoryNote={n=>openTheoryOnDesk({page:'practice',topicId:n.topic_id,material:n.material_kind,releaseId:n.content_release_id||catalog?.content_release_id,chapter:n.chapter_index,noteId:n.id})}
-       onOpenAttempt={openAttempt}
-       commands={paletteCommands}
-     />
      <dialog ref={problemDialogRef} className="confirm-dialog" aria-labelledby="problem-dialog-title"
        onCancel={event=>{event.preventDefault();setProblemDialog(null);}}>
        <header className="dialog-heading">
@@ -1156,13 +1141,8 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
      </div>
      <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{([['today','today','Сегодня'],['practice','practice','Стол'],['library','library','Библиотека'],['review','questions','Разбор']] as const).map(([id,icon,label])=><button key={id} aria-current={navPage===id&&!moreOpen?'page':undefined} onClick={()=>{setMoreOpen(false);navigate(id as Page);}} onTouchStart={id==='practice'?warmDeskEditors:undefined}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="mobile-nav-label">{label}</span>{id==='review'&&reviewBadge>0&&<small className="mobile-nav-badge">{reviewBadge}</small>}</button>)}<button aria-expanded={moreOpen} aria-controls="more-sheet" aria-current={(moreOpen||moreActive)?'page':undefined} onClick={()=>setMoreOpen(!moreOpen)}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name="more"/></span><span className="mobile-nav-label">Ещё</span>{contests.active?.state==='running'&&<small className="mobile-nav-badge is-dot" aria-hidden="true"/>}</button></nav>{moreOpen&&<><div className="more-backdrop" aria-hidden="true" onClick={()=>setMoreOpen(false)}/><section id="more-sheet" className="more-sheet" role="dialog" aria-label="Остальные экраны"><header className="more-sheet-head"><span className="more-sheet-brow">◆ Ещё</span><button type="button" className="more-sheet-close" aria-label="Закрыть" onClick={()=>setMoreOpen(false)}>×</button></header><div className="more-sheet-grid">{([
-   ['search','Поиск','Темы и задачи',()=>setPaletteOpen(true),false],
-   ['contest','Контест',contests.active?.state==='running'?'Идёт сейчас':'Пробники',()=>navigate('contest'),navPage==='contest'],
-   ['sidequests','Сайд-квесты','Вне трека',()=>navigate('side-quests'),navPage==='side-quests'],
-   ['history','История','Завершённые попытки',()=>navigateRoute({page:'review',reviewTab:'history'}),false],
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{([['today','today','Сегодня'],['practice','practice','Стол']] as const).map(([id,icon,label])=><button key={id} aria-current={navPage===id&&!moreOpen?'page':undefined} onClick={()=>{setMoreOpen(false);navigate(id as Page);}} onTouchStart={id==='practice'?warmDeskEditors:undefined}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="mobile-nav-label">{label}</span></button>)}<button aria-expanded={moreOpen} aria-controls="more-sheet" aria-current={(moreOpen||moreActive)?'page':undefined} onClick={()=>setMoreOpen(!moreOpen)}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name="more"/></span><span className="mobile-nav-label">Ещё</span>{contests.active?.state==='running'&&<small className="mobile-nav-badge is-dot" aria-hidden="true"/>}</button></nav>{moreOpen&&<><div className="more-backdrop" aria-hidden="true" onClick={()=>setMoreOpen(false)}/><section id="more-sheet" className="more-sheet" role="dialog" aria-label="Остальные экраны"><header className="more-sheet-head"><span className="more-sheet-brow">◆ Ещё</span><button type="button" className="more-sheet-close" aria-label="Закрыть" onClick={()=>setMoreOpen(false)}>×</button></header><div className="more-sheet-grid">{([
    ...(screenHasMotion?[['motion','Анимация','Сцена экрана',()=>requestAnimationFrame(()=>replayScreenMotion()),false] as const]:[]),
-   ['settings','Настройки','План и чтение',()=>navigate('settings'),page==='settings'],
   ] as const).map(([icon,label,note,act,current])=><button key={icon} type="button" aria-current={current?'page':undefined} onClick={()=>{setMoreOpen(false);act();}}><span className="more-sheet-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="more-sheet-text"><b>{label}</b><small>{note}</small></span></button>)}</div></section></>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }
 /** Наведение на «Стол»: CodeMirror (~190 КБ сжатого) начинает грузиться сразу, не дожидаясь простоя. */
@@ -1172,3 +1152,18 @@ function warmDeskEditors(){void import('./MathEditor');void import('./PythonEdit
 // Жизнь открывается без заглушки модуля: код подгружается заранее, когда браузер свободен
 
 prefetchEditors();
+
+// Отчёт появляется после завершения и самооценки задачи.
+function LiteReport(){
+ const [label,setLabel]=useState('Отчёт');
+ async function show(){
+  try{
+   const {attempts}=await api('practice/attempts');
+   const last=attempts.find((a:{job_id?:string})=>a.job_id);
+   if(!last){setLabel('Сначала завершите задачу');return;}
+   const {report}=await api('reports/jobs/'+last.job_id);
+   setLabel(report?report.task+' · '+report.characters+' симв. в решении':'В очереди · проверить');
+  }catch{setLabel('Повторить запрос');}
+ }
+ return <button className="quiet" onClick={show}>{label}</button>;
+}

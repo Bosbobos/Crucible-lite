@@ -1,0 +1,52 @@
+const {chromium,request}=require('../apps/web/node_modules/playwright');
+const fs=require('node:fs');
+const {randomUUID}=require('node:crypto');
+const assert=require('node:assert/strict');
+const site='https://localhost:29443';
+(async()=>{
+ const browser=await chromium.launch();
+ try {
+ const admin=await request.newContext({baseURL:site,ignoreHTTPSErrors:true});
+ const login='/api/v1/practice/auth/login';
+ const session=await admin.post(login,{data:{password:fs.readFileSync('.secrets/owner','utf8').trim()}});
+ const account={name:'ui-'+randomUUID(),password:randomUUID()};
+ const added=await admin.post('/api/v1/practice/users',{data:{...account,role:'owner',command_id:randomUUID()},headers:{'X-CSRF-Token':(await session.json()).csrf}});
+ assert.equal(added.status(),200);
+ await admin.dispose();
+ const page=await browser.newPage({ignoreHTTPSErrors:true,viewport:{width:1440,height:900}});
+ page.setDefaultTimeout(7500);
+ const errors=[];
+ page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
+ page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/auth/session')){errors.push(r.status()+' '+r.url());console.error(errors.at(-1))}});
+ await page.route('**'+login,route=>route.continue({postData:JSON.stringify({...route.request().postDataJSON(),name:account.name})}));
+ const show=async name=>{
+   await page.waitForTimeout(2200);
+   console.log(name,(await page.locator('body').innerText()).slice(0,125));
+   await page.screenshot({path:'/tmp/bvs-lite-'+name+'.png'});
+ };
+ await page.goto(site);
+ await page.locator('input[type=password]').fill(account.password);
+ await page.locator('input[type=password]').press('Enter');
+ await page.locator('.today-task-plate button').waitFor();
+ await show('today');
+ await page.locator('.today-task-plate button').click();
+ await show('desk');
+ await page.getByText('Теория по теме',{exact:false}).first().click();
+ await show('theory');
+ await page.getByText('Вернуться к задаче',{exact:false}).filter({visible:true}).first().click();
+ await page.locator('.cm-content').first().click();
+ await page.keyboard.type('Test');
+ await page.waitForTimeout(1800);
+ await page.getByRole('button',{name: 'Сдать на проверку'}).click();
+ await show('check');
+ await page.getByRole('button',{name:'Подтвердить проверку'}).click();
+ await show('complete');
+ await page.getByRole('button',{name:'Отчёт',exact:true}).click();
+ await page.getByText(/4 симв. в решении/).waitFor();
+ await page.locator('.sidebar [aria-label="Сегодня"]').click();
+ await page.locator('.recent-item').first().waitFor();
+ await show('return');
+ assert.match(await page.locator('.recent-item').first().innerText(),/✓/); assert.ok(await page.evaluate(()=>localStorage.getItem('crucible-motion-today') && sessionStorage.getItem('crucible-motion-sheets')));
+ assert.deepEqual(errors,[]);
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

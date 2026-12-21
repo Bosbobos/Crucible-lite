@@ -1,0 +1,54 @@
+services:
+  mongo:
+    image: mongo:7.0
+    volumes: [graylog-mongo:/data/db]
+    networks: [logging]
+    restart: "no"
+    mem_limit: 384m
+
+  opensearch:
+    image: opensearchproject/opensearch:2.19.3
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"           # стенд без сети наружу; на проде — включать
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes: [graylog-opensearch:/usr/share/opensearch/data]
+    networks: [logging]
+    restart: "no"
+    mem_limit: 1g
+
+  graylog:
+    image: graylog/graylog:6.3
+    env_file: [.secrets/bvs/graylog.env]        # пароль admin и ключ шифрования (создаёт prepare)
+    environment:
+      GRAYLOG_HTTP_EXTERNAL_URI: http://127.0.0.1:29130/
+      GRAYLOG_ELASTICSEARCH_HOSTS: http://opensearch:9200
+      GRAYLOG_MONGODB_URI: mongodb://mongo:27017/graylog
+      GRAYLOG_SERVER_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes: [graylog-data:/usr/share/graylog/data]
+    ports:
+      - 127.0.0.1:29130:9000                    # веб-интерфейс Graylog
+      - 127.0.0.1:12202:12201/udp               # сюда docker шлёт журналы (GELF)
+    networks: [logging, logging_ui]             # logging_ui нужна только для опубликованных портов
+    depends_on: [mongo, opensearch]
+    restart: "no"
+    mem_limit: 1280m
+
+  # Получатель уведомлений: показывает в своём журнале всё, что прислал Graylog.
+  # В реальной системе на его месте был бы Telegram, почта или дежурный инженер.
+  alert-receiver:
+    image: mendhak/http-https-echo:37
+    environment: {HTTP_PORT: "8080", LOG_IGNORE_PATH: /healthz}
+    networks: [logging]
+    restart: "no"
+    mem_limit: 96m
+
+networks:
+  logging: {internal: true, ipam: {config: [{subnet: "10.93.17.0/24"}]}}
+  logging_ui: {ipam: {config: [{subnet: "10.93.18.0/24"}]}}
+
+volumes:
+  graylog-mongo:
+  graylog-opensearch:
+  graylog-data:

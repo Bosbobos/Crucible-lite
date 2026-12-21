@@ -1,7 +1,7 @@
 import {DisciplineMotif} from './DisciplineMotif';
 import {MathText} from './MarkdownView';
 import {ErrorNotice, SheetSkeleton} from './Feedback';
-import {DailyWorksheetPanels, useDailyWorksheet, type HandwrittenTransport} from './Handwritten';
+import {type HandwrittenTransport} from './Handwritten';
 import {discipline} from './disciplines';
 import {lastContracts, rememberContracts} from './lib/motion/boot';
 import {useTodayMarks} from './lib/motion/events';
@@ -42,7 +42,6 @@ export function TodayPlan({
   onTakeExtra: (kind: 'review' | 'new') => void;
   handwriting: HandwrittenTransport;
 }) {
-  const ws = useDailyWorksheet(plan || undefined, handwriting);
   const items: DailyPlanItem[] = plan?.items || [];
   const planTotal = items.length;
   const allDone = planTotal > 0 && completedTodayCount >= planTotal;
@@ -112,62 +111,15 @@ export function TodayPlan({
   const contractsRoot = useRef<HTMLElement>(null);
   useTodayMarks(contractsRoot, items.filter(p => completedIds.has(p.id)).map(p => String(p.id)), deckPreview ? String(deckPreview.id) : null);
 
-  const historyCount = ws.sheets.filter(s => s.id !== ws.issued?.id).length + ws.imports.length;
 
   return (
     <div className="today-plan-wrap">
-      <input
-        ref={ws.fileInput}
-        type="file"
-        accept=".pdf,application/pdf"
-        hidden
-        onChange={ws.onFileInputChange}
-      />
-
       <section ref={contractsRoot} className="v8-contracts" aria-label="Контракты дня">
         <header className="v8-section-head">
           <h2>Контракты дня</h2>
           <span className={`v8-count${allDone ? ' is-complete' : ''}`}>
             {planTotal > 0 ? `${completedTodayCount} / ${planTotal} обязательных` : 'нет обязательных'}
           </span>
-          <div className="v8-section-tools">
-            {(!plan || planTotal > 0) && (
-              <button
-                type="button"
-                className="v8-tool"
-                disabled={busy || !!ws.busy || !plan}
-                aria-label="Скачать PDF листа дня"
-                title={ws.issued ? 'Скачать лист дня ещё раз' : 'Скачать лист дня в PDF'}
-                onClick={ws.downloadDaily}
-              >
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M3 12.8h10"/>
-                </svg>
-                <span>PDF</span>
-              </button>
-            )}
-            <button
-              type="button"
-              className="v8-tool v8-tool-quiet"
-              disabled={busy || !!ws.busy || !plan}
-              aria-label="Загрузить решения PDF"
-              title="Загрузить скан или PDF с планшета"
-              onClick={() => ws.chooseFile()}
-            >
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M8 10V2.5m0 0L5.2 5.3M8 2.5l2.8 2.8M3 12.8h10"/>
-              </svg>
-              <span>Загрузить</span>
-            </button>
-            <button
-              type="button"
-              className="v8-tool v8-tool-quiet"
-              disabled={busy || !plan}
-              onClick={onRefreshPlan}
-            >
-              Обновить план
-            </button>
-          </div>
         </header>
 
         {plan?.debt_hint && (
@@ -235,32 +187,6 @@ export function TodayPlan({
         )}
       </section>
 
-      {plan && (ws.issued || ws.sheets.length > 0 || ws.imports.length > 0) && (
-        <div className="quest-marginalia v8-marginalia">
-          {ws.issued && (
-            <button
-              type="button"
-              className="quest-micro-link"
-              aria-expanded={ws.issuedOpen}
-              onClick={() => ws.setIssuedOpen(!ws.issuedOpen)}
-            >
-              Лист выдан ({ws.issued.items.length}) {ws.issuedOpen ? '▴' : '▾'}
-            </button>
-          )}
-          {(ws.sheets.length > 0 || ws.imports.length > 0) && (
-            <button
-              type="button"
-              className="quest-micro-link"
-              aria-expanded={ws.historyOpen}
-              onClick={() => ws.setHistoryOpen(!ws.historyOpen)}
-            >
-              История листов и загрузок{historyCount > 0 ? ` (${historyCount})` : ''} {ws.historyOpen ? '▴' : '▾'}
-            </button>
-          )}
-        </div>
-      )}
-
-      {plan && <DailyWorksheetPanels state={ws} plan={plan} transport={handwriting}/>}
     </div>
   );
 }

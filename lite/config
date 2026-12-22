@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+./k create namespace bvs --dry-run=client -o yaml | ./k apply -f -
+apply(){ ./k create "$@" --dry-run=client -o yaml | ./k apply --server-side -f -; }
+apply secret generic db --from-file=POSTGRES_PASSWORD=.secrets/db --from-file=MONITOR_PASSWORD=.secrets/monitor --from-file=APP_PASSWORD=.secrets/app
+apply secret generic accounts --from-file=.secrets/owner --from-file=.secrets/viewer
+apply secret tls tls --key=.secrets/server.key --cert=.secrets/server.crt
+apply configmap init --from-file=init.sh --from-file=schema.sql
+apply configmap page --from-file=web.conf
+apply configmap proxy --from-file=haproxy.cfg
+apply configmap rules --from-file=rules.conf --from-file=limits.conf
+./k apply -f kube/firewall.yaml
+apply configmap agent --from-file=agent.yml
+apply configmap logs --from-file=fluent-bit.conf

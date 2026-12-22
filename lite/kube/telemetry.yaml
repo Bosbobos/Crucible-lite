@@ -1,0 +1,42 @@
+# Агент только собирает и отправляет. База метрик и Grafana остаются в Compose.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: agent}
+spec:
+  strategy: {type: Recreate}
+  replicas: 1
+  selector: {matchLabels: {app: agent}}
+  template:
+    metadata: {labels: {app: agent}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: agent
+          image: prom/prometheus:v3.5.0
+          imagePullPolicy: Never
+          args: [--agent, --config.file=/config/agent.yml, --storage.agent.path=/prometheus]
+          volumeMounts: [{name: config, mountPath: /config}]
+      volumes: [{name: config, configMap: {name: agent}}]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: logs}
+spec:
+  selector: {matchLabels: {app: logs}}
+  template:
+    metadata: {labels: {app: logs}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: fluent-bit
+          image: fluent/fluent-bit:4.2.0
+          imagePullPolicy: Never
+          args: [-c, /config/fluent-bit.conf]
+          volumeMounts:
+            - {name: config, mountPath: /config}
+            - {name: logs, mountPath: /var/log, readOnly: true}
+            - {name: state, mountPath: /state}
+      volumes:
+        - {name: config, configMap: {name: logs}}
+        - {name: logs, hostPath: {path: /var/log, type: Directory}}
+        - {name: state, hostPath: {path: /var/lib/bvs-tail, type: DirectoryOrCreate}}

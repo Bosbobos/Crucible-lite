@@ -13,6 +13,7 @@ from uuid import uuid4
 tls = ssl.create_default_context(cafile='.secrets/server.crt')
 base = 'https://localhost:29443'
 headers = {'Content-Type':'application/json'}
+served = []  # какой Pod API ответил на каждый запрос
 
 
 def call(path, body=None, method=None, expect=200):
@@ -23,6 +24,7 @@ def call(path, body=None, method=None, expect=200):
     except HTTPError as err:
         res = err
     print(req.method if method else req.get_method(), path, res.status, flush=True)
+    served.append(res.headers.get('X-API-Pod'))
     assert res.status == expect, (expect, res.read()[:180])
     if path.endswith('/login') and expect == 200:
         headers['Cookie'] = res.headers['Set-Cookie'].split(';')[0]
@@ -48,6 +50,10 @@ def cmd(**args):
     return dict(command_id=str(uuid4()), **args)
 
 
+def kube(*args):
+    return subprocess.check_output(['./k', *args], text=True)
+
+
 def dz01():
     assert b'Crucible' in call('/')
     print('Crucible: три задачи дня, черновик, самооценка и фоновый отчёт.')
@@ -55,7 +61,7 @@ def dz01():
 
 def dz02():
     assert call('/hello') == b'hello-world'
-    print(subprocess.check_output(['docker','compose','ps','--format','{{.Service}} {{.State}}'], text=True))
+    print(kube('get','deployment,statefulset,service'))
 
 
 def dz03():
@@ -87,20 +93,56 @@ def dz03():
     print('PostgreSQL → outbox → Redis Streams → worker', result)
 
 
+def dzapi():
+    """Удаляем Pod, который сохранил решение. Сессия в Redis и черновик в PostgreSQL остаются."""
+    login()
+    new_user('owner')
+    path = '/api/v1/practice/attempts'
+    url = path + '/' + call(path,cmd(problem_id='P-001'))['id']
+    call(url,cmd(draft='saved before failure',expected_revision=1),'PATCH')
+    victim = served[-1]
+    print('Удаляем', victim)
+    kube('delete','pod',victim,'--wait=false')
+    start = len(served)
+    for _ in range(20):
+        assert call(url)['draft'] == 'saved before failure'
+        time.sleep(0.5)
+    kube('wait','--for=delete','pod/'+victim,'--timeout=60s')
+    print(kube('rollout','status','deployment/api','--timeout=60s'))
+    alive = set(kube('get','pod','-l','app=api','-o','jsonpath={.items[*].metadata.name}').split())
+    assert len(alive) == 2 and victim not in alive
+    mark = len(served)
+    for _ in range(20):
+        call(url)
+    assert set(served[mark:]) == alive, served[mark:]
+    call(url,cmd(draft='saved after failure',expected_revision=2),'PATCH')
+    print('Во время замены отвечали', set(served[start:mark]), 'после неё', alive)
+
+
 def dz04():
     login()
     path = '/api/v1/practice/current'
-    subprocess.run(['./firewall'],check=True)
+    subprocess.run(['./firewall','restore'],check=True,stdout=subprocess.DEVNULL)
+    print(kube('get','networkpolicy'))
     call(path)
-    probe = ['docker','compose','exec','-T','api','python','-c']
-    # Реальный сосед в той же сети messages, TCP 8001 экспортирует метрики worker.
-    subprocess.run(probe+["import socket;assert socket.create_connection(('redis',6379),2)"],check=True)
-    subprocess.run(probe+["import socket;s=socket.socket();s.settimeout(2);assert s.connect_ex(('worker',8001)) != 0"],check=True)
+    def probe(pod, host, port):
+        code = f"import socket;s=socket.socket();s.settimeout(2);print(s.connect_ex(('{host}',{port})))"
+        opened = kube('exec','deployment/'+pod,'--','python','-c',code).strip() == '0'
+        print(pod, '→', f'{host}:{port}', 'открыто' if opened else 'закрыто')
+        return opened
+    # Оба закрытых порта живые, их опрашивает agent. Это видно в Prometheus.
+    assert probe('api','redis',6379)
+    assert not probe('api','worker',8001)
+    assert not probe('worker','postgres',5432)
     try:
         subprocess.run(['./firewall','broken'],check=True)
+        time.sleep(1)
         call(path,expect=500)
     finally:
-        subprocess.run(['./firewall'],check=True,stdout=subprocess.DEVNULL)
+        subprocess.run(['./firewall','restore'],check=True,stdout=subprocess.DEVNULL)
+    # Без БД обе реплики могли выйти из Service по readiness.
+    time.sleep(4)
+    kube('rollout','status','deployment/api','--timeout=60s')
     call(path)
 
 
@@ -110,17 +152,19 @@ def dz07():
     call('/api/v1/learning/today')
     call('/api/v1/practice/attempts',cmd(problem_id='P-001'),expect=403)
     # Отдельный клиент из запрещённого IP. TLS проверяется и здесь.
-    subprocess.run(['docker','run','--rm','--network','bvs-lite_entrance','--ip','10.93.0.200',
-        '-v',str(Path('.secrets/server.crt').resolve())+':/ca:ro','bvs-lite-api','python','-c',
-        """import http.client,ssl
-conn=http.client.HTTPSConnection('localhost',8443,context=ssl.create_default_context(cafile='/ca'))
-import socket
-conn._create_connection=lambda *a,**kw:socket.create_connection(('waf',8443),3)
+    node = json.loads(subprocess.check_output(['docker','inspect','bvs-kube-control-plane']))[0]
+    address = node['NetworkSettings']['Networks']['bvs-kube_observe']['IPAddress']
+    for ip, expected in (('10.94.5.200',403), ('10.94.5.201',200)):
+        subprocess.run(['docker','run','--rm','--network','bvs-kube_observe','--ip',ip,
+            '-v',str(Path('.secrets/server.crt').resolve())+':/ca:ro','bvs-kube-api:local','python','-c',
+            """import http.client,socket,ssl,sys
+address,expected=sys.argv[1:]
+conn=http.client.HTTPSConnection('localhost',30443,context=ssl.create_default_context(cafile='/ca'))
+conn._create_connection=lambda *a,**kw:socket.create_connection((address,30443),3)
 conn.request('GET','/')
 status=conn.getresponse().status
-print('ACL',status)
-assert status==403"""],check=True)
-    call('/')
+print('ACL',socket.gethostbyname(socket.gethostname()),status)
+assert status==int(expected)""",address,str(expected)],check=True)
 
 
 def dz08():
@@ -142,7 +186,12 @@ def dz09():
     def prom(expr):
         return json.load(urlopen('http://127.0.0.1:29120/api/v1/query?query='+expr))['data']['result']
     call('/')
-    time.sleep(6)
+    # После замены Pod ждём, пока agent обновит список адресов из DNS.
+    for _ in range(12):
+        time.sleep(5)
+        values = [row['value'][1] for row in prom('up')]
+        if values == ['1'] * 11:
+            break
     for expr in ('up','pg_up','nginx_up','redis_up','crucible_http_requests_total',
                  'crucible_http_request_duration_seconds_count','reports_processed_total','crucible_outbox_pending'):
         rows=prom(expr)
@@ -151,7 +200,7 @@ def dz09():
         if expr.endswith('up'):
             assert all(row['value'][1]=='1' for row in rows)
             if expr=='up':
-                assert len(rows)==8
+                assert len(rows)==11
     assert json.load(urlopen('http://127.0.0.1:29121/api/health'))['database']=='ok'
 
 

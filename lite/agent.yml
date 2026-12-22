@@ -1,0 +1,24 @@
+global: {scrape_interval: 5s}
+remote_write:
+  - url: http://10.94.5.10:9090/api/v1/write
+
+scrape_configs:
+  - job_name: crucible
+    dns_sd_configs:
+      - names: [api-metrics.bvs.svc.cluster.local]
+        type: A
+        port: 8000
+        refresh_interval: 5s
+    static_configs: [{targets: ['worker:8001']}]
+  - job_name: nginx
+    dns_sd_configs:
+      - names: [web.bvs.svc.cluster.local]
+        type: A
+        port: 9113
+        refresh_interval: 5s
+  - job_name: haproxy
+    static_configs: [{targets: ['haproxy:8404']}]
+  - job_name: postgres
+    static_configs: [{targets: ['postgres:9187']}]
+  - job_name: redis
+    static_configs: [{targets: ['redis:9121']}]

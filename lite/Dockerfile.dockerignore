@@ -1,0 +1,11 @@
+*
+!lite/api.py
+!lite/catalog.py
+!lite/worker.py
+!lite/requirements.lock
+!content/problems/P-001.yaml
+!content/problems/P-003.yaml
+!content/problems/P-004.yaml
+!content/problems/P-005.yaml
+!content/topics/d140-ch02-calculating-chances/**
+!content/topics/d140-ch08-expectation/**

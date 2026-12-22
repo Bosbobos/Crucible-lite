@@ -11,9 +11,9 @@ def cards():
     for block in re.split(r'<a id="q\d+"></a>', text)[1:]:
         title, links, question, _, plan = block.strip().split('\n\n', 4)
         number = int(title.split('.')[0][3:])
-        filename, line = re.search(r'\x60([\w.]+):(\d+)\x60', links).groups()
+        filename, line = re.search(r'\x60([\w./-]+):(\d+)\x60', links).groups()
         location = Path(filename)
-        assert location.parent == Path('.') and location.is_file()
+        assert location.parent in (Path('.'), Path('kube')) and location.is_file()
         code = location.read_text().splitlines()
         index = int(line)
         assert 0 < index <= len(code)

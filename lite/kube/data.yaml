@@ -1,0 +1,83 @@
+# Один Pod на хранилище. PVC переживает пересоздание Pod, но не удаление kind.
+apiVersion: v1
+kind: Service
+metadata: {name: postgres}
+spec:
+  clusterIP: None
+  selector: {app: postgres}
+  ports: [{name: sql, port: 5432}, {name: metrics, port: 9187}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:17
+          imagePullPolicy: Never
+          envFrom: [{secretRef: {name: db}}]
+          env: [{name: PGDATA, value: /var/lib/postgresql/data/pgdata}]
+          readinessProbe:
+            exec: {command: [pg_isready, -h, "127.0.0.1", -U, practice, -d, practice_db]}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d/init.sh, subPath: init.sh}
+            - {name: init, mountPath: /schema.sql, subPath: schema.sql}
+        - name: exporter
+          image: prometheuscommunity/postgres-exporter:v0.17.1
+          imagePullPolicy: Never
+          env:
+            - {name: DATA_SOURCE_URI, value: '127.0.0.1:5432/practice_db?sslmode=disable'}
+            - {name: DATA_SOURCE_USER, value: monitor}
+            - name: DATA_SOURCE_PASS
+              valueFrom: {secretKeyRef: {name: db, key: MONITOR_PASSWORD}}
+      volumes: [{name: init, configMap: {name: init}}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis}
+spec:
+  clusterIP: None
+  selector: {app: redis}
+  ports: [{name: streams, port: 6379}, {name: metrics, port: 9121}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: redis}
+spec:
+  serviceName: redis
+  replicas: 1
+  selector: {matchLabels: {app: redis}}
+  template:
+    metadata: {labels: {app: redis}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          imagePullPolicy: Never
+          args: [redis-server, --appendonly, "yes"]
+          readinessProbe: {tcpSocket: {port: 6379}, periodSeconds: 3}
+          volumeMounts: [{name: data, mountPath: /data}]
+        - name: exporter
+          image: oliver006/redis_exporter:v1.77.0
+          imagePullPolicy: Never
+          env: [{name: REDIS_ADDR, value: 'redis://127.0.0.1:6379'}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}

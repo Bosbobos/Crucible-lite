@@ -2,37 +2,66 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 py(){ conda run -n IAD --no-capture-output python -u "$@"; }
+node=bvs-kube-control-plane
 build(){
-  docker build -t bvs-lite-api .
-  docker build -f Dockerfile.fw -t bvs-lite-fw .
   (cd ../apps/web
-   test -x node_modules/.bin/vite || npm ci
-   node_modules/.bin/vite build)
+    test -x node_modules/.bin/vite || npm ci
+    node_modules/.bin/vite build)
+  mkdir -p .secrets/buildx
+  export BUILDX_CONFIG=$PWD/.secrets/buildx
+  docker build -t bvs-kube-api:local -f Dockerfile ..
+  docker build -t bvs-kube-web:local -f Dockerfile.web ../apps/web/dist
+}
+up(){
+  ./prepare
+  if ! docker image inspect bvs-kube-api:local bvs-kube-web:local >/dev/null 2>&1; then build; fi
+  # Сначала приём журналов: отправленное по UDP до его готовности пропадёт.
+  docker compose up -d graylog alert-receiver
+  py graylog.py
+  docker compose up -d
+  if kind get clusters | grep -qx bvs-kube; then
+    docker start "$node" >/dev/null   # после down или перезагрузки ноутбука узел остановлен
+    for i in {1..60}; do ./k get --raw=/readyz >/dev/null 2>&1 && break; sleep 2; done
+  else
+    kind create cluster --config kind.yaml --name bvs-kube --kubeconfig "$PWD/.secrets/kube" --image kindest/node:v1.35.0 --wait 120s
+  fi
+  ./k get node "$node"
+  for network in bvs-kube_observe bvs-kube_logging_ui; do
+    if ! docker network inspect "$network" --format '{{range .Containers}}{{println .Name}}{{end}}' | grep -qx "$node"; then
+      docker network connect "$network" "$node"
+    fi
+  done
+  ./images
+  ./config
+  ./k apply -f kube/telemetry.yaml -f kube/data.yaml
+  for db in postgres redis; do ./k rollout status "statefulset/$db" --timeout=120s; done
+  ./k apply -f kube/app.yaml -f pods.yaml
+  # Сразу после включения узла API Kubernetes помнит прежние статусы, поэтому сначала ждём живой ответ.
+  curl -fsS --cacert .secrets/server.crt --retry-all-errors --retry 45 --retry-delay 2 https://localhost:29443/ -o /dev/null 2>/dev/null
+  for svc in api worker web haproxy waf agent; do ./k rollout status deployment/$svc --timeout=120s; done
+  ./k rollout status daemonset/logs --timeout=90s
+  echo 'https://localhost:29443 · пароль в lite/.secrets/owner'
 }
 case "${1:-help}" in
   build) build ;;
   drill) shift; py drill.py "$@" ;;
-  up)
-    ./prepare
-    if ! docker image inspect bvs-lite-api bvs-lite-fw >/dev/null 2>&1 || ! test -s ../apps/web/dist/index.html; then build; fi
-    docker compose up -d graylog alert-receiver
-    py graylog.py
-    docker compose up -d
-    ./firewall
-    curl -fsS --cacert .secrets/server.crt --retry-all-errors --retry 12 --retry-delay 2 https://localhost:29443/ -o /dev/null
-    echo 'https://localhost:29443 · пароль в lite/.secrets/owner'
-    ;;
-  ps) docker compose ps --format 'table {{.Name}}\t{{.Status}}\t{{.Ports}}' ;;
-  down) docker compose down ;;
+  up) up ;;
+  ps) ./k get pod,svc,pvc -o wide; docker compose ps --format 'table {{.Name}}\t{{.Status}}' ;;
+  down)
+    # Только остановка. Кластер, PVC и тома Compose сохраняются.
+    # Ноль реплик даёт PostgreSQL и Redis завершиться штатно, ./stand up вернёт числа из манифестов.
+    ./k scale deployment,statefulset --all --replicas=0
+    ./k wait --for=delete pod -l app!=logs --timeout=60s
+    docker stop -t 5 "$node" & docker compose stop; wait $! ;;
   check)
     case "${2:-all}" in
-      01|02|03|04|07|08|09) py checks.py "$2" ;;
+      01|02|03|04|07|08|09|api) py checks.py "$2" ;;
       05) ./restore; ./failover ;;
       06) ./pods ;;
       10) py alarms.py ;;
       ui) node ui.cjs ;;
-      all) for i in 01 02 03 04 05 06 07 08 09 10; do echo "ДЗ $i"; ./stand check "$i"; done ;;
+      all) for i in 01 02 03 api 04 05 06 07 08 09 10; do echo "ДЗ $i"; ./stand check "$i"; done ;;
       *) exit 2 ;;
     esac ;;
-  *) echo './stand build | up | ps | drill [номера] | check [01…10, ui, all] | down' ;;
+  *) echo './stand build | up | ps | drill [номера] | check [01…10, api, ui, all] | down' ;;
 esac

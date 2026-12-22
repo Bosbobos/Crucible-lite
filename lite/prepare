@@ -3,13 +3,10 @@ set -eu
 umask 077
 mkdir -p .secrets/bvs
 for key in owner viewer app db monitor grafana bvs/graylog-admin; do
-  test -s .secrets/$key || openssl rand -hex 14 > .secrets/$key
+  test -s .secrets/$key || openssl rand -hex 14 | tr -d '\n' > .secrets/$key
 done
 cat > .env <<VARS
-COMPOSE_FILE=compose.yaml:metrics.yaml
-POSTGRES_PASSWORD=$(cat .secrets/db)
-APP_PASSWORD=$(cat .secrets/app)
-MONITOR_PASSWORD=$(cat .secrets/monitor)
+COMPOSE_FILE=compose.yaml
 GF_SECURITY_ADMIN_PASSWORD=$(cat .secrets/grafana)
 VARS
 test -s .secrets/bvs/graylog.env || {
@@ -19,6 +16,6 @@ test -s .secrets/bvs/graylog.env || {
 if ! test -s .secrets/server.crt || ! openssl x509 -in .secrets/server.crt -checkend 86400 -noout; then
   openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=localhost -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout .secrets/server.key -out .secrets/server.crt 2>/dev/null
 fi
-# Только каталог с режимом 700. Разные uid внутри контейнеров читают отдельные bind mounts.
 chmod 700 .secrets
-chmod 644 .secrets/server.* .secrets/owner .secrets/viewer
+chmod 600 .secrets/server.key .secrets/owner .secrets/viewer
+chmod 644 .secrets/server.crt   # открытую часть читает проверочный контейнер ДЗ 7

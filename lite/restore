@@ -2,7 +2,7 @@
 # Восстановление только в новую БД со случайным именем.
 set -euo pipefail
 name=restore_$(openssl rand -hex 6)
-pg(){ docker compose exec -T postgres "$@"; }
+pg(){ ./k exec -i postgres-0 -c postgres -- "$@"; }
 umask 077
 mkdir -p .secrets/backups
 file=.secrets/backups/$name.dump

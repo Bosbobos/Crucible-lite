@@ -30,7 +30,7 @@ services:
     ports:
       - 127.0.0.1:29130:9000                    # веб-интерфейс Graylog
       - 127.0.0.1:12202:12201/udp               # сюда docker шлёт журналы (GELF)
-    networks: [logging, logging_ui]             # logging_ui нужна только для опубликованных портов
+    networks: {logging: {}, logging_ui: {ipv4_address: 10.94.18.10}}
     depends_on: [mongo, opensearch]
     restart: "no"
     mem_limit: 1280m
@@ -45,8 +45,8 @@ services:
     mem_limit: 96m
 
 networks:
-  logging: {internal: true, ipam: {config: [{subnet: "10.93.17.0/24"}]}}
-  logging_ui: {ipam: {config: [{subnet: "10.93.18.0/24"}]}}
+  logging: {internal: true, ipam: {config: [{subnet: "10.94.17.0/24"}]}}
+  logging_ui: {ipam: {config: [{subnet: "10.94.18.0/24"}]}}
 
 volumes:
   graylog-mongo:

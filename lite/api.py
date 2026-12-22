@@ -1,4 +1,4 @@
-"""Практика. Один процесс API, одна транзакция на команду."""
+"""Практика. Две реплики API, одна транзакция на команду."""
 import json
 import os
 import secrets
@@ -24,7 +24,7 @@ bus = redis.Redis(host='redis', decode_responses=True, socket_timeout=2)
 passwords = PasswordHasher()
 @app.middleware('http')
 async def session(request, call_next):
-    if request.url.path == '/metrics':
+    if request.url.path in ('/metrics','/ready'):
         return await call_next(request)
     key = 'session:' + request.cookies.get('lite', '')
     request.scope['session'] = json.loads(bus.get(key) or '{}')
@@ -45,21 +45,29 @@ pending = Gauge('crucible_outbox_pending', 'Не опубликовано')
 
 def db():
     return psycopg.connect(host='postgres', dbname='practice_db', user='practice',
-                           password=os.environ['APP_PASSWORD'], row_factory=dict_row)
+                           password=os.environ['APP_PASSWORD'], connect_timeout=2, row_factory=dict_row)
 
 
 with db() as conn:
     for role in ('owner', 'viewer'):
         conn.execute('INSERT INTO users VALUES (%s,%s,%s) ON CONFLICT DO NOTHING',
-                     (role, role, passwords.hash(Path(role).read_text().strip())))
+                     (role, role, passwords.hash(Path("accounts",role).read_text().strip())))
 
 
 @app.middleware('http')
 async def measure(request, call_next):
     with latency.labels('practice').time():
         result = await call_next(request)
+    result.headers["X-API-Pod"] = os.environ.get("HOSTNAME", "api")
     requests.labels('practice', result.status_code).inc()
     return result
+
+
+@app.get("/ready")
+def ready():
+    with db() as conn:
+        conn.execute("SELECT 1")
+    return {"ok": True}
 
 
 @app.get('/metrics')

@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+exec kubectl --kubeconfig "$PWD/.secrets/kube" --context kind-bvs-kube -n bvs "$@"

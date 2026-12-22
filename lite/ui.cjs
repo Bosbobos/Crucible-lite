@@ -73,6 +73,23 @@ const site='https://localhost:29443';
  await page.getByRole('button',{name:'Начать попытку →'}).click();
  await page.locator('.cm-content').first().waitFor();
  await show('library-task');
+ // Неверное решение: в итогах нет опыта и кнопок, которых не поддерживает API Lite.
+ await page.locator('.cm-content').first().click();
+ await page.keyboard.type('Wrong');
+ await page.waitForTimeout(1800);
+ await page.getByRole('button',{name:'Сдать на проверку'}).click();
+ const wrong=page.getByRole('radio',{name:'Неверно',exact:true});
+ await wrong.first().waitFor();
+ for(const choice of await wrong.all())await choice.click();
+ await page.getByLabel('Правило на будущее').fill('Проверить условие');
+ await show('wrong-check');
+ const left=/\bXP\b|получить опыт|печати испытаний|Исправить самооценку|расчёте повторений/;
+ assert.doesNotMatch(await page.locator('body').innerText(),left);
+ const [saved]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/complete')),page.getByRole('button',{name:'Подтвердить проверку'}).click()]);
+ assert.equal((await saved.json()).error_rule,'Проверить условие');
+ await page.locator('.atlas-reward-breakdown').waitFor();
+ await show('wrong-complete');
+ assert.doesNotMatch(await page.locator('body').innerText(),left);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

@@ -371,35 +371,6 @@ export function AttemptSummaryCard({
         ? <>✦ Контракты дня закрыты · {dayProgress.total} из {dayProgress.total}</>
         : <>Контракт {dayProgress.closed} из {dayProgress.total} закрыт · {remainingLabel(dayProgress.total - dayProgress.closed)}</>}
     </p>}
-    {breakdown.mode === 'note_required' && onAddRule && !hasNote && <form className="reward-rule-inline" onSubmit={event => {event.preventDefault(); if (rule.trim()) onAddRule(rule.trim());}}>
-      <label>Правило на будущее <small>· даст +{Math.floor((breakdown.base_xp ?? 8) * 3.5)} XP</small>
-        <input value={rule} onChange={event => setRule(event.target.value)} placeholder="Например: перед делением проверять, что знаменатель не ноль"/>
-      </label>
-      <button type="submit" className="v8-secondary" disabled={busy || !rule.trim()}>Записать</button>
-    </form>}
-    <div className="reward-scheduler-strip">
-      {pending ? (
-        <span className="sync-state pending">Планировщик рассчитывает дату следующего повторения…</span>
-      ) : skillState ? (
-        <>
-          <div>
-            <small>Следующее повторение</small>
-            <strong>{formatDueDate(skillState.due_date)}</strong>
-          </div>
-          <div>
-            <small>Серия навыка</small>
-            <strong>{skillState.streak ?? 0}</strong>
-          </div>
-          <div>
-            <small>Перенос</small>
-            <strong>{skillState.transfer_confirmed ? 'Подтверждён ✓' : 'В работе'}</strong>
-          </div>
-        </>
-      ) : (
-        <span className="muted">Результат учтён в расчёте повторений.</span>
-      )}
-    </div>
-
     {rpgVisible && (afterSummary || beforeSummary) && (
       <div className="atlas-reward-grid">
         <aside className="atlas-reward-hero" aria-label="Отклик персонажа">
@@ -550,7 +521,6 @@ export function AttemptSummaryCard({
         </button>
       )}
       <button onClick={onToday}>Вернуться к плану</button>
-      <button className="text-button" onClick={onCorrect}>Исправить самооценку</button>
     </div>
   </section>;
 }

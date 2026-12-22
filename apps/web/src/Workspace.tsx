@@ -719,7 +719,6 @@ export function Workspace({
 
       <FreshnessBar
         freshness={freshness}
-        showSealHint={effectiveSupport === 'closed_book' && hasCleanVerdict}
         onSetAll={onSetFreshnessAll}
         onSetKey={onFreshness}
       />
@@ -730,9 +729,6 @@ export function Workspace({
             Опора во время попытки: <strong>{SUPPORT_LABELS[observedSupport]}</strong>
             {overrideChanged && <> → <strong>{SUPPORT_LABELS[effectiveSupport]}</strong></>}
           </span>
-          <button type="button" className="text-button" onClick={() => setEditingSupport(!editingSupport)}>
-            {editingSupport ? 'Скрыть' : 'Изменить'}
-          </button>
         </div>
 
         {(editingSupport || overrideChanged) && <div className="support-override-editor">
@@ -806,13 +802,12 @@ export function Workspace({
             placeholder="Например: перед делением проверять det A = 0 отдельно"
           />
         </label>
-        <p className="muted">Правило или заметка к неверному решению засчитывается в прогресс.</p>
       </div>}
 
       <ReflectionField reflection={reflection} onReflection={onReflection}/>
       {correcting && <label>Причина исправления<input value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} required/></label>}
       <button ref={finishSpark.ref} className="primary" disabled={verificationBlocked} onClick={() => {finishSpark.arm(); if (correcting) onCorrect(correctionReason); else onFinish();}}>
-        {correcting ? 'Подтвердить исправление' : autoChecked ? 'Подтвердить и получить опыт' : 'Подтвердить проверку'} <span aria-hidden="true">→</span>
+        {correcting ? 'Подтвердить исправление' : autoChecked ? 'Подтвердить' : 'Подтвердить проверку'} <span aria-hidden="true">→</span>
       </button>
     </div>}
 

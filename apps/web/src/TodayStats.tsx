@@ -330,7 +330,7 @@ export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsMod
     const reading = d.readingMinutes >= 1 ? ` · чтение ${Math.round(d.readingMinutes)} мин` : '';
     if (d.attempts > 0) return `${d.attempts} зад.${d.minutes >= 1 ? ` · ${Math.round(d.minutes)} мин` : ''}${reading}`;
     if (reading) return reading.slice(3);
-    if (d.checkin) return 'визит дня (+15 XP)';
+    if (d.checkin) return 'визит дня';
     return 'без записей';
   };
   const selectedData = selectedDay
@@ -414,7 +414,7 @@ export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsMod
                 {selectedData.attempts > 0
                   ? `${selectedData.attempts} зад. · ${Math.round(selectedData.minutes)} мин`
                   : selectedData.checkin
-                    ? 'визит дня (+15 XP)'
+                    ? 'визит дня'
                     : 'без записей'}
               </span>
             </div>

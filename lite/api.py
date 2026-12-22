@@ -187,7 +187,7 @@ def change(conn, name, path, body):
         state = 'verifying'
     elif action == 'complete' and state == 'verifying':
         state = 'completed'
-        data.update({k: body[k] for k in ('part_outcomes','effective_support','reflection','freshness') if k in body})
+        data.update({k: body[k] for k in ('part_outcomes','effective_support','reflection','freshness','error_tag','error_rule') if k in body})
         data['active_seconds'] = int(time.time() - row['started_at'].timestamp())
         data['job_id'] = str(uuid4())
         payload = dict(student=name, problem=row['problem'], draft=data.get('draft',''), state=state)

@@ -2,9 +2,19 @@
 set -eu
 umask 077
 mkdir -p .secrets/bvs
-for key in owner viewer app db monitor grafana bvs/graylog-admin; do
+for key in owner viewer app db monitor grafana bvs/graylog-admin internal-token redis-api redis-worker redis-exporter; do
   test -s .secrets/$key || openssl rand -hex 14 | tr -d '\n' > .secrets/$key
 done
+if ! test -s .secrets/jwt-private.pem || ! test -s .secrets/jwt-public.pem; then
+  openssl genpkey -algorithm ED25519 -out .secrets/jwt-private.pem 2>/dev/null
+  openssl pkey -in .secrets/jwt-private.pem -pubout -out .secrets/jwt-public.pem 2>/dev/null
+fi
+cat > .secrets/users.acl <<ACL
+user default off
+user api on >$(cat .secrets/redis-api) ~session:* ~today:* ~report:* ~jobs +get +set +del +exists +expire +xadd +xlen +xinfo +ping
+user worker on >$(cat .secrets/redis-worker) ~jobs ~report:* +xgroup +xreadgroup +xack +set +ping
+user exporter on >$(cat .secrets/redis-exporter) ~jobs +info +ping +client|list +config|get +xlen +xinfo +slowlog|get
+ACL
 cat > .env <<VARS
 COMPOSE_FILE=compose.yaml
 GF_SECURITY_ADMIN_PASSWORD=$(cat .secrets/grafana)

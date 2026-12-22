@@ -1,9 +1,15 @@
 """Отдельный потребитель. Повтор одного события перезаписывает тот же отчёт."""
 import json
+import os
 import redis
 from prometheus_client import Counter, start_http_server
 
-bus = redis.Redis(host='redis', decode_responses=True)
+bus = redis.Redis(
+    host='redis',
+    username=os.environ.get('REDIS_USER', 'worker'),
+    password=os.environ.get('REDIS_PASSWORD'),
+    decode_responses=True,
+)
 processed = Counter('reports_processed', 'Обработано отчётов')
 start_http_server(8001)
 try:

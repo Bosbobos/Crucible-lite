@@ -69,13 +69,20 @@ spec:
         - name: redis
           image: redis:8-alpine
           imagePullPolicy: Never
-          args: [redis-server, --appendonly, "yes"]
+          args: [redis-server, --appendonly, "yes", --aclfile, /etc/redis/users.acl]
           readinessProbe: {tcpSocket: {port: 6379}, periodSeconds: 3}
-          volumeMounts: [{name: data, mountPath: /data}]
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: redis-acl, mountPath: /etc/redis/users.acl, subPath: users.acl, readOnly: true}
         - name: exporter
           image: oliver006/redis_exporter:v1.77.0
           imagePullPolicy: Never
-          env: [{name: REDIS_ADDR, value: 'redis://127.0.0.1:6379'}]
+          env:
+            - {name: REDIS_ADDR, value: 'redis://127.0.0.1:6379'}
+            - {name: REDIS_USER, value: exporter}
+            - name: REDIS_PASSWORD
+              valueFrom: {secretKeyRef: {name: redis-acl, key: exporter}}
+      volumes: [{name: redis-acl, secret: {secretName: redis-acl}}]
   volumeClaimTemplates:
     - metadata: {name: data}
       spec:

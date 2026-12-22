@@ -89,5 +89,6 @@ spec:
     - from:
         - podSelector: {matchLabels: {app: web}}
         - podSelector: {matchLabels: {app: api}}
-        - podSelector: {matchLabels: {app: agent}}
       ports: [{port: 8000}]
+    - from: [{podSelector: {matchLabels: {app: agent}}}]
+      ports: [{port: 8001}]

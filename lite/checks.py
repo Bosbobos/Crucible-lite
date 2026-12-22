@@ -27,7 +27,8 @@ def call(path, body=None, method=None, expect=200):
     served.append(res.headers.get('X-API-Pod'))
     assert res.status == expect, (expect, res.read()[:180])
     if path.endswith('/login') and expect == 200:
-        headers['Cookie'] = res.headers['Set-Cookie'].split(';')[0]
+        cookies = res.headers.get_all('Set-Cookie') or []
+        headers['Cookie'] = '; '.join(c.split(';', 1)[0] for c in cookies)
         headers['X-CSRF-Token'] = json.load(res)['csrf']
     elif expect == 200 and 'json' in res.headers.get('Content-Type',''):
         return json.load(res)

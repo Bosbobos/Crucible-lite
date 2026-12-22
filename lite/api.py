@@ -11,6 +11,7 @@ from urllib.parse import quote
 from uuid import UUID, uuid4
 
 import httpx
+import jwt
 import psycopg
 import redis
 from argon2 import PasswordHasher
@@ -22,7 +23,15 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-bus = redis.Redis(host='redis', decode_responses=True, socket_timeout=2)
+bus = redis.Redis(
+    host='redis',
+    username=os.environ.get('REDIS_USER', 'api'),
+    password=os.environ.get('REDIS_PASSWORD'),
+    decode_responses=True,
+    socket_timeout=2,
+)
+JWT_PRIVATE_KEY = Path(os.environ.get('JWT_PRIVATE_KEY_FILE', '/secrets/jwt-private.pem')).read_text()
+INTERNAL_TOKEN = Path(os.environ.get('INTERNAL_TOKEN_FILE', '/secrets/internal-token')).read_text().strip()
 passwords = PasswordHasher()
 @app.middleware('http')
 async def session(request, call_next):
@@ -35,9 +44,18 @@ async def session(request, call_next):
         token = secrets.token_urlsafe(32)
         bus.set('session:' + token, json.dumps(request.session), ex=28800)
         result.set_cookie('lite', token, secure=True, httponly=True, samesite='strict')
+        now = int(time.time())
+        access = jwt.encode(
+            {'sub': request.session['name'], 'iat': now, 'exp': now + 900,
+             'iss': 'crucible-api', 'aud': 'crucible-content'},
+            JWT_PRIVATE_KEY,
+            algorithm='EdDSA',
+        )
+        result.set_cookie('access_token', access, secure=True, httponly=True, samesite='strict', max_age=900)
     elif request.url.path == '/api/v1/practice/auth/logout' and not request.session:
         bus.delete(key)
         result.delete_cookie('lite')
+        result.delete_cookie('access_token')
     return result
 
 requests = Counter('crucible_http_requests', 'Запросы', ['service', 'status'])
@@ -69,6 +87,7 @@ async def measure(request, call_next):
 def ready():
     with db() as conn:
         conn.execute("SELECT 1")
+    bus.ping()
     return {"ok": True}
 
 
@@ -112,7 +131,11 @@ def logout(request: Request):
 def content(path):
     """Запрос к Content Service. Он недоступен — 503, а всё, что материалов не требует, продолжает работать."""
     try:
-        answer = httpx.get('http://content:8000' + path, timeout=2)
+        answer = httpx.get(
+            'http://content:8000' + path,
+            headers={'Authorization': 'Bearer ' + INTERNAL_TOKEN},
+            timeout=2,
+        )
     except httpx.HTTPError:
         raise HTTPException(503, 'Материалы временно недоступны')
     if answer.status_code != 200:

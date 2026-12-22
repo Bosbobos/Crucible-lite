@@ -33,11 +33,26 @@ spec:
           env:
             - name: APP_PASSWORD
               valueFrom: {secretKeyRef: {name: db, key: APP_PASSWORD}}
+            - name: REDIS_USER
+              value: api
+            - name: REDIS_PASSWORD
+              valueFrom: {secretKeyRef: {name: redis-acl, key: api}}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           readinessProbe: {httpGet: {path: /ready, port: 8000}, periodSeconds: 3, timeoutSeconds: 3}
           # Пока Service убирает адрес удаляемого Pod, старый процесс ещё отвечает.
           lifecycle: {preStop: {exec: {command: [sleep, "5"]}}}
-          volumeMounts: [{name: accounts, mountPath: /app/accounts, readOnly: true}]
-      volumes: [{name: accounts, secret: {secretName: accounts}}]
+          volumeMounts:
+            - {name: accounts, mountPath: /app/accounts, readOnly: true}
+            - {name: jwt-private, mountPath: /secrets/jwt-private.pem, subPath: jwt-private.pem, readOnly: true}
+            - {name: internal-auth, mountPath: /secrets/internal-token, subPath: token, readOnly: true}
+      volumes:
+        - {name: accounts, secret: {secretName: accounts}}
+        - {name: jwt-private, secret: {secretName: jwt-private}}
+        - {name: internal-auth, secret: {secretName: internal-auth}}
 ---
 apiVersion: v1
 kind: Service
@@ -62,9 +77,19 @@ spec:
           image: bvs-kube-worker:local
           imagePullPolicy: Never
           command: [python, -u, worker.py]
+          env:
+            - name: REDIS_USER
+              value: worker
+            - name: REDIS_PASSWORD
+              valueFrom: {secretKeyRef: {name: redis-acl, key: worker}}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           readinessProbe: {tcpSocket: {port: 8001}, periodSeconds: 3}
 ---
-# Content Service: материалы в образе. Паролей, базы и Redis у него нет.
+# Content Service: материалы в образе. Паролей, базы и Redis у него нет; проверяет Ed25519 JWT по публичному ключу.
 apiVersion: v1
 kind: Service
 metadata: {name: content}
@@ -79,7 +104,7 @@ spec:
   clusterIP: None
   publishNotReadyAddresses: true
   selector: {app: content}
-  ports: [{port: 8000}]
+  ports: [{port: 8001}]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -96,5 +121,16 @@ spec:
           image: bvs-kube-content:local
           imagePullPolicy: Never
           command: [uvicorn, content:app, --host, "0.0.0.0", --port, "8000", --no-access-log]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           readinessProbe: {httpGet: {path: /ready, port: 8000}, periodSeconds: 3, timeoutSeconds: 3}
           lifecycle: {preStop: {exec: {command: [sleep, "5"]}}}
+          volumeMounts:
+            - {name: jwt-public, mountPath: /secrets/jwt-public.pem, subPath: jwt-public.pem, readOnly: true}
+            - {name: internal-auth, mountPath: /secrets/internal-token, subPath: token, readOnly: true}
+      volumes:
+        - {name: jwt-public, secret: {secretName: jwt-public}}
+        - {name: internal-auth, secret: {secretName: internal-auth}}

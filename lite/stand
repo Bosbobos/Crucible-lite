@@ -10,12 +10,12 @@ build(){
     node_modules/.bin/vite build)
   mkdir -p .secrets/buildx
   export BUILDX_CONFIG=$PWD/.secrets/buildx
-  docker build -t bvs-kube-api:local -f Dockerfile ..
+  for part in api worker content; do docker build -t "bvs-kube-${part}:local" --target "$part" -f Dockerfile ..; done
   docker build -t bvs-kube-web:local -f Dockerfile.web ../apps/web/dist
 }
 up(){
   ./prepare
-  if ! docker image inspect bvs-kube-api:local bvs-kube-web:local >/dev/null 2>&1; then build; fi
+  if ! docker image inspect bvs-kube-{api,worker,content,web}:local >/dev/null 2>&1; then build; fi
   # Сначала приём журналов: отправленное по UDP до его готовности пропадёт.
   docker compose up -d graylog alert-receiver
   py graylog.py
@@ -39,7 +39,7 @@ up(){
   ./k apply -f kube/app.yaml -f pods.yaml
   # Сразу после включения узла API Kubernetes помнит прежние статусы, поэтому сначала ждём живой ответ.
   curl -fsS --cacert .secrets/server.crt --retry-all-errors --retry 45 --retry-delay 2 https://localhost:29443/ -o /dev/null 2>/dev/null
-  for svc in api worker web haproxy waf agent; do ./k rollout status deployment/$svc --timeout=120s; done
+  for svc in content api worker web haproxy waf agent; do ./k rollout status deployment/$svc --timeout=120s; done
   ./k rollout status daemonset/logs --timeout=90s
   echo 'https://localhost:29443 · пароль в lite/.secrets/owner'
 }
@@ -56,13 +56,13 @@ case "${1:-help}" in
     docker stop -t 5 "$node" & docker compose stop; wait $! ;;
   check)
     case "${2:-all}" in
-      01|02|03|04|07|08|09|api) py checks.py "$2" ;;
+      01|02|03|04|07|08|09|api|content) py checks.py "$2" ;;
       05) ./restore; ./failover ;;
       06) ./pods ;;
       10) py alarms.py ;;
       ui) node ui.cjs ;;
-      all) for i in 01 02 03 api 04 05 06 07 08 09 10; do echo "ДЗ $i"; ./stand check "$i"; done ;;
+      all) for i in 01 02 03 api content 04 05 06 07 08 09 10; do echo "ДЗ $i"; ./stand check "$i"; done ;;
       *) exit 2 ;;
     esac ;;
-  *) echo './stand build | up | ps | drill [номера] | check [01…10, api, ui, all] | down' ;;
+  *) echo './stand build | up | ps | drill [номера] | check [01…10, api, content, ui, all] | down' ;;
 esac

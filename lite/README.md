@@ -32,7 +32,7 @@ cat .secrets/owner
 | web.conf | `./config`, затем `./k rollout restart deployment/web` |
 | rules.conf, limits.conf | `./config`, затем `./k rollout restart deployment/waf` |
 | kube/firewall.yaml | `./firewall restore`, перезапуск не нужен |
-| Python-код или интерфейс | `./stand build`, `./images`, затем `./k rollout restart deployment/api deployment/worker deployment/web` |
+| Python-код или интерфейс | `./stand build`, `./images`, затем `./k rollout restart deployment/api deployment/worker deployment/content deployment/web` |
 | число реплик и другие манифесты | `./stand up` |
 
 **Папка для показа.** `./export` собирает `~/PycharmProjects/Crucible-Lite`: только стенд, его интерфейс и материалы, без билетов, маршрута защиты и остального репозитория. На защите открывай её. Стенд один и тот же: кластер, данные и пароли общие, команды `./stand` работают из обеих папок. Правки делай здесь, потом повтори `./export`: он заменит файлы в той папке. В ней лежат пароли и ключ кластера, поэтому не пересылай её и не выкладывай.
@@ -47,6 +47,7 @@ cat .secrets/owner
 | 2 | `./stand check 02` | hello-world, отдельные web, API, worker, PostgreSQL и Redis в Kubernetes |
 | 3 | `./stand check 03` | SQL CRUD, повтор команды, старая ревизия 409, miss → hit, готовый отчёт |
 | 3, отказ | `./stand check api` | Pod API удалён, черновик и сессия на месте, Kubernetes создал замену |
+| 2, границы сервисов | `./stand check content` | Content не достаёт до PostgreSQL и Redis. При его остановке черновик сохраняется, сдача отвечает 503 и проходит после возврата |
 | 4 | `./stand check 04` | Список политик, открытый и закрытые порты, ошибка 500 без политики postgres, восстановление 200 |
 | 5 | `./stand check 05` | Дамп восстановлен в новой БД, ведущие узлы остановлены, обе копии принимают запись |
 | 6 | `./stand check 06` | Три разных X-Replica, k6 через всё приложение, две реплики, снова три |

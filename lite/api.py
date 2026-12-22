@@ -1,12 +1,16 @@
-"""Практика. Две реплики API, одна транзакция на команду."""
+"""Practice API: вход, права, попытки, план дня. Две реплики, одна транзакция на команду."""
 import json
 import os
+import random
 import secrets
 import time
 import threading
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 from uuid import UUID, uuid4
 
+import httpx
 import psycopg
 import redis
 from argon2 import PasswordHasher
@@ -16,8 +20,6 @@ from fastapi.encoders import jsonable_encoder
 from prometheus_client import Counter, Gauge, Histogram, generate_latest
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
-
-import catalog
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 bus = redis.Redis(host='redis', decode_responses=True, socket_timeout=2)
@@ -107,8 +109,33 @@ def logout(request: Request):
     return {}
 
 
+def content(path):
+    """Запрос к Content Service. Он недоступен — 503, а всё, что материалов не требует, продолжает работать."""
+    try:
+        answer = httpx.get('http://content:8000' + path, timeout=2)
+    except httpx.HTTPError:
+        raise HTTPException(503, 'Материалы временно недоступны')
+    if answer.status_code != 200:
+        raise HTTPException(404 if answer.status_code == 404 else 503)
+    return answer.json()
+
+
+def card(key):
+    return content('/internal/cards/' + quote(str(key), safe=''))
+
+
+def today(student):
+    midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    order = random.Random(student + str(midnight.date())).sample(content('/internal/daily'), 4)
+    tasks = [card(key)['problem'] for key in order]
+    return dict(catalog_available=True, settings=dict(timezone='UTC', revision=1),
+                plan=dict(id=str(midnight.date()), generated_at=midnight.isoformat(), revision=1,
+                          items=tasks[:3], preview_new=tasks[3:]))
+
+
 def attempt(row):
-    task = catalog.problem(row['problem'])
+    # Условие сохранено вместе с попыткой. У попыток прежней версии его нет, тогда спрашиваем Content.
+    task = row['data'].get('problem') or card(row['problem'])['problem']
     return {**row, **row['data'], 'problem': task, 'problem_id': task['id'], 'title': task['title']}
 
 
@@ -117,21 +144,15 @@ def read(path: str, request: Request):
     name = authorize(request)
     if path == 'practice/auth/session':
         return request.session
-    if path == 'content/catalog':
-        return catalog.listing()
-    if path.startswith('content/problems/') and path.split('/')[2] in catalog.cards:
-        return catalog.problem(path.split('/')[2])
-    if path.startswith('content/topics/') and path.split('/')[2] in catalog.topics:
-        return catalog.theory(path.split('/')[2])
     if path == 'learning/today':
         key = 'today:' + name + time.strftime(':%Y%m%d', time.gmtime())
         if saved := bus.get(key):
             return dict(json.loads(saved), cache='hit')
-        plan = catalog.today(name)
+        plan = today(name)
         bus.set(key, json.dumps(plan), ex=3600)
         return dict(plan, cache='miss')
     if path == 'learning/extra-practice':
-        return dict(status='ready', problem=catalog.today(name)['plan']['preview_new'][0])
+        return dict(status='ready', problem=today(name)['plan']['preview_new'][0])
     with db() as conn:
         if path == 'practice/current':
             row = conn.execute("SELECT * FROM attempts WHERE student=%s AND state IN ('running','paused','verifying')", (name,)).fetchone()
@@ -158,9 +179,10 @@ def change(conn, name, path, body):
         conn.execute('INSERT INTO users VALUES (%s,%s,%s)',
                      (body['name'], body['role'], passwords.hash(body['password'])))
         return dict(name=body['name'], role=body['role'])
-    if path == 'practice/attempts' and body.get('problem_id') in catalog.cards:
-        return attempt(conn.execute('INSERT INTO attempts(id,student,problem,state) VALUES (%s,%s,%s,\'running\') RETURNING *',
-                                    (uuid4(), name, body['problem_id'])).fetchone())
+    if path == 'practice/attempts':
+        task = card(body.get('problem_id'))['problem']
+        return attempt(conn.execute('INSERT INTO attempts(id,student,problem,state,data) VALUES (%s,%s,%s,\'running\',%s) RETURNING *',
+                                    (uuid4(), name, task['id'], Jsonb(dict(problem=task)))).fetchone())
     if not path.startswith('practice/attempts/') or len(path.split('/')) not in (3, 4):
         raise HTTPException(404)
     parts = path.split('/')
@@ -169,7 +191,6 @@ def change(conn, name, path, body):
     if not row or body.get('expected_revision') != row['revision'] or row['state'] in ('completed', 'abandoned'):
         raise HTTPException(409, 'Обновите попытку')
     data, state = row['data'], row['state']
-    card = catalog.cards[row['problem']]
     if action == 'discard':
         conn.execute('DELETE FROM attempts WHERE id=%s', (key,))
         return dict(deleted=key)
@@ -180,6 +201,7 @@ def change(conn, name, path, body):
         data['draft'] = body.get('draft', '')
     elif action == 'submit':
         state = 'verifying'
+        solution = card(row['problem'])['solution']
         if body.get('mode') == 'give_up':  # «Не смог решить»: разбор открыт без своего решения
             data.setdefault('help', []).append(dict(kind='solution'))
     elif action == 'complete' and state == 'verifying':
@@ -193,11 +215,11 @@ def change(conn, name, path, body):
         kind = body['kind']
         data.setdefault('help', []).append(dict(kind=kind))
         if kind in ('theory', 'core'):
-            material = catalog.theory(card['topic_id'])
+            material = content('/api/v1/content/topics/' + attempt(row)['problem']['topic_id'] + '/theory')
         elif kind == 'solution':
-            material = dict(text=card['solution'])
-        elif kind in ('h1','h2','h3') and int(kind[1]) <= len(card['hints']):
-            material = dict(text=card['hints'][int(kind[1])-1])
+            material = dict(text=card(row['problem'])['solution'])
+        elif kind in ('h1','h2','h3') and int(kind[1]) <= len(hints := card(row['problem'])['hints']):
+            material = dict(text=hints[int(kind[1])-1])
         else:
             raise HTTPException(422)
     else:
@@ -209,7 +231,7 @@ def change(conn, name, path, body):
     if action == 'help':
         return dict(attempt=result, material=material)
     if action == 'submit':
-        return dict(attempt=result, solution=dict(text=card['solution']))
+        return dict(attempt=result, solution=dict(text=solution))
     return result
 
 

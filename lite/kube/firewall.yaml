@@ -79,3 +79,15 @@ spec:
       ports: [{port: 6379}]
     - from: [{podSelector: {matchLabels: {app: agent}}}]
       ports: [{port: 9121}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: content}
+spec:
+  podSelector: {matchLabels: {app: content}}
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: web}}
+        - podSelector: {matchLabels: {app: api}}
+        - podSelector: {matchLabels: {app: agent}}
+      ports: [{port: 8000}]

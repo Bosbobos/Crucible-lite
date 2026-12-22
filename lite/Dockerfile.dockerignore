@@ -1,6 +1,7 @@
 *
 !lite/api.py
 !lite/catalog.py
+!lite/content.py
 !lite/worker.py
 !lite/requirements.lock
 !content/problems/**

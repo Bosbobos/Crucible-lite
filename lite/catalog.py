@@ -1,6 +1,4 @@
-"""Опубликованные материалы из образа. Читаются в память один раз при старте API."""
-import random
-from datetime import datetime, timezone
+"""Опубликованные материалы из образа. Читаются в память один раз при старте Content Service."""
 from pathlib import Path
 import yaml
 
@@ -45,10 +43,6 @@ def theory(topic):
     return dict(topics[topic], content_release_id='lite', text=Path('/topics', topic, 'theory.md').read_text())
 
 
-def today(student):
-    midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    eligible = [key for key, card in cards.items() if card.get('daily_eligible', True)]
-    order = random.Random(student + str(midnight.date())).sample(eligible, 4)
-    return dict(catalog_available=True, settings=dict(timezone='UTC', revision=1),
-                plan=dict(id=str(midnight.date()), generated_at=midnight.isoformat(), revision=1,
-                          items=[problem(k) for k in order[:3]], preview_new=[problem(order[3])]))
+def daily():
+    """Задачи, допущенные в план дня. Какие из них взять, решает Practice API."""
+    return [key for key, card in cards.items() if card.get('daily_eligible', True)]

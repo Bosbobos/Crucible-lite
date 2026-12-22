@@ -190,7 +190,7 @@ def dz09():
     for _ in range(12):
         time.sleep(5)
         values = [row['value'][1] for row in prom('up')]
-        if values == ['1'] * 11:
+        if values == ['1'] * 13:
             break
     for expr in ('up','pg_up','nginx_up','redis_up','crucible_http_requests_total',
                  'crucible_http_request_duration_seconds_count','reports_processed_total','crucible_outbox_pending'):
@@ -200,8 +200,41 @@ def dz09():
         if expr.endswith('up'):
             assert all(row['value'][1]=='1' for row in rows)
             if expr=='up':
-                assert len(rows)==11
+                assert len(rows)==13
     assert json.load(urlopen('http://127.0.0.1:29121/api/health'))['database']=='ok'
+
+
+def dzcontent():
+    """Content Service: доступ, граница данных и работа Practice API без него."""
+    catalog = '/api/v1/content/catalog'
+    call(catalog,expect=401)
+    login()
+    new_user('owner')
+    assert call(catalog)['problems']
+    assert served[-1].startswith('content-'), served[-1]
+    public = call('/api/v1/content/problems/P-001')
+    assert 'solution' not in public and 'hints' not in public
+    # Внутренний путь снаружи не ведёт в Content: nginx отдаёт страницу интерфейса.
+    assert b'<html' in call('/internal/cards/P-001')
+    for host, port in (('postgres',5432), ('redis',6379)):
+        code = f"import socket;s=socket.socket();s.settimeout(2);print(s.connect_ex(('{host}',{port})))"
+        assert kube('exec','deployment/content','--','python','-c',code).strip() != '0'
+        print('content →', f'{host}:{port}', 'закрыто')
+    path = '/api/v1/practice/attempts'
+    url = path + '/' + call(path,cmd(problem_id='P-001'))['id']
+    try:
+        kube('scale','deployment/content','--replicas=0')
+        kube('wait','--for=delete','pod','-l','app=content','--timeout=60s')
+        call(url,cmd(draft='content is down',expected_revision=1),'PATCH')
+        assert call(url)['draft'] == 'content is down'
+        call(url+'/submit',cmd(expected_revision=2),expect=503)
+        assert call(url)['revision'] == 2
+        print('Без Content черновик сохраняется, сдача ждёт решения из материалов')
+    finally:
+        kube('scale','deployment/content','--replicas=2')
+        print(kube('rollout','status','deployment/content','--timeout=60s'))
+    time.sleep(3)
+    assert call(url+'/submit',cmd(expected_revision=2))['solution']['text']
 
 
 if __name__ == '__main__':

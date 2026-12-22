@@ -1,0 +1,13 @@
+# Local secrets, kubeconfig, TLS keys, passwords, backups
+.secrets/
+lite/.secrets/
+
+# Frontend dependencies and build artifacts
+node_modules/
+apps/web/node_modules/
+apps/web/dist/
+
+# OS / Python noise
+.DS_Store
+__pycache__/
+*.pyc

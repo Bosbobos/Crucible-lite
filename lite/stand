@@ -6,6 +6,7 @@ node=bvs-kube-control-plane
 build(){
   (cd ../apps/web
     test -x node_modules/.bin/vite || npm ci
+    node scripts/fetch-pyodide.mjs   # Python для ячеек в конспектах, работает в браузере
     node_modules/.bin/vite build)
   mkdir -p .secrets/buildx
   export BUILDX_CONFIG=$PWD/.secrets/buildx

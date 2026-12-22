@@ -19,23 +19,6 @@ export function useDismissableMenu<T extends HTMLElement>(resetKey:string){
   return {open,setOpen,ref};
 }
 
-/** ⌘K / Ctrl+K, пока enabled. */
-export function useCommandShortcut(enabled:boolean,onToggle:()=>void){
-  const toggle=useRef(onToggle);
-  toggle.current=onToggle;
-  useEffect(()=>{
-    if(!enabled)return;
-    function onKey(event:KeyboardEvent){
-      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
-        event.preventDefault();
-        toggle.current();
-      }
-    }
-    window.addEventListener('keydown',onKey);
-    return ()=>window.removeEventListener('keydown',onKey);
-  },[enabled]);
-}
-
 /** Синхронизирует нативный модальный <dialog> с состоянием: открыт, пока value не null. */
 export function useModalDialog(value:unknown){
   const dialogRef=useRef<HTMLDialogElement>(null),closeRef=useRef<HTMLButtonElement>(null),opener=useRef<HTMLElement|null>(null);

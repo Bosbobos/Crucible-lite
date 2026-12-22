@@ -1,8 +1,5 @@
 import {createContext} from 'react';
-import {atlasDisciplines, isSideQuestId, topicMaterials} from './LibraryAtlasModel';
-import type {AtlasDiscipline, AtlasMaterial, AtlasProblem, AtlasTopic} from './LibraryAtlasModel';
 import {headingId} from './MarkdownView';
-import {isSideQuestTopic, sideQuestTopicMeta} from './SideQuestsModel';
 
 export type NoteTone = 'gold' | 'azure' | 'emerald' | 'vermilion';
 export type NoteScope = 'phrase' | 'chapter';
@@ -117,45 +114,6 @@ export function formatNoteDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'});
-}
-
-export const SIDE_QUEST_VIRTUAL_DISCIPLINE: AtlasDiscipline = {
-  id: 'side-quests',
-  title: 'Сайд-квесты · ML',
-  hall: 'Боковой флигель',
-  color: '#7C5C38',
-  sections: [],
-  topics: [],
-};
-
-export function locateTopicInAtlas(
-  topicId: string,
-  materials: AtlasMaterial[],
-  problems: AtlasProblem[],
-): {discipline?: AtlasDiscipline; topic?: AtlasTopic; material?: AtlasMaterial} {
-  const material = materials.find(item => item.id === topicId);
-  if (isSideQuestTopic(material) || isSideQuestId(topicId)) {
-    const meta = sideQuestTopicMeta(topicId);
-    return {
-      discipline: SIDE_QUEST_VIRTUAL_DISCIPLINE,
-      material: material || (meta ? {id: meta.id, title: meta.title, materials: {theory: true}} : undefined),
-    };
-  }
-  for (const discipline of atlasDisciplines) {
-    for (const topic of discipline.topics) {
-      if (topic.materials.includes(topicId)) {
-        return {discipline, topic, material};
-      }
-    }
-  }
-  for (const discipline of atlasDisciplines) {
-    for (const topic of discipline.topics) {
-      if (topicMaterials(topic, materials, problems).some(item => item.id === topicId)) {
-        return {discipline, topic, material};
-      }
-    }
-  }
-  return {material};
 }
 
 export function pluralNotes(count: number): string {

@@ -1,7 +1,6 @@
 import {DisciplineMotif} from './DisciplineMotif';
 import {MathText} from './MarkdownView';
 import {ErrorNotice, SheetSkeleton} from './Feedback';
-import {type HandwrittenTransport} from './Handwritten';
 import {discipline} from './disciplines';
 import {lastContracts, rememberContracts} from './lib/motion/boot';
 import {useTodayMarks} from './lib/motion/events';
@@ -20,11 +19,9 @@ export function TodayPlan({
   busy,
   sections,
   displayReason,
-  onRefreshPlan,
   onReload,
   onStart,
   onTakeExtra,
-  handwriting,
 }: {
   plan?: DailyPlan | null;
   dataLoading: boolean;
@@ -36,25 +33,15 @@ export function TodayPlan({
   busy: boolean;
   sections: Record<string, string>;
   displayReason: (reason: string) => string;
-  onRefreshPlan: () => void;
   onReload: () => void;
   onStart: (problem: DailyPlanItem) => void;
-  onTakeExtra: (kind: 'review' | 'new') => void;
-  handwriting: HandwrittenTransport;
+  onTakeExtra: () => void;
 }) {
   const items: DailyPlanItem[] = plan?.items || [];
   const planTotal = items.length;
   const allDone = planTotal > 0 && completedTodayCount >= planTotal;
 
-  const activeItems = items.filter(p => p.slot_kind === 'active');
-  const reviewItems = items.filter(p => p.slot_kind === 'review');
-  const newItems = items.filter(p => p.slot_kind === 'new' || !p.slot_kind);
-  const previewReviews: DailyPlanItem[] = (plan?.preview_reviews || []).slice(0, 1);
   const previewNew: DailyPlanItem[] = (plan?.preview_new || []).slice(0, 1);
-  const hiddenReviews = Math.max(0, (plan?.deferred_reviews || 0) - previewReviews.length);
-  const hiddenNew = Math.max(0, plan?.remaining_new_count || 0);
-
-  const slotLabel = (p: DailyPlanItem) => p.slot_kind === 'review' ? 'повторение' : p.slot_kind === 'active' ? 'в работе' : 'новая задача';
 
   const renderContract = (p: DailyPlanItem, index: number) => {
     const done = completedIds.has(p.id);
@@ -75,7 +62,7 @@ export function TodayPlan({
           <span className="v8-contract-num">{done ? '✓' : String(index + 1).padStart(2, '0')}</span>
         </header>
         <div className="v8-contract-body">
-          <span className="v8-contract-meta">Испытание {p.id} · уровень {p.level} · {slotLabel(p)}</span>
+          <span className="v8-contract-meta">Испытание {p.id} · уровень {p.level} · новая задача</span>
           <h3><MathText text={p.title} inline/></h3>
           <p className={current ? 'is-current' : ''}>{current ? '✦ В работе' : displayReason(p.reason || '')}</p>
           <footer>
@@ -99,13 +86,8 @@ export function TodayPlan({
     );
   };
 
-  const deckKind: 'review' | 'new' = previewReviews.length > 0 || hiddenReviews > 0 ? 'review' : 'new';
-  const deckPreview: DailyPlanItem | undefined = (deckKind === 'review' ? previewReviews : previewNew)[0] || previewNew[0];
-  const queueNote = [
-    (plan?.deferred_reviews || 0) > 0 ? `в очереди повторений ещё ${plan?.deferred_reviews}` : '',
-    hiddenNew > 0 ? `в программе ещё ${hiddenNew}` : '',
-  ].filter(Boolean).join(' · ');
-  const showDeck = !!plan && (previewReviews.length > 0 || previewNew.length > 0 || hiddenReviews > 0 || hiddenNew > 0);
+  const deckPreview: DailyPlanItem | undefined = previewNew[0];
+  const showDeck = !!deckPreview;
 
   // выполненный контракт — золотой отблеск, новая карта колоды — выжигание контура; один раз на событие
   const contractsRoot = useRef<HTMLElement>(null);
@@ -122,12 +104,6 @@ export function TodayPlan({
           </span>
         </header>
 
-        {plan?.debt_hint && (
-          <p className="v8-note">
-            В очереди накопилось {plan.deferred_reviews} повторений — можно взять дополнительный повтор.
-          </p>
-        )}
-
         {!plan && dataLoading && <BootGhosts/>}
         {!plan && (dataLoading
           ? <SheetSkeleton label="Загрузка плана" heading={false} lines={3}/>
@@ -141,10 +117,9 @@ export function TodayPlan({
 
         {plan && planTotal > 0 && (
           <div className="v8-contract-grid" ref={rememberContractsRef}>
-            {[...activeItems, ...reviewItems, ...newItems].map((p, i) => renderContract(p, i))}
+            {items.map((p, i) => renderContract(p, i))}
           </div>
         )}
-        {plan?.shortfall_reason && <p className="v8-note">{plan.shortfall_reason}</p>}
 
         {showDeck && (
           <>
@@ -162,10 +137,10 @@ export function TodayPlan({
                   <span className="v8-sigil is-open" aria-hidden="true"><i/><b>∞</b></span>
                   <div className="v8-deck-text">
                     <span className="v8-eyebrow is-muted">
-                      {deckPreview ? `${deckKind === 'review' ? 'Следующее повторение' : 'Следующая по программе'} · ${sections[deckPreview.section] || deckPreview.section} · ${deckPreview.id}` : 'Следующее испытание'}
+                      {deckPreview ? `Следующая по программе · ${sections[deckPreview.section] || deckPreview.section} · ${deckPreview.id}` : 'Следующее испытание'}
                     </span>
                     <strong>{deckPreview ? <MathText text={deckPreview.title} inline/> : 'Подберётся по результатам контрактов дня'}</strong>
-                    <span>Колода не кончается: каждая решённая задача сверх плана — новая карта{queueNote ? ` · ${queueNote}` : ''}</span>
+                    <span>Колода не кончается: каждая решённая задача сверх плана — новая карта</span>
                   </div>
                   <div className="v8-deck-actions">
                     {deckPreview && (
@@ -175,7 +150,7 @@ export function TodayPlan({
                     )}
                     {/* После контрактов одна понятная кнопка: карта колоды; «Взять ещё» — только если карты нет. */}
                     {!hasOpenAttempt && !(allDone && deckPreview) && (
-                      <button type="button" className="v8-secondary" disabled={busy} onClick={() => onTakeExtra(deckKind)}>
+                      <button type="button" className="v8-secondary" disabled={busy} onClick={() => onTakeExtra()}>
                         Взять ещё
                       </button>
                     )}

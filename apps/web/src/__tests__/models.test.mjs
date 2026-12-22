@@ -4,13 +4,8 @@ import assert from 'node:assert/strict';
 import {classifyAttempt, isSolved} from '../attemptOutcome.ts';
 import {displayReason, sections, skillLabels} from '../studyLabels.ts';
 import {
-  atlasDisciplines,
   findAtlasLocation,
   isDigestMaterial,
-  isDisciplineInTrack,
-  isProblemInTrack,
-  isSideQuestId,
-  isTopicInTrack,
   nextOrderedMaterial,
   requestAtlasBeacon,
   sortMaterials,
@@ -19,7 +14,6 @@ import {
 } from '../LibraryAtlasModel.ts';
 import {
   hasNoteComment,
-  locateTopicInAtlas,
   notesForMaterial,
   pluralHighlights,
   pluralNotes,
@@ -101,30 +95,9 @@ describe('LibraryAtlasModel', () => {
     assert.deepEqual(sorted.map(m => m.id), ['topic-a', 'topic-b']);
   });
 
-  it('filters problems, topics and disciplines by active track', () => {
-    const track = {
-      id: 'cu-2026',
-      title: 'ЦУ',
-      sections: ['linalg', 'logic'],
-      skill_ids: ['v2.LA.01'],
-    };
-    assert.equal(isProblemInTrack({primary_skill_id: 'v2.LA.01', section: 'calculus'}, track), true);
-    assert.equal(isProblemInTrack({primary_skill_id: 'v2.PR.01', section: 'probability'}, track), false);
-    assert.equal(isProblemInTrack({primary_skill_id: 'v2.PR.01', section: 'probability'}, null), true);
-
-    const laDisc = atlasDisciplines.find(d => d.id === 'linalg');
-    assert.ok(laDisc);
-    assert.equal(isDisciplineInTrack(laDisc, track), true);
-    assert.equal(isTopicInTrack({id: 't1', title: 'T1', description: '', skills: ['v2.LA.01'], materials: []}, track), true);
-    assert.equal(isTopicInTrack({id: 't2', title: 'T2', description: '', skills: ['v2.PR.99'], materials: []}, track), false);
-  });
-
-  it('detects digests and side-quest ids', () => {
+  it('detects digests', () => {
     assert.equal(isDigestMaterial({id: 'd1', title: 'D', materials: {core: true}, role: 'digest'}), true);
     assert.equal(isDigestMaterial({id: 'c1', title: 'C', materials: {core: true}, role: 'canonical'}), false);
-    assert.equal(isSideQuestId('sq-antifraud-01'), true);
-    assert.equal(isSideQuestId('sq-ml-w01'), false);
-    assert.equal(isSideQuestId('la-vectors'), false);
   });
 
   it('finds atlas location and next ordered material', () => {
@@ -197,11 +170,6 @@ describe('TheoryNotesModel', () => {
     assert.equal(pluralHighlights(1), '1 выделение');
     assert.equal(pluralHighlights(3), '3 выделения');
     assert.equal(pluralHighlights(14), '14 выделений');
-  });
-
-  it('locates side-quest topic in virtual discipline', () => {
-    const loc = locateTopicInAtlas('sq-antifraud-01', [], []);
-    assert.equal(loc.discipline.id, 'side-quests');
   });
 });
 

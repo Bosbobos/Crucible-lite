@@ -1,9 +1,9 @@
 import {useMemo, useState} from 'react';
 import type React from 'react';
 import {MathText} from './MarkdownView';
-import {readingSecondsByDay, useReadingVersion} from './focusTime';
+import {FOCUS_NORM_HOURS, readingSecondsByDay, useReadingVersion} from './focusTime';
 
-import type {AttemptHistoryItem, CharacterSummary, DailyPlan, ProgressResponse} from './domainTypes';
+import type {AttemptHistoryItem, DailyPlan} from './domainTypes';
 
 const WEEK_COUNT = 20;
 const STREAK_BASE = 5;
@@ -73,52 +73,37 @@ type DayEntry = {
   clean: number;
   solved: number;
   minutes: number;
-  /** Минуты чтения теории вне попыток (practice/reading-time + ещё не доставленная очередь). */
+  /** Минуты чтения теории вне попыток (хранятся в этом браузере). */
   readingMinutes: number;
   score: number;
-  checkin: boolean;
   items: {id: string; problem_id: string; title: string; minutes: number; statusKind: 'ok' | 'hint' | 'loss'; statusLabel: string}[];
 };
 
 type StatsArgs = {
   history: AttemptHistoryItem[];
-  progress?: ProgressResponse | null;
   plan?: DailyPlan | null;
   completedTodayCount: number;
-  summary?: CharacterSummary | null;
   timezone: string;
-  /** Недельная норма «В фокусе» из настроек планировщика, часы. */
-  focusNormHours: number;
 };
 
 export type TodayStatsModel = ReturnType<typeof useTodayStats>;
 
 /** Расчёт статистики «Сегодня»: используется полосой HUD в баннере и листом «Ритм». */
-export function useTodayStats({history, progress, plan, completedTodayCount, summary, timezone, focusNormHours}: StatsArgs) {
+export function useTodayStats({history, plan, completedTodayCount, timezone}: StatsArgs) {
   const readingVersion = useReadingVersion();
   const stats = useMemo(() => {
     const todayIso = localDateKey(new Date(), timezone);
-    const checkinDates = new Set<string>(summary?.daily_checkin?.dates || []);
-    if (summary?.daily_checkin?.claimed_today && summary?.daily_checkin?.date) {
-      checkinDates.add(summary.daily_checkin.date);
-    }
     const completed = history.filter(h => h.state === 'completed' && h.completed_at);
 
     const byDay = new Map<string, DayEntry>();
     const ensure = (iso: string): DayEntry => {
       let entry = byDay.get(iso);
       if (!entry) {
-        entry = {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
+        entry = {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, items: []};
         byDay.set(iso, entry);
       }
       return entry;
     };
-
-    for (const d of checkinDates) {
-      const e = ensure(d);
-      e.checkin = true;
-      e.score += 0.5;
-    }
 
     let solvedTotal = 0;
     let solvedLast7 = 0;
@@ -165,7 +150,7 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
 
     const activeDays = [...byDay.keys()].filter(k => {
       const v = byDay.get(k)!;
-      return v.attempts > 0 || v.checkin;
+      return v.attempts > 0;
     }).sort();
     const activeSet = new Set(activeDays);
     let currentStreak = 0;
@@ -207,7 +192,7 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
       for (let r = 0; r < 7; r++) {
         const dIso = addDays(startMonday, w * 7 + r);
         const future = dIso > todayIso;
-        const data = byDay.get(dIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
+        const data = byDay.get(dIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, items: []};
         const level = future ? 0 : heatLevel(data.score);
         if (r === 0) {
           const [yy, mm] = dIso.split('-').map(Number);
@@ -223,8 +208,8 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
       weeks.push(col);
     }
 
-    const activeMinutes = Number(progress?.active_minutes || completed.reduce((acc, h) => acc + Number(h.active_seconds || 0) / 60, 0));
-    const todayData = byDay.get(todayIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
+    const activeMinutes = completed.reduce((acc, h) => acc + Number(h.active_seconds || 0) / 60, 0);
+    const todayData = byDay.get(todayIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, items: []};
 
     return {
       todayIso,
@@ -244,13 +229,13 @@ export function useTodayStats({history, progress, plan, completedTodayCount, sum
       weeks,
       monthLabels,
     };
-  }, [history, progress, summary?.daily_checkin?.date, summary?.daily_checkin?.claimed_today, summary?.daily_checkin?.dates, timezone, readingVersion]);
+  }, [history, timezone, readingVersion]);
 
   const planTotal = plan?.items?.length || 0;
   const solvedTarget = planTotal > 0 ? planTotal : 3;
   // «Решено» — только засчитанные задачи; закрытые контракты (любой исход) идут в пояснение.
   const doneToday = stats.todayData.solved;
-  return {...stats, solvedTarget, doneToday, planTotal, contractsClosed: completedTodayCount, focusNormHours};
+  return {...stats, solvedTarget, doneToday, planTotal, contractsClosed: completedTodayCount, focusNormHours: FOCUS_NORM_HOURS};
 }
 
 /** Сегментированная шкала: число сегментов равно норме, заполнение — доля нормы. */
@@ -306,22 +291,11 @@ export function TodayHud({model: stats}: {model: TodayStatsModel}) {
   </div>;
 }
 
-export function CheckinToast({banner, onDismiss}: {banner?: {delta: number; streak: number; date: string} | null; onDismiss?: () => void}) {
-  if (!banner) return null;
-  return <div className="checkin-toast" role="status">
-    <div>
-      <strong>✦ Первый заход дня · +{banner.delta} XP</strong>
-      <span>Серия визитов: {banner.streak} дн.</span>
-    </div>
-    {onDismiss && <button type="button" className="quiet" aria-label="Скрыть уведомление о бонусе дня" onClick={onDismiss}>×</button>}
-  </div>;
-}
-
 export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsModel; onOpenAttempt?: (attemptId: string) => void}) {
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const inspectIso = hoveredDay || selectedDay || stats.todayIso;
-  const inspectData = stats.byDay.get(inspectIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []};
+  const inspectData = stats.byDay.get(inspectIso) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, items: []};
   const formatDayShort = (iso: string) => {
     const short = new Date(iso + 'T12:00:00Z').toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'}).replace('.', '');
     return iso === stats.todayIso ? `Сегодня (${short})` : short;
@@ -330,11 +304,10 @@ export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsMod
     const reading = d.readingMinutes >= 1 ? ` · чтение ${Math.round(d.readingMinutes)} мин` : '';
     if (d.attempts > 0) return `${d.attempts} зад.${d.minutes >= 1 ? ` · ${Math.round(d.minutes)} мин` : ''}${reading}`;
     if (reading) return reading.slice(3);
-    if (d.checkin) return 'визит дня';
     return 'без записей';
   };
   const selectedData = selectedDay
-    ? (stats.byDay.get(selectedDay) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, checkin: false, items: []})
+    ? (stats.byDay.get(selectedDay) || {attempts: 0, clean: 0, solved: 0, minutes: 0, readingMinutes: 0, score: 0, items: []})
     : null;
 
   return <section className="v8-panel today-rhythm" aria-label="Ритм">
@@ -380,7 +353,7 @@ export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsMod
               {stats.weeks.map((week, wIdx) => (
                 <div className="heatmap-col" key={wIdx}>
                   {week.map(cell => {
-                    const title = `${cell.date}: задач ${cell.data.attempts}, чисто ${cell.data.clean}${cell.data.checkin ? ', визит дня' : ''}`;
+                    const title = `${cell.date}: задач ${cell.data.attempts}, чисто ${cell.data.clean}`;
                     const isSelected = selectedDay === cell.date;
                     return (
                       <button
@@ -413,9 +386,7 @@ export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsMod
               <span>
                 {selectedData.attempts > 0
                   ? `${selectedData.attempts} зад. · ${Math.round(selectedData.minutes)} мин`
-                  : selectedData.checkin
-                    ? 'визит дня'
-                    : 'без записей'}
+                  : 'без записей'}
               </span>
             </div>
             <button
@@ -445,7 +416,7 @@ export function TodayRhythm({model: stats, onOpenAttempt}: {model: TodayStatsMod
               ))
             ) : (
               <span className="chronicle-empty">
-                {selectedData.checkin ? 'В этот день отмечен визит в Атлас, завершённых задач нет.' : 'В этот день записей не было.'}
+                В этот день записей не было.
               </span>
             )}
           </div>

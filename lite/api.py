@@ -132,15 +132,10 @@ def read(path: str, request: Request):
         return dict(plan, cache='miss')
     if path == 'learning/extra-practice':
         return dict(status='ready', problem=catalog.today(name)['plan']['preview_new'][0])
-    if path == 'learning/progress':
-        return dict(skills=[], applied_practice_seq=0)
-    if path in ('practice/review-queue', 'practice/theory-notes', 'practice/theory-code',
-                'practice/contests', 'learning/next-harder'):
-        return dict(questions=[], notes=[], blocks=[], contests=[])
     with db() as conn:
         if path == 'practice/current':
             row = conn.execute("SELECT * FROM attempts WHERE student=%s AND state IN ('running','paused','verifying')", (name,)).fetchone()
-            return dict(attempt=attempt(row) if row else None, learning_input_seq=0)
+            return dict(attempt=attempt(row) if row else None)
         if path == 'practice/attempts':
             rows = conn.execute('SELECT * FROM attempts WHERE student=%s ORDER BY started_at DESC', (name,))
             return dict(attempts=[dict(attempt(row), verdicts=[p['verdict'] for p in row['data'].get('part_outcomes', [])]) for row in rows])
@@ -185,6 +180,8 @@ def change(conn, name, path, body):
         data['draft'] = body.get('draft', '')
     elif action == 'submit':
         state = 'verifying'
+        if body.get('mode') == 'give_up':  # «Не смог решить»: разбор открыт без своего решения
+            data.setdefault('help', []).append(dict(kind='solution'))
     elif action == 'complete' and state == 'verifying':
         state = 'completed'
         data.update({k: body[k] for k in ('part_outcomes','effective_support','reflection','freshness','error_tag','error_rule') if k in body})

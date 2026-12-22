@@ -10,7 +10,7 @@ import {dismissBootSplash,warnModuleFailure} from './splash';
 document.documentElement.dataset.ui=import.meta.env.VITE_CRUCIBLE_UI==='0'?'plain':'v4';
 migrateBrowserStorage(localStorage);
 const root=createRoot(document.getElementById('root')!);
-type Session={csrf:string;demo_profile?:boolean};
+type Session={csrf:string};
 
 window.addEventListener('vite:preloadError',warnModuleFailure);
 
@@ -24,7 +24,7 @@ async function enter(session:Session){
   setCsrf(session.csrf);
   const {default:App}=await loadApp();
   sessionStorage.setItem(SESSION_HINT,'1');
-  root.render(<App demoProfile={!!session.demo_profile} onLogout={showLogin}/>);
+  root.render(<App onLogout={showLogin}/>);
 }
 
 function showLogin(){

@@ -11,27 +11,8 @@ export type AtlasDiscipline = {
 export type AtlasMaterial = {
   id: string; title: string; materials: {core?: boolean; theory?: boolean};
   skill_ids?: string[]; prerequisites?: string[]; provenance?: {kind?: string};
-  role?: 'canonical' | 'digest'; track_ids?: string[];
+  role?: 'canonical' | 'digest';
 };
-export type TrackMeta = {
-  id: string;
-  title: string;
-  subtitle?: string;
-  description?: string;
-  badge_label?: string;
-  sections: string[];
-  section_order?: string[];
-  skill_ids: string[];
-  default_daily_new_count?: number;
-  default_daily_review_cap?: number;
-  default_contest_minutes?: number;
-  pass_threshold_percent?: number | null;
-  mock_contests?: MockContestMeta[];
-  /** Обзор библиотеки: трактат → колонна (id дисциплины) только в этом треке. */
-  library_moves?: Record<string, string>;
-};
-/** Пробный вариант экзамена из описания трека: фиксированный набор задач. */
-export type MockContestMeta = {id: string; title: string; description?: string; duration_minutes: number; problem_ids: string[]};
 export type AtlasProblem = {
   id: string;
   title: string;
@@ -40,10 +21,8 @@ export type AtlasProblem = {
   section: string;
   level: string;
   pool?: string;
-  answer_format?: 'proof' | 'numeric' | 'single_choice' | 'code';
   theory_sections?: string[];
 };
-export type AtlasSkill = {skill_id: string; transfer_confirmed?: boolean; state: string; skill_title?: string};
 
 const SECTION_RANK: Record<string, number> = {
   linalg: 0, linear_algebra: 0,
@@ -251,14 +230,6 @@ export const atlasDisciplines: AtlasDiscipline[] = [
   ]},
 ];
 
-// Курс ML исторически хранится под префиксом sq-ml-, но живёт в Атласе, а не в Сайд-квестах.
-export function isLibraryCourseId(id?: string | null): boolean {
-  return Boolean(id?.startsWith('sq-ml-'));
-}
-export function isSideQuestId(id?: string | null): boolean {
-  return Boolean(id?.startsWith('sq-')) && !isLibraryCourseId(id);
-}
-
 // Учебный порядок тем по основным источникам (Strang 18.06SC, Apostol Vol. 1 & 2,
 // Blitzstein–Hwang гл. 1–10, MIT 18.05 / STAT 415, Lehman–Leighton–Meyer / MIT 6.042J + 6.006,
 // MIT 18.03SC). Сводные модули (*-C0*) идут после базовых конспектов, на которые опираются;
@@ -423,30 +394,21 @@ export const disciplineSeries: Record<string, string[]> = {
 
 export type ColumnRow<M extends AtlasMaterial = AtlasMaterial> = {material: M; problems: AtlasProblem[]};
 
-/** Строки колонны обзора: серия дисциплины с переносами трека, только опубликованное и относящееся к треку. */
+/** Строки колонны обзора: серия дисциплины, только опубликованное. */
 export function columnRows<M extends AtlasMaterial>(
   discipline: AtlasDiscipline,
   materials: M[],
   problems: AtlasProblem[],
-  track?: TrackMeta | null,
 ): ColumnRow<M>[] {
-  const moves = track?.library_moves || {};
   const byId = new Map(materials.map(m => [m.id, m]));
   const own = disciplineSeries[discipline.id]
     || sortMaterials(discipline.topics.flatMap(t => topicMaterials(t, materials, problems)), materials).map(m => m.id);
-  const ids = [
-    ...own.filter(id => !moves[id] || moves[id] === discipline.id),
-    ...Object.keys(moves).filter(id => moves[id] === discipline.id && !own.includes(id)),
-  ];
-  const allowed = track?.skill_ids?.length ? new Set(track.skill_ids) : null;
   const rows: ColumnRow<M>[] = [];
-  for (const id of new Set(ids)) {
+  for (const id of new Set(own)) {
     const material = byId.get(id);
     if (!material || !(material.materials.core || material.materials.theory)) continue;
-    if (material.role === 'digest' && !(track && material.track_ids?.includes(track.id))) continue;
+    if (material.role === 'digest') continue;
     const bound = legacyProbability.includes(id) ? [] : problems.filter(p => p.topic_id === id && (!p.pool || p.pool === 'train'));
-    const scoped = allowed ? bound.filter(p => allowed.has(p.primary_skill_id)) : bound;
-    if (allowed && !scoped.length && !(material.skill_ids || []).some(s => allowed.has(s))) continue;
     rows.push({material, problems: sortProblems(bound)});
   }
   return rows;
@@ -505,10 +467,9 @@ export function nextOrderedMaterial(
   materials: AtlasMaterial[],
   currentKind?: 'core' | 'theory',
 ): {material: AtlasMaterial; kind: 'core' | 'theory'} | undefined {
-  const isSideQuest = isSideQuestId(currentId);
   const series = data140.includes(currentId) ? data140 : legacyProbability.includes(currentId) ? legacyProbability : null;
   const published = sortMaterials(
-    materials.filter(m => (series ? series.includes(m.id) : isSideQuestId(m.id) === isSideQuest) && (m.materials?.core || m.materials?.theory)),
+    materials.filter(m => (!series || series.includes(m.id)) && (m.materials?.core || m.materials?.theory)),
     materials,
   );
   const idx = published.findIndex(m => m.id === currentId);
@@ -541,31 +502,6 @@ export function materialProblems(
 
 export function isDigestMaterial(m: AtlasMaterial): boolean {
   return m.role === 'digest' || m.provenance?.kind === 'track_digest';
-}
-
-export function isProblemInTrack(problem: Pick<AtlasProblem, 'primary_skill_id' | 'section'>, track?: TrackMeta | null): boolean {
-  if (track?.skill_ids?.length) return track.skill_ids.includes(problem.primary_skill_id);
-  return !track?.sections?.length || track.sections.includes(problem.section);
-}
-
-export function isTopicInTrack(topic: AtlasTopic, track?: TrackMeta | null): boolean {
-  if (!track) return true;
-  if (track.skill_ids?.length) {
-    const allowed = new Set(track.skill_ids);
-    return topic.skills.some(s => allowed.has(s));
-  }
-  return true;
-}
-
-export function isDisciplineInTrack(discipline: AtlasDiscipline, track?: TrackMeta | null): boolean {
-  if (!track) return true;
-  if (track.sections?.length && !discipline.sections.some(sec => track.sections.includes(sec))) {
-    return false;
-  }
-  if (track.skill_ids?.length) {
-    return discipline.topics.some(t => isTopicInTrack(t, track));
-  }
-  return true;
 }
 
 /** Дисциплина материала: по месту темы в атласе, иначе по префиксу идентификатора. */

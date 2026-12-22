@@ -1,0 +1,26 @@
+#!/bin/bash
+# Собирает отдельную папку для показа: только стенд, его интерфейс и материалы.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+target=${1:-$HOME/PycharmProjects/Crucible-Lite}
+if [ -e "$target" ] && [ ! -e "$target/.crucible-lite" ]; then
+  echo "$target уже существует и создана не этим скриптом" >&2; exit 1
+fi
+mkdir -p "$target"
+touch "$target/.crucible-lite"
+rsync -a --delete --exclude=.secrets --exclude=.env --exclude=__pycache__ \
+  --exclude={README,SHOW,DEFENSE,TICKETS,VERIFICATION}.md --exclude=drill.py --exclude=export lite "$target/"
+mkdir -p "$target"/{apps,content,bvs/dz09}
+rsync -a --delete --exclude=node_modules --exclude=dist --exclude=public/pyodide apps/web "$target/apps/"
+rsync -a --delete content/problems "$target/content/"
+rsync -a --delete --exclude='sq-*' content/topics "$target/content/"
+rsync -a --delete bvs/dz09/grafana "$target/bvs/dz09/"
+cp lite/SHOW.md "$target/README.md"
+sed -i '' -e '/drill)/d' -e 's/ | drill \[номера\]//' "$target/lite/stand"
+# Те же пароли, сертификат и доступ к кластеру. Без журналов и резервных копий.
+mkdir -p "$target/lite/.secrets/bvs"
+chmod 700 "$target/lite/.secrets"
+for file in owner viewer app db monitor grafana kube server.key server.crt bvs/graylog-admin bvs/graylog.env; do
+  cp -p "lite/.secrets/$file" "$target/lite/.secrets/$file"
+done
+echo "Готово: $target"

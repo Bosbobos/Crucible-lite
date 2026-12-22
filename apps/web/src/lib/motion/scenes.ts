@@ -456,28 +456,8 @@ export function sheetScene(spec: SheetSpec): Scene {
 /** Ромб печати экрана в шапке листа (ScreenSeal) — выжигается вместе с сигилами. */
 const SEAL = '.screen-seal-d';
 
-/** Контест: конструктор пробника и история. */
-export const contestScene = sheetScene({root: '.contest-workspace', sheets: '.contest-builder', cards: '.contest-result-row', sigils: SEAL, plain: '.contest-history > h2'});
-/** Идущий контест и его итоги: лист условий, таймер, карточки заданий. */
-export const contestRunScene = sheetScene({
-  root: '.contest-workspace', sheets: '.desk-frame', cards: '.contest-timer-box, .contest-problem-strip > *, .problem-paper, .contest-answer-pane',
-});
-/** Разбор: шапка с показателями, журнал ошибок, вопросы, летопись. */
-export const reviewScene = sheetScene({
-  root: '.rv', sheets: '.rv-sheet:not(.rv-card)', cards: '.rv-card', sigils: '.rv-sigil:not(.is-small), ' + SEAL,
-  counts: '.rv-hud-value', segs: '.rv-hud .rv-seg', corners: '.rv-corners, .rv-corner', plain: '.rv-filters',
-});
-/** Сайд-квесты: шапка флигеля, карточки направлений и модулей, дорожная карта ветки. */
-export const sideQuestsScene = sheetScene({
-  root: '.side-quests-page', sheets: '.sq-head-sheet, .sq-quest-detail', sigils: SEAL, cards: '.sq-quest-card, .sq-topic-card, .sq-step',
-});
 /** Банк задач: лист и карточки задач. */
 export const bankScene = sheetScene({root: '.problem-bank', sheets: '.problem-bank', cards: '.bank-task-card', sigils: SEAL});
-/** Пометы на полях: лист помет и группы. */
-export const notesScene = sheetScene({root: '.library-atlas[data-scale="notes"]', sheets: '.atlas-notes-folio', cards: '.atlas-notes-group', sigils: SEAL});
-/** Настройки: шапка и панели настроек. */
-export const settingsScene = sheetScene({root: '.settings-page', sheets: '.settings-head, .settings-sheet', sigils: SEAL});
-
 /* ---------- Вспышка темы в Библиотеке (переход из открытой теории) ---------- */
 /**
  * Строка трактата, из которого пришли, разгорается углём: по её кромкам слева направо бежит искра,

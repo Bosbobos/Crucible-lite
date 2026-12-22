@@ -22,8 +22,6 @@ export type DeskTheoryState={
  title?:string;
  atlasDiscipline?:string;
  atlasTopic?:string;
- sideQuest?:string;
- sideQuestBlock?:string;
 };
 
 const DESK_THEORY_KEY='crucible-desk-theory';
@@ -72,20 +70,12 @@ export function describeNavRoute(
   return {kind:'Задача',label:r.attemptId||'Стол · Задача'};
  }
  if(r.page==='today')return {kind:'План',label:'Сегодня'};
- if(r.page==='life')return {kind:'Жизнь',label:r.lifeView==='day'?(r.lifeDate||'Лист дня'):r.lifeView==='retro'?'Ретроспектива':'Покои'};
- if(r.page==='contest')return {kind:'Контест',label:r.contestId?`Контест ${r.contestId}`:'Контест'};
  if(r.page==='library'){
-  if(r.notes)return {kind:'Пометы',label:'Пометы на полях'};
   const d=atlasDisciplines.find(item=>item.id===r.atlasDiscipline);
   const t=d?.topics.find(item=>item.id===r.atlasTopic);
   if(t&&d)return {kind:'Атлас',label:`${t.title} · ${d.title}`};
   if(d)return {kind:'Атлас',label:d.title};
   return {kind:'Раздел',label:'Библиотека'};
- }
- if(r.page==='side-quests')return {kind:'Раздел',label:'Сайд-квесты'};
- if(r.page==='settings')return {kind:'Раздел',label:'Настройки'};
- if(r.page==='review'){
-  return {kind:'Разбор',label:r.reviewTab==='questions'?'Вопросы':r.reviewTab==='history'?'История попыток':'Журнал ошибок'};
  }
  return {kind:'Раздел',label:'Сегодня'};
 }

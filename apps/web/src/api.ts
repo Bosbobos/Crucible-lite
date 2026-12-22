@@ -1,5 +1,4 @@
 // HTTP-слой веб-клиента: чтения, команды с command_id и журнал команды с неизвестным исходом.
-import type {CommandBody} from './contracts.gen';
 
 export type ApiError=Error&{status?:number};
 
@@ -8,7 +7,6 @@ const PENDING_KEY='crucible-pending-command';
 let csrf='';
 let commandInFlight=false;
 
-export const getCsrf=()=>csrf;
 export function setCsrf(value:string){csrf=value;}
 
 /** Есть ли сохранённая команда, исход которой клиент не узнал (сеть оборвалась после отправки). */
@@ -47,9 +45,8 @@ export const fetchProblemStatement=(path:string,signal?:AbortSignal):Promise<{st
 
 /**
  * Изменяющая команда: новый command_id, журнал в localStorage до ответа и один повтор при сбое сети/5xx.
- * Тип T — модель тела из contracts.gen.ts (без command_id).
  */
-export async function send<T extends object=Record<string,unknown>,R=any>(path:string,method:string,body:CommandBody<T>):Promise<R>{
+export async function send<T extends object=Record<string,unknown>,R=any>(path:string,method:string,body:T):Promise<R>{
   if(localStorage.getItem(PENDING_KEY))throw new Error('Есть команда с неизвестным исходом. Повторите её через уведомление о неподтверждённой команде.');
   const payload={command_id:uid(),...body};
   localStorage.setItem(PENDING_KEY,JSON.stringify({path,method,payload}));

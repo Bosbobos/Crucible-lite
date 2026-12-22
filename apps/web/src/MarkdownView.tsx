@@ -9,7 +9,7 @@ import {Children, cloneElement, isValidElement, useContext, useMemo, useRef} fro
 import type {ReactNode, ReactElement, RefObject} from 'react';
 import {parseTheoryReference, StudyNavigation} from './StudyNavigation';
 import {VaultExercise} from './VaultExercises';
-import {AntifraudWidget, AsdWidget, InteractiveCodeBlock, MermaidDiagram, NotebookCell} from './LazyModules';
+import {AsdWidget, CodeExample, NotebookCell} from './LazyModules';
 import {useMathFit} from './mathLayout';
 import {TermLink} from './TermLink';
 
@@ -173,12 +173,10 @@ export function MathText({text, anchors = false, inline = false, spaciousMath = 
         const code=Children.toArray(children).find(isValidElement) as ReactElement<{className?:string;children?:ReactNode}>|undefined;
         const language=code?.props.className,raw=plainText(code?.props.children);
         if(language==='language-vault-exercise'){try{return <VaultExercise key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось прочитать блок конспекта.</p>;}}
-        if(language==='language-af-widget'){try{return <AntifraudWidget key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить интерактивный блок.</p>;}}
         if(language==='language-asd-widget'){try{return <AsdWidget key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить интерактивную диаграмму.</p>;}}
         if(language==='language-py-cell'){try{return <NotebookCell key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить ячейку Python.</p>;}}
-        if(language==='language-asd-code'){try{return <InteractiveCodeBlock key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить интерактивный кодовый блок.</p>;}}
+        if(language==='language-asd-code'){try{return <CodeExample key={raw} data={JSON.parse(raw)}/>;}catch{return <p>Не удалось отобразить интерактивный кодовый блок.</p>;}}
         if(language==='language-vault-anchor')return <span id={'theory-block-'+raw.trim()} aria-hidden="true"/>;
-        if(language==='language-mermaid')return <MermaidDiagram key={raw} text={raw}/>;
         return <pre>{children}</pre>;
       },
       ...(anchors ? {

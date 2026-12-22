@@ -1,8 +1,8 @@
-// События «Тления»: проверка и награда, подсказка, ожидание вердикта, контракты дня, экипировка
+// События «Тления»: итоги проверки, подсказка, ожидание ответа, контракты дня
 // (PRINCIPLES.md, «Движение» → «Интерактив, проверка и планируемые микро-анимации»).
 // Играют только в момент события, а не при каждой перерисовке: повторный заход на тот же экран их не повторяет.
 import {useEffect, useRef, type RefObject} from 'react';
-import {EASE, SMOOTH, cornerSpark, edgePaths, hasRunning, inscribe, later, leaves, outlinePaths, overlay, play, reducedMotion, smolder} from './engine';
+import {SMOOTH, edgePaths, hasRunning, inscribe, later, leaves, outlinePaths, overlay, play, reducedMotion, smolder} from './engine';
 
 const OUT = 'cubic-bezier(.2,.8,.2,1)';
 const MOON = 'rgba(176,188,232,.5)';
@@ -41,54 +41,13 @@ function contourSpark(el: HTMLElement, delay = 0, dur = 420) {
   later(delay + dur + 200, () => svg.remove());
 }
 
-/* ---------- Проверка и награда ---------- */
-
-let verdictExpected = 0;
-/** Нажата проверка: следующий вердикт пришёл в ответ на неё и должен проступить «Надписью». */
-export function expectVerdict() {verdictExpected = performance.now();}
-function takeVerdict() {
-  const fresh = verdictExpected > 0 && performance.now() - verdictExpected < 60_000;
-  verdictExpected = 0;
-  return fresh;
-}
-
-/**
- * Вердикт автопроверки. Засчитано: «Надпись», тёплый луч, искры по контуру и уголкам.
- * Не засчитано: холодный лунный свет и серебряная «Надпись», без красного и без золота.
- */
-export function verdictReveal(panel: HTMLElement | null | undefined, title: HTMLElement | null | undefined, pass: boolean) {
-  if (!panel || reducedMotion()) return;
-  play(panel, [{opacity: 0}, {opacity: 1}], {duration: 260, easing: 'ease-out'});
-  inscribe(title, {delay: 120, moon: !pass});
-  sweep(panel, pass ? beam() : MOON, {delay: 80});
-  if (!pass) return;
-  contourSpark(panel, 160, 520);
-  panel.querySelectorAll<HTMLElement>('.corner,.gc,[class*="corner-pair"]').forEach((c, i) => cornerSpark(c, 300 + i * 60));
-}
-
-/** Баннер автопроверки: проступает, только если вердикт пришёл после нажатия «Проверить». */
-export function useVerdictMotion(ref: RefObject<HTMLElement | null>, titleSel: string, pass: boolean | null) {
-  const played = useRef(false);
-  useEffect(() => {
-    if (pass === null || played.current) return;
-    played.current = true;
-    if (takeVerdict()) verdictReveal(ref.current, ref.current?.querySelector<HTMLElement>(titleSel), pass);
-  }, [pass, ref, titleSel]);
-}
+/* ---------- Итоги проверки ---------- */
 
 /** Итоги проверки: заголовок-событие — «Надписью» (лунной, если попытка не засчитана), по карточке проходит луч. */
 export function summaryReveal(card: HTMLElement | null | undefined, pass: boolean) {
   if (!card || reducedMotion()) return;
   inscribe(card.querySelector<HTMLElement>('.reward-breakdown-head h2'), {delay: 100, moon: !pass});
   sweep(card, pass ? beam() : MOON, {delay: 60, dur: 1100});
-}
-
-/** Новый уровень: восход снизу вверх по панели опыта, «Новый уровень» — «Надписью», золотая искра по контуру панели. */
-export function levelUpReveal(panel: HTMLElement | null | undefined) {
-  if (!panel || reducedMotion()) return;
-  sweep(panel, GOLD, {rise: true, dur: 1100});
-  inscribe(panel.querySelector<HTMLElement>('.atlas-levelup-banner strong'), {delay: 260});
-  contourSpark(panel, 420, 560);
 }
 
 /* ---------- Подсказка ---------- */
@@ -226,20 +185,4 @@ export function useTodayMarks(root: RefObject<HTMLElement | null>, doneIds: stri
       if (card) deckCardBurn(card);
     });
   }, [deckId]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
-/* ---------- Экипировка ---------- */
-
-/** Предмет надет: искра по слоту, слот коротко тлеет, на фигуре героя — мягкий рассвет. */
-export function equipGlow(slot: HTMLElement | null | undefined, figure: HTMLElement | null | undefined) {
-  if (reducedMotion()) return;
-  if (slot) {
-    contourSpark(slot, 0, 380);
-    play(slot, [{filter: 'drop-shadow(0 0 0 transparent)'}, {filter: 'drop-shadow(0 0 4px rgba(255,190,110,.7))', offset: .3}, {filter: 'drop-shadow(0 0 0 transparent)'}], {duration: 760, easing: SMOOTH});
-  }
-  if (figure) play(figure, [
-    {filter: 'brightness(1) sepia(0) drop-shadow(0 0 0 transparent)'},
-    {filter: 'brightness(1.07) sepia(.18) drop-shadow(0 0 10px rgba(255,190,110,.35))', offset: .35},
-    {filter: 'brightness(1) sepia(0) drop-shadow(0 0 0 transparent)'},
-  ], {duration: 1100, delay: 120, easing: EASE});
 }

@@ -42,7 +42,6 @@ import type {AtlasProblem} from './LibraryAtlasModel';
 import {TheoryProblemPanel} from './TheoryProblemPanel';
 import type {ActiveAttemptSummary, EmbeddedProblemTarget} from './TheoryProblemPanel';
 import {THEORY_WIDTH, useLayoutWidth} from './WidthControl';
-import {TheoryMaterialContext} from './TheoryCodeModel';
 import './reader-editorial.css';
 import './reader-sheet.css';
 import {useReaderTouch} from './readerTouch';
@@ -812,7 +811,7 @@ export function TheoryReader({
       {!sheet&&navNode}
       {!lab&&chapters.length>1&&<nav className="reader-turner reader-progress" aria-label="Перелистывание разделов">
         <span className="reader-progress-label num" aria-hidden="true">Раздел <b>{String(index+1).padStart(2,'0')}</b> / {String(chapters.length).padStart(2,'0')}</span>
-        <span className="reader-segments">{chapters.map((chapterItem,i)=><button
+        <span className="reader-segments">{chapters.map((_chapter,i)=><button
           key={i}
           type="button"
           className={(readSet.has(i)?'is-read':'')+(i===index?' is-current':'')}
@@ -933,7 +932,6 @@ export function TheoryReader({
           onClick={handleHighlightActivate}
           onKeyDown={handleHighlightActivate}
         >
-          <TheoryMaterialContext.Provider value={{topicId:material.id,materialKind:material.kind==='core'?'core':'theory'}}>
             {chapters.map((chapterItem,i)=>{
               if(!seen.includes(i))return null;
               const spread=editorial?chapterSpread(chapterItem.text):null,opener=!!spread&&spread.plan.length>1;
@@ -946,7 +944,6 @@ export function TheoryReader({
                 </>:<MathText text={chapterItem.text} anchors spaciousMath/>}
               </div>;
             })}
-          </TheoryMaterialContext.Provider>
         </div>
 
         {material.widget==='vault-indicators'&&<div hidden={!lab} className="theory-lab"><VaultLab/></div>}

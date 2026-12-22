@@ -17,3 +17,24 @@ export const sections:Record<string,string>={
  ml_interview:'ML · Собеседование',
 };
 export const skillLabels:Record<string,string>={not_seen:'Нет завершённых попыток',learning:'Требует разбора',practicing:'В работе',transfer_confirmed:'Перенос подтверждён',review_due:'Пора повторить',insufficient_bank:'Мало размеченных семейств'};
+
+export type ErrorTagId =
+  | 'wrong_method'
+  | 'theory_gap'
+  | 'missing_step'
+  | 'careless'
+  | 'misread'
+  | 'edge_case'
+  | 'off_by_one'
+  | 'complexity_tle';
+
+export const ERROR_TAG_LABELS: Record<ErrorTagId, string> = {
+  wrong_method: 'Не выбрал метод',
+  theory_gap: 'Забыл формулу / условие',
+  missing_step: 'Пропустил шаг / случай',
+  careless: 'Арифметика / невнимательность',
+  misread: 'Не понял условие',
+  edge_case: 'Краевой случай',
+  off_by_one: 'Ошибка на ±1 / границы',
+  complexity_tle: 'Сложность / TLE',
+};

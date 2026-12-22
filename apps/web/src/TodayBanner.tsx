@@ -1,10 +1,8 @@
 import type React from 'react';
 import {MathText} from './MarkdownView';
-import type {CharacterState} from './Character';
-import {rewardCriteria, rewardProgressShort} from './Character';
 import {discipline} from './disciplines';
 
-import type {CatalogProblem, CharacterSummary} from './domainTypes';
+import type {CatalogProblem} from './domainTypes';
 
 // Центры пилястр и арки на арте стены (координаты 2000×667, см. public/ui-v8/today-wall.webp).
 const PILASTERS = [77, 330, 583, 834, 1084, 1338];
@@ -29,60 +27,31 @@ export type BannerTask = {
   problem: CatalogProblem;
 };
 
-function levelXp(s: CharacterSummary) {
-  const threshold = 100 * (s.level - 1) + 8 * (s.level - 1) * (s.level - 2);
-  const max = s.next_level ? Math.max(1, s.next_level.total_xp - threshold) : 1;
-  const value = s.next_level ? Math.max(0, Math.min(max, s.xp - threshold)) : 1;
-  return {value, max};
-}
-
-function HeroInNiche({character, onOpen}: {character: CharacterState; onOpen: (opener: HTMLElement) => void}) {
-  const {data} = character, s = data.summary;
-  const figure = <><span className="today-hero-shadow" aria-hidden="true"/><div className="today-hero-figure"><img src="/character/gallery/ARM-00.webp" alt="Паладин" style={{height:"100%",width:"100%",objectFit:"contain"}}/></div></>;
-  if (!s) return <div className="character-dashboard today-hero">{figure}</div>;
-  const xp = levelXp(s);
-  const xpText = s.level === 60 ? 'Хроники' : `${xp.value} / ${xp.max} XP`;
-  // Живой прогресс до следующей награды: условие из каталога, а не только название.
-  const reward = data.catalog?.items.find(i => i.id === s.next_reward?.id) || s.next_reward;
-  const goalProgress = reward ? rewardProgressShort(reward, s) : null;
-  const goalTitle = reward ? `Следующая награда: ${s.next_reward?.name} — ${rewardCriteria(reward, s) || ''}` : undefined;
+function Hero() {
   return <div className="character-dashboard today-hero">
-    {figure}
-    <button type="button" className="today-hero-plaque" aria-label={`Открыть персонажа: ${s.rank.name}, уровень ${s.level}`} onClick={e => onOpen(e.currentTarget)}>
-      <span className="v8-level-sigil" aria-hidden="true"><i/><b>{s.level}</b></span>
-      <span className="today-hero-name">{s.rank.name}</span>
-      <span className="xp-label"><strong className="sr-only">Уровень {s.level}</strong><span className="today-hero-xpbar" aria-hidden="true"><i style={{width: `${Math.round((xp.value / xp.max) * 100)}%`}}/></span><span>{xpText}</span></span>
-      {s.next_reward?.name && <><span className="today-hero-sep" aria-hidden="true"/><span className="today-hero-goal" title={goalTitle}>{s.next_reward.name}{goalProgress && <small> · {goalProgress}</small>}</span></>}
-    </button>
+    <span className="today-hero-shadow" aria-hidden="true"/>
+    <div className="today-hero-figure"><img src="/character/gallery/ARM-00.webp" alt="Паладин" style={{height: '100%', width: '100%', objectFit: 'contain'}}/></div>
   </div>;
 }
 
 export function TodayBanner({
   dateLabel,
   subtitle,
-  actions,
   hud,
   task,
   sections,
   busy,
   onTask,
-  character,
-  showHero,
-  onOpenHero,
   dayDone,
   onExtra,
 }: {
   dateLabel: string;
   subtitle: string;
-  actions?: React.ReactNode;
   hud: React.ReactNode;
   task: BannerTask | null;
   sections: Record<string, string>;
   busy: boolean;
   onTask: () => void;
-  character: CharacterState;
-  showHero: boolean;
-  onOpenHero: (opener: HTMLElement) => void;
   /** Все контракты закрыты: спокойная итоговая плашка вместо пустоты. */
   dayDone?: DayDone | null;
   onExtra?: () => void;
@@ -110,7 +79,7 @@ export function TodayBanner({
     <div className="today-banner-content">
       <div className="v8-eyebrow today-banner-date"><i aria-hidden="true"/>{dateLabel}<span aria-hidden="true"/></div>
       <h1>Сегодня</h1>
-      <div className="today-banner-sub"><p>{subtitle}</p>{actions && <div className="today-banner-actions">{actions}</div>}</div>
+      <div className="today-banner-sub"><p>{subtitle}</p></div>
       {hud}
       {problem && <div className={`today-task-plate disc-${disc.key}`} aria-label={task?.kind === 'next' ? 'Следующий контракт' : 'Текущая попытка'}>
         <span className="v8-corner-sm" aria-hidden="true"/>
@@ -130,6 +99,6 @@ export function TodayBanner({
       </div>}
     </div>
 
-    {showHero && <HeroInNiche character={character} onOpen={onOpenHero}/>}
+    <Hero/>
   </section>;
 }

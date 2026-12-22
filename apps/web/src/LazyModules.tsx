@@ -31,19 +31,13 @@ function lazyPreload<C extends ComponentType<any>>(load: () => Promise<C>, fallb
   return Object.assign(Preloaded, {preload});
 }
 
-const editorFallback = <LazyFallback label="Загрузка редактора…"/>, screenFallback = <LazyFallback minHeight={240}/>;
+const editorFallback = <LazyFallback label="Загрузка редактора…"/>;
 /** ref пробрасывается: в React 19 это обычный проп, он доходит до forwardRef-редактора. */
 export const MathEditor = lazyPreload(() => import('./MathEditor').then(m => m.MathEditor), editorFallback);
 export const PythonEditor = lazyPreload(() => import('./PythonEditor').then(m => m.PythonEditor), editorFallback);
-export const AntifraudWidget = lazyPreload(() => import('./AntifraudWidgets').then(m => m.AntifraudWidget), <LazyFallback/>);
 export const AsdWidget = lazyPreload(() => import('./AsdWidgets').then(m => m.AsdWidget), <LazyFallback/>);
 export const NotebookCell = lazyPreload(() => import('./NotebookCell').then(m => m.NotebookCell), <LazyFallback/>);
-export const InteractiveCodeBlock = lazyPreload(() => import('./InteractiveCodeBlock').then(m => m.InteractiveCodeBlock), <LazyFallback/>);
-export const MermaidDiagram = lazyPreload(() => import('./MermaidDiagram').then(m => m.MermaidDiagram), <LazyFallback label="Построение схемы…" minHeight={96}/>);
-export const PaperDollLab = lazyPreload(() => import('./PaperDollLab').then(m => m.PaperDollLab), screenFallback);
-export const ContestWorkspace = lazyPreload(() => import('./ContestWorkspace').then(m => m.ContestWorkspace), screenFallback);
-export const SideQuests = lazyPreload(() => import('./SideQuests').then(m => m.SideQuests), screenFallback);
-export const ReviewPage = lazyPreload(() => import('./ReviewPage').then(m => m.ReviewPage), screenFallback);
+export const CodeExample = lazyPreload(() => import('./CodeExample').then(m => m.CodeExample), <LazyFallback/>);
 
 const idle = (fn: () => void, timeout: number) => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(fn, {timeout});
@@ -55,11 +49,9 @@ export function prefetchEditors() {
   idle(() => {void MathEditor.preload().catch(() => {}); void PythonEditor.preload().catch(() => {});}, 5000);
 }
 
-// Экраны из своих чанков (Контест, Разбор, Сайд-квесты) — тоже в простое после старта: первый вход на них без заглушки.
-// Виджеты теории тяжелее (АСД ~105 КБ) и нужны реже — их грузим следом, с большим запасом по времени.
+// Виджеты теории (АСД ~105 КБ) нужны реже — их грузим следом, с большим запасом по времени.
 if (typeof window !== 'undefined') {
-  idle(() => [ContestWorkspace, ReviewPage, SideQuests].forEach(c => void c.preload().catch(() => {})), 6000);
-  idle(() => [InteractiveCodeBlock, AntifraudWidget, AsdWidget].forEach(c => void c.preload().catch(() => {})), 15000);
+  idle(() => [CodeExample, AsdWidget].forEach(c => void c.preload().catch(() => {})), 15000);
 }
 
 export function LazyFallback({label = 'Загрузка…', minHeight = 120}: {label?: string; minHeight?: number}) {

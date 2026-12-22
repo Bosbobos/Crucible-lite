@@ -1,6 +1,8 @@
 # Local secrets, kubeconfig, TLS keys, passwords, backups
 .secrets/
 lite/.secrets/
+.env
+lite/.env
 
 # Frontend dependencies and build artifacts
 node_modules/

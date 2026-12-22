@@ -2,16 +2,7 @@ import {useEffect, useState} from 'react';
 import {ErrorNotice, InlineLoading} from './Feedback';
 import {MathText} from './MarkdownView';
 import type {AtlasProblem} from './LibraryAtlasModel';
-
-const SECTION_LABELS: Record<string, string> = {
-  probability: 'Вероятности',
-  statistics: 'Статистика',
-  calculus: 'Математический анализ',
-  multivariable: 'Многомерный анализ',
-  linalg: 'Линейная алгебра',
-  ode: 'Дифференциальные уравнения',
-  combinatorics: 'Комбинаторика',
-};
+import {sections} from './studyLabels';
 
 export type EmbeddedProblemTarget = {
   id: string;
@@ -192,7 +183,7 @@ export function TheoryProblemPanel({
             {(selectedProblem.section || selectedProblem.level) && (
               <small>
                 {[
-                  SECTION_LABELS[selectedProblem.section] || selectedProblem.section,
+                  sections[selectedProblem.section] || selectedProblem.section,
                   selectedProblem.level && `уровень ${selectedProblem.level}`,
                   solvedIds?.has(selectedProblem.id) && '✓ решена',
                 ]

@@ -8,8 +8,8 @@ export type ScreenSealId = 'contest' | 'library' | 'bank' | 'notes' | 'review' |
 
 const SEALS: Record<ScreenSealId, {icon: string; no: string}> = {
   contest: {icon: 'contest', no: 'III'},
-  library: {icon: 'library', no: 'IV'},
-  bank: {icon: 'collection', no: 'IV·i'},
+  library: {icon: 'library', no: 'III'},
+  bank: {icon: 'collection', no: 'III·i'},
   notes: {icon: 'notes', no: 'IV·ii'},
   review: {icon: 'questions', no: 'V'},
   sidequests: {icon: 'sidequests', no: 'VI'},

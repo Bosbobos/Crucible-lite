@@ -48,7 +48,6 @@ import {
   isSideQuestId,
   materialProblems,
   nextOrderedMaterial,
-  sortMaterials,
   sortProblems,
   topicProblems,
   rememberAtlasReading,
@@ -71,7 +70,7 @@ import type {ApiError} from './api';
 import type {Attempt, AttemptHistoryItem, Catalog, CatalogProblem, CharacterSummary, ExportJob, JsonRecord, LearningSettings, MaterialPanel, NextHarderResponse, PracticeAttemptsResponse, PracticeCurrentResponse, PracticeReviewQueueResponse, ProgressResponse, ReviewQuestion, TodayResponse} from './domainTypes';
 import type {ErrorTagId} from './ErrorLog';
 import {displayReason, sections, skillLabels} from './studyLabels';
-import {ExtensionBank, ProblemBank, ProblemPreview} from './ProblemBank';
+import {ProblemBank, ProblemPreview} from './ProblemBank';
 import {describeNavRoute, isVisible, readDeskMode, readDeskTheory, subscribeVisibility, writeDeskMode, writeDeskTheory} from './deskState';
 import type {DeskTheoryState} from './deskState';
 import {dismissBootSplash,warnModuleFailure} from './splash';
@@ -82,16 +81,6 @@ import './mobile.css';
 
 
 installLatexCopyHandler();
-
-// Не собираем сотни скрытых карточек до первого раскрытия списка. Ссылки с фильтрами
-// по-прежнему восстанавливают поле поиска и выбранный раздел при загрузке.
-function LibraryCatalog({filtered,children}:{filtered:boolean;children:()=>React.ReactNode}){
- const [opened,setOpened]=useState(false);
- return <details className="atlas-catalog" onToggle={event=>{if(event.currentTarget.open)setOpened(true);}}>
-   <summary>Все трактаты и задачи списком</summary>
-   {(opened||filtered)&&children()}
- </details>;
-}
 
 function formatMaterialLoadError(err:unknown):string{
  const status=(err as ApiError|undefined)?.status;
@@ -856,10 +845,10 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
  useLayoutEffect(()=>{document.documentElement.classList.toggle('motion-moon',page==='life');},[page]);
  const screenHasMotion=useScreenHasMotion();
  if(paperDollLab&&character.data.catalog)return <main className="main"><PaperDollLab items={character.data.catalog.items}/></main>;
- return <TheoryNotesContext.Provider value={theoryNotes}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px','--sheet-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
+ return <TheoryNotesContext.Provider value={null}><TheoryCodeContext.Provider value={theoryCode}><StudyNavigation.Provider value={{material:readMaterial,problem:openProblemFromLink,lab:()=>{}}}><div data-ui="v4" className={'shell'+(heroPanel.pinned?' shell-pinned':'')+(focusMode?' study-focus':'') + (visiblePanel && ['practice','library','side-quests'].includes(page) ? ' shell-reading' : '') + (practiceEmbeddedNav ? ' shell-practice' : '')} style={{'--theory-width':theoryWidth.value+'px',...(practiceWidth.isCustom?{'--practice-width':practiceWidth.value+'px','--sheet-width':practiceWidth.value+'px'}:{})} as React.CSSProperties}>
    <aside className="sidebar">
      <a className="brand" href="#" aria-label="Crucible — на главную" onClick={e=>{e.preventDefault();navigate('today');}}><div className="brandmark small" aria-hidden="true"><CrucibleSigil/></div><strong>Crucible<span>Математика</span></strong></a>
-     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)} onPointerEnter={id==='practice'?warmDeskEditors:undefined} onFocus={id==='practice'?warmDeskEditors:undefined}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
+     <nav aria-label="Основная навигация">{[['today','today','Сегодня'],['practice','practice','Стол'],['library','library','Библиотека']].map(([id,icon,label])=><button key={id} aria-label={label} aria-current={navPage===id?'page':undefined} className={(navPage===id?'selected':'')+(id==='side-quests'?' nav-side-quest':'')} onClick={()=>navigate(id as Page)} onPointerEnter={id==='practice'?warmDeskEditors:undefined} onFocus={id==='practice'?warmDeskEditors:undefined}><span className="nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="nav-label">{label}</span>{id==='review'&&(questions.length+errorNotes.notes.filter(n=>n.status==='open').length)>0&&<small>{questions.length+errorNotes.notes.filter(n=>n.status==='open').length}</small>}{id==='contest'&&contests.active?.state==='running'&&<small>идёт</small>}</button>)}</nav>
      <div className="sidebar-foot"><button type="button" aria-label="Проиграть полную анимацию экрана" title={screenHasMotion?'Проиграть полную анимацию этого экрана':'У этого экрана нет анимации входа'} disabled={!screenHasMotion} onClick={()=>replayScreenMotion()}><span className="nav-icon" aria-hidden="true"><Emblem name="motion"/></span><span className="nav-label">Анимация</span></button><button aria-label="Выйти" onClick={async()=>{await api('practice/auth/logout','POST',{});onLogout();}}>Выйти</button></div>
    </aside>
    <div className="body"><header className="topbar">{practiceEmbeddedNav?<nav className="desk-topbar-nav" aria-label="Навигация стола" data-discipline={deskDiscipline?.key}>
@@ -1073,21 +1062,8 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
        onOpenAttempt={openAttempt}
      />}
      {page==='library'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel} discipline={readerDiscipline} {...readerLocation} onClose={closeMaterial} closeLabel="В библиотеку"/>:materialPlaceholder):<>
-       <LibraryAtlas catalog={catalog} loading={dataLoading||catalogLoading} catalogError={catalogError} route={route} skills={progress?.skills||null} progressPending={pending} activeTrack={activeTrack} trackButton={trackButton} attempt={attempt} solvedProblemIds={solvedProblemIds}
-         character={character} notes={theoryNotes} onHero={heroPanel.launch} onNavigate={navigateFromAtlas} onOpen={openAtlasLeaf} onRetry={()=>run(load)}
-         onSearch={()=>setPaletteOpen(true)}
-         onTrial={trial=>{try{sessionStorage.setItem('crucible-contest-preset',JSON.stringify({count:trial.problem_count,minutes:trial.suggested_minutes,title:'Пробник · '+trial.id}));}catch{/* Без пресета откроется обычный конструктор. */}navigate('contest');}}/>
-       {!route.notes&&<>
-         <LibraryCatalog filtered={!!(libraryQuery||librarySection)}>{()=>
-         <ProblemBank problems={topicProblems(undefined,catalog?.problems||[])} busy={busy} query={libraryQuery} section={librarySection}
-           onQuery={setLibraryQuery} onSection={setLibrarySection} onPreview={p=>previewProblem(catalogProblem(p))} onStart={p=>start(catalogProblem(p))}>
-           <div className="topic-grid">{sortMaterials((catalog?.topics||[]).filter(t=>!isSideQuestTopic(t))).filter(t=>[t.id,t.title,...(t.skill_ids||[])].join(' ').toLowerCase().includes(libraryQuery.toLowerCase())).map(t=><section className="card" key={t.id}><h2><MathText text={t.title} inline/></h2><button onClick={()=>readMaterial(t.id)}>Открыть трактат →</button></section>)}</div>
-           <h2>Задачи</h2>
-         </ProblemBank>
-         }</LibraryCatalog>
-         {catalog&&<ExtensionBank key={catalog.content_release_id} releaseId={catalog.content_release_id}
-           busy={busy} onPreview={previewProblem} onStart={start}/>}
-       </>}
+       <LibraryAtlas catalog={catalog} loading={dataLoading||catalogLoading} catalogError={catalogError} route={route} attempt={attempt} solvedProblemIds={solvedProblemIds}
+         onNavigate={navigateFromAtlas} onOpen={openAtlasLeaf} onRetry={()=>run(load)}/>
      </>)}
      {page==='side-quests'&&(route.material?(visiblePanel?<TheoryReader material={visiblePanel} discipline={readerDiscipline} {...readerLocation} onClose={closeMaterial} closeLabel="К сайд-квестам"/>:materialPlaceholder):<SideQuests catalog={catalog} loading={dataLoading||catalogLoading} catalogError={catalogError} route={route} notes={theoryNotes} onNavigate={navigateFromSideQuests} onRetry={()=>run(load)} onSearch={()=>setPaletteOpen(true)}/>)}
      {page==='settings'&&<SettingsPage
@@ -1141,7 +1117,7 @@ export default function App({demoProfile,onLogout}:{demoProfile:boolean;onLogout
      </div>
      <footer><span>Crucible</span><span>Подготовка к магистратуре · треки и контесты</span></footer>
    </main></div>
- </div><nav className="mobile-nav" aria-label="Мобильная навигация">{([['today','today','Сегодня'],['practice','practice','Стол']] as const).map(([id,icon,label])=><button key={id} aria-current={navPage===id&&!moreOpen?'page':undefined} onClick={()=>{setMoreOpen(false);navigate(id as Page);}} onTouchStart={id==='practice'?warmDeskEditors:undefined}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="mobile-nav-label">{label}</span></button>)}<button aria-expanded={moreOpen} aria-controls="more-sheet" aria-current={(moreOpen||moreActive)?'page':undefined} onClick={()=>setMoreOpen(!moreOpen)}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name="more"/></span><span className="mobile-nav-label">Ещё</span>{contests.active?.state==='running'&&<small className="mobile-nav-badge is-dot" aria-hidden="true"/>}</button></nav>{moreOpen&&<><div className="more-backdrop" aria-hidden="true" onClick={()=>setMoreOpen(false)}/><section id="more-sheet" className="more-sheet" role="dialog" aria-label="Остальные экраны"><header className="more-sheet-head"><span className="more-sheet-brow">◆ Ещё</span><button type="button" className="more-sheet-close" aria-label="Закрыть" onClick={()=>setMoreOpen(false)}>×</button></header><div className="more-sheet-grid">{([
+ </div><nav className="mobile-nav" aria-label="Мобильная навигация">{([['today','today','Сегодня'],['practice','practice','Стол'],['library','library','Библиотека']] as const).map(([id,icon,label])=><button key={id} aria-current={navPage===id&&!moreOpen?'page':undefined} onClick={()=>{setMoreOpen(false);navigate(id as Page);}} onTouchStart={id==='practice'?warmDeskEditors:undefined}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="mobile-nav-label">{label}</span></button>)}<button aria-expanded={moreOpen} aria-controls="more-sheet" aria-current={(moreOpen||moreActive)?'page':undefined} onClick={()=>setMoreOpen(!moreOpen)}><span className="mobile-nav-icon" aria-hidden="true"><Emblem name="more"/></span><span className="mobile-nav-label">Ещё</span>{contests.active?.state==='running'&&<small className="mobile-nav-badge is-dot" aria-hidden="true"/>}</button></nav>{moreOpen&&<><div className="more-backdrop" aria-hidden="true" onClick={()=>setMoreOpen(false)}/><section id="more-sheet" className="more-sheet" role="dialog" aria-label="Остальные экраны"><header className="more-sheet-head"><span className="more-sheet-brow">◆ Ещё</span><button type="button" className="more-sheet-close" aria-label="Закрыть" onClick={()=>setMoreOpen(false)}>×</button></header><div className="more-sheet-grid">{([
    ...(screenHasMotion?[['motion','Анимация','Сцена экрана',()=>requestAnimationFrame(()=>replayScreenMotion()),false] as const]:[]),
   ] as const).map(([icon,label,note,act,current])=><button key={icon} type="button" aria-current={current?'page':undefined} onClick={()=>{setMoreOpen(false);act();}}><span className="more-sheet-icon" aria-hidden="true"><Emblem name={icon}/></span><span className="more-sheet-text"><b>{label}</b><small>{note}</small></span></button>)}</div></section></>}<CharacterDock character={character} panel={heroPanel}/><Toaster>{error&&<ErrorNotice message={error} onRetry={errorRetry?.message===error&&!busy?()=>{void run(errorRetry.work);}:undefined} onDismiss={()=>{setError('');setErrorRetry(null);}}/>}</Toaster></StudyNavigation.Provider></TheoryCodeContext.Provider></TheoryNotesContext.Provider>;
 }

@@ -21,7 +21,6 @@ import {StudyNavigation} from './StudyNavigation';
 import type {TheoryKind, TheoryReference} from './StudyNavigation';
 import {MaterialInfo} from './MaterialInfo';
 import {useChapterNavigation} from './useChapterNavigation';
-import {TheoryPdfButton} from './TheoryPdfButton';
 import {
   TheoryNotesContext,
   hasNoteComment,
@@ -750,7 +749,6 @@ export function TheoryReader({
     metadata={materialMetadata}
   />;
   const toolNodes=<>
-        {material.id&&material.content_release_id&&(material.section==='core'||material.section==='theory')&&<TheoryPdfButton key={material.id+':'+material.section+':'+material.content_release_id} topicId={material.id} section={material.section} releaseId={material.content_release_id}/>}
         {problemsEnabled&&topicProblems.length>0&&<button
           type="button"
           className={'notes-toggle problems-toggle'+(problemsOpen?' selected-control':'')}

@@ -47,6 +47,32 @@ const site='https://localhost:29443';
  await page.locator('.recent-item').first().waitFor();
  await show('return');
  assert.match(await page.locator('.recent-item').first().innerText(),/✓/); assert.ok(await page.evaluate(()=>localStorage.getItem('crucible-motion-today') && sessionStorage.getItem('crucible-motion-sheets')));
+ // Библиотека: залы, теория без задачи, возврат, банк, начало задачи.
+ await page.locator('.sidebar [aria-label="Библиотека"]').click();
+ await page.locator('.atlas-column').nth(4).waitFor();
+ await show('library');
+ await page.getByText('Chapter 8: Expectation').first().click();
+ await page.locator('.reader-contents').first().waitFor({state:'attached'});
+ await show('library-theory');
+ // Задачи прямо в читалке: условие загружается, ненужных в Lite кнопок нет.
+ assert.equal(await page.getByRole('button',{name:/Пометы|PDF/}).count(),0);
+ await page.getByRole('button',{name:/^Задачи/}).filter({visible:true}).first().click();
+ await page.locator('#reader-problem-panel').getByRole('button',{name:'Условие',exact:true}).first().click();
+ await page.waitForFunction(()=>document.querySelector('.reader-problem-statement')?.innerText.length>60);
+ await show('library-problem');
+ await page.getByText(/^←? ?В библиотеку$/).filter({visible:true}).first().click();
+ await page.locator('.atlas-column h3 a').first().click();
+ await page.locator('.atlas-chapter').first().waitFor();
+ await show('library-hall');
+ await page.goBack();
+ await page.locator('.atlas-bank-link').click();
+ await page.locator('.library-filters input').fill('P-001');
+ await page.getByRole('button',{name:'Посмотреть задачу P-001',exact:true}).click();
+ await page.locator('dialog[open]').getByText('A family has two children').waitFor();
+ await show('library-bank');
+ await page.getByRole('button',{name:'Начать попытку →'}).click();
+ await page.locator('.cm-content').first().waitFor();
+ await show('library-task');
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

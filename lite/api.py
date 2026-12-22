@@ -118,8 +118,9 @@ def read(path: str, request: Request):
     if path == 'practice/auth/session':
         return request.session
     if path == 'content/catalog':
-        return dict(content_release_id='lite', topics=list(catalog.topics.values()),
-                    problems=[catalog.problem(k) for k in catalog.cards])
+        return catalog.listing()
+    if path.startswith('content/problems/') and path.split('/')[2] in catalog.cards:
+        return catalog.problem(path.split('/')[2])
     if path.startswith('content/topics/') and path.split('/')[2] in catalog.topics:
         return catalog.theory(path.split('/')[2])
     if path == 'learning/today':

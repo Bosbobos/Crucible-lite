@@ -33,6 +33,31 @@ bus = redis.Redis(
 JWT_PRIVATE_KEY = Path(os.environ.get('JWT_PRIVATE_KEY_FILE', '/secrets/jwt-private.pem')).read_text()
 INTERNAL_TOKEN = Path(os.environ.get('INTERNAL_TOKEN_FILE', '/secrets/internal-token')).read_text().strip()
 passwords = PasswordHasher()
+ACCESS_TTL = 900
+ACCESS_REFRESH_WINDOW = 300
+
+
+def issue_access_token(response: Response, name: str):
+    now = int(time.time())
+    access = jwt.encode(
+        {'sub': name, 'iat': now, 'exp': now + ACCESS_TTL,
+         'iss': 'crucible-api', 'aud': 'crucible-content'},
+        JWT_PRIVATE_KEY,
+        algorithm='EdDSA',
+    )
+    response.set_cookie('access_token', access, secure=True, httponly=True, samesite='strict', max_age=ACCESS_TTL)
+
+
+def access_needs_refresh(token: str | None) -> bool:
+    if not token:
+        return True
+    try:
+        payload = jwt.decode(token, options={'verify_signature': False})
+        return int(payload.get('exp', 0)) - int(time.time()) < ACCESS_REFRESH_WINDOW
+    except (jwt.PyJWTError, ValueError, TypeError):
+        return True
+
+
 @app.middleware('http')
 async def session(request, call_next):
     if request.url.path in ('/metrics','/ready'):
@@ -44,18 +69,14 @@ async def session(request, call_next):
         token = secrets.token_urlsafe(32)
         bus.set('session:' + token, json.dumps(request.session), ex=28800)
         result.set_cookie('lite', token, secure=True, httponly=True, samesite='strict')
-        now = int(time.time())
-        access = jwt.encode(
-            {'sub': request.session['name'], 'iat': now, 'exp': now + 900,
-             'iss': 'crucible-api', 'aud': 'crucible-content'},
-            JWT_PRIVATE_KEY,
-            algorithm='EdDSA',
-        )
-        result.set_cookie('access_token', access, secure=True, httponly=True, samesite='strict', max_age=900)
+        issue_access_token(result, request.session['name'])
     elif request.url.path == '/api/v1/practice/auth/logout' and not request.session:
         bus.delete(key)
         result.delete_cookie('lite')
         result.delete_cookie('access_token')
+    elif request.session.get('name') and result.status_code < 400:
+        if request.url.path == '/api/v1/practice/auth/session' or access_needs_refresh(request.cookies.get('access_token')):
+            issue_access_token(result, request.session['name'])
     return result
 
 requests = Counter('crucible_http_requests', 'Запросы', ['service', 'status'])

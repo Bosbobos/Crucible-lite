@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 486" width="760" height="486">
+<defs>
+<marker id="hd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 7 4 L 0 7 z" fill="#B8892E"/></marker>
+<marker id="hd-threat" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 7 4 L 0 7 z" fill="#8A3533"/></marker>
+</defs>
+<style>
+.z-lbl{font:600 10.5px/1 'Onest',-apple-system,BlinkMacSystemFont,sans-serif;fill:#76551D}
+.n-lbl{font:600 11.5px/1 'Onest',-apple-system,BlinkMacSystemFont,sans-serif;fill:#141D25}
+.n-sub{font:400 9.5px/1 'Onest',-apple-system,BlinkMacSystemFont,sans-serif;fill:#5F6A6E}
+.e-lbl{font:500 9.2px/1 'Onest',-apple-system,BlinkMacSystemFont,sans-serif;fill:#5F6A6E}
+.entry .n-lbl,.entry .n-sub{fill:#FFFDF8}
+.threat-lbl{fill:#8A3533}
+</style>
+<rect width="760" height="486" fill="#FFFDF8"/>
+<g>
+<rect x="96" y="12" width="656" height="340" rx="3" fill="none" stroke="#CFC5B0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="106" y="27" class="z-lbl">Kubernetes (kind, 1 узел · namespace bvs)</text>
+</g>
+<g>
+<rect x="8" y="370" width="744" height="104" rx="3" fill="none" stroke="#CFC5B0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="18" y="385" class="z-lbl">Docker Compose</text>
+</g>
+<polyline points="78.0,97.0 108.0,97.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="174.0,97.0 202.0,97.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="280.0,97.0 308.0,97.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="386.0,88.4 500.0,63.3" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="386.0,105.9 500.0,132.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="574.0,126.0 574.0,70.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="542.7,172.0 491.1,210.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="575.6,172.0 578.1,210.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="648.0,238.0 630.0,238.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="347.0,120.0 347.0,238.0 394.0,238.0" fill="none" stroke="#8A3533" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#hd-threat)"/>
+<polyline points="190.2,338.0 190.8,404.0" fill="none" stroke="#A59A84" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#hd)"/>
+<polyline points="475.2,338.0 475.8,404.0" fill="none" stroke="#A59A84" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#hd)"/>
+<polyline points="106.0,427.0 132.0,427.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="250.0,427.0 274.0,427.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<polyline points="530.0,427.0 588.0,427.0" fill="none" stroke="#A59A84" stroke-width="1.25"  marker-end="url(#hd)"/>
+<g class="entry">
+<rect x="6" y="74" width="72" height="46" rx="3" fill="#76551D" stroke="#76551D" stroke-width="1.1"/>
+<text x="42" y="94" text-anchor="middle" class="n-lbl">Браузер</text>
+<text x="42" y="108" text-anchor="middle" class="n-sub">:29443</text>
+</g>
+<g class="">
+<rect x="108" y="74" width="66" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="141" y="94" text-anchor="middle" class="n-lbl">WAF</text>
+<text x="141" y="108" text-anchor="middle" class="n-sub">1 копия</text>
+</g>
+<g class="">
+<rect x="202" y="74" width="78" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="241" y="94" text-anchor="middle" class="n-lbl">HAProxy</text>
+<text x="241" y="108" text-anchor="middle" class="n-sub">1 копия</text>
+</g>
+<g class="">
+<rect x="308" y="74" width="78" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="347" y="94" text-anchor="middle" class="n-lbl">web</text>
+<text x="347" y="108" text-anchor="middle" class="n-sub">3 копии</text>
+</g>
+<g class="">
+<rect x="500" y="24" width="148" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.5"/>
+<text x="574" y="44" text-anchor="middle" class="n-lbl">Content Service</text>
+<text x="574" y="58" text-anchor="middle" class="n-sub">2 копии, без баз</text>
+</g>
+<g class="">
+<rect x="500" y="126" width="148" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.5"/>
+<text x="574" y="146" text-anchor="middle" class="n-lbl">Practice API</text>
+<text x="574" y="160" text-anchor="middle" class="n-sub">2 копии</text>
+</g>
+<g class="">
+<path d="M 394 216 A 59 6 0 0 1 512 216 V 260 A 59 6 0 0 1 394 260 Z" fill="#F5F1E7" stroke="#CFC5B0" stroke-width="1.1"/>
+<path d="M 394 216 A 59 6 0 0 0 512 216" fill="none" stroke="#CFC5B0" stroke-width="1.1"/>
+<text x="453" y="237" text-anchor="middle" class="n-lbl">PostgreSQL</text>
+<text x="453" y="251" text-anchor="middle" class="n-sub">1 копия (PVC)</text>
+</g>
+<g class="">
+<path d="M 530 216 A 50 6 0 0 1 630 216 V 260 A 50 6 0 0 1 530 260 Z" fill="#F5F1E7" stroke="#CFC5B0" stroke-width="1.1"/>
+<path d="M 530 216 A 50 6 0 0 0 630 216" fill="none" stroke="#CFC5B0" stroke-width="1.1"/>
+<text x="580" y="237" text-anchor="middle" class="n-lbl">Redis + ACL</text>
+<text x="580" y="251" text-anchor="middle" class="n-sub">1 копия (PVC)</text>
+</g>
+<g class="">
+<rect x="648" y="215" width="88" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="692" y="235" text-anchor="middle" class="n-lbl">worker</text>
+<text x="692" y="249" text-anchor="middle" class="n-sub">1 копия</text>
+</g>
+<g class="">
+<rect x="134" y="294" width="112" height="44" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="190" y="313" text-anchor="middle" class="n-lbl">agent</text>
+<text x="190" y="327" text-anchor="middle" class="n-sub">1 копия (:8001)</text>
+</g>
+<g class="">
+<rect x="422" y="294" width="106" height="44" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="475" y="313" text-anchor="middle" class="n-lbl">Fluent Bit</text>
+<text x="475" y="327" text-anchor="middle" class="n-sub">1 на узел</text>
+</g>
+<g class="">
+<rect x="22" y="404" width="84" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="64" y="424" text-anchor="middle" class="n-lbl">Grafana</text>
+<text x="64" y="438" text-anchor="middle" class="n-sub">:29121</text>
+</g>
+<g class="">
+<path d="M 132 410 A 59 6 0 0 1 250 410 V 444 A 59 6 0 0 1 132 444 Z" fill="#F5F1E7" stroke="#CFC5B0" stroke-width="1.1"/>
+<path d="M 132 410 A 59 6 0 0 0 250 410" fill="none" stroke="#CFC5B0" stroke-width="1.1"/>
+<text x="191" y="426" text-anchor="middle" class="n-lbl">Prometheus</text>
+<text x="191" y="440" text-anchor="middle" class="n-sub">:29120 (13 целей)</text>
+</g>
+<g class="">
+<rect x="274" y="404" width="112" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="330" y="424" text-anchor="middle" class="n-lbl">node-exporter</text>
+<text x="330" y="438" text-anchor="middle" class="n-sub">:9100</text>
+</g>
+<g class="">
+<path d="M 422 410 A 54 6 0 0 1 530 410 V 444 A 54 6 0 0 1 422 444 Z" fill="#F5F1E7" stroke="#CFC5B0" stroke-width="1.1"/>
+<path d="M 422 410 A 54 6 0 0 0 530 410" fill="none" stroke="#CFC5B0" stroke-width="1.1"/>
+<text x="476" y="426" text-anchor="middle" class="n-lbl">Graylog</text>
+<text x="476" y="440" text-anchor="middle" class="n-sub">:29130</text>
+</g>
+<g class="">
+<rect x="588" y="404" width="130" height="46" rx="3" fill="#FFFDF8" stroke="#BDB29C" stroke-width="1.1"/>
+<text x="653" y="424" text-anchor="middle" class="n-lbl">alert-receiver</text>
+<text x="653" y="438" text-anchor="middle" class="n-sub">вебхуки</text>
+</g>
+<g>
+<rect x="426.6" y="66.9" width="24.8" height="14" rx="2" fill="#FFFDF8"/>
+<text x="439.0" y="77.1" text-anchor="middle" class="e-lbl ">JWT</text>
+</g>
+<g>
+<rect x="421.0" y="114.0" width="36.0" height="14" rx="2" fill="#FFFDF8"/>
+<text x="439.0" y="124.2" text-anchor="middle" class="e-lbl ">/api/</text>
+</g>
+<g>
+<rect x="553.2" y="91.0" width="41.6" height="14" rx="2" fill="#FFFDF8"/>
+<text x="574.0" y="101.2" text-anchor="middle" class="e-lbl ">Bearer</text>
+</g>
+<g>
+<rect x="323.4" y="195.5" width="47.2" height="14" rx="2" fill="#FFFDF8"/>
+<text x="347.0" y="205.7" text-anchor="middle" class="e-lbl threat-lbl">закрыто</text>
+</g>
+<g>
+<rect x="152.9" y="362.0" width="75.2" height="14" rx="2" fill="#FFFDF8"/>
+<text x="190.5" y="372.2" text-anchor="middle" class="e-lbl ">remote_write</text>
+</g>
+<g>
+<rect x="460.3" y="364.0" width="30.4" height="14" rx="2" fill="#FFFDF8"/>
+<text x="475.5" y="374.2" text-anchor="middle" class="e-lbl ">GELF</text>
+</g>
+<g>
+<rect x="246.8" y="420.0" width="30.4" height="14" rx="2" fill="#FFFDF8"/>
+<text x="262.0" y="430.2" text-anchor="middle" class="e-lbl ">pull</text>
+</g>
+<g>
+<rect x="541.0" y="420.0" width="36.0" height="14" rx="2" fill="#FFFDF8"/>
+<text x="559.0" y="430.2" text-anchor="middle" class="e-lbl ">алерт</text>
+</g>
+</svg>

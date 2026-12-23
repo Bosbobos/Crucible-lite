@@ -1,6 +1,6 @@
 # Crucible Lite
 
-Crucible Lite — это облегчённая сборка учебной платформы Crucible для локального запуска на ноутбуке. В ней оставлена основа приложения: ежедневный план, стол с задачей (черновик, сохранение, проверка, фоновый отчёт) и библиотека с теорией по 154 темам и 353 задачами. Вокруг этого ядра собрана эксплуатационная обвязка: приложение работает в Kubernetes (`kind`), а поверх него настроены WAF, балансировка, сетевая изоляция, резервное копирование, метрики и централизованные журналы.
+Crucible Lite — это учебная платформа для ежедневной практики: план дня, стол с задачей (черновик, сохранение, проверка, фоновый отчёт) и библиотека с теорией по 154 темам и 353 задачами. Само приложение работает в Kubernetes (`kind`), а вокруг него настроены WAF, балансировка, сетевая изоляция, раздельные роли и токены между сервисами, резервное копирование, метрики и централизованные журналы.
 
 | «Сегодня» | Стол с задачей | Библиотека |
 |---|---|---|
@@ -8,34 +8,114 @@ Crucible Lite — это облегчённая сборка учебной пл
 
 ---
 
-## Как устроен стенд
+## Архитектура
 
-Само приложение целиком живёт в локальном кластере Kubernetes (`kind`, namespace `bvs`). Стек мониторинга и журналирования намеренно вынесен наружу, в Docker Compose (`lite/compose.yaml`): если кластер или приложение сломаются, метрики и журналы не пропадут вместе с ними и помогут разобраться в причине.
+### Уровень 1. Обзор: что в Kubernetes, а что снаружи
+
+Само приложение целиком живёт внутри кластера Kubernetes (`kind`, namespace `bvs`). Стек мониторинга и журналирования намеренно вынесен **за пределы кластера**, в Docker Compose (`lite/compose.yaml`): если кластер или приложение сломаются, метрики и журналы останутся живы и помогут разобраться в причине.
 
 ```mermaid
-flowchart LR
-  User["Браузер / клиент (HTTPS :29443)"] --> WAF["WAF (OWASP CRS + rate limit)"]
-  WAF --> HA["HAProxy (балансировка)"]
-  HA --> Web["web ×3 (nginx + статика UI)"]
+flowchart TB
+  User["Браузер / клиент (HTTPS :29443)"]
 
-  Web -- "auth_request /session" --> API["api ×2 (Practice API)"]
-  Web -- "/api/v1/content/*" --> Content["content (Content Service)"]
-  API -- "/internal/cards/* (решения и подсказки)" --> Content
-
-  API --> PG[("PostgreSQL (StatefulSet)")]
-  API --> Redis[("Redis (StatefulSet)")]
-  Worker["worker (Report Worker)"] --> Redis
-
-  subgraph Telemetry["Наблюдаемость и логи (вне кластера, Compose)"]
-    Agent["Prometheus --agent"] -- "remote_write" --> Prom["Prometheus :29120"]
-    Prom --> Graf["Grafana :29121"]
-    Logs["Fluent Bit (DaemonSet)"] -- "GELF UDP :12202" --> Graylog["Graylog :29130"]
+  subgraph K8S["Kubernetes · кластер kind (namespace: bvs)"]
+    direction TB
+    Edge["Вход: WAF → HAProxy → web"]
+    Services["Сервисы: Practice API · Content Service · Report Worker"]
+    Data["Хранилища: PostgreSQL · Redis"]
+    Collectors["Сборщики: Prometheus --agent · Fluent Bit (DaemonSet)"]
+    Edge --> Services --> Data
+    Collectors -. "scrape метрик" .-> Services
+    Collectors -. "scrape метрик" .-> Data
+    Collectors -. "логи /var/log/containers" .-> Edge
   end
+
+  subgraph COMPOSE["Docker Compose · вне кластера (наблюдаемость и ИБ)"]
+    direction TB
+    subgraph OBS["Сеть observe"]
+      Prom["Prometheus :29120"]
+      Graf["Grafana :29121"]
+      Node["node-exporter :9100"]
+      Prom --> Graf
+      Prom --> Node
+    end
+    subgraph LOG["Сеть logging (internal)"]
+      Graylog["Graylog :29130"]
+      OS["OpenSearch"]
+      Mongo["MongoDB"]
+      Alert["alert-receiver (вебхуки)"]
+      Graylog --> OS
+      Graylog --> Mongo
+      Graylog --> Alert
+    end
+  end
+
+  User --> Edge
+  Collectors -- "remote_write (10.94.5.10:9090)" --> Prom
+  Collectors -- "GELF UDP (10.94.18.10:12201)" --> Graylog
+  OBS -. "GELF UDP :12202" .-> Graylog
 ```
 
-Запрос от браузера сначала попадает на WAF, который отсекает запрещённые пути и ограничивает частоту обращений с одного адреса. Дальше трафик идёт в HAProxy, а он распределяет его между тремя репликами `web`. Каждый контейнер `web` — это nginx со статикой интерфейса: он сам отдаёт файлы фронтенда, для проверки входа делает подзапрос `auth_request /session` в Practice API (`api`), а запросы за каталогом и текстами тем отправляет напрямую в Content Service (`content`).
+### Уровень 2. Внутри кластера: реплики, порты и границы доступа
 
-Такое разделение сделано ради безопасности данных. Content Service читает материалы из файлов один раз при старте и держит каталог в памяти; сетевые политики закрывают ему доступ и к PostgreSQL, и к Redis. Эталонные решения и подсказки `content` не отдаёт в публичных ответах карточки — Practice API забирает их сам по внутреннему адресу `/internal/cards/*`, когда нужно проверить решение пользователя. Если `content` временно остановить, пользователь всё равно сможет сохранить черновик (условие задачи уже скопировано в таблицу попыток в PostgreSQL), а вот сдача ответа вернёт `503` и не сдвинет номер ревизии, пока сервис не вернётся.
+На этой схеме показаны точное число экземпляров каждого пода, рабочие порты и правила изоляции (`NetworkPolicy` + аутентификация):
+
+```mermaid
+flowchart TB
+  User["HTTPS :29443 → node :30443"]
+
+  subgraph K8S_DETAIL["Kubernetes · namespace bvs (вход по умолчанию закрыт: deny-in)"]
+    direction TB
+
+    WAF["waf · Deployment (×1)\nModSecurity / OWASP CRS + 2 зоны лимита\n:8443"]
+    HA["haproxy · Deployment (×1)\nL7 roundrobin + healthcheck /hello\n:8080 · stats/metrics :8404"]
+
+    subgraph WEB_TIER["Слой web (Deployment, ×3 реплики)"]
+      W1["web-1\nnginx :8080\nexporter :9113"]
+      W2["web-2\nnginx :8080\nexporter :9113"]
+      W3["web-3\nnginx :8080\nexporter :9113"]
+    end
+
+    subgraph APP_TIER["Сервисы приложения"]
+      API["api · Deployment (×2)\nPractice API · :8000\nuser 10001 · /ready: PG + Redis"]
+      CONTENT["content · Deployment (×2)\nContent Service · HTTP :8000\nmetrics :8001 · user 10001"]
+      WORKER["worker · Deployment (×1)\nReport Worker · metrics :8001\nuser 10001"]
+    end
+
+    subgraph DATA_TIER["Хранилища (StatefulSet, PVC 1Gi)"]
+      PG[("postgres-0 (×1)\nPostgreSQL :5432\npg-exporter :9187")]
+      REDIS[("redis-0 (×1)\nRedis + ACL :6379\nredis-exporter :9121")]
+    end
+
+    subgraph TEL_TIER["Сборщики в кластере"]
+      AGENT["agent · Deployment (×1)\nPrometheus --agent"]
+      LOGS["logs · DaemonSet (×1 на ноду)\nFluent Bit"]
+    end
+  end
+
+  User --> WAF
+  WAF --> HA
+  HA --> W1 & W2 & W3
+
+  W1 & W2 & W3 -- "/api/v1/practice/*\nсессия lite + CSRF" --> API
+  W1 & W2 & W3 -- "/api/v1/content/*\nEd25519 JWT (без api)" --> CONTENT
+  API -- "/internal/*\nBearer token" --> CONTENT
+
+  API --> PG
+  API -- "ACL: api\nsession/today/report/jobs" --> REDIS
+  WORKER -- "ACL: worker\nтолько jobs и report:*" --> REDIS
+
+  AGENT -. ":8000 (api) · :8001 (content, worker)\n:8404 · :9113 · :9187 · :9121" .-> API & CONTENT & WORKER & HA & PG & REDIS
+  LOGS -. "/var/log/containers/*_bvs_*.log" .-> K8S_DETAIL
+```
+
+Запрос от браузера сначала попадает на WAF, который отсекает запрещённые пути и ограничивает частоту обращений с одного адреса. Дальше трафик идёт в HAProxy, а он распределяет его по кругу между тремя репликами `web`. Каждый контейнер `web` — это nginx со статикой интерфейса и отдельным nginx-экспортером метрик на порту `9113`.
+
+При входе Practice API (`api`) проверяет пароль (Argon2) и выдаёт две куки (`HttpOnly; Secure; SameSite=Strict`): серверную сессию `lite` в Redis (она нужна для всех изменений и мгновенного выхода) и короткий 15-минутный JWT `access_token`, подписанный приватным ключом **`Ed25519`**. Запросы к каталогу и теории `web` отправляет **напрямую в Content Service (`content`)**, который хранит только публичный ключ и проверяет подпись локально — без походов в `api`, Redis и PostgreSQL. Поэтому даже при полной остановке `api` чтение материалов продолжает работать.
+
+Доступ к внутренним маршрутам `/internal/*` в `content` (эталонные решения и подсказки) закрыт отдельным сервисным `Bearer`-токеном из K8s `Secret`, который есть только у `api` и `content`. Метрики `content` вынесены на отдельный порт `8001`, и `NetworkPolicy` пускает `agent` только туда, закрывая ему HTTP-порт `8000`. Внутри Redis включён ACL (`user default off`) с тремя минимальными пользователями: `api`, `worker` (только стрим `jobs` и запись `report:*`, без доступа к `session:*`) и `exporter` (только статистика). Все три Python-сервиса работают от непривилегированного пользователя `10001` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities: drop: [ALL]`).
+
+Если `content` временно остановить, пользователь всё равно сможет сохранить черновик (условие задачи уже скопировано в таблицу попыток в PostgreSQL), а вот сдача ответа вернёт `503` и не сдвинет номер ревизии, пока сервис не вернётся.
 
 ---
 
